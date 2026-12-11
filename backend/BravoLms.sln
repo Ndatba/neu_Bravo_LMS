@@ -1,0 +1,28 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BravoLms.Api", "BravoLms.Api\BravoLms.Api.csproj", "{4F080F7B-7173-4F7F-AA1F-481E273AB5C7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BravoLms.Tests", "BravoLms.Tests\BravoLms.Tests.csproj", "{F9344B1B-3621-4218-9EC1-FEDB9E8B9F56}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{4F080F7B-7173-4F7F-AA1F-481E273AB5C7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4F080F7B-7173-4F7F-AA1F-481E273AB5C7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4F080F7B-7173-4F7F-AA1F-481E273AB5C7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4F080F7B-7173-4F7F-AA1F-481E273AB5C7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9344B1B-3621-4218-9EC1-FEDB9E8B9F56}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9344B1B-3621-4218-9EC1-FEDB9E8B9F56}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9344B1B-3621-4218-9EC1-FEDB9E8B9F56}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9344B1B-3621-4218-9EC1-FEDB9E8B9F56}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

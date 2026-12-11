@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+.vs/
+backend/BravoLms.Api/logs/
+backend/BravoLms.Api/storage/
+backend/BravoLms.Api/wwwroot/
+TestResults/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Khác
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Tệp sao lưu tạm của draw.io
+*.drawio.bkp
+.$*

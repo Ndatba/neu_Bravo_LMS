@@ -1,0 +1,90 @@
+import { useMemo, useState } from 'react'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Avatar, Button, Dropdown, Grid, Layout, Menu, Space, Tag, Typography, theme } from 'antd'
+import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
+import type { ItemType } from 'antd/es/menu/interface'
+import { useLogout, useMe } from '../api/auth'
+import { hasAnyRole, ROLES, type RoleCode } from '../auth/roles'
+import { MENU } from '../menu'
+import NotificationBell from '../components/NotificationBell'
+
+const { Header, Sider, Content } = Layout
+
+/** Khung chung: menu trái theo vai trò, thanh trên có tên người dùng và đăng xuất. */
+export default function AppLayout() {
+  const { data: me } = useMe()
+  const logout = useLogout()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const screens = Grid.useBreakpoint()
+  const [collapsed, setCollapsed] = useState(false)
+  const { token } = theme.useToken()
+
+  const items = useMemo<ItemType[]>(() => {
+    const roles = me?.roles ?? []
+    return MENU.filter((g) => hasAnyRole(roles, g.roles))
+      .map((g) => {
+        const children = g.items
+          .filter((i) => hasAnyRole(roles, i.roles))
+          .map((i) => ({ key: i.path, icon: i.icon, label: <Link to={i.path}>{i.label}</Link> }))
+        return g.label ? { type: 'group' as const, key: g.key, label: g.label, children } : children
+      })
+      .flat()
+  }, [me?.roles])
+
+  const selected = location.pathname === '/' ? '/' : '/' + location.pathname.split('/').filter(Boolean).slice(0, 2).join('/')
+
+  return (
+    <Layout style={{ minHeight: '100%' }}>
+      <Sider
+        width={240}
+        collapsible
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        breakpoint="lg"
+        collapsedWidth={screens.md ? 64 : 0}
+        trigger={null}
+        theme="light"
+        style={{ borderRight: `1px solid ${token.colorBorderSecondary}` }}
+      >
+        <div style={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: token.colorPrimary }}>
+          {collapsed ? 'B' : 'BRAVO LMS'}
+        </div>
+        <Menu mode="inline" items={items} selectedKeys={[selected]} style={{ borderInlineEnd: 0 }} />
+      </Sider>
+      <Layout>
+        <Header style={{ background: token.colorBgContainer, padding: '0 16px', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Button
+            type="text"
+            aria-label={collapsed ? 'Mở menu' : 'Thu gọn menu'}
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+          />
+          <div style={{ flex: 1 }} />
+          <NotificationBell />
+          <Dropdown
+            menu={{
+              items: [
+                { key: 'profile', icon: <UserOutlined />, label: 'Hồ sơ cá nhân', onClick: () => navigate('/account') },
+                { type: 'divider' },
+                {
+                  key: 'logout', icon: <LogoutOutlined />, label: 'Đăng xuất', danger: true,
+                  onClick: () => logout.mutate(undefined, { onSettled: () => navigate('/login', { replace: true }) }),
+                },
+              ],
+            }}
+          >
+            <Space style={{ cursor: 'pointer' }}>
+              <Avatar size="small" icon={<UserOutlined />} />
+              {screens.sm && <Typography.Text strong>{me?.fullName}</Typography.Text>}
+              {screens.md && me?.roles.map((r) => <Tag key={r}>{ROLES[r as RoleCode] ?? r}</Tag>)}
+            </Space>
+          </Dropdown>
+        </Header>
+        <Content style={{ margin: 16 }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  )
+}

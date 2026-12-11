@@ -1,0 +1,54 @@
+import { Route, Routes } from 'react-router-dom'
+import NotificationsPage from './pages/notifications/NotificationsPage'
+import AppLayout from './layouts/AppLayout'
+import RequireAuth from './auth/RequireAuth'
+import LoginPage from './pages/LoginPage'
+import HomePage from './pages/HomePage'
+import PlaceholderPage from './pages/PlaceholderPage'
+import { ForbiddenPage, NotFoundPage } from './pages/ErrorPages'
+import { ALL_ENTRIES } from './menu'
+import AccountPage from './pages/AccountPage'
+import UsersPage from './pages/admin/UsersPage'
+import OrgPage from './pages/admin/OrgPage'
+import AuditPage from './pages/admin/AuditPage'
+import CategoriesPage from './pages/courses/CategoriesPage'
+import CoursesPage from './pages/courses/CoursesPage'
+import CourseDetailPage from './pages/courses/CourseDetailPage'
+import CourseEditorPage from './pages/courses/CourseEditorPage'
+
+// Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
+const PAGES: Record<string, JSX.Element> = {
+  '/admin/users': <UsersPage />,
+  '/admin/org': <OrgPage />,
+  '/admin/audit': <AuditPage />,
+  '/manage/courses': <CoursesPage />,
+  '/manage/categories': <CategoriesPage />,
+  '/teach/courses': <CoursesPage />,
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<RequireAuth />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<HomePage />} />
+          {/* Mỗi mục menu: trang thật nếu đã làm, ngược lại trang chờ ghi sprint dự kiến */}
+          {ALL_ENTRIES.filter((e) => e.path !== '/').map((e) => (
+            <Route key={e.path} element={<RequireAuth roles={e.allowed} />}>
+              <Route path={e.path} element={PAGES[e.path] ?? <PlaceholderPage title={e.label} sprint={e.sprint} />} />
+            </Route>
+          ))}
+          <Route path="/account" element={<AccountPage />} />
+          <Route element={<RequireAuth roles={['TM', 'INS']} />}>
+            <Route path="/courses/:id" element={<CourseDetailPage />} />
+            <Route path="/courses/:id/versions/:vid" element={<CourseEditorPage />} />
+          </Route>
+          <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/403" element={<ForbiddenPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}

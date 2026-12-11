@@ -1,0 +1,172 @@
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using BravoLms.Api.Common;
+using BravoLms.Api.Data;
+using BravoLms.Api.Data.Entities;
+using BravoLms.Api.Data.Seed;
+using BravoLms.Api.Domain;
+using BravoLms.Api.Features.Auth;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// ───── Log (NFR-M06): console + tệp theo ngày trong thư mục logs/ ─────
+builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration));
+
+// ───── CSDL ─────
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+builder.Services.AddScoped<AuditingInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((sp, o) =>
+    o.UseSqlServer(builder.Configuration.GetConnectionString("Default"))
+     .AddInterceptors(sp.GetRequiredService<AuditingInterceptor>()));
+builder.Services.AddScoped<AuditService>();
+builder.Services.AddScoped<ScopeService>();
+builder.Services.AddScoped<Notifier>();
+builder.Services.AddScoped<BravoLms.Api.Features.Courses.VersionAccess>();
+builder.Services.AddSingleton<FileStorage>();
+// Giới hạn kích thước tải lên theo Storage:MaxUploadMb (kiểm tra lại trong FileStorage)
+builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
+    o.MultipartBodyLengthLimit = builder.Configuration.GetValue("Storage:MaxUploadMb", 500) * 1024L * 1024L);
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+// ───── Xác thực bằng cookie (NFR-S02) ─────
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(o =>
+    {
+        o.Cookie.Name = "bravolms.auth";
+        o.Cookie.HttpOnly = true;
+        o.Cookie.SameSite = SameSiteMode.Strict;
+        o.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+        o.ExpireTimeSpan = TimeSpan.FromHours(builder.Configuration.GetValue("Security:SessionHours", 8));
+        o.SlidingExpiration = true;
+        // API trả 401/403 thay vì chuyển hướng tới trang đăng nhập
+        o.Events.OnRedirectToLogin = c => { c.Response.StatusCode = 401; return Task.CompletedTask; };
+        o.Events.OnRedirectToAccessDenied = c => { c.Response.StatusCode = 403; return Task.CompletedTask; };
+        // Thu hồi phiên khi tài khoản bị khóa hoặc đổi mật khẩu sau thời điểm đăng nhập
+        o.Events.OnValidatePrincipal = async c =>
+        {
+            var idText = c.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var issuedText = c.Principal?.FindFirstValue(AuthController.IssuedAtClaim);
+            if (!int.TryParse(idText, out var id) || !long.TryParse(issuedText, out var issued))
+            {
+                c.RejectPrincipal();
+                return;
+            }
+            var db = c.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var u = await db.Users.AsNoTracking().Where(x => x.UserId == id)
+                .Select(x => new { x.Status, x.PasswordChangedAt, Roles = x.Roles.Select(r => r.RoleCode).ToList() })
+                .SingleOrDefaultAsync();
+            // Vai trò trong cookie phải khớp CSDL: QTH gán/thu hồi vai trò → người dùng phải đăng nhập lại
+            var cookieRoles = c.Principal!.FindAll(ClaimTypes.Role).Select(x => x.Value).ToHashSet();
+            if (u is null || u.Status != UserStatus.Active || (u.PasswordChangedAt?.Ticks ?? 0) > issued
+                || !cookieRoles.SetEquals(u.Roles))
+                c.RejectPrincipal();
+        };
+    });
+builder.Services.AddAuthorization();
+
+// ───── Chống CSRF (NFR-S08): SPA gửi lại cookie XSRF-TOKEN qua header X-XSRF-TOKEN ─────
+builder.Services.AddAntiforgery(o =>
+{
+    o.HeaderName = "X-XSRF-TOKEN";
+    o.Cookie.Name = "bravolms.af";
+    o.Cookie.SameSite = SameSiteMode.Strict;
+});
+
+// ───── Giới hạn thử đăng nhập (NFR-S09) ─────
+builder.Services.AddRateLimiter(o =>
+{
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddPolicy("login", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = builder.Configuration.GetValue("Security:LoginAttemptsPerMinute", 10),
+            Window = TimeSpan.FromMinutes(1),
+        }));
+});
+
+// ───── Lỗi → ProblemDetails (NFR-R05) ─────
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new() { Title = "BRAVO LMS API", Version = "v1" });
+    // Kiểu non-nullable của C# → bắt buộc trong OpenAPI, để client TypeScript sinh ra có kiểu chính xác
+    o.SupportNonNullableReferenceTypes();
+    o.SchemaFilter<RequireNonNullableSchemaFilter>();
+});
+
+var app = builder.Build();
+
+// ───── Tạo/cập nhật CSDL và dữ liệu mẫu (chỉ khi bật cấu hình, mặc định ở Development) ─────
+if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+    if (app.Configuration.GetValue("Database:SeedDemoData", false))
+        await DevSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
+}
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseSerilogRequestLogging();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
+app.UseDefaultFiles();
+app.UseStaticFiles(); // bản build của frontend đặt trong wwwroot khi triển khai
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Kiểm tra token CSRF cho mọi yêu cầu thay đổi dữ liệu tới /api (trừ /api/auth/csrf)
+app.Use(async (ctx, next) =>
+{
+    var m = ctx.Request.Method;
+    if (ctx.Request.Path.StartsWithSegments("/api") &&
+        !(HttpMethods.IsGet(m) || HttpMethods.IsHead(m) || HttpMethods.IsOptions(m)))
+    {
+        try
+        {
+            await ctx.RequestServices.GetRequiredService<IAntiforgery>().ValidateRequestAsync(ctx);
+        }
+        catch (AntiforgeryValidationException)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            await ctx.Response.WriteAsJsonAsync(new
+            {
+                status = 400, title = "Phiên làm việc không hợp lệ",
+                detail = "Thiếu hoặc sai token chống giả mạo yêu cầu. Hãy tải lại trang.",
+            });
+            return;
+        }
+    }
+    await next();
+});
+
+app.MapControllers();
+app.MapFallbackToFile("index.html");
+
+app.Run();
+
+/// <summary>Cho phép project Tests dùng WebApplicationFactory nếu cần.</summary>
+public partial class Program;

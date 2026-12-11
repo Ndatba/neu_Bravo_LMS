@@ -56,5 +56,5 @@ QTH (`admin`) tạo thêm tài khoản ở trang **Quản trị hệ thống →
 - Chương trình **ONB-TK** gồm 3 khóa trên (TK-201 yêu cầu học xong ERP-101), giao cho `nv.an` và `nv.binh` (chung một lô giao).
 - SQL-101 mở tự đăng ký cho toàn công ty.
 - `nv.an` đã Đạt SQL-101 trước khi được giao chương trình → `vw_PathProgress` công nhận kết quả (T3, BR-16), không có ghi danh mới; `nv.binh` có ghi danh mới cho cả 3 khóa (T1).
-- Lớp **TK-201-2027-01** (sức chứa 20, đang có 2 học viên), 1 buổi học ngày 13/01/2027, 1 chủ đề diễn đàn có trả lời. Điểm danh chỉ mở từ 30 phút trước giờ buổi học (GV lớp `gv.minh` hoặc QLĐT, tab **Điểm danh** của lớp); chốt kết quả (tab **Theo dõi và kết quả**) cần lớp đã kết thúc và không còn bài chờ chấm.
+- Lớp **TK-201-2027-01** (sức chứa 20, đang có 2 học viên), 1 buổi học ngày 13/01/2027, 1 chủ đề diễn đàn có trả lời (menu **Diễn đàn**: `nv.an` thấy diễn đàn lớp + diễn đàn chung các khóa đã ghi danh; `gv.minh` điều hành — ghim, ẩn, chọn câu trả lời; QLĐT bật/tắt, chỉ đọc; `nv.chi` không vào được diễn đàn lớp). Điểm danh chỉ mở từ 30 phút trước giờ buổi học (GV lớp `gv.minh` hoặc QLĐT, tab **Điểm danh** của lớp); chốt kết quả (tab **Theo dõi và kết quả**) cần lớp đã kết thúc và không còn bài chờ chấm.
 - `nv.chi` tự đăng ký SQL-101, đang học 50 %.

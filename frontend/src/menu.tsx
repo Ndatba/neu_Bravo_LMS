@@ -33,6 +33,7 @@ export const MENU: MenuGroup[] = [
       { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined /> },
       { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined /> },
       { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, roles: ['EMP', 'INS', 'TM'] },
+      { path: '/forum', label: 'Diễn đàn', icon: <CommentOutlined />, roles: ['EMP', 'INS', 'TM'] },
       { path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <UserOutlined />, sprint: 'S11' },
     ],
   },
@@ -73,12 +74,6 @@ export const MENU: MenuGroup[] = [
       { path: '/admin/org', label: 'Phòng ban, chức danh', icon: <ClusterOutlined />, sprint: 'S1' },
       { path: '/admin/audit', label: 'Nhật ký hoạt động', icon: <FileTextOutlined />, sprint: 'S1' },
     ],
-  },
-  {
-    key: 'common',
-    label: 'Chung',
-    roles: ['INS', 'TM'],
-    items: [{ path: '/forum', label: 'Diễn đàn', icon: <CommentOutlined />, sprint: 'S10' }],
   },
 ]
 

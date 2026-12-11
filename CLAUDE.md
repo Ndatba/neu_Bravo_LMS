@@ -68,7 +68,7 @@
 
 SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api` + `Tests`) · cookie auth + antiforgery · `BackgroundService` · Serilog · ClosedXML · React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query + client sinh từ Swagger · xUnit, Playwright, k6. Chi tiết và lý do: `BRAVO-LMS-Ke-Hoach-Trien-Khai.md`.
 
-## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 9)
+## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 10)
 
 Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi sprint: `docs/nhat-ky-sprint.md` mục 1.
 
@@ -84,9 +84,10 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | 7 | Khám phá, tự đăng ký, Khóa học của tôi, Nhiệm vụ, trang học (video chặn tua, tiếp tục, xác nhận đọc) → **AD03** | 130 |
 | 8 | Làm quiz (xáo đề, tự lưu, đồng hồ máy chủ, chống nộp trùng, hết giờ), nộp/chấm bài tập theo phạm vi GV, xét hoàn thành + thông báo → **AD04** | 149 |
 | 9 | Điểm danh (BR-08) → hoàn thành buổi học, ma trận theo dõi lớp, chốt kết quả lớp (CLOSED/FAILED), lịch tháng NV/GV/QLĐT, tiến độ chương trình cho QLĐT, nhắc hạn/nhắc buổi → **AD05** (đủ 5 quy trình) | 163 |
+| 10 | Diễn đàn chung khóa + riêng lớp: chủ đề/phản hồi + 1 tệp, sửa bài mình, chọn câu trả lời, ghim/ẩn (AuditLogs), chỉ đọc/tắt, người đã rời chỉ xem, thông báo phản hồi, AT-12 | 183 |
 
-- [ ] **Tiếp theo: Sprint 10** — diễn đàn (FR05-01 → FR05-07): diễn đàn khóa/lớp, chủ đề + phản hồi + 1 tệp (PL-07), ghim/ẩn (AuditLogs), chấp nhận câu trả lời, chỉ đọc khi lớp kết thúc (`Classes.ForumReadOnly` đã có), AT-12.
-- **Còn treo từ các sprint trước:** E2E Playwright AD04/AD05; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); k6 chưa chạy; chưa có wireframe; repo chưa có remote.
+- [ ] **Tiếp theo: Sprint 11** — báo cáo và hồ sơ (FR06-01 → FR06-06): 3 view còn lại, dashboard QLĐT (KPI-01 → KPI-06), 4 trang báo cáo có lọc + xuất XLSX (ClosedXML), hồ sơ đào tạo cá nhân (`/my/profile`), báo cáo lớp cho GV; test so số liệu với bộ kỳ vọng (NFR-D05).
+- **Còn treo từ các sprint trước:** E2E Playwright AD04/AD05 và diễn đàn; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); k6 chưa chạy; chưa có wireframe; repo chưa có remote.
 
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 

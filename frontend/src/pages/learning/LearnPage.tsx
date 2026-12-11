@@ -4,13 +4,14 @@ import {
   Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tag, Tooltip, Typography, Upload,
 } from 'antd'
 import {
-  ArrowLeftOutlined, CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
+  ArrowLeftOutlined, CheckCircleFilled, CommentOutlined, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
   MenuOutlined, RightOutlined,
 } from '@ant-design/icons'
 import {
   learnApi, quizApi, submissionFileUrl, useApplyActivityState, useAssignment, useLearn, useQuiz, useSubmitAssignment,
 } from '../../api/learning'
 import type { ApiError } from '../../api/http'
+import { boardPath } from '../../api/forum'
 import type { ActivityState, LearnActivity, LearnView } from '../../api/types'
 import ActivityIcon from '../../components/ActivityIcon'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
@@ -84,6 +85,8 @@ function Header({ view, onOutline }: { view: LearnView; onOutline?: () => void }
         <Space wrap>
           <Button type="link" icon={<ArrowLeftOutlined />} style={{ padding: 0 }} onClick={() => navigate('/my/courses')}>Khóa học của tôi</Button>
           {onOutline && <Button icon={<MenuOutlined />} onClick={onOutline}>Mục lục</Button>}
+          <Button icon={<CommentOutlined />} onClick={() => navigate(boardPath({ courseId: e.courseId }))}>Diễn đàn khóa</Button>
+          {e.classId && <Button icon={<CommentOutlined />} onClick={() => navigate(boardPath({ courseId: e.courseId, classId: e.classId }))}>Diễn đàn lớp</Button>}
         </Space>
         <Space wrap>
           <Typography.Title level={4} style={{ margin: 0 }}>{e.courseCode} – {e.courseName}</Typography.Title>

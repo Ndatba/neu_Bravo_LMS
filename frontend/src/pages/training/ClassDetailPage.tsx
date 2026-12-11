@@ -86,6 +86,7 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
         </Descriptions.Item>
         <Descriptions.Item label="Diễn đàn lớp">
           {cls.forumEnabled ? (cls.forumReadOnly ? 'Bật – chỉ đọc' : 'Bật') : 'Tắt'}
+          {' · '}<Link to={`/forum/courses/${cls.courseId}/classes/${cls.classId}`}>Mở diễn đàn</Link>
         </Descriptions.Item>
         <Descriptions.Item label="Giảng viên">
           {cls.instructors.map((i) => i.fullName + (i.isPrimary ? ' (chính)' : '')).join(', ') || <Typography.Text type="warning">Chưa phân công</Typography.Text>}

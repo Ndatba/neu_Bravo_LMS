@@ -61,7 +61,9 @@ export default function CourseDetailPage() {
           <Descriptions.Item label="Danh mục">{c.categoryName}</Descriptions.Item>
           <Descriptions.Item label="Hình thức"><StatusTag code={c.deliveryMode} /></Descriptions.Item>
           <Descriptions.Item label="Trạng thái"><StatusTag code={c.status} /></Descriptions.Item>
-          <Descriptions.Item label="Diễn đàn">{c.forumEnabled ? 'Bật' : 'Tắt'}</Descriptions.Item>
+          <Descriptions.Item label="Diễn đàn">
+            {c.forumEnabled ? 'Bật' : 'Tắt'}{' · '}<Link to={`/forum/courses/${c.courseId}`}>Mở diễn đàn</Link>
+          </Descriptions.Item>
           <Descriptions.Item label="Đối tượng" span={2}>{c.targetAudience ?? '—'}</Descriptions.Item>
           <Descriptions.Item label="Mô tả" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.description ?? '—'}</Typography.Paragraph></Descriptions.Item>
           <Descriptions.Item label="Mục tiêu" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.objectives ?? '—'}</Typography.Paragraph></Descriptions.Item>

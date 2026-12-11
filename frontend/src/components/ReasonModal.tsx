@@ -13,7 +13,7 @@ export default function ReasonModal({ title, okText, warning, danger, loading, o
   const [form] = Form.useForm<{ reason: string }>()
   return (
     <Modal open title={title} okText={okText} cancelText="Đóng" onOk={form.submit} confirmLoading={loading}
-      okButtonProps={{ danger }} onCancel={onClose} destroyOnClose>
+      okButtonProps={{ danger }} onCancel={onClose} destroyOnHidden>
       {warning && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={warning} />}
       <Form form={form} layout="vertical" onFinish={(v) => onSubmit(v.reason.trim(), onClose)}>
         <Form.Item name="reason" label="Lý do" rules={[{ required: true, whitespace: true, message: 'Nhập lý do' }]}>

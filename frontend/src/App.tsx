@@ -32,6 +32,9 @@ import LearnPage from './pages/learning/LearnPage'
 import QuizAttemptPage from './pages/learning/QuizAttemptPage'
 import GradingPage from './pages/learning/GradingPage'
 import SchedulePage from './pages/learning/SchedulePage'
+import ForumBoardsPage from './pages/forum/ForumBoardsPage'
+import ForumBoardPage from './pages/forum/ForumBoardPage'
+import TopicPage from './pages/forum/TopicPage'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -56,6 +59,7 @@ const PAGES: Record<string, JSX.Element> = {
   '/my/schedule': <SchedulePage mode="my" />,
   '/teach/schedule': <SchedulePage mode="teach" />,
   '/manage/schedule': <SchedulePage mode="manage" />,
+  '/forum': <ForumBoardsPage />,
 }
 
 export default function App() {
@@ -89,6 +93,10 @@ export default function App() {
             <Route path="/learn/:id/quiz/:attemptId" element={<QuizAttemptPage />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
+          {/* Diễn đàn: máy chủ xét thành viên khóa/lớp (AT-12) */}
+          <Route path="/forum/courses/:courseId" element={<ForumBoardPage />} />
+          <Route path="/forum/courses/:courseId/classes/:classId" element={<ForumBoardPage />} />
+          <Route path="/forum/topics/:id" element={<TopicPage />} />
           {/* Thông báo nhắc buổi học (học viên và GV) mở lịch của chính người đó */}
           <Route path="/schedule" element={<SchedulePage mode="my" />} />
           {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}

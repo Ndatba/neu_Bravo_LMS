@@ -2932,6 +2932,535 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/forum/boards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Keyword?: string;
+                    All?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ForumBoard"][];
+                        "application/json": components["schemas"]["ForumBoard"][];
+                        "text/json": components["schemas"]["ForumBoard"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    courseId?: number;
+                    classId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ForumBoard"];
+                        "application/json": components["schemas"]["ForumBoard"];
+                        "text/json": components["schemas"]["ForumBoard"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["BoardSettingsRequest"];
+                    "text/json": components["schemas"]["BoardSettingsRequest"];
+                    "application/*+json": components["schemas"]["BoardSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ForumBoard"];
+                        "application/json": components["schemas"]["ForumBoard"];
+                        "text/json": components["schemas"]["ForumBoard"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/topics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    CourseId?: number;
+                    ClassId?: number;
+                    Keyword?: string;
+                    Filter?: string;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicListItemPagedResult"];
+                        "application/json": components["schemas"]["TopicListItemPagedResult"];
+                        "text/json": components["schemas"]["TopicListItemPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: int32 */
+                        CourseId: number;
+                        /** Format: int32 */
+                        ClassId?: number;
+                        Title?: string;
+                        Content?: string;
+                        /** Format: binary */
+                        File?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/topics/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/topics/{id}/replies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        Content?: string;
+                        /** Format: binary */
+                        File?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        Title?: string;
+                        Content?: string;
+                        /** Format: binary */
+                        File?: string;
+                        RemoveAttachment?: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/posts/{id}/attachment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/topics/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AcceptRequest"];
+                    "text/json": components["schemas"]["AcceptRequest"];
+                    "application/*+json": components["schemas"]["AcceptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/topics/{id}/pin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PinRequest"];
+                    "text/json": components["schemas"]["PinRequest"];
+                    "application/*+json": components["schemas"]["PinRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/posts/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["HideRequest"];
+                    "text/json": components["schemas"]["HideRequest"];
+                    "application/*+json": components["schemas"]["HideRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/forum/posts/{id}/unhide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TopicDetail"];
+                        "application/json": components["schemas"]["TopicDetail"];
+                        "text/json": components["schemas"]["TopicDetail"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/grading/submissions": {
         parameters: {
             query?: never;
@@ -5292,6 +5821,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AcceptRequest: {
+            /** Format: int32 */
+            replyId?: number | null;
+        };
         AccessEntry: {
             /** Format: int32 */
             departmentId?: number | null;
@@ -5582,6 +6115,14 @@ export interface components {
             departmentName?: string | null;
             status: string;
             enrollments: components["schemas"]["BatchEnrollmentDto"][];
+        };
+        BoardSettingsRequest: {
+            /** Format: int32 */
+            courseId: number;
+            /** Format: int32 */
+            classId?: number | null;
+            enabled: boolean;
+            readOnly: boolean;
         };
         CancelBatchRequest: {
             reason: string;
@@ -6069,6 +6610,51 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        ForumBoard: {
+            kind: string;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            className?: string | null;
+            classStatus?: string | null;
+            enabled: boolean;
+            readOnly: boolean;
+            canModerate: boolean;
+            canPost: boolean;
+            postBlock?: string | null;
+            canConfigure: boolean;
+            /** Format: int32 */
+            topicCount: number;
+            /** Format: date-time */
+            lastActivityAt?: string | null;
+        };
+        ForumPostDto: {
+            /** Format: int32 */
+            postId: number;
+            /** Format: int32 */
+            parentPostId?: number | null;
+            title?: string | null;
+            content?: string | null;
+            /** Format: int32 */
+            authorId: number;
+            authorName: string;
+            authorBadge?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            editedAt?: string | null;
+            attachmentName?: string | null;
+            isHidden: boolean;
+            hiddenReason?: string | null;
+            isAccepted: boolean;
+            canEdit: boolean;
+            canHide: boolean;
+        };
         GradeRequest: {
             /** Format: double */
             score: number;
@@ -6131,6 +6717,9 @@ export interface components {
             to: number;
             /** Format: double */
             position: number;
+        };
+        HideRequest: {
+            reason?: string | null;
         };
         HistoryItem: {
             /** Format: date-time */
@@ -6559,6 +7148,9 @@ export interface components {
             /** Format: date-time */
             submittedAt?: string | null;
         };
+        PinRequest: {
+            pinned: boolean;
+        };
         PlanCourseDto: {
             /** Format: int32 */
             courseId: number;
@@ -6942,6 +7534,50 @@ export interface components {
             currentProgress?: number | null;
             classCode?: string | null;
             waiting?: string | null;
+        };
+        TopicDetail: {
+            board: components["schemas"]["ForumBoard"];
+            topic: components["schemas"]["ForumPostDto"];
+            isPinned: boolean;
+            /** Format: int32 */
+            acceptedReplyId?: number | null;
+            acceptedByName?: string | null;
+            acceptedByStaff: boolean;
+            canReply: boolean;
+            replyBlock?: string | null;
+            canAccept: boolean;
+            canPin: boolean;
+            replies: components["schemas"]["ForumPostDto"][];
+        };
+        TopicListItem: {
+            /** Format: int32 */
+            topicId: number;
+            title: string;
+            excerpt: string;
+            /** Format: int32 */
+            authorId: number;
+            authorName: string;
+            authorBadge?: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            lastActivityAt: string;
+            /** Format: int32 */
+            replyCount: number;
+            isPinned: boolean;
+            isHidden: boolean;
+            isResolved: boolean;
+            hasAttachment: boolean;
+            isMine: boolean;
+        };
+        TopicListItemPagedResult: {
+            items: components["schemas"]["TopicListItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
         };
         TrackingActivity: {
             /** Format: int32 */

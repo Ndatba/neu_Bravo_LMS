@@ -4,8 +4,8 @@ import { Avatar, Button, Dropdown, Grid, Layout, Menu, Space, Tag, Typography, t
 import { LogoutOutlined, MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/icons'
 import type { ItemType } from 'antd/es/menu/interface'
 import { useLogout, useMe } from '../api/auth'
-import { hasAnyRole, ROLES, type RoleCode } from '../auth/roles'
-import { MENU } from '../menu'
+import { ROLES, type RoleCode } from '../auth/roles'
+import { ALL_ENTRIES, visibleMenu } from '../menu'
 import NotificationBell from '../components/NotificationBell'
 
 const { Header, Sider, Content } = Layout
@@ -22,17 +22,19 @@ export default function AppLayout() {
 
   const items = useMemo<ItemType[]>(() => {
     const roles = me?.roles ?? []
-    return MENU.filter((g) => hasAnyRole(roles, g.roles))
+    return visibleMenu(roles)
       .map((g) => {
         const children = g.items
-          .filter((i) => hasAnyRole(roles, i.roles))
           .map((i) => ({ key: i.path, icon: i.icon, label: <Link to={i.path}>{i.label}</Link> }))
         return g.label ? { type: 'group' as const, key: g.key, label: g.label, children } : children
       })
       .flat()
   }, [me?.roles])
 
-  const selected = location.pathname === '/' ? '/' : '/' + location.pathname.split('/').filter(Boolean).slice(0, 2).join('/')
+  // Mục đang chọn: đường dẫn menu dài nhất là tiền tố của trang hiện tại (vd. /documents/12 → Kho tài liệu)
+  const selected = location.pathname === '/' ? '/'
+    : ALL_ENTRIES.map((e) => e.path).filter((p) => p !== '/' && (location.pathname === p || location.pathname.startsWith(p + '/')))
+      .sort((x, y) => y.length - x.length)[0] ?? location.pathname
 
   return (
     <Layout style={{ minHeight: '100%' }}>

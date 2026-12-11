@@ -24,7 +24,7 @@ Yêu cầu: .NET SDK 8, Node 20+, SQL Server 2022 (bản Express đủ dùng), c
    ```powershell
    cd frontend; npm install; npm run dev
    ```
-   Mở http://localhost:5173 (Vite chuyển tiếp `/api` sang cổng 5080).
+   Mở http://localhost:5173 (Vite chuyển tiếp `/api` sang cổng 5080; đổi đích bằng biến môi trường `API_TARGET`, ví dụ `API_TARGET=http://localhost:5081`).
 3. **Kiểm thử**: `dotnet test backend/BravoLms.sln`
 4. **Sinh lại kiểu API** sau khi đổi backend (API đang chạy): `npm run gen:api` trong `frontend`.
 5. **Bản build gộp**: `npm run build` trong `frontend` xuất giao diện vào `backend/BravoLms.Api/wwwroot`; khởi động lại API rồi mở http://localhost:5080.
@@ -52,7 +52,7 @@ QTH (`admin`) tạo thêm tài khoản ở trang **Quản trị hệ thống →
 ## Dữ liệu mẫu (nhỏ, đủ để demo các quy tắc chính)
 
 - 3 khóa: **ERP-101** Tổng quan BRAVO ERP (Self-paced: video → tài liệu → quiz 3 câu, quiz yêu cầu xem xong video), **SQL-101** SQL cơ bản (Self-paced: video + quiz 2 câu), **TK-201** Triển khai phân hệ Kho (Blended: video tự học, buổi thực hành, bài tập hạn 7 ngày).
-- 1 tài liệu trong kho, chỉ Phòng Triển khai được xem (RESTRICTED).
+- 1 tài liệu trong kho **Quy trình triển khai dự án ERP** (đã công bố, chỉ Phòng Triển khai được xem — RESTRICTED). Tệp PDF mẫu được sinh tự động vào `storage/seed/` khi API khởi động nếu chưa có. Đăng nhập `nv.an` thấy tài liệu ở **Kho tài liệu**, `nv.chi` (Lập trình) thì không.
 - Chương trình **ONB-TK** gồm 3 khóa trên (TK-201 yêu cầu học xong ERP-101), giao cho `nv.an` và `nv.binh` (chung một lô giao).
 - SQL-101 mở tự đăng ký cho toàn công ty.
 - `nv.an` đã Đạt SQL-101 trước khi được giao chương trình → `vw_PathProgress` công nhận kết quả (T3, BR-16), không có ghi danh mới; `nv.binh` có ghi danh mới cho cả 3 khóa (T1).

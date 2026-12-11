@@ -75,3 +75,91 @@ export const QUESTION_TYPES: Record<string, string> = {
   MULTIPLE: 'Nhiều đáp án',
   TRUE_FALSE: 'Đúng/Sai',
 }
+
+// ───── Kho tài liệu (Sprint 4) ─────
+
+/** Trạng thái tài liệu (Documents.Status) — dùng chữ "công bố" thay cho "xuất bản" của khóa học. */
+export const DOCUMENT_STATUS: Record<string, [string, string]> = {
+  DRAFT: ['Nháp', 'default'],
+  PENDING: ['Chờ duyệt', 'warning'],
+  PUBLISHED: ['Đã công bố', 'success'],
+  UNPUBLISHED: ['Ngừng công bố', 'default'],
+}
+
+/** Trạng thái phiên bản tài liệu (DocumentVersions.Status). */
+export const DOCUMENT_VERSION_STATUS: Record<string, [string, string]> = {
+  DRAFT: ['Nháp', 'default'],
+  PENDING: ['Chờ duyệt', 'warning'],
+  APPROVED: ['Đã duyệt', 'success'],
+  REJECTED: ['Yêu cầu sửa', 'error'],
+}
+
+export const VISIBILITY_LABELS: Record<string, string> = {
+  ALL: 'Toàn công ty',
+  RESTRICTED: 'Giới hạn theo phòng ban / vai trò',
+}
+
+/** Dung lượng tệp dễ đọc. */
+export function fmtSize(bytes?: number | null) {
+  if (bytes == null) return ''
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+Object.assign(AUDIT_ACTIONS, {
+  DOC_CREATE: 'Đăng tài liệu',
+  DOC_UPDATE: 'Sửa thông tin tài liệu',
+  DOC_ACCESS: 'Đổi phạm vi truy cập',
+  DOC_VERSION_UPLOAD: 'Tải phiên bản mới',
+  DOC_VERSION_REPLACE: 'Thay tệp phiên bản',
+  DOC_SUBMIT: 'Gửi duyệt tài liệu',
+  DOC_RETURN: 'Yêu cầu sửa tài liệu',
+  DOC_APPROVE: 'Duyệt phiên bản tài liệu',
+  DOC_PUBLISH: 'Công bố tài liệu',
+  DOC_UNPUBLISH: 'Ngừng công bố tài liệu',
+})
+Object.assign(ENTITY_TYPES, { Document: 'Tài liệu' })
+
+// ───── Chương trình và lớp (Sprint 5) ─────
+
+export const PATH_STATUS: Record<string, [string, string]> = {
+  DRAFT: ['Nháp', 'default'],
+  ACTIVE: ['Đang áp dụng', 'success'],
+  ARCHIVED: ['Ngừng áp dụng', 'default'],
+}
+
+export const CLASS_STATUS: Record<string, [string, string]> = {
+  DRAFT: ['Nháp – chưa đủ lịch', 'default'],
+  SCHEDULED: ['Đã lập lịch', 'blue'],
+  IN_PROGRESS: ['Đang diễn ra', 'processing'],
+  COMPLETED: ['Đã kết thúc', 'success'],
+  CANCELLED: ['Đã hủy', 'error'],
+}
+
+export const SESSION_STATUS: Record<string, [string, string]> = {
+  PLANNED: ['Dự kiến', 'default'],
+  DONE: ['Đã diễn ra', 'success'],
+  CANCELLED: ['Đã hủy', 'error'],
+}
+
+Object.assign(AUDIT_ACTIONS, {
+  PATH_CREATE: 'Tạo chương trình',
+  PATH_UPDATE: 'Sửa thông tin chương trình',
+  PATH_COURSES: 'Cập nhật khóa trong chương trình',
+  PATH_ACTIVATE: 'Áp dụng chương trình',
+  PATH_ARCHIVE: 'Ngừng áp dụng chương trình',
+  PATH_RESTORE: 'Áp dụng lại chương trình',
+  CLASS_CREATE: 'Mở lớp',
+  CLASS_UPDATE: 'Sửa thông tin lớp',
+  CLASS_SCHEDULED: 'Lớp đủ lịch – Đã lập lịch',
+  CLASS_UNSCHEDULED: 'Lớp thiếu lịch – về Nháp',
+  CLASS_COMPLETE: 'Kết thúc lớp',
+  CLASS_CANCEL: 'Hủy lớp',
+  SESSION_CREATE: 'Thêm buổi học',
+  SESSION_UPDATE: 'Sửa buổi học',
+  SESSION_CANCEL: 'Hủy buổi học',
+  SESSION_DELETE: 'Xóa buổi học',
+  INSTRUCTOR_REVOKE: 'Thu hồi phân công giảng viên',
+})
+Object.assign(ENTITY_TYPES, { LearningPath: 'Chương trình', Class: 'Lớp' })

@@ -168,7 +168,7 @@ export default function ActivityForm({ outline, moduleId, type, activity, readOn
                   loading={library.isLoading}
                   showSearch
                   optionFilterProp="label"
-                  placeholder="Chọn tài liệu đã xuất bản trong kho"
+                  placeholder="Chọn tài liệu đã công bố mà bạn được xem trong kho"
                   options={[
                     ...(library.data ?? []).map((d) => ({ value: d.documentVersionId, label: `${d.title} (bản ${d.versionNo})` })),
                     ...(activity?.documentVersionId && !library.data?.some((d) => d.documentVersionId === activity.documentVersionId)

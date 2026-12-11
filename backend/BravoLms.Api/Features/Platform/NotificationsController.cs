@@ -76,6 +76,9 @@ public class NotificationsController(AppDbContext db, ScopeService scope) : Cont
     {
         NotificationRefs.Course => $"/courses/{refId}",
         NotificationRefs.CourseVersion when versionCourseId is not null => $"/courses/{versionCourseId}/versions/{refId}",
+        NotificationRefs.Document => $"/documents/{refId}",
+        NotificationRefs.Class => $"/classes/{refId}",
+        "LEARNING_PATH" => "/my/tasks",
         _ => null,
     };
 }

@@ -3,6 +3,7 @@ using BravoLms.Api.Common;
 using BravoLms.Api.Data;
 using BravoLms.Api.Data.Entities;
 using BravoLms.Api.Domain;
+using BravoLms.Api.Features.Documents;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -60,7 +61,8 @@ public record LibraryDocumentOption(int DocumentVersionId, string Title, int Ver
 [ApiController]
 [Route("api")]
 [Authorize]
-public class CourseContentController(AppDbContext db, ScopeService scope, FileStorage storage, VersionAccess access) : ControllerBase
+public class CourseContentController(AppDbContext db, ScopeService scope, FileStorage storage, VersionAccess access,
+    DocumentPolicy documents) : ControllerBase
 {
     private static readonly string[] VideoExtensions = [".mp4"];
     private static readonly string[] DocumentExtensions = [".pdf", ".docx", ".xlsx", ".pptx"];
@@ -212,18 +214,33 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
         return await storage.SaveAsync(file, $"courses/{v.CourseId}/v{vid}", exts, ct);
     }
 
-    /// <summary>Tài liệu kho đã xuất bản (phiên bản hiện hành đã duyệt) để gắn vào hoạt động DOCUMENT.</summary>
+    /// <summary>
+    /// Tài liệu kho để gắn vào hoạt động DOCUMENT (FR02-16): đã công bố, người soạn được xem (FR02-13),
+    /// lấy phiên bản hiện hành (đã duyệt). Nhiều hoạt động dùng chung một phiên bản, không sao chép tệp.
+    /// </summary>
     [HttpGet("course-versions/library-documents")]
     [Authorize(Roles = $"{RoleCodes.TrainingManager},{RoleCodes.Instructor}")]
-    public async Task<List<LibraryDocumentOption>> LibraryDocuments([FromQuery] string? q, CancellationToken ct)
+    public async Task<List<LibraryDocumentOption>> LibraryDocuments([FromQuery] string? search, CancellationToken ct)
     {
-        var query = from d in db.Documents
-                    join dv in db.DocumentVersions on d.CurrentVersionId equals dv.DocumentVersionId
-                    where d.Status == DocumentStatus.Published && dv.Status == DocumentVersionStatus.Approved
-                    select new { d.Title, dv };
-        if (!string.IsNullOrWhiteSpace(q)) query = query.Where(x => x.Title.Contains(q));
-        return await query.OrderBy(x => x.Title).Take(50)
-            .Select(x => new LibraryDocumentOption(x.dv.DocumentVersionId, x.Title, x.dv.VersionNo, x.dv.FileName)).ToListAsync(ct);
+        var viewer = await documents.ViewerAsync(ct);
+        var visible = documents.Visible(db.Documents.AsNoTracking(), viewer);
+        if (!string.IsNullOrWhiteSpace(search)) visible = visible.Where(d => d.Title.Contains(search));
+        return await (from d in visible
+                      join dv in db.DocumentVersions on d.CurrentVersionId equals dv.DocumentVersionId
+                      where dv.Status == DocumentVersionStatus.Approved
+                      orderby d.Title
+                      select new LibraryDocumentOption(dv.DocumentVersionId, d.Title, dv.VersionNo, dv.FileName))
+            .Take(200).ToListAsync(ct);
+    }
+
+    /// <summary>Phiên bản tài liệu gắn mới vào hoạt động phải đã duyệt, thuộc tài liệu đang công bố mà người soạn được xem.</summary>
+    private async Task<bool> IsSelectableDocumentVersionAsync(int documentVersionId, CancellationToken ct)
+    {
+        var viewer = await documents.ViewerAsync(ct);
+        var visible = documents.Visible(db.Documents.AsNoTracking(), viewer);
+        return await db.DocumentVersions.AnyAsync(v => v.DocumentVersionId == documentVersionId
+                                                       && v.Status == DocumentVersionStatus.Approved
+                                                       && visible.Any(d => d.DocumentId == v.DocumentId), ct);
     }
 
     /// <summary>
@@ -280,6 +297,7 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
         if (r.ActivityType == ActivityTypes.Session && v.Course!.DeliveryMode != DeliveryModes.Blended)
             throw new BusinessException("Khóa Self-paced không có hoạt động buổi học.");
 
+        var previousDocumentVersionId = a.DocumentVersionId;
         a.Title = r.Title.Trim();
         a.Description = string.IsNullOrWhiteSpace(r.Description) ? null : r.Description.Trim();
         a.IsRequired = r.IsRequired;
@@ -307,9 +325,10 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
                 }
                 else
                 {
-                    var ok = await db.DocumentVersions.AnyAsync(d => d.DocumentVersionId == r.DocumentVersionId
-                                                                     && d.Status == DocumentVersionStatus.Approved, ct);
-                    if (!ok) throw new BusinessException("Tài liệu kho phải là phiên bản đã được duyệt.");
+                    // Giữ nguyên tài liệu đã gắn thì không kiểm tra lại (tài liệu có thể đã ngừng công bố — BR-11)
+                    if (r.DocumentVersionId != previousDocumentVersionId
+                        && !await IsSelectableDocumentVersionAsync(r.DocumentVersionId!.Value, ct))
+                        throw new BusinessException("Tài liệu kho phải là phiên bản đã duyệt của tài liệu đang công bố mà bạn được xem.");
                     a.DocumentVersionId = r.DocumentVersionId;
                 }
                 if (r.ActivityType == ActivityTypes.Video)

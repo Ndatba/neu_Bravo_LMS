@@ -27,16 +27,8 @@ public class FileStorage
     /// <param name="onlyExtensions">Giới hạn thêm theo ngữ cảnh (video chỉ .mp4…); phải nằm trong danh sách cấu hình chung.</param>
     public async Task<StoredFile> SaveAsync(IFormFile file, string folder, IReadOnlyCollection<string>? onlyExtensions, CancellationToken ct)
     {
-        if (file.Length == 0) throw new BusinessException("Tệp rỗng.");
-        if (file.Length > maxBytes) throw new BusinessException($"Tệp vượt quá {maxBytes / 1024 / 1024} MB.");
-
+        var ext = Validate(file, onlyExtensions);
         var originalName = Path.GetFileName(file.FileName);
-        var ext = Path.GetExtension(originalName).ToLowerInvariant();
-        if (!allowed.Contains(ext) || (onlyExtensions is not null && !onlyExtensions.Contains(ext)))
-        {
-            var list = onlyExtensions ?? allowed;
-            throw new BusinessException($"Loại tệp không được phép. Chấp nhận: {string.Join(", ", list)}.");
-        }
 
         var relative = Path.Combine(folder, $"{Guid.NewGuid():N}{ext}").Replace('\\', '/');
         var full = Resolve(relative);
@@ -44,6 +36,36 @@ public class FileStorage
         await using (var stream = File.Create(full))
             await file.CopyToAsync(stream, ct);
         return new StoredFile(relative, originalName.Length > 255 ? originalName[^255..] : originalName, file.Length);
+    }
+
+    /// <summary>Kiểm tra kích thước và đuôi tệp (không ghi gì); trả đuôi tệp viết thường.</summary>
+    public string Validate(IFormFile? file, IReadOnlyCollection<string>? onlyExtensions)
+    {
+        if (file is null || file.Length == 0) throw new BusinessException("Chưa chọn tệp hoặc tệp rỗng.");
+        if (file.Length > maxBytes) throw new BusinessException($"Tệp vượt quá {maxBytes / 1024 / 1024} MB.");
+        var ext = Path.GetExtension(Path.GetFileName(file.FileName)).ToLowerInvariant();
+        if (!allowed.Contains(ext) || (onlyExtensions is not null && !onlyExtensions.Contains(ext)))
+        {
+            var list = onlyExtensions ?? allowed;
+            throw new BusinessException($"Loại tệp không được phép. Chấp nhận: {string.Join(", ", list)}.");
+        }
+        return ext;
+    }
+
+    /// <summary>Xóa tệp nếu còn (chỉ dùng cho tệp chắc chắn không còn được tham chiếu, vd. phiên bản nháp bị thay tệp).</summary>
+    public void Delete(string relativePath)
+    {
+        var full = Resolve(relativePath);
+        if (File.Exists(full)) File.Delete(full);
+    }
+
+    /// <summary>Ghi nội dung có sẵn (dữ liệu mẫu) nếu tệp chưa tồn tại.</summary>
+    public async Task EnsureAsync(string relativePath, byte[] content, CancellationToken ct = default)
+    {
+        var full = Resolve(relativePath);
+        if (File.Exists(full)) return;
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        await File.WriteAllBytesAsync(full, content, ct);
     }
 
     /// <summary>Đường dẫn tuyệt đối của tệp; chặn đường dẫn thoát khỏi thư mục gốc.</summary>

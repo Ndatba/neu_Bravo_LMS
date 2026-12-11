@@ -79,11 +79,15 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   return data as T
 }
 
+export type FormFields = Record<string, string | number | readonly (string | number)[] | null | undefined>
+
 /**
  * Tải tệp lên kèm tiến độ (fetch chưa báo tiến độ tải lên nên dùng XMLHttpRequest).
- * Trường multipart tên "file"; gửi token CSRF như các yêu cầu khác.
+ * Trường multipart tên "file"; `fields` là các trường form đi kèm (mảng gửi thành nhiều trường cùng tên).
+ * Gửi token CSRF như các yêu cầu khác.
  */
-export async function uploadFile<T>(path: string, file: File, onProgress?: (percent: number) => void): Promise<T> {
+export async function uploadFile<T>(path: string, file: File, onProgress?: (percent: number) => void,
+  fields?: FormFields): Promise<T> {
   await ensureCsrf()
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
@@ -103,6 +107,11 @@ export async function uploadFile<T>(path: string, file: File, onProgress?: (perc
     }
     xhr.onerror = () => reject(new ApiError(0, { detail: 'Mất kết nối khi tải tệp lên.' }))
     const form = new FormData()
+    for (const [k, v] of Object.entries(fields ?? {})) {
+      if (v === undefined || v === null || v === '') continue
+      if (Array.isArray(v)) v.forEach((x) => form.append(k, String(x)))
+      else form.append(k, String(v))
+    }
     form.append('file', file)
     xhr.send(form)
   })

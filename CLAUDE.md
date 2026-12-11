@@ -65,7 +65,7 @@
 
 SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api` + `Tests`) · cookie auth + antiforgery · `BackgroundService` · Serilog · ClosedXML · React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query + client sinh từ Swagger · xUnit, Playwright, k6. Chi tiết và lý do: `BRAVO-LMS-Ke-Hoach-Trien-Khai.md`.
 
-## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 3)
+## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 5)
 
 - [x] Phân tích yêu cầu, 5 quy trình, tài liệu gốc bản 1.2
 - [x] Thiết kế CSDL 27 bảng + đặc tả chi tiết + sơ đồ (PNG, draw.io)
@@ -97,7 +97,27 @@ SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api`
   - `VersionAccess` (`Features/Courses/VersionAccess.cs`): nạp phiên bản + phạm vi + khóa sửa, dùng chung cho nội dung, câu hỏi, quy trình.
   - FE: soạn câu hỏi trong form quiz (modal, sao chép từ quiz khác), thanh Kiểm tra/Gửi duyệt/Trả về/Xuất bản trên trình soạn (bấm lỗi → mở đúng hoạt động), khung "Phiên bản chờ duyệt" ở danh sách khóa (QLĐT), tạo phiên bản mới, ngừng công bố/khôi phục, lịch sử kiểm duyệt, chuông thông báo (gọi lại 60 giây) + trang Thông báo.
   - Test: 38 → **60** (13 đơn vị quy tắc nội dung + 4 tích hợp: trọn AD01, câu hỏi/sao chép/phạm vi, thông báo, ngừng công bố).
-- [ ] **Tiếp theo: Sprint 4** — kho tài liệu (FR02-11→16)
+- [x] **Sprint 4** — kho tài liệu (FR02-11→16):
+  - `Domain/DocumentRules.cs` (hàm thuần): kiểm tra phạm vi (`RESTRICTED` cần ≥ 1 phòng ban/vai trò), `CanManage` (QLĐT hoặc GV người đăng = `Documents.CreatedBy`), `CanView` (người quản lý luôn xem; người khác chỉ khi `PUBLISHED` và `ALL` hoặc đúng phòng ban **hoặc** có vai trò trong danh sách — không tự gồm phòng ban con), chuyển trạng thái duyệt, tách từ khóa tìm kiếm, chuẩn hóa từ khóa.
+  - `Features/Documents/DocumentPolicy.cs`: `Visible`/`Managed` lọc bằng truy vấn EF (dùng chung cho kho, chi tiết, tải tệp, hộp chọn tài liệu trong trình soạn). `DocumentSearch`: dùng `FREETEXT` nếu CSDL có chỉ mục full-text, nếu không thì `LIKE` không phân biệt dấu (`COLLATE Latin1_General_100_CI_AI`), mọi từ phải khớp tiêu đề/từ khóa/mô tả.
+  - API `documents` (kho — chỉ tài liệu được xem), `documents/manage` (QLĐT tất cả + lọc chờ duyệt, GV tài liệu mình đăng), `{id}`, `{id}/file` (Range, kiểm tra quyền mọi lần → AT-12; người xem chỉ tải bản hiện hành), tạo (multipart), sửa thông tin, `{id}/access`, `{id}/versions`, `submit|return|approve|unpublish|republish`, `{id}/history`. Thông báo loại `DOCUMENT` → `/documents/{id}`.
+  - Phiên bản: tối đa 1 bản đang mở (Nháp/Chờ duyệt/Yêu cầu sửa); tải tệp khi đang có bản Nháp/Yêu cầu sửa thì **thay tệp của bản đó** (giữ số bản); đang Chờ duyệt thì chặn. Duyệt → bản hiện hành mới; hoạt động khóa học đã gắn bản cũ giữ nguyên (BR-10, AT-11); tài liệu ngừng công bố vẫn mở được trong khóa (BR-11).
+  - Trình soạn khóa học: hộp chọn tài liệu kho chỉ liệt kê bản đã duyệt của tài liệu đang công bố mà người soạn được xem; lưu hoạt động chỉ kiểm tra lại khi đổi `DocumentVersionId`.
+  - Dữ liệu mẫu: `Data/Seed/SeedFiles.cs` sinh tệp PDF 1 trang cho tài liệu mẫu nếu thiếu.
+  - FE: Kho tài liệu (`/documents`: tìm, lọc danh mục), Chi tiết (`/documents/:id`: xem trước PDF, tải về, thanh thao tác theo trạng thái, tab Phiên bản/Phạm vi/Lịch sử), Tài liệu của tôi (`/teach/documents`) và Tài liệu và duyệt (`/manage/documents`, lọc Chờ duyệt), Danh mục tài liệu (`/manage/document-categories`). Menu: mục có `roles` riêng được xét riêng (`visibleMenu` trong `menu.tsx`); mục đang chọn theo tiền tố dài nhất.
+  - Test: 60 → **79** (14 đơn vị quy tắc tài liệu + 5 tích hợp: trọn demo S4 kể cả AT-12, phiên bản/trả về/thay tệp/AT-11, quyền quản lý, ngừng/công bố lại, tìm không dấu + danh mục con). Đã chạy thử trên trình duyệt: GV đăng → gửi duyệt → QLĐT duyệt → NV phòng khác không thấy, tải trực tiếp bị 403.
+  - **Chưa kiểm:** nhánh `FREETEXT` (máy không có Full-Text Search) — chỉ nhánh `LIKE` đã chạy.
+- [x] **Sprint 5** — chương trình và lớp (FR03-01, 03, 04, 11):
+  - `Domain/TrainingRules.cs` (hàm thuần): `PathRules` (mã không dấu `^[A-Z0-9][A-Z0-9._-]{0,29}$`; danh sách khóa không trùng, khóa tiên quyết phải thuộc chương trình và **đứng trước** — nên không thể có vòng lặp; điều kiện áp dụng: có khóa, ≥ 1 khóa bắt buộc, mọi khóa đang công bố và có bản xuất bản), `ClassRules` (ngày so theo giờ VN +7; buổi trong khoảng ngày lớp, cùng một ngày; trùng giờ; trạng thái theo lịch; điều kiện bắt đầu/kết thúc).
+  - API `learning-paths` (chỉ QLĐT): danh sách, chi tiết (kèm `ActivationIssues`, `CoursesLocked`), tạo, sửa, `{id}/courses` (đặt lại cả danh sách theo thứ tự), `activate` (Nháp/Ngừng → Đang áp dụng, 422 `PATH_INVALID` kèm `issues`), `archive`. Đã giao (có `TrainingAssignments` ACTIVE) → không đổi danh sách khóa (409 `PATH_LOCKED`).
+  - API `classes` (QLĐT quản lý; GV xem lớp được phân công): danh sách, `sources` (bản xuất bản của khóa Blended đang công bố), chi tiết (buổi học, hoạt động SESSION + số buổi đã xếp, GV lớp), tạo (chặn Self-paced `NOT_BLENDED`, bản chưa xuất bản `VERSION_NOT_PUBLISHED`, khóa ngừng công bố — AT-03), sửa (buổi phải còn trong khoảng mới, sức chứa ≥ số học viên), `instructors` (tối đa 1 chính; không bỏ GV còn buổi chưa dạy; thông báo GV mới), `sessions` thêm/sửa/`cancel` (lý do)/xóa (chỉ khi chưa điểm danh), `complete`, `cancel` (lý do), `history`.
+  - Buổi học: hoạt động SESSION đúng phiên bản lớp; GV buổi phải là GV lớp; trong thời gian lớp (AT-05); có phòng hoặc link http(s); không trùng giờ buổi khác của lớp, không trùng lịch dạy của GV ở lớp khác. Thay đổi lịch → thông báo `SCHEDULE` cho học viên đang học lớp và GV buổi.
+  - Trạng thái lớp: Nháp ⇄ Đã lập lịch tự tính sau mỗi thay đổi buổi (đủ buổi cho mọi SESSION bắt buộc, ≥ 1 buổi); `ClassLifecycle` (BackgroundService, mỗi giờ; tắt ở môi trường `Testing`) chuyển Đã lập lịch → Đang diễn ra khi tới ngày bắt đầu; kết thúc lớp → diễn đàn chỉ đọc, **không** tự đánh dấu học viên hoàn thành; hủy lớp → buổi chưa diễn ra bị hủy, ghi danh đang hiệu lực của lớp → `CANCELLED`, giảm `EnrolledCount`, thông báo học viên + GV.
+  - Thông báo loại `CLASS` → `/classes/{id}`; `LEARNING_PATH` → `/my/tasks`.
+  - FE: Chương trình đào tạo (`/manage/paths`, `/paths/:id`: thêm khóa, lên/xuống, bắt buộc, tiên quyết, công nhận kết quả cũ, áp dụng/ngừng), Lớp Blended (`/manage/classes` QLĐT có "Mở lớp", `/teach/classes` GV), chi tiết lớp `/classes/:id` (thông tin, kết thúc/hủy, tab Lịch buổi học với form buổi theo giờ VN, Giảng viên, Lịch sử). Nhãn trạng thái riêng `PATH_STATUS`, `CLASS_STATUS`, `SESSION_STATUS` + `LabelTag`.
+  - Test: 79 → **97** (13 đơn vị quy tắc + 5 tích hợp: demo chương trình 3 khóa, chương trình đã giao bị khóa + khóa Nháp chặn áp dụng, AT-03, demo lớp 3 buổi + AT-05 + trùng lịch GV + phạm vi GV, hủy/kết thúc lớp + tiến trình nền). Đã chạy thử trên trình duyệt: tạo chương trình ONB-TK-2027 (3 khóa) và lớp TK-201-2027-02 (3 buổi) trong CSDL dev.
+  - **Chưa làm:** lịch dạng tháng (S9); GV lớp chưa có thao tác gì ngoài xem (điểm danh ở sprint sau); học viên chưa có trang lớp (thông báo lớp dẫn tới `/classes/{id}` sẽ báo không có quyền cho tới S7).
+- [ ] **Tiếp theo: Sprint 6** — giao học và ghi danh (FR03-02, 05, 08, 09, 10) → trọn AD02
 - [ ] Chưa có: wireframe giao diện; repo chưa có commit và chưa có remote
 
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
@@ -105,6 +125,7 @@ SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api`
 **Lưu ý kỹ thuật:**
 - Tham số `[FromQuery]` kiểu lớp **không được đặt tên `q`** (hay trùng tên khóa trong query string): ASP.NET coi đó là tiền tố và bỏ qua mọi bộ lọc. Quy ước đặt tên `f`.
 - Sắp xếp (`OrderBy`) phải đặt **trước** khi `Select` sang record DTO, nếu không EF không dịch được.
+- Khi API cổng 5080 đang chạy (khóa tệp trong `bin/`), build/test bằng `--artifacts-path <thư mục tạm>`; chạy thử bản mới ở cổng khác (cấu hình `api-build-tam`, `web-api-5081` trong `.claude/launch.json`, Vite đọc biến `API_TARGET`).
 - thời điểm so với phiên đăng nhập (`PasswordChangedAt`) phải lưu bằng `Clock.UtcNowSeconds()` — cột `datetime2(0)` làm tròn lên giây sau, có thể tự đăng xuất người vừa đổi mật khẩu.
 
 **Việc nhỏ còn treo:**
@@ -123,6 +144,8 @@ SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api`
 | 12/12/2026 | Chuyển tài liệu gốc vào `tai-lieu-goc/` để làm việc tiếp từ tài khoản khác |
 | 12/12/2026 | Sprint 1: không có API xóa tài khoản/phòng ban/chức danh (khóa hoặc ngừng dùng để giữ lịch sử); QTH đặt mật khẩu ban đầu và đặt lại mật khẩu (không gửi email); đổi vai trò buộc đăng nhập lại |
 | 12/12/2026 | Sprint 3: câu hỏi chỉ sao chép, không dùng chung; QLĐT cũng được gửi duyệt (khi tự soạn); trả về bắt buộc có phản hồi; gửi lại xóa phản hồi cũ khỏi `ReviewNote` (lịch sử ở AuditLogs); ngừng công bố không đụng phiên bản đang xuất bản (ghi danh cũ học tiếp) |
+| 12/12/2026 | Sprint 4: chủ tài liệu = `CreatedBy`; GV chỉ đổi phạm vi khi tài liệu còn Nháp (sau đó chỉ QLĐT); tải tệp khi bản Nháp/Yêu cầu sửa đang mở thì thay tệp, giữ số bản; duyệt khi tài liệu đang ngừng công bố thì vẫn ngừng (phải "Công bố lại"); phạm vi RESTRICTED = đúng phòng ban HOẶC vai trò, không gồm phòng ban con; tìm kiếm dự phòng `LIKE` không dấu; hộp chọn tài liệu trong khóa lọc theo quyền xem của người soạn |
+| 12/12/2026 | Sprint 5: chương trình đã giao thì khóa danh sách khóa (tạo chương trình mới để đổi); khóa tiên quyết phải đứng trước trong danh sách; áp dụng chương trình yêu cầu mọi khóa đã xuất bản và đang công bố; GV buổi học phải thuộc GV lớp; lớp tự chuyển Nháp ⇄ Đã lập lịch theo buổi học, Đang diễn ra do tiến trình nền; hủy lớp hủy luôn ghi danh đang hiệu lực của lớp (học viên được giao lại lớp khác — T4); mã lớp không đổi sau khi tạo |
 | 12/12/2026 | Sprint 0 xong. Tên CSDL `BravoLms27_Dev` (tránh trùng CSDL `BravoLMS` cũ). Full-text chỉ tạo khi máy chủ có FTS; tìm kiếm tài liệu phải có phương án `LIKE` dự phòng. Kiểm thử chạy trên SQL Server thật thay vì Testcontainers (máy không có Docker) |
 
 ## 7. Cách làm việc mong muốn

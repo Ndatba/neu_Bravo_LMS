@@ -44,3 +44,10 @@ export default function StatusTag({ code }: { code?: string | null }) {
   const [label, color] = LABELS[code] ?? [code, 'default']
   return <Tag color={color}>{label}</Tag>
 }
+
+/** Nhãn theo bảng mã riêng của từng màn hình (ví dụ trạng thái lớp khác nghĩa với trạng thái ghi danh). */
+export function LabelTag({ map, code }: { map: Record<string, [string, string]>; code?: string | null }) {
+  if (!code) return null
+  const [label, color] = map[code] ?? [code, 'default']
+  return <Tag color={color}>{label}</Tag>
+}

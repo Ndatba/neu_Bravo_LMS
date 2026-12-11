@@ -15,6 +15,13 @@ import CategoriesPage from './pages/courses/CategoriesPage'
 import CoursesPage from './pages/courses/CoursesPage'
 import CourseDetailPage from './pages/courses/CourseDetailPage'
 import CourseEditorPage from './pages/courses/CourseEditorPage'
+import LibraryPage from './pages/documents/LibraryPage'
+import ManageDocumentsPage from './pages/documents/ManageDocumentsPage'
+import DocumentDetailPage from './pages/documents/DocumentDetailPage'
+import PathsPage from './pages/training/PathsPage'
+import PathDetailPage from './pages/training/PathDetailPage'
+import ClassesPage from './pages/training/ClassesPage'
+import ClassDetailPage from './pages/training/ClassDetailPage'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -24,6 +31,13 @@ const PAGES: Record<string, JSX.Element> = {
   '/manage/courses': <CoursesPage />,
   '/manage/categories': <CategoriesPage />,
   '/teach/courses': <CoursesPage />,
+  '/documents': <LibraryPage />,
+  '/manage/documents': <ManageDocumentsPage />,
+  '/teach/documents': <ManageDocumentsPage />,
+  '/manage/document-categories': <CategoriesPage type="DOCUMENT" />,
+  '/manage/paths': <PathsPage />,
+  '/manage/classes': <ClassesPage />,
+  '/teach/classes': <ClassesPage />,
 }
 
 export default function App() {
@@ -43,8 +57,15 @@ export default function App() {
           <Route element={<RequireAuth roles={['TM', 'INS']} />}>
             <Route path="/courses/:id" element={<CourseDetailPage />} />
             <Route path="/courses/:id/versions/:vid" element={<CourseEditorPage />} />
+            {/* Lớp: QLĐT mọi lớp, GV lớp được phân công (máy chủ kiểm tra) */}
+            <Route path="/classes/:id" element={<ClassDetailPage />} />
+          </Route>
+          <Route element={<RequireAuth roles={['TM']} />}>
+            <Route path="/paths/:id" element={<PathDetailPage />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
+          {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}
+          <Route path="/documents/:id" element={<DocumentDetailPage />} />
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

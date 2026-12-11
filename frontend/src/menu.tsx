@@ -4,7 +4,7 @@ import {
   ClusterOutlined, CommentOutlined, FileTextOutlined, FolderOpenOutlined, HomeOutlined, NodeIndexOutlined,
   ReadOutlined, ScheduleOutlined, TagsOutlined, SendOutlined, TeamOutlined, UserOutlined,
 } from '@ant-design/icons'
-import type { RoleCode } from './auth/roles'
+import { hasAnyRole, type RoleCode } from './auth/roles'
 
 // Menu theo vai trò (NFR-U02). `sprint` = sprint dự kiến làm chức năng (BRAVO-LMS-Ke-Hoach-Trien-Khai.md).
 export interface MenuEntry {
@@ -32,7 +32,7 @@ export const MENU: MenuGroup[] = [
       { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined />, sprint: 'S7' },
       { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined />, sprint: 'S7' },
       { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined />, sprint: 'S9' },
-      { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, sprint: 'S4' },
+      { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, roles: ['EMP', 'INS', 'TM'] },
       { path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <UserOutlined />, sprint: 'S11' },
     ],
   },
@@ -42,7 +42,8 @@ export const MENU: MenuGroup[] = [
     roles: ['INS'],
     items: [
       { path: '/teach/courses', label: 'Khóa học phụ trách', icon: <BookOutlined />, sprint: 'S2' },
-      { path: '/teach/classes', label: 'Lớp và lịch dạy', icon: <ScheduleOutlined />, sprint: 'S9' },
+      { path: '/teach/documents', label: 'Tài liệu của tôi', icon: <FileTextOutlined /> },
+      { path: '/teach/classes', label: 'Lớp và lịch dạy', icon: <ScheduleOutlined /> },
       { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined />, sprint: 'S8' },
     ],
   },
@@ -53,8 +54,10 @@ export const MENU: MenuGroup[] = [
     items: [
       { path: '/manage/courses', label: 'Khóa học và duyệt', icon: <BookOutlined />, sprint: 'S2–S3' },
       { path: '/manage/categories', label: 'Danh mục khóa học', icon: <TagsOutlined />, sprint: 'S2' },
-      { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined />, sprint: 'S5' },
-      { path: '/manage/classes', label: 'Lớp Blended', icon: <ScheduleOutlined />, sprint: 'S5' },
+      { path: '/manage/documents', label: 'Tài liệu và duyệt', icon: <FileTextOutlined /> },
+      { path: '/manage/document-categories', label: 'Danh mục tài liệu', icon: <TagsOutlined /> },
+      { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined /> },
+      { path: '/manage/classes', label: 'Lớp Blended', icon: <ScheduleOutlined /> },
       { path: '/manage/assign', label: 'Giao học / mở đăng ký', icon: <SendOutlined />, sprint: 'S6' },
       { path: '/manage/reports', label: 'Báo cáo', icon: <BarChartOutlined />, sprint: 'S11' },
     ],
@@ -76,6 +79,15 @@ export const MENU: MenuGroup[] = [
     items: [{ path: '/forum', label: 'Diễn đàn', icon: <CommentOutlined />, sprint: 'S10' }],
   },
 ]
+
+/**
+ * Menu hiển thị cho người dùng: mục có `roles` riêng thì xét theo đó (vd. Kho tài liệu cho cả NV, GV, QLĐT),
+ * còn lại theo vai trò của nhóm; bỏ nhóm không còn mục nào.
+ */
+export function visibleMenu(userRoles: readonly string[] | undefined): MenuGroup[] {
+  return MENU.map((g) => ({ ...g, items: g.items.filter((i) => hasAnyRole(userRoles, i.roles ?? g.roles)) }))
+    .filter((g) => g.items.length > 0)
+}
 
 /** Mọi mục menu kèm vai trò hiệu lực (vai trò của mục, nếu không có thì của nhóm). */
 export const ALL_ENTRIES: (MenuEntry & { allowed?: RoleCode[] })[] = MENU.flatMap((g) =>

@@ -29,6 +29,11 @@ builder.Services.AddScoped<ScopeService>();
 builder.Services.AddScoped<Notifier>();
 builder.Services.AddScoped<BravoLms.Api.Features.Courses.VersionAccess>();
 builder.Services.AddSingleton<FileStorage>();
+builder.Services.AddScoped<BravoLms.Api.Features.Documents.DocumentPolicy>();
+builder.Services.AddSingleton<BravoLms.Api.Features.Documents.DocumentSearch>();
+// Tự chuyển lớp sang "Đang diễn ra" khi tới ngày; tắt khi kiểm thử để trạng thái lớp không đổi giữa chừng
+if (!builder.Environment.IsEnvironment("Testing"))
+    builder.Services.AddHostedService<BravoLms.Api.Features.Training.ClassLifecycle>();
 // Giới hạn kích thước tải lên theo Storage:MaxUploadMb (kiểm tra lại trong FileStorage)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
     o.MultipartBodyLengthLimit = builder.Configuration.GetValue("Storage:MaxUploadMb", 500) * 1024L * 1024L);
@@ -114,7 +119,10 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
     if (app.Configuration.GetValue("Database:SeedDemoData", false))
+    {
         await DevSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>());
+        await SeedFiles.EnsureAsync(app.Services.GetRequiredService<FileStorage>());
+    }
 }
 
 app.UseExceptionHandler();

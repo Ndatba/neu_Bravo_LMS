@@ -4996,6 +4996,824 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DashboardView"];
+                        "application/json": components["schemas"]["DashboardView"];
+                        "text/json": components["schemas"]["DashboardView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/deployment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DeploymentReport"];
+                        "application/json": components["schemas"]["DeploymentReport"];
+                        "text/json": components["schemas"]["DeploymentReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/deployment/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/enrollments/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ResultReport"];
+                        "application/json": components["schemas"]["ResultReport"];
+                        "text/json": components["schemas"]["ResultReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/results/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/results/courses/{courseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path: {
+                    courseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CourseResultDetail"];
+                        "application/json": components["schemas"]["CourseResultDetail"];
+                        "text/json": components["schemas"]["CourseResultDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/results/courses/{courseId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path: {
+                    courseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DepartmentReport"];
+                        "application/json": components["schemas"]["DepartmentReport"];
+                        "text/json": components["schemas"]["DepartmentReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/departments/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/paths": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PathReport"];
+                        "application/json": components["schemas"]["PathReport"];
+                        "text/json": components["schemas"]["PathReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/paths/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    CourseId?: number;
+                    Status?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClassReportRow"][];
+                        "application/json": components["schemas"]["ClassReportRow"][];
+                        "text/json": components["schemas"]["ClassReportRow"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/classes/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    CourseId?: number;
+                    Status?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/classes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClassReportDetail"];
+                        "application/json": components["schemas"]["ClassReportDetail"];
+                        "text/json": components["schemas"]["ClassReportDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/classes/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/learners/{userId}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TrainingProfile"];
+                        "application/json": components["schemas"]["TrainingProfile"];
+                        "text/json": components["schemas"]["TrainingProfile"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/learners/{userId}/profile/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TrainingProfile"];
+                        "application/json": components["schemas"]["TrainingProfile"];
+                        "text/json": components["schemas"]["TrainingProfile"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/profile/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/schedule": {
         parameters: {
             query?: never;
@@ -5869,6 +6687,31 @@ export interface components {
             /** Format: int32 */
             questionCount: number;
         };
+        ActivityResultRow: {
+            /** Format: int32 */
+            activityId: number;
+            /** Format: int32 */
+            versionNo: number;
+            title: string;
+            activityType: string;
+            isRequired: boolean;
+            /** Format: double */
+            passScore?: number | null;
+            /** Format: int32 */
+            learners: number;
+            /** Format: int32 */
+            attempted: number;
+            /** Format: int32 */
+            scored: number;
+            /** Format: int32 */
+            passed: number;
+            /** Format: double */
+            averageScore?: number | null;
+            /** Format: double */
+            passRate?: number | null;
+            /** Format: int32 */
+            late: number;
+        };
         ActivityState: {
             /** Format: int32 */
             activityId: number;
@@ -6291,6 +7134,33 @@ export interface components {
             username: string;
             isPrimary: boolean;
         };
+        ClassLearnerRow: {
+            /** Format: int32 */
+            enrollmentId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            status: string;
+            result?: string | null;
+            /** Format: double */
+            progressPercent: number;
+            /** Format: int32 */
+            sessionsRequired: number;
+            /** Format: int32 */
+            sessionsAttended: number;
+            /** Format: int32 */
+            sessionsAbsent: number;
+            /** Format: double */
+            attendanceRate?: number | null;
+            /** Format: double */
+            assessmentAverage?: number | null;
+            /** Format: int32 */
+            pendingGrading: number;
+            /** Format: double */
+            finalScore?: number | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+        };
         ClassListItem: {
             /** Format: int32 */
             classId: number;
@@ -6327,6 +7197,45 @@ export interface components {
             page: number;
             /** Format: int32 */
             pageSize: number;
+        };
+        ClassReportDetail: {
+            summary: components["schemas"]["ClassReportRow"];
+            learners: components["schemas"]["ClassLearnerRow"][];
+        };
+        ClassReportRow: {
+            /** Format: int32 */
+            classId: number;
+            classCode: string;
+            className: string;
+            courseCode: string;
+            courseName: string;
+            status: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /** Format: int32 */
+            capacity?: number | null;
+            /** Format: int32 */
+            learners: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            attendanceRequired: number;
+            /** Format: int32 */
+            attendanceAttended: number;
+            /** Format: double */
+            attendanceRate?: number | null;
+            /** Format: double */
+            averageScore?: number | null;
+            /** Format: int32 */
+            pendingGrading: number;
+            /** Format: double */
+            completionRate?: number | null;
         };
         ClassSource: {
             /** Format: int32 */
@@ -6419,6 +7328,34 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        CourseResultDetail: {
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            summary: components["schemas"]["ResultRow"];
+            activities: components["schemas"]["ActivityResultRow"][];
+            learners: components["schemas"]["CourseResultLearner"][];
+        };
+        CourseResultLearner: {
+            /** Format: int32 */
+            enrollmentId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            /** Format: int32 */
+            versionNo: number;
+            classCode?: string | null;
+            status: string;
+            /** Format: double */
+            progressPercent: number;
+            result?: string | null;
+            /** Format: double */
+            finalScore?: number | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            isOverdue: boolean;
+        };
         CreateClassRequest: {
             /** Format: int32 */
             courseVersionId: number;
@@ -6465,6 +7402,17 @@ export interface components {
             roles: string[];
             initialPassword: string;
         };
+        DashboardView: {
+            /** Format: int32 */
+            enrollments: number;
+            /** Format: int32 */
+            learners: number;
+            kpis: components["schemas"]["KpiValue"][];
+            statuses: components["schemas"]["StatusSlice"][];
+            months: components["schemas"]["MonthPoint"][];
+            topCourses: components["schemas"]["TopCourse"][];
+            departments: components["schemas"]["DepartmentRow"][];
+        };
         DepartmentDto: {
             /** Format: int32 */
             departmentId: number;
@@ -6475,6 +7423,68 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             userCount: number;
+        };
+        DepartmentReport: {
+            rows: components["schemas"]["DepartmentRow"][];
+            totals: components["schemas"]["DepartmentRow"];
+        };
+        DepartmentRow: {
+            /** Format: int32 */
+            departmentId: number;
+            departmentCode: string;
+            departmentName: string;
+            /** Format: int32 */
+            learners: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: double */
+            completionRate?: number | null;
+            /** Format: int32 */
+            pathAssigned: number;
+            /** Format: int32 */
+            pathCompleted: number;
+            /** Format: int32 */
+            pathOverdue: number;
+            /** Format: double */
+            pathCompletionRate?: number | null;
+        };
+        DeploymentReport: {
+            rows: components["schemas"]["DeploymentRow"][];
+            totals: components["schemas"]["DeploymentRow"];
+        };
+        DeploymentRow: {
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            /** Format: int32 */
+            learners: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            notStarted: number;
+            /** Format: int32 */
+            inProgress: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            excluded: number;
+            /** Format: double */
+            completionRate?: number | null;
+            /** Format: double */
+            overdueRate?: number | null;
         };
         DocumentDecisionRequest: {
             note?: string | null;
@@ -6742,6 +7752,17 @@ export interface components {
             username: string;
             isPrimary: boolean;
         };
+        KpiValue: {
+            code: string;
+            name: string;
+            /** Format: int32 */
+            numerator: number;
+            /** Format: int32 */
+            denominator: number;
+            /** Format: double */
+            rate?: number | null;
+            definition: string;
+        };
         LearnActivity: {
             /** Format: int32 */
             activityId: number;
@@ -6889,6 +7910,16 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
             activities: components["schemas"]["ActivityDto"][];
+        };
+        MonthPoint: {
+            /** Format: int32 */
+            year: number;
+            /** Format: int32 */
+            month: number;
+            /** Format: int32 */
+            enrolled: number;
+            /** Format: int32 */
+            completed: number;
         };
         MyCourseItem: {
             /** Format: int32 */
@@ -7133,6 +8164,29 @@ export interface components {
             courses: components["schemas"]["PathProgressCourse"][];
             learners: components["schemas"]["PathProgressLearner"][];
         };
+        PathReport: {
+            rows: components["schemas"]["PathRow"][];
+            totals: components["schemas"]["PathRow"];
+        };
+        PathRow: {
+            /** Format: int32 */
+            learningPathId: number;
+            code: string;
+            name: string;
+            status: string;
+            /** Format: int32 */
+            requiredCourses: number;
+            /** Format: int32 */
+            assigned: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            inProgress: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: double */
+            completionRate?: number | null;
+        };
         PendingReview: {
             /** Format: int32 */
             courseVersionId: number;
@@ -7192,6 +8246,72 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             userCount: number;
+        };
+        ProfileEnrollment: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            sourceLabel: string;
+            /** Format: date-time */
+            enrolledAt: string;
+            /** Format: date */
+            dueDate?: string | null;
+            status: string;
+            /** Format: double */
+            progressPercent: number;
+            result?: string | null;
+            /** Format: double */
+            finalScore?: number | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            isOverdue: boolean;
+            /** Format: double */
+            estimatedHours?: number | null;
+        };
+        ProfilePath: {
+            /** Format: int32 */
+            trainingAssignmentId: number;
+            /** Format: int32 */
+            learningPathId: number;
+            code: string;
+            name: string;
+            /** Format: date-time */
+            assignedAt: string;
+            /** Format: date */
+            dueDate?: string | null;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            passedRequired: number;
+            isCompleted: boolean;
+            isOverdue: boolean;
+        };
+        ProfileSummary: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: int32 */
+            excluded: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: double */
+            averageScore?: number | null;
+            /** Format: double */
+            completedHours: number;
         };
         QuestionDto: {
             /** Format: int32 */
@@ -7268,6 +8388,33 @@ export interface components {
         };
         ResetPasswordRequest: {
             newPassword: string;
+        };
+        ResultReport: {
+            rows: components["schemas"]["ResultRow"][];
+            totals: components["schemas"]["ResultRow"];
+        };
+        ResultRow: {
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            evaluated: number;
+            /** Format: int32 */
+            passed: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: double */
+            averageScore?: number | null;
+            /** Format: double */
+            completionRate?: number | null;
+            /** Format: double */
+            passRate?: number | null;
         };
         ReviewDecisionRequest: {
             note?: string | null;
@@ -7446,6 +8593,12 @@ export interface components {
         SetRolesRequest: {
             roles: string[];
         };
+        StatusSlice: {
+            status: string;
+            label: string;
+            /** Format: int32 */
+            count: number;
+        };
         StoredFile: {
             relativePath: string;
             fileName: string;
@@ -7535,6 +8688,18 @@ export interface components {
             classCode?: string | null;
             waiting?: string | null;
         };
+        TopCourse: {
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: double */
+            completionRate?: number | null;
+        };
         TopicDetail: {
             board: components["schemas"]["ForumBoard"];
             topic: components["schemas"]["ForumPostDto"];
@@ -7619,6 +8784,17 @@ export interface components {
             completedAt?: string | null;
             cells: components["schemas"]["TrackingCell"][];
             missing: string[];
+        };
+        TrainingProfile: {
+            /** Format: int32 */
+            userId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            positionName?: string | null;
+            summary: components["schemas"]["ProfileSummary"];
+            enrollments: components["schemas"]["ProfileEnrollment"][];
+            paths: components["schemas"]["ProfilePath"][];
         };
         UnpublishDocumentRequest: {
             reason: string;

@@ -34,7 +34,7 @@ export const MENU: MenuGroup[] = [
       { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined /> },
       { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, roles: ['EMP', 'INS', 'TM'] },
       { path: '/forum', label: 'Diễn đàn', icon: <CommentOutlined />, roles: ['EMP', 'INS', 'TM'] },
-      { path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <UserOutlined />, sprint: 'S11' },
+      { path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <UserOutlined /> },
     ],
   },
   {
@@ -47,6 +47,7 @@ export const MENU: MenuGroup[] = [
       { path: '/teach/schedule', label: 'Lịch dạy', icon: <CalendarOutlined /> },
       { path: '/teach/classes', label: 'Lớp phụ trách', icon: <ScheduleOutlined /> },
       { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined /> },
+      { path: '/teach/reports', label: 'Báo cáo lớp', icon: <BarChartOutlined /> },
     ],
   },
   {
@@ -62,7 +63,7 @@ export const MENU: MenuGroup[] = [
       { path: '/manage/classes', label: 'Lớp Blended', icon: <ScheduleOutlined /> },
       { path: '/manage/schedule', label: 'Lịch đào tạo', icon: <CalendarOutlined /> },
       { path: '/manage/assign', label: 'Giao học / mở đăng ký', icon: <SendOutlined /> },
-      { path: '/manage/reports', label: 'Báo cáo', icon: <BarChartOutlined />, sprint: 'S11' },
+      { path: '/manage/reports', label: 'Báo cáo', icon: <BarChartOutlined /> },
     ],
   },
   {

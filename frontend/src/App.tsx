@@ -35,6 +35,9 @@ import SchedulePage from './pages/learning/SchedulePage'
 import ForumBoardsPage from './pages/forum/ForumBoardsPage'
 import ForumBoardPage from './pages/forum/ForumBoardPage'
 import TopicPage from './pages/forum/TopicPage'
+import ReportsPage from './pages/reports/ReportsPage'
+import ClassReports from './pages/reports/ClassReports'
+import MyProfilePage from './pages/reports/MyProfilePage'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -60,6 +63,9 @@ const PAGES: Record<string, JSX.Element> = {
   '/teach/schedule': <SchedulePage mode="teach" />,
   '/manage/schedule': <SchedulePage mode="manage" />,
   '/forum': <ForumBoardsPage />,
+  '/manage/reports': <ReportsPage />,
+  '/teach/reports': <ClassReports title="Báo cáo lớp phụ trách" />,
+  '/my/profile': <MyProfilePage />,
 }
 
 export default function App() {

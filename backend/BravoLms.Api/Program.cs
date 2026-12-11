@@ -31,6 +31,7 @@ builder.Services.AddScoped<BravoLms.Api.Features.Courses.VersionAccess>();
 builder.Services.AddScoped<BravoLms.Api.Features.Learning.LearningService>();
 builder.Services.AddScoped<BravoLms.Api.Features.Learning.QuizService>();
 builder.Services.AddScoped<BravoLms.Api.Features.Forum.ForumService>();
+builder.Services.AddScoped<BravoLms.Api.Features.Reports.ReportService>();
 builder.Services.AddSingleton<FileStorage>();
 builder.Services.AddScoped<BravoLms.Api.Features.Documents.DocumentPolicy>();
 builder.Services.AddSingleton<BravoLms.Api.Features.Documents.DocumentSearch>();

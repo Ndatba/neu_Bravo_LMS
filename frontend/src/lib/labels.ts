@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS: Record<string, string> = {
   DEPARTMENT_DEACTIVATE: 'Ngừng sử dụng phòng ban',
   POSITION_CREATE: 'Tạo chức danh',
   POSITION_UPDATE: 'Sửa chức danh',
+  REPORT_EXPORT: 'Xuất báo cáo',
 }
 
 export const ENTITY_TYPES: Record<string, string> = {
@@ -25,6 +26,7 @@ export const ENTITY_TYPES: Record<string, string> = {
   Department: 'Phòng ban',
   Position: 'Chức danh',
   Database: 'Cơ sở dữ liệu',
+  Report: 'Báo cáo',
 }
 
 export const PASSWORD_HINT = 'Tối thiểu 8 ký tự, có cả chữ và số, không chứa tên đăng nhập.'

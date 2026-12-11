@@ -206,3 +206,8 @@ Object.assign(AUDIT_ACTIONS, {
   ENROLLMENT_DUE: 'Đổi hạn ghi danh',
 })
 Object.assign(ENTITY_TYPES, { TrainingAssignment: 'Giao học', Enrollment: 'Ghi danh' })
+
+Object.assign(AUDIT_ACTIONS, {
+  ENROLLMENT_SELF: 'Tự đăng ký',
+  ENROLLMENT_COMPLETE: 'Hoàn thành khóa học',
+})

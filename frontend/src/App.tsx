@@ -24,6 +24,11 @@ import ClassesPage from './pages/training/ClassesPage'
 import ClassDetailPage from './pages/training/ClassDetailPage'
 import AssignPage from './pages/training/AssignPage'
 import AssignWizard from './pages/training/AssignWizard'
+import ExplorePage from './pages/learning/ExplorePage'
+import CatalogCoursePage from './pages/learning/CatalogCoursePage'
+import MyCoursesPage from './pages/learning/MyCoursesPage'
+import MyTasksPage from './pages/learning/MyTasksPage'
+import LearnPage from './pages/learning/LearnPage'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -41,6 +46,9 @@ const PAGES: Record<string, JSX.Element> = {
   '/manage/classes': <ClassesPage />,
   '/teach/classes': <ClassesPage />,
   '/manage/assign': <AssignPage />,
+  '/explore': <ExplorePage />,
+  '/my/courses': <MyCoursesPage />,
+  '/my/tasks': <MyTasksPage />,
 }
 
 export default function App() {
@@ -66,6 +74,11 @@ export default function App() {
           <Route element={<RequireAuth roles={['TM']} />}>
             <Route path="/paths/:id" element={<PathDetailPage />} />
             <Route path="/manage/assign/new" element={<AssignWizard />} />
+          </Route>
+          <Route element={<RequireAuth roles={['EMP']} />}>
+            <Route path="/explore/:id" element={<CatalogCoursePage />} />
+            {/* Trang học: máy chủ kiểm tra chủ ghi danh và trạng thái (403 hiển thị trên trang) */}
+            <Route path="/learn/:id" element={<LearnPage />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
           {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}

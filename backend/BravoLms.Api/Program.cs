@@ -28,6 +28,7 @@ builder.Services.AddScoped<AuditService>();
 builder.Services.AddScoped<ScopeService>();
 builder.Services.AddScoped<Notifier>();
 builder.Services.AddScoped<BravoLms.Api.Features.Courses.VersionAccess>();
+builder.Services.AddScoped<BravoLms.Api.Features.Learning.LearningService>();
 builder.Services.AddSingleton<FileStorage>();
 builder.Services.AddScoped<BravoLms.Api.Features.Documents.DocumentPolicy>();
 builder.Services.AddSingleton<BravoLms.Api.Features.Documents.DocumentSearch>();

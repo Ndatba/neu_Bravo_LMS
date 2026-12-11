@@ -1,0 +1,158 @@
+using BravoLms.Api.Common;
+using BravoLms.Api.Data;
+using BravoLms.Api.Data.Entities;
+using BravoLms.Api.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace BravoLms.Api.Features.Learning;
+
+/// <summary>Trạng thái học của một ghi danh: hoạt động của phiên bản, tiến độ, tập đã hoàn thành.</summary>
+public sealed class LearningState
+{
+    public required Enrollment Enrollment { get; init; }
+    public required List<LearningActivity> Activities { get; init; }
+    public required Dictionary<int, ActivityProgress> Progress { get; init; }
+
+    public Dictionary<int, ActivityFacts> Facts => Activities.ToDictionary(a => a.ActivityId,
+        a => new ActivityFacts(a.ActivityId, a.ActivityType, a.IsRequired, a.PrerequisiteActivityId, a.Title));
+
+    public HashSet<int> Completed => Progress.Values.Where(p => p.Status == ProgressStatus.Completed).Select(p => p.ActivityId).ToHashSet();
+
+    public string? LockReason(int activityId)
+    {
+        var facts = Facts;
+        return LearningRules.LockReason(facts[activityId], facts, Completed);
+    }
+}
+
+/// <summary>
+/// Truy cập học tập của nhân viên (FR04-02 → FR04-05) và xét hoàn thành bản đầu (<c>CompletionService</c> theo kế hoạch S7):
+/// chỉ chủ ghi danh, ghi danh chưa bị rút/hủy; hoạt động thuộc đúng phiên bản đã ghi danh; khóa theo tiên quyết.
+/// </summary>
+public class LearningService(AppDbContext db, ScopeService scope, AuditService audit)
+{
+    /// <summary>Ghi danh không còn quyền học (AD04-A1).</summary>
+    public static readonly string[] BlockedStatuses = { EnrollmentStatus.Withdrawn, EnrollmentStatus.Cancelled };
+
+    /// <summary>Ghi nhận tiến độ: ghi danh đang hiệu lực hoặc đã hoàn thành (ôn lại); CLOSED chỉ xem.</summary>
+    public static bool CanRecord(string status) =>
+        status is EnrollmentStatus.NotStarted or EnrollmentStatus.InProgress or EnrollmentStatus.Completed;
+
+    public async Task<LearningState> LoadAsync(int enrollmentId, CancellationToken ct)
+    {
+        var e = await db.Enrollments.SingleOrDefaultAsync(x => x.EnrollmentId == enrollmentId, ct)
+                ?? throw new BusinessException("Không tìm thấy lượt ghi danh.", StatusCodes.Status404NotFound);
+        if (e.UserId != scope.UserId) throw ScopeService.Forbidden(); // FR03-12: không thấy việc học của người khác
+        if (BlockedStatuses.Contains(e.Status))
+            throw new BusinessException("Lượt ghi danh đã bị rút hoặc hủy, không còn truy cập nội dung.", StatusCodes.Status403Forbidden, "ENROLLMENT_INACTIVE");
+        return await StateOfAsync(e, ct);
+    }
+
+    public async Task<LearningState> StateOfAsync(Enrollment e, CancellationToken ct)
+    {
+        var activities = await db.LearningActivities.Where(a => a.CourseVersionId == e.CourseVersionId).ToListAsync(ct);
+        var progress = await db.ActivityProgress.Where(p => p.EnrollmentId == e.EnrollmentId).ToDictionaryAsync(p => p.ActivityId, ct);
+        return new LearningState { Enrollment = e, Activities = activities, Progress = progress };
+    }
+
+    /// <summary>Hoạt động mở để thao tác: thuộc phiên bản đã ghi danh (BR-07), không bị khóa tiên quyết (FR04-03).</summary>
+    public LearningActivity ActivityFor(LearningState s, int activityId, bool forWrite)
+    {
+        var a = s.Activities.SingleOrDefault(x => x.ActivityId == activityId)
+                ?? throw new BusinessException("Hoạt động không thuộc phiên bản bạn đã ghi danh.", StatusCodes.Status404NotFound);
+        if (s.LockReason(activityId) is { } reason) throw new BusinessException(reason, StatusCodes.Status409Conflict, "ACTIVITY_LOCKED");
+        if (forWrite && !CanRecord(s.Enrollment.Status))
+            throw new BusinessException("Lượt ghi danh đã được chốt, chỉ xem lại được nội dung.", StatusCodes.Status409Conflict, "ENROLLMENT_CLOSED");
+        return a;
+    }
+
+    /// <summary>Dòng tiến độ của hoạt động (tạo khi chưa có), luôn gắn đúng phiên bản của ghi danh (khóa ngoại kép BR-07).</summary>
+    public ActivityProgress ProgressFor(LearningState s, LearningActivity a)
+    {
+        if (s.Progress.TryGetValue(a.ActivityId, out var p)) return p;
+        p = new ActivityProgress { EnrollmentId = s.Enrollment.EnrollmentId, ActivityId = a.ActivityId, CourseVersionId = s.Enrollment.CourseVersionId };
+        db.ActivityProgress.Add(p);
+        s.Progress[a.ActivityId] = p;
+        return p;
+    }
+
+    public static void Complete(ActivityProgress p, DateTime now)
+    {
+        if (p.Status == ProgressStatus.Completed) return;
+        p.Status = ProgressStatus.Completed;
+        p.CompletedAt = now;
+    }
+
+    /// <summary>
+    /// Cập nhật ghi danh sau khi tiến độ thay đổi: bắt đầu học (NOT_STARTED → IN_PROGRESS), <c>ProgressPercent</c> theo hoạt động
+    /// bắt buộc, và công nhận hoàn thành (COMPLETED/PASSED) khi mọi hoạt động bắt buộc đạt tiêu chí của loại (AD04 bước 8–9).
+    /// Không bao giờ hạ trạng thái đã hoàn thành.
+    /// </summary>
+    public void Recompute(LearningState s, DateTime now, bool started)
+    {
+        var e = s.Enrollment;
+        if (!EnrollmentRules.IsActive(e.Status) && e.Status != EnrollmentStatus.Completed) return;
+        var facts = s.Facts.Values.ToList();
+        var completed = s.Completed;
+        e.ProgressPercent = LearningRules.ProgressPercent(facts, completed);
+        if (started && e.Status == EnrollmentStatus.NotStarted)
+        {
+            e.Status = EnrollmentStatus.InProgress;
+            e.StartedAt ??= now;
+        }
+        if (EnrollmentRules.IsActive(e.Status) && LearningRules.CourseCompleted(facts, completed))
+        {
+            e.StartedAt ??= now;
+            e.Status = EnrollmentStatus.Completed;
+            e.Result = EnrollmentResults.Passed;
+            e.CompletedAt = now;
+            audit.Log("ENROLLMENT_COMPLETE", "Enrollment", e.EnrollmentId, "Hoàn thành mọi hoạt động bắt buộc");
+        }
+    }
+
+    /// <summary>Lưu; hai tab cùng tạo dòng tiến độ lần đầu → lỗi khóa chính, coi như thao tác trùng (409, tải lại).</summary>
+    public async Task SaveAsync(CancellationToken ct)
+    {
+        try { await db.SaveChangesAsync(ct); }
+        catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+        {
+            throw new BusinessException("Tiến độ vừa được ghi từ nơi khác; tải lại trang để tiếp tục.", StatusCodes.Status409Conflict, "PROGRESS_CONFLICT");
+        }
+    }
+
+    /// <summary>
+    /// Người học được mở học liệu (tệp) của hoạt động không: có ghi danh chưa rút/hủy đúng phiên bản và hoạt động không bị khóa.
+    /// Dùng cho endpoint phát tệp chung (NFR-S04).
+    /// </summary>
+    public async Task<bool> LearnerCanOpenAsync(LearningActivity a, CancellationToken ct)
+    {
+        var uid = scope.UserId;
+        var enrollments = await db.Enrollments
+            .Where(e => e.UserId == uid && e.CourseVersionId == a.CourseVersionId && !BlockedStatuses.Contains(e.Status))
+            .OrderBy(e => e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress ? 0 : 1)
+            .ToListAsync(ct);
+        foreach (var e in enrollments)
+        {
+            var s = await StateOfAsync(e, ct);
+            if (s.LockReason(a.ActivityId) is null) return true;
+        }
+        return false;
+    }
+
+    // ───────── đối tượng mở đăng ký (FR03-05, FR03-06) ─────────
+
+    /// <summary>Dòng <c>OPEN</c> đang trong thời gian mở và nhân viên hiện tại thuộc đối tượng.</summary>
+    public async Task<List<TrainingAssignment>> OpenRowsForMeAsync(CancellationToken ct)
+    {
+        var uid = scope.UserId;
+        var me = await db.Users.Where(u => u.UserId == uid).Select(u => new { u.DepartmentId, u.PositionId }).SingleAsync(ct);
+        var parents = await db.Departments.Select(d => new { d.DepartmentId, d.ParentId }).ToDictionaryAsync(d => d.DepartmentId, d => d.ParentId, ct);
+        var depts = RegistrationRules.WithAncestors(parents, me.DepartmentId);
+        var now = DateTime.UtcNow;
+        var rows = await db.TrainingAssignments
+            .Where(t => t.Mode == AssignmentModes.Open && t.Status == AssignmentStatus.Active
+                        && (t.OpenFrom == null || t.OpenFrom <= now) && (t.OpenUntil == null || t.OpenUntil > now))
+            .ToListAsync(ct);
+        return rows.Where(t => RegistrationRules.Matches(new OpenTarget(t.TargetType, t.TargetId), depts, me.PositionId)).ToList();
+    }
+}

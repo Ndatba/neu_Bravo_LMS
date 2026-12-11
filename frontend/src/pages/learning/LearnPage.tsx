@@ -1,0 +1,345 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import {
+  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tag, Tooltip, Typography,
+} from 'antd'
+import {
+  ArrowLeftOutlined, CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, LeftOutlined, LinkOutlined, LockOutlined,
+  MenuOutlined, RightOutlined,
+} from '@ant-design/icons'
+import { learnApi, useApplyActivityState, useLearn } from '../../api/learning'
+import type { ApiError } from '../../api/http'
+import type { ActivityState, LearnActivity, LearnView } from '../../api/types'
+import ActivityIcon from '../../components/ActivityIcon'
+import StatusTag, { LabelTag } from '../../components/StatusTag'
+import { ACTIVITY_TYPES, ENROLLMENT_STATUS, SESSION_STATUS } from '../../lib/labels'
+import { fmtDate, fmtDateTime } from '../../lib/time'
+
+const contentUrl = (activityId: number) => `/api/activities/${activityId}/content`
+const isPdf = (name?: string | null) => !!name && name.toLowerCase().endsWith('.pdf')
+
+/**
+ * Trang học (AD04, FR04-02 → FR04-05, FR04-07): mục lục có trạng thái/khóa bên trái, nội dung bên phải, thanh tiến độ.
+ * Màn hình hẹp (< 992 px) mục lục nằm trong ngăn kéo. Tiến độ ghi theo từng hoạt động; mở lại trang tiếp tục đúng chỗ.
+ */
+export default function LearnPage() {
+  const enrollmentId = Number(useParams().id)
+  const { data, isLoading, error } = useLearn(enrollmentId)
+  const [params, setParams] = useSearchParams()
+  const screens = Grid.useBreakpoint()
+  const [outlineOpen, setOutlineOpen] = useState(false)
+  const navigate = useNavigate()
+
+  const all = useMemo(() => data?.modules.flatMap((m) => m.activities) ?? [], [data])
+  // Hoạt động trong địa chỉ (?a=) nếu thuộc khóa này; nếu không thì hoạt động tiếp tục học (FR04-05)
+  const requested = Number(params.get('a'))
+  const selected = all.find((a) => a.activityId === requested)
+    ?? all.find((a) => a.activityId === data?.resumeActivityId) ?? all[0]
+  const selectedId = selected?.activityId
+  const select = (id: number) => {
+    setParams({ a: String(id) }, { replace: true })
+    setOutlineOpen(false)
+  }
+
+  if (isLoading) return <Spin />
+  if (error || !data)
+    return <Result status="403" title="Không mở được nội dung học" subTitle={(error as Error)?.message}
+      extra={<Button onClick={() => navigate('/my/courses')}>Về Khóa học của tôi</Button>} />
+
+  const index = all.findIndex((a) => a.activityId === selectedId)
+  const outline = <Outline view={data} selectedId={selectedId} onSelect={select} />
+  const wide = screens.lg
+
+  return (
+    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+      <Header view={data} onOutline={wide ? undefined : () => setOutlineOpen(true)} />
+      <Row gutter={[16, 16]}>
+        {wide && <Col lg={8} xl={7}><Card size="small" title="Nội dung khóa học" styles={{ body: { padding: 0 } }}>{outline}</Card></Col>}
+        <Col xs={24} lg={16} xl={17}>
+          {selected
+            ? <ActivityPanel key={selected.activityId} view={data} activity={selected} />
+            : <Empty description="Khóa học chưa có hoạt động" />}
+          <Space style={{ marginTop: 12, width: '100%', justifyContent: 'space-between' }}>
+            <Button icon={<LeftOutlined />} disabled={index <= 0} onClick={() => select(all[index - 1].activityId)}>Trước</Button>
+            <Button disabled={index < 0 || index >= all.length - 1} onClick={() => select(all[index + 1].activityId)}>Tiếp <RightOutlined /></Button>
+          </Space>
+        </Col>
+      </Row>
+      <Drawer title="Nội dung khóa học" placement="left" open={outlineOpen} onClose={() => setOutlineOpen(false)} width={340}
+        styles={{ body: { padding: 0 } }}>
+        {outline}
+      </Drawer>
+    </Space>
+  )
+}
+
+function Header({ view, onOutline }: { view: LearnView; onOutline?: () => void }) {
+  const e = view.enrollment
+  const navigate = useNavigate()
+  return (
+    <Card size="small">
+      <Space direction="vertical" size={4} style={{ width: '100%' }}>
+        <Space wrap>
+          <Button type="link" icon={<ArrowLeftOutlined />} style={{ padding: 0 }} onClick={() => navigate('/my/courses')}>Khóa học của tôi</Button>
+          {onOutline && <Button icon={<MenuOutlined />} onClick={onOutline}>Mục lục</Button>}
+        </Space>
+        <Space wrap>
+          <Typography.Title level={4} style={{ margin: 0 }}>{e.courseCode} – {e.courseName}</Typography.Title>
+          <StatusTag code={e.deliveryMode} />
+          <LabelTag map={ENROLLMENT_STATUS} code={e.status} />
+          {e.result && <StatusTag code={e.result} />}
+        </Space>
+        <Typography.Text type="secondary">
+          Phiên bản {e.versionNo}{e.classCode && ` · Lớp ${e.classCode} – ${e.className}`}
+          {' · '}{e.completedAt ? `Hoàn thành ${fmtDateTime(e.completedAt)}` : e.dueDate ? `Hạn ${fmtDate(e.dueDate)}` : 'Không giới hạn thời gian'}
+          {e.isOverdue && <Typography.Text type="danger"> – quá hạn</Typography.Text>}
+        </Typography.Text>
+        <Space wrap style={{ width: '100%' }}>
+          <Progress percent={Number(e.progressPercent)} style={{ width: 260, margin: 0 }} status={e.status === 'COMPLETED' ? 'success' : 'active'} />
+          <Typography.Text type="secondary">{e.completedRequiredCount}/{e.requiredCount} hoạt động bắt buộc đã hoàn thành</Typography.Text>
+        </Space>
+        {e.status === 'COMPLETED' && <Alert type="success" showIcon message="Bạn đã hoàn thành khóa học. Bạn vẫn có thể xem lại nội dung." />}
+        {!e.canRecord && <Alert type="warning" showIcon message="Lượt học đã được chốt; nội dung chỉ để xem lại, tiến độ không được ghi thêm." />}
+      </Space>
+    </Card>
+  )
+}
+
+function StateIcon({ a }: { a: LearnActivity }) {
+  if (a.lockReason) return <Tooltip title={a.lockReason}><LockOutlined style={{ color: '#8c8c8c' }} /></Tooltip>
+  if (a.progress.status === 'COMPLETED') return <CheckCircleFilled style={{ color: '#52c41a' }} />
+  if (a.progress.status === 'IN_PROGRESS') return <Progress type="circle" size={16} percent={a.activityType === 'VIDEO' ? Number(a.progress.watchPercent) : 50} showInfo={false} />
+  return <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '1px solid #bfbfbf' }} />
+}
+
+function Outline({ view, selectedId, onSelect }: { view: LearnView; selectedId?: number; onSelect: (id: number) => void }) {
+  return (
+    <div>
+      {view.modules.map((m, i) => (
+        <div key={m.moduleId}>
+          <div style={{ padding: '8px 12px', background: '#fafafa', fontWeight: 600 }}>Chương {i + 1}. {m.title}</div>
+          <List size="small" dataSource={m.activities} renderItem={(a) => (
+            <List.Item onClick={() => onSelect(a.activityId)}
+              style={{ cursor: 'pointer', paddingLeft: 12, background: a.activityId === selectedId ? '#e6f4ff' : undefined }}>
+              <Space align="start">
+                <StateIcon a={a} />
+                <div>
+                  <Typography.Text type={a.lockReason ? 'secondary' : undefined}><ActivityIcon type={a.activityType} /> {a.title}</Typography.Text>
+                  <div style={{ fontSize: 12, color: '#8c8c8c' }}>
+                    {ACTIVITY_TYPES[a.activityType] ?? a.activityType}
+                    {a.estimatedMinutes != null && ` · ${a.estimatedMinutes} phút`}
+                    {!a.isRequired && ' · tự chọn'}
+                  </div>
+                </div>
+              </Space>
+            </List.Item>
+          )} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Khung nội dung: gọi "mở hoạt động" một lần khi chọn (ghi lần truy cập, bắt đầu học). */
+function ActivityPanel({ view, activity: a }: { view: LearnView; activity: LearnActivity }) {
+  const enrollmentId = view.enrollment.enrollmentId
+  const apply = useApplyActivityState(enrollmentId)
+  const { message, modal } = App.useApp()
+  const [openError, setOpenError] = useState<string>()
+  const [opened, setOpened] = useState(false)
+
+  const onState = useCallback((s: ActivityState) => {
+    apply(s)
+    if (s.courseCompleted)
+      modal.success({ title: 'Chúc mừng!', content: `Bạn đã hoàn thành khóa ${view.enrollment.courseCode} – ${view.enrollment.courseName}.` })
+  }, [apply, modal, view.enrollment.courseCode, view.enrollment.courseName])
+
+  useEffect(() => {
+    if (a.lockReason) return
+    let cancelled = false
+    learnApi.open(enrollmentId, a.activityId)
+      .then((s) => { if (!cancelled) { onState(s); setOpened(true) } })
+      .catch((e: ApiError) => { if (!cancelled) setOpenError(e.message) })
+    return () => { cancelled = true }
+    // Chỉ gọi một lần cho mỗi hoạt động (component được tạo lại theo key)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const title = <Space wrap><ActivityIcon type={a.activityType} />{a.title}{!a.isRequired && <Tag>Tự chọn</Tag>}
+    {a.progress.status === 'COMPLETED' && <Tag color="success">Đã hoàn thành</Tag>}</Space>
+
+  if (a.lockReason)
+    return <Card title={title}><Result icon={<LockOutlined />} title="Hoạt động đang bị khóa" subTitle={a.lockReason} /></Card>
+
+  return (
+    <Card title={title}>
+      <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+        {openError && <Alert type="error" showIcon message={openError} />}
+        {a.description && <Typography.Paragraph style={{ whiteSpace: 'pre-line', marginBottom: 0 }}>{a.description}</Typography.Paragraph>}
+        {a.activityType === 'VIDEO' && (opened || !view.enrollment.canRecord) &&
+          <VideoActivity enrollmentId={enrollmentId} a={a} canRecord={view.enrollment.canRecord} onState={onState} />}
+        {a.activityType === 'DOCUMENT' && <DocumentActivity enrollmentId={enrollmentId} a={a} canRecord={view.enrollment.canRecord}
+          onState={(s) => { onState(s); message.success('Đã ghi nhận bạn đọc xong tài liệu') }} />}
+        {a.activityType === 'QUIZ' && <QuizActivity a={a} />}
+        {a.activityType === 'ASSIGNMENT' && <AssignmentActivity a={a} />}
+        {a.activityType === 'SESSION' && <SessionActivity a={a} />}
+      </Space>
+    </Card>
+  )
+}
+
+/**
+ * Video (FR04-04, FR04-05): tiếp tục từ vị trí đã lưu; gửi đoạn đã phát liên tục mỗi 10 giây và khi tạm dừng/tua/kết thúc.
+ * Đoạn tua tới không được máy chủ tính; tốc độ phát tối đa 2×.
+ */
+function VideoActivity({ enrollmentId, a, canRecord, onState }: {
+  enrollmentId: number; a: LearnActivity; canRecord: boolean; onState: (s: ActivityState) => void
+}) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const seg = useRef<{ start: number; last: number } | null>(null)
+  // Chỉ gửi nhịp sau khi video đã nạp và tua tới vị trí đã lưu — tránh ghi đè vị trí tiếp tục bằng 0
+  const ready = useRef(false)
+  const [failed, setFailed] = useState(false)
+  const [saveError, setSaveError] = useState<string>()
+  const p = a.progress
+  const min = a.minWatchPercent ?? 90
+  // Callback đổi theo mỗi lần render; giữ trong ref để hàm gửi nhịp ổn định (không gửi lại khi render)
+  const onStateRef = useRef(onState)
+  useEffect(() => { onStateRef.current = onState })
+
+  const flush = useCallback(() => {
+    const v = ref.current
+    const s = seg.current
+    if (!v || !canRecord || !ready.current) return
+    const position = v.currentTime
+    const body = s && s.last > s.start ? { from: s.start, to: s.last, position } : { from: position, to: position, position }
+    if (s) seg.current = { start: s.last, last: s.last }
+    learnApi.heartbeat(enrollmentId, a.activityId, body).then((r) => { setSaveError(undefined); onStateRef.current(r) })
+      .catch((e: ApiError) => setSaveError(e.message))
+  }, [enrollmentId, a.activityId, canRecord])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => { if (ref.current && !ref.current.paused) flush() }, 10_000)
+    return () => { window.clearInterval(timer); flush() }
+  }, [flush])
+
+  const begin = () => { const t = ref.current!.currentTime; seg.current = { start: t, last: t } }
+
+  return (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      {failed
+        ? <Alert type="error" showIcon message="Không tải được video" description="Tệp video không còn trên máy chủ hoặc trình duyệt không phát được. Báo Quản lý đào tạo nếu lỗi lặp lại." />
+        : (
+          <video ref={ref} src={contentUrl(a.activityId)} controls preload="metadata" playsInline
+            style={{ width: '100%', maxHeight: '65vh', background: '#000', borderRadius: 6 }}
+            onLoadedMetadata={(e) => {
+              const v = e.currentTarget
+              if (p.lastPositionSec && p.lastPositionSec < v.duration - 2) v.currentTime = p.lastPositionSec
+              ready.current = true
+            }}
+            onPlay={begin}
+            onTimeUpdate={(e) => {
+              const v = e.currentTarget
+              const s = seg.current
+              if (!s || v.seeking) return
+              const delta = v.currentTime - s.last
+              if (delta >= 0 && delta < 3) s.last = v.currentTime
+            }}
+            onSeeking={() => { flush(); seg.current = null }}
+            onSeeked={(e) => { if (!e.currentTarget.paused) begin() }}
+            onPause={() => { flush(); seg.current = null }}
+            onEnded={() => { flush(); seg.current = null }}
+            onRateChange={(e) => { if (e.currentTarget.playbackRate > 2) e.currentTarget.playbackRate = 2 }}
+            onError={() => setFailed(true)} />
+        )}
+      <Space wrap>
+        <Progress percent={Number(p.watchPercent)} style={{ width: 220, margin: 0 }}
+          status={p.status === 'COMPLETED' ? 'success' : 'normal'} />
+        <Typography.Text type="secondary">
+          Đã xem liên tục {Number(p.watchPercent)}% · cần ≥ {min}% để hoàn thành
+          {p.lastPositionSec ? ` · dừng lần trước ở ${fmtSec(p.lastPositionSec)}` : ''}
+        </Typography.Text>
+      </Space>
+      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+        Phần tua qua chưa được tính là đã xem; tiến độ được lưu tự động mỗi 10 giây và khi bạn tạm dừng.
+      </Typography.Text>
+      {saveError && <Alert type="warning" showIcon message={`Chưa lưu được tiến độ: ${saveError}`} />}
+    </Space>
+  )
+}
+
+const fmtSec = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+
+/** Tài liệu: xem PDF ngay trên trang, tệp khác tải về; xác nhận đọc nếu khóa học yêu cầu (FR04-04). */
+function DocumentActivity({ enrollmentId, a, canRecord, onState }: {
+  enrollmentId: number; a: LearnActivity; canRecord: boolean; onState: (s: ActivityState) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const url = contentUrl(a.activityId)
+  const confirmed = !!a.progress.readConfirmedAt
+  const confirm = () => {
+    setBusy(true)
+    learnApi.confirmRead(enrollmentId, a.activityId).then(onState).catch((e: ApiError) => setError(e.message)).finally(() => setBusy(false))
+  }
+  return (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      <Space wrap>
+        {isPdf(a.fileName) && <a href={url} target="_blank" rel="noreferrer">Mở trong tab mới</a>}
+        <Button icon={<DownloadOutlined />} href={url} download={a.fileName ?? undefined}>Tải về {a.fileName}</Button>
+      </Space>
+      {isPdf(a.fileName)
+        ? <iframe title={a.title} src={url} style={{ width: '100%', height: '65vh', border: '1px solid #f0f0f0', borderRadius: 6 }} />
+        : <Alert type="info" showIcon message="Định dạng này không xem trực tiếp được; tải về để đọc." />}
+      {error && <Alert type="error" showIcon message={error} />}
+      {a.requireReadConfirm && (confirmed
+        ? <Alert type="success" showIcon message={`Bạn đã xác nhận đọc lúc ${fmtDateTime(a.progress.readConfirmedAt)}`} />
+        : <Card size="small">
+            <Space wrap>
+              <Typography.Text>Đọc xong tài liệu, bấm xác nhận để hoàn thành hoạt động.</Typography.Text>
+              <Button type="primary" loading={busy} disabled={!canRecord} onClick={confirm}>Tôi đã đọc xong</Button>
+            </Space>
+          </Card>)}
+    </Space>
+  )
+}
+
+function QuizActivity({ a }: { a: LearnActivity }) {
+  return (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
+        <Descriptions.Item label="Điểm đạt">{a.passScore ?? '—'}/100</Descriptions.Item>
+        <Descriptions.Item label="Thời gian">{a.timeLimitMinutes ? `${a.timeLimitMinutes} phút` : 'Không giới hạn'}</Descriptions.Item>
+        <Descriptions.Item label="Số lần làm">{a.maxAttempts ?? 'Không giới hạn'}</Descriptions.Item>
+        <Descriptions.Item label="Điểm cao nhất">{a.progress.bestScore ?? 'Chưa làm'}</Descriptions.Item>
+      </Descriptions>
+      <Alert type="info" showIcon message="Chức năng làm bài kiểm tra đang được xây dựng (Sprint 8)." />
+    </Space>
+  )
+}
+
+function AssignmentActivity({ a }: { a: LearnActivity }) {
+  return (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      {a.instructions && <Card size="small" title="Yêu cầu"><Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{a.instructions}</Typography.Paragraph></Card>}
+      <Typography.Text type="secondary">Điểm đạt {a.passScore ?? '—'}/100{a.dueOffsetDays != null && ` · hạn nộp ${a.dueOffsetDays} ngày sau buổi học`}</Typography.Text>
+      <Alert type="info" showIcon message="Chức năng nộp bài đang được xây dựng." />
+    </Space>
+  )
+}
+
+function SessionActivity({ a }: { a: LearnActivity }) {
+  if (a.sessions.length === 0) return <Alert type="info" showIcon message="Lớp chưa xếp lịch cho buổi học này." />
+  return (
+    <List size="small" bordered dataSource={a.sessions} renderItem={(s) => (
+      <List.Item>
+        <Space direction="vertical" size={2}>
+          <Space wrap><strong>{fmtDateTime(s.startTime)} – {fmtDateTime(s.endTime).slice(11)}</strong><LabelTag map={SESSION_STATUS} code={s.status} /></Space>
+          {s.location && <span><EnvironmentOutlined /> {s.location}</span>}
+          {s.meetingUrl && <a href={s.meetingUrl} target="_blank" rel="noreferrer"><LinkOutlined /> Tham gia trực tuyến</a>}
+          {s.preparation && <Typography.Text type="secondary">Chuẩn bị: {s.preparation}</Typography.Text>}
+        </Space>
+      </List.Item>
+    )} />
+  )
+}

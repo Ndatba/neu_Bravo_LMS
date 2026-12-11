@@ -28,9 +28,9 @@ export const MENU: MenuGroup[] = [
     label: 'Học tập',
     roles: ['EMP'],
     items: [
-      { path: '/my/tasks', label: 'Nhiệm vụ được giao', icon: <CheckSquareOutlined />, sprint: 'S7' },
-      { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined />, sprint: 'S7' },
-      { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined />, sprint: 'S7' },
+      { path: '/my/tasks', label: 'Nhiệm vụ được giao', icon: <CheckSquareOutlined /> },
+      { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined /> },
+      { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined /> },
       { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined />, sprint: 'S9' },
       { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, roles: ['EMP', 'INS', 'TM'] },
       { path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <UserOutlined />, sprint: 'S11' },

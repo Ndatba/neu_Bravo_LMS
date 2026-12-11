@@ -626,6 +626,132 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Q?: string;
+                    CategoryId?: number;
+                    Mode?: string;
+                    OpenOnly?: boolean;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CatalogItemPagedResult"];
+                        "application/json": components["schemas"]["CatalogItemPagedResult"];
+                        "text/json": components["schemas"]["CatalogItemPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/{courseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    courseId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CatalogDetail"];
+                        "application/json": components["schemas"]["CatalogDetail"];
+                        "text/json": components["schemas"]["CatalogDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/catalog/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["RegisterRequest"];
+                    "text/json": components["schemas"]["RegisterRequest"];
+                    "application/*+json": components["schemas"]["RegisterRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["RegisterResult"];
+                        "application/json": components["schemas"]["RegisterResult"];
+                        "text/json": components["schemas"]["RegisterResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/categories": {
         parameters: {
             query?: never;
@@ -2658,6 +2784,171 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/learn/{enrollmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LearnView"];
+                        "application/json": components["schemas"]["LearnView"];
+                        "text/json": components["schemas"]["LearnView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/{enrollmentId}/activities/{activityId}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityState"];
+                        "application/json": components["schemas"]["ActivityState"];
+                        "text/json": components["schemas"]["ActivityState"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/{enrollmentId}/activities/{activityId}/heartbeat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["HeartbeatRequest"];
+                    "text/json": components["schemas"]["HeartbeatRequest"];
+                    "application/*+json": components["schemas"]["HeartbeatRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityState"];
+                        "application/json": components["schemas"]["ActivityState"];
+                        "text/json": components["schemas"]["ActivityState"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/{enrollmentId}/activities/{activityId}/confirm-read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityState"];
+                        "application/json": components["schemas"]["ActivityState"];
+                        "text/json": components["schemas"]["ActivityState"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/learning-paths": {
         parameters: {
             query?: never;
@@ -2912,6 +3203,85 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Status?: string;
+                    Mode?: string;
+                    Source?: string;
+                    Q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MyCourseItem"][];
+                        "application/json": components["schemas"]["MyCourseItem"][];
+                        "text/json": components["schemas"]["MyCourseItem"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["MyTasks"];
+                        "application/json": components["schemas"]["MyTasks"];
+                        "text/json": components["schemas"]["MyTasks"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4299,6 +4669,16 @@ export interface components {
             /** Format: int32 */
             questionCount: number;
         };
+        ActivityState: {
+            /** Format: int32 */
+            activityId: number;
+            progress: components["schemas"]["LearnProgress"];
+            activityCompleted: boolean;
+            enrollmentStatus: string;
+            /** Format: double */
+            enrollmentProgress: number;
+            courseCompleted: boolean;
+        };
         ArchiveCourseRequest: {
             reason: string;
         };
@@ -4440,6 +4820,96 @@ export interface components {
         CancelEnrollmentRequest: {
             status: string;
             reason: string;
+        };
+        CatalogActivity: {
+            /** Format: int32 */
+            activityId: number;
+            title: string;
+            activityType: string;
+            isRequired: boolean;
+            /** Format: int32 */
+            estimatedMinutes?: number | null;
+        };
+        CatalogClass: {
+            /** Format: int32 */
+            classId: number;
+            code: string;
+            name: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /** Format: int32 */
+            capacity?: number | null;
+            /** Format: int32 */
+            enrolledCount: number;
+            /** Format: int32 */
+            seatsLeft?: number | null;
+            status: string;
+            instructors: string[];
+            /** Format: date-time */
+            openUntil?: string | null;
+            sessions: components["schemas"]["CatalogSession"][];
+        };
+        CatalogDetail: {
+            course: components["schemas"]["CatalogItem"];
+            objectives?: string | null;
+            targetAudience?: string | null;
+            /** Format: int32 */
+            versionNo: number;
+            outline: components["schemas"]["CatalogModule"][];
+            classes: components["schemas"]["CatalogClass"][];
+            registerBlock?: string | null;
+        };
+        CatalogItem: {
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            /** Format: int32 */
+            categoryId: number;
+            categoryName: string;
+            deliveryMode: string;
+            description?: string | null;
+            /** Format: double */
+            estimatedHours?: number | null;
+            /** Format: int32 */
+            defaultCompletionDays?: number | null;
+            /** Format: int32 */
+            activityCount: number;
+            openForMe: boolean;
+            /** Format: date-time */
+            openUntil?: string | null;
+            /** Format: int32 */
+            openClassCount: number;
+            mine: components["schemas"]["MyCourseState"];
+        };
+        CatalogItemPagedResult: {
+            items: components["schemas"]["CatalogItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        CatalogModule: {
+            /** Format: int32 */
+            moduleId: number;
+            title: string;
+            activities: components["schemas"]["CatalogActivity"][];
+        };
+        CatalogSession: {
+            /** Format: int32 */
+            sessionId: number;
+            activityTitle: string;
+            /** Format: date-time */
+            startTime: string;
+            /** Format: date-time */
+            endTime: string;
+            location?: string | null;
+            online: boolean;
+            status: string;
         };
         CategoryDto: {
             /** Format: int32 */
@@ -4819,6 +5289,14 @@ export interface components {
             /** Format: date-time */
             serverTimeUtc: string;
         };
+        HeartbeatRequest: {
+            /** Format: double */
+            from: number;
+            /** Format: double */
+            to: number;
+            /** Format: double */
+            position: number;
+        };
         HistoryItem: {
             /** Format: date-time */
             at: string;
@@ -4839,6 +5317,111 @@ export interface components {
             fullName: string;
             username: string;
             isPrimary: boolean;
+        };
+        LearnActivity: {
+            /** Format: int32 */
+            activityId: number;
+            /** Format: int32 */
+            moduleId: number;
+            title: string;
+            description?: string | null;
+            activityType: string;
+            isRequired: boolean;
+            /** Format: int32 */
+            estimatedMinutes?: number | null;
+            /** Format: int32 */
+            prerequisiteActivityId?: number | null;
+            lockReason?: string | null;
+            progress: components["schemas"]["LearnProgress"];
+            hasFile: boolean;
+            fileName?: string | null;
+            /** Format: int32 */
+            videoDurationSec?: number | null;
+            /** Format: int32 */
+            minWatchPercent?: number | null;
+            requireReadConfirm: boolean;
+            /** Format: double */
+            passScore?: number | null;
+            /** Format: int32 */
+            timeLimitMinutes?: number | null;
+            /** Format: int32 */
+            maxAttempts?: number | null;
+            instructions?: string | null;
+            /** Format: int32 */
+            dueOffsetDays?: number | null;
+            requireAttendance: boolean;
+            sessions: components["schemas"]["LearnSession"][];
+        };
+        LearnEnrollment: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            className?: string | null;
+            source: string;
+            status: string;
+            /** Format: double */
+            progressPercent: number;
+            /** Format: date */
+            dueDate?: string | null;
+            isOverdue: boolean;
+            result?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            completedRequiredCount: number;
+            canRecord: boolean;
+        };
+        LearnModule: {
+            /** Format: int32 */
+            moduleId: number;
+            title: string;
+            activities: components["schemas"]["LearnActivity"][];
+        };
+        LearnProgress: {
+            status: string;
+            /** Format: int32 */
+            watchedSeconds?: number | null;
+            /** Format: double */
+            watchPercent: number;
+            /** Format: int32 */
+            lastPositionSec?: number | null;
+            /** Format: date-time */
+            readConfirmedAt?: string | null;
+            /** Format: double */
+            bestScore?: number | null;
+            /** Format: date-time */
+            lastAccessAt?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+        };
+        LearnSession: {
+            /** Format: int32 */
+            sessionId: number;
+            /** Format: date-time */
+            startTime: string;
+            /** Format: date-time */
+            endTime: string;
+            location?: string | null;
+            meetingUrl?: string | null;
+            preparation?: string | null;
+            status: string;
+        };
+        LearnView: {
+            enrollment: components["schemas"]["LearnEnrollment"];
+            modules: components["schemas"]["LearnModule"][];
+            /** Format: int32 */
+            resumeActivityId?: number | null;
         };
         LearnerOption: {
             /** Format: int32 */
@@ -4881,6 +5464,52 @@ export interface components {
             /** Format: int32 */
             sortOrder: number;
             activities: components["schemas"]["ActivityDto"][];
+        };
+        MyCourseItem: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            source: string;
+            sourceLabel: string;
+            status: string;
+            /** Format: double */
+            progressPercent: number;
+            /** Format: date-time */
+            enrolledAt: string;
+            /** Format: date-time */
+            startedAt?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+            isOverdue: boolean;
+            result?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            /** Format: date-time */
+            lastAccessAt?: string | null;
+        };
+        MyCourseState: {
+            /** Format: int32 */
+            activeEnrollmentId?: number | null;
+            activeStatus?: string | null;
+            activeClassCode?: string | null;
+            /** Format: double */
+            activeProgress?: number | null;
+            /** Format: date-time */
+            passedAt?: string | null;
+        };
+        MyTasks: {
+            paths: components["schemas"]["TaskPath"][];
+            items: components["schemas"]["TaskItem"][];
+            sessions: components["schemas"]["UpcomingSession"][];
         };
         NewVersionRequest: {
             changeNote?: string | null;
@@ -5116,6 +5745,20 @@ export interface components {
         ReasonRequest: {
             reason: string;
         };
+        RegisterRequest: {
+            /** Format: int32 */
+            courseId: number;
+            /** Format: int32 */
+            classId?: number | null;
+        };
+        RegisterResult: {
+            /** Format: int32 */
+            enrollmentId: number;
+            courseCode: string;
+            classCode?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+        };
         ResetPasswordRequest: {
             newPassword: string;
         };
@@ -5243,12 +5886,96 @@ export interface components {
             /** Format: int64 */
             sizeBytes: number;
         };
+        TaskItem: {
+            /** Format: int32 */
+            trainingAssignmentId: number;
+            contentType: string;
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            deliveryMode: string;
+            classCode?: string | null;
+            /** Format: date-time */
+            assignedAt: string;
+            /** Format: date */
+            dueDate?: string | null;
+            /** Format: int32 */
+            enrollmentId?: number | null;
+            enrollmentStatus?: string | null;
+            /** Format: double */
+            progressPercent?: number | null;
+            result?: string | null;
+            isOverdue: boolean;
+        };
+        TaskPath: {
+            /** Format: int32 */
+            trainingAssignmentId: number;
+            /** Format: int32 */
+            learningPathId: number;
+            code: string;
+            name: string;
+            /** Format: date-time */
+            assignedAt: string;
+            /** Format: date */
+            dueDate?: string | null;
+            isOverdue: boolean;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            passedRequiredCount: number;
+            /** Format: double */
+            percent: number;
+            isCompleted: boolean;
+            courses: components["schemas"]["TaskPathCourse"][];
+        };
+        TaskPathCourse: {
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            deliveryMode: string;
+            /** Format: int32 */
+            sortOrder: number;
+            isRequired: boolean;
+            acceptPriorResult: boolean;
+            prerequisiteCode?: string | null;
+            isPassed: boolean;
+            isRecognizedFromOther: boolean;
+            /** Format: date-time */
+            passedAt?: string | null;
+            /** Format: int32 */
+            currentEnrollmentId?: number | null;
+            currentStatus?: string | null;
+            /** Format: double */
+            currentProgress?: number | null;
+            classCode?: string | null;
+            waiting?: string | null;
+        };
         UnpublishDocumentRequest: {
             reason: string;
         };
         UnreadCount: {
             /** Format: int32 */
             count: number;
+        };
+        UpcomingSession: {
+            /** Format: int32 */
+            sessionId: number;
+            /** Format: int32 */
+            classId: number;
+            classCode: string;
+            courseName: string;
+            activityTitle: string;
+            /** Format: date-time */
+            startTime: string;
+            /** Format: date-time */
+            endTime: string;
+            location?: string | null;
+            meetingUrl?: string | null;
+            preparation?: string | null;
+            /** Format: int32 */
+            enrollmentId: number;
         };
         UpdateClassRequest: {
             name: string;

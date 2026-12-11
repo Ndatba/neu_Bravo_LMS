@@ -62,7 +62,7 @@ public record LibraryDocumentOption(int DocumentVersionId, string Title, int Ver
 [Route("api")]
 [Authorize]
 public class CourseContentController(AppDbContext db, ScopeService scope, FileStorage storage, VersionAccess access,
-    DocumentPolicy documents) : ControllerBase
+    DocumentPolicy documents, BravoLms.Api.Features.Learning.LearningService learning) : ControllerBase
 {
     private static readonly string[] VideoExtensions = [".mp4"];
     private static readonly string[] DocumentExtensions = [".pdf", ".docx", ".xlsx", ".pptx"];
@@ -245,7 +245,7 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
 
     /// <summary>
     /// Phát học liệu của hoạt động (hỗ trợ Range để tua video). Quyền: QLĐT, GV phụ trách khóa,
-    /// hoặc nhân viên có ghi danh vào đúng phiên bản (NFR-S04, BR-11).
+    /// hoặc nhân viên có ghi danh (chưa rút/hủy) vào đúng phiên bản và hoạt động không bị khóa tiên quyết (NFR-S04, BR-11, FR04-03).
     /// </summary>
     [HttpGet("activities/{id:int}/content")]
     public async Task<IActionResult> Content(int id, CancellationToken ct)
@@ -255,7 +255,7 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
         var courseId = await db.CourseVersions.Where(v => v.CourseVersionId == a.CourseVersionId).Select(v => v.CourseId).SingleAsync(ct);
         var allowed = scope.IsTrainingManager
                       || await scope.IsCourseInstructorAsync(courseId, ct)
-                      || await db.Enrollments.AnyAsync(e => e.UserId == scope.UserId && e.CourseVersionId == a.CourseVersionId, ct);
+                      || await learning.LearnerCanOpenAsync(a, ct); // ghi danh chưa rút/hủy đúng phiên bản, hoạt động đã mở khóa (FR04-02/03)
         if (!allowed) throw ScopeService.Forbidden();
 
         string? path = a.ContentPath;

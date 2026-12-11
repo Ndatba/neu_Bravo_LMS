@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, qs } from './http'
 import type {
-  ActivityState, CatalogDetail, CatalogItem, HeartbeatRequest, LearnView, MyCourseItem, MyTasks, Paged, RegisterRequest, RegisterResult,
+  ActivityState, AnswerInput, AssignmentOverview, AttemptView, GradeRequest, GradingRow, QuizOverview, SaveAnswersResult, CatalogDetail, CatalogItem, HeartbeatRequest, LearnView, MyCourseItem, MyTasks, Paged, RegisterRequest, RegisterResult,
 } from './types'
 
 // ───── Khám phá và đăng ký (FR03-06 → FR03-08) ─────
@@ -103,3 +103,86 @@ export function useApplyActivityState(enrollmentId: number) {
     if (s.activityCompleted && !wasCompleted) qc.invalidateQueries({ queryKey: ['my'] })
   }
 }
+
+// ───── Bài kiểm tra (FR04-10, FR04-11) ─────
+
+export function useQuiz(enrollmentId: number, activityId: number) {
+  return useQuery({
+    queryKey: ['learn', enrollmentId, 'quiz', activityId],
+    queryFn: () => api<QuizOverview>(`${base(enrollmentId, activityId)}/quiz`),
+  })
+}
+
+export function useAttempt(attemptId?: number) {
+  return useQuery({
+    queryKey: ['attempt', attemptId],
+    queryFn: () => api<AttemptView>(`/api/learn/attempts/${attemptId}`),
+    enabled: !!attemptId,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
+
+export const quizApi = {
+  start: (e: number, a: number) => api<AttemptView>(`${base(e, a)}/quiz/attempts`, { method: 'POST' }),
+  save: (attemptId: number, answers: AnswerInput[]) =>
+    api<SaveAnswersResult>(`/api/learn/attempts/${attemptId}/answers`, { method: 'PUT', json: { answers } }),
+  submit: (attemptId: number, answers: AnswerInput[]) =>
+    api<AttemptView>(`/api/learn/attempts/${attemptId}/submit`, { method: 'POST', json: { answers } }),
+}
+
+// ───── Bài tập (FR04-12) ─────
+
+export function useAssignment(enrollmentId: number, activityId: number) {
+  return useQuery({
+    queryKey: ['learn', enrollmentId, 'assignment', activityId],
+    queryFn: () => api<AssignmentOverview>(`${base(enrollmentId, activityId)}/submissions`),
+  })
+}
+
+export function useSubmitAssignment(enrollmentId: number, activityId: number) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (file: File) => {
+      const body = new FormData()
+      body.append('file', file)
+      return api<AssignmentOverview>(`${base(enrollmentId, activityId)}/submissions`, { method: 'POST', body })
+    },
+    onSuccess: (data) => {
+      qc.setQueryData(['learn', enrollmentId, 'assignment', activityId], data)
+      qc.invalidateQueries({ queryKey: ['learn', enrollmentId], exact: true })
+    },
+  })
+}
+
+export const submissionFileUrl = (submissionId: number) => `/api/learn/submissions/${submissionId}/file`
+
+// ───── Chấm bài (FR04-13) ─────
+
+export interface GradingFilter {
+  page: number
+  pageSize: number
+  status?: string
+  courseId?: number
+  classId?: number
+  keyword?: string
+}
+
+export function useGrading(f: GradingFilter) {
+  return useQuery({
+    queryKey: ['grading', f],
+    queryFn: () => api<Paged<GradingRow>>(`/api/grading/submissions${qs(f)}`),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useGrade() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, ...v }: GradeRequest & { id: number }) =>
+      api<GradingRow>(`/api/grading/submissions/${id}/grade`, { method: 'PUT', json: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['grading'] }),
+  })
+}
+
+export const gradingFileUrl = (submissionId: number) => `/api/grading/submissions/${submissionId}/file`

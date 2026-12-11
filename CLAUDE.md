@@ -68,7 +68,7 @@
 
 SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api` + `Tests`) · cookie auth + antiforgery · `BackgroundService` · Serilog · ClosedXML · React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query + client sinh từ Swagger · xUnit, Playwright, k6. Chi tiết và lý do: `BRAVO-LMS-Ke-Hoach-Trien-Khai.md`.
 
-## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 7)
+## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 8)
 
 Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi sprint: `docs/nhat-ky-sprint.md` mục 1.
 
@@ -82,9 +82,10 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | 5 | Chương trình đào tạo, lớp Blended, buổi học | 97 |
 | 6 | Giao học T1–T4, mở đăng ký, ghi danh → **AD02** | 113 |
 | 7 | Khám phá, tự đăng ký, Khóa học của tôi, Nhiệm vụ, trang học (video chặn tua, tiếp tục, xác nhận đọc) → **AD03** | 130 |
+| 8 | Làm quiz (xáo đề, tự lưu, đồng hồ máy chủ, chống nộp trùng, hết giờ), nộp/chấm bài tập theo phạm vi GV, xét hoàn thành + thông báo → **AD04** | 149 |
 
-- [ ] **Tiếp theo: Sprint 8** — đánh giá và xét hoàn thành (FR04-10→13, FR04-17, FR04-18) → AD04. Quiz đã có câu hỏi (S3); tiến độ quiz ghi `ActivityProgress.BestScore`; xét hoàn thành dùng `LearningService.Recompute` (S7).
-- **Còn treo từ các sprint trước:** lịch dạng tháng (S9); điểm danh, nộp/chấm bài (sau); chuyển học viên sang lớp khác; nhân viên tự rút học; nhắc hạn; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); k6 chưa chạy; chưa có wireframe; repo chưa có remote.
+- [ ] **Tiếp theo: Sprint 9** — học Blended và tổng hợp kết quả (FR04-06, FR04-14→16, FR04-19, FR04-20) → AD05: điểm danh (`Attendances`) để buổi học bắt buộc được tính hoàn thành (S8 đã chờ sẵn trong `RecomputeAsync`), lịch dạng tháng.
+- **Còn treo từ các sprint trước:** lịch dạng tháng, điểm danh (S9); E2E Playwright AD04; chuyển học viên sang lớp khác; nhân viên tự rút học; nhắc hạn; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); k6 chưa chạy; chưa có wireframe; repo chưa có remote.
 
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 
@@ -92,6 +93,8 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 - Tham số `[FromQuery]` kiểu lớp **không được đặt tên `q`** (hay trùng tên khóa trong query string): ASP.NET coi đó là tiền tố và bỏ qua mọi bộ lọc. Quy ước đặt tên `f`.
 - Sắp xếp (`OrderBy`) phải đặt **trước** khi `Select` sang record DTO, nếu không EF không dịch được.
 - Bản API cũ ở cổng 5080 (chạy code trước S4) đã dừng từ 12/12/2026 → build/test bình thường. Nếu có tiến trình khóa `bin/` thì build/test bằng `--artifacts-path <thư mục tạm>` và chạy thử ở cổng khác (cấu hình `api-build-tam`, `web-api-5081` trong `.claude/launch.json`, Vite đọc biến `API_TARGET`).
+- Mọi `DateTime` đọc từ CSDL mang `Kind = Utc` (bộ chuyển đổi trong `ConfigureConventions`) để JSON có `Z`; FE đọc giờ bằng `dayjs.utc`.
+- Cấu hình chạy thử trong `.claude/launch.json`: `api` (cổng 5080) và `web` (Vite 5173).
 - thời điểm so với phiên đăng nhập (`PasswordChangedAt`) phải lưu bằng `Clock.UtcNowSeconds()` — cột `datetime2(0)` làm tròn lên giây sau, có thể tự đăng xuất người vừa đổi mật khẩu.
 
 **Việc nhỏ còn treo:**

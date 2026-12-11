@@ -29,12 +29,17 @@ builder.Services.AddScoped<ScopeService>();
 builder.Services.AddScoped<Notifier>();
 builder.Services.AddScoped<BravoLms.Api.Features.Courses.VersionAccess>();
 builder.Services.AddScoped<BravoLms.Api.Features.Learning.LearningService>();
+builder.Services.AddScoped<BravoLms.Api.Features.Learning.QuizService>();
 builder.Services.AddSingleton<FileStorage>();
 builder.Services.AddScoped<BravoLms.Api.Features.Documents.DocumentPolicy>();
 builder.Services.AddSingleton<BravoLms.Api.Features.Documents.DocumentSearch>();
 // Tự chuyển lớp sang "Đang diễn ra" khi tới ngày; tắt khi kiểm thử để trạng thái lớp không đổi giữa chừng
+// và đóng lần làm quiz quá giờ (kiểm thử gọi trực tiếp QuizService.ExpireOverdueAsync)
 if (!builder.Environment.IsEnvironment("Testing"))
+{
     builder.Services.AddHostedService<BravoLms.Api.Features.Training.ClassLifecycle>();
+    builder.Services.AddHostedService<BravoLms.Api.Features.Learning.QuizExpiry>();
+}
 // Giới hạn kích thước tải lên theo Storage:MaxUploadMb (kiểm tra lại trong FileStorage)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
     o.MultipartBodyLengthLimit = builder.Configuration.GetValue("Storage:MaxUploadMb", 500) * 1024L * 1024L);
@@ -163,7 +168,7 @@ app.Use(async (ctx, next) =>
             ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
             await ctx.Response.WriteAsJsonAsync(new
             {
-                status = 400, title = "Phiên làm việc không hợp lệ",
+                status = 400, title = "Phiên làm việc không hợp lệ", code = "ANTIFORGERY",
                 detail = "Thiếu hoặc sai token chống giả mạo yêu cầu. Hãy tải lại trang.",
             });
             return;

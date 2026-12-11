@@ -11,12 +11,12 @@ namespace BravoLms.Api.Common;
 /// </summary>
 public class Notifier(AppDbContext db, ICurrentUser me)
 {
-    /// <summary>Gửi tới danh sách người nhận; bỏ qua chính người thực hiện thao tác.</summary>
+    /// <summary>Gửi tới danh sách người nhận; bỏ qua chính người thực hiện thao tác (trừ khi <paramref name="includeActor"/>).</summary>
     public void Send(IEnumerable<int> userIds, string type, string title, string? content = null,
-        string? refType = null, int? refId = null)
+        string? refType = null, int? refId = null, bool includeActor = false)
     {
         var now = DateTime.UtcNow;
-        foreach (var uid in userIds.Distinct().Where(u => u != me.UserId))
+        foreach (var uid in userIds.Distinct().Where(u => includeActor || u != me.UserId))
         {
             db.Notifications.Add(new Notification
             {

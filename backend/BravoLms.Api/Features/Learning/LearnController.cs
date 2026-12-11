@@ -152,7 +152,7 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
     private async Task<ActivityState> FinishAsync(LearningState s, Data.Entities.LearningActivity a, DateTime now, CancellationToken ct)
     {
         var wasCompleted = s.Enrollment.Status == EnrollmentStatus.Completed;
-        learning.Recompute(s, now, started: true);
+        await learning.RecomputeAsync(s, now, started: true, ct);
         await learning.SaveAsync(ct);
         return StateOf(s, a, !wasCompleted && s.Enrollment.Status == EnrollmentStatus.Completed);
     }

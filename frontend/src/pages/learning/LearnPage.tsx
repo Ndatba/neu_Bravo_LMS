@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tag, Tooltip, Typography,
+  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tag, Tooltip, Typography, Upload,
 } from 'antd'
 import {
-  ArrowLeftOutlined, CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, LeftOutlined, LinkOutlined, LockOutlined,
+  ArrowLeftOutlined, CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
   MenuOutlined, RightOutlined,
 } from '@ant-design/icons'
-import { learnApi, useApplyActivityState, useLearn } from '../../api/learning'
+import {
+  learnApi, quizApi, submissionFileUrl, useApplyActivityState, useAssignment, useLearn, useQuiz, useSubmitAssignment,
+} from '../../api/learning'
 import type { ApiError } from '../../api/http'
 import type { ActivityState, LearnActivity, LearnView } from '../../api/types'
 import ActivityIcon from '../../components/ActivityIcon'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
-import { ACTIVITY_TYPES, ENROLLMENT_STATUS, SESSION_STATUS } from '../../lib/labels'
+import { ACTIVITY_TYPES, ATTEMPT_STATUS, ENROLLMENT_STATUS, SESSION_STATUS, SUBMISSION_STATUS } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
 
 const contentUrl = (activityId: number) => `/api/activities/${activityId}/content`
@@ -180,8 +182,8 @@ function ActivityPanel({ view, activity: a }: { view: LearnView; activity: Learn
           <VideoActivity enrollmentId={enrollmentId} a={a} canRecord={view.enrollment.canRecord} onState={onState} />}
         {a.activityType === 'DOCUMENT' && <DocumentActivity enrollmentId={enrollmentId} a={a} canRecord={view.enrollment.canRecord}
           onState={(s) => { onState(s); message.success('Đã ghi nhận bạn đọc xong tài liệu') }} />}
-        {a.activityType === 'QUIZ' && <QuizActivity a={a} />}
-        {a.activityType === 'ASSIGNMENT' && <AssignmentActivity a={a} />}
+        {a.activityType === 'QUIZ' && <QuizActivity enrollmentId={enrollmentId} a={a} />}
+        {a.activityType === 'ASSIGNMENT' && <AssignmentActivity enrollmentId={enrollmentId} a={a} />}
         {a.activityType === 'SESSION' && <SessionActivity a={a} />}
       </Space>
     </Card>
@@ -304,26 +306,107 @@ function DocumentActivity({ enrollmentId, a, canRecord, onState }: {
   )
 }
 
-function QuizActivity({ a }: { a: LearnActivity }) {
+/** Bài kiểm tra (FR04-10, FR04-11): thông tin, các lần làm, bắt đầu/tiếp tục lần làm. */
+function QuizActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActivity }) {
+  const { data, isLoading } = useQuiz(enrollmentId, a.activityId)
+  const navigate = useNavigate()
+  const { message } = App.useApp()
+  const [busy, setBusy] = useState(false)
+  if (isLoading || !data) return <Spin />
+  const go = (attemptId: number) => navigate(`/learn/${enrollmentId}/quiz/${attemptId}`)
+  const start = () => {
+    setBusy(true)
+    quizApi.start(enrollmentId, a.activityId).then((v) => go(v.attemptId))
+      .catch((e: ApiError) => message.error(e.message)).finally(() => setBusy(false))
+  }
+  const left = data.maxAttempts != null ? Math.max(0, data.maxAttempts - data.attemptsUsed) : null
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
       <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
-        <Descriptions.Item label="Điểm đạt">{a.passScore ?? '—'}/100</Descriptions.Item>
-        <Descriptions.Item label="Thời gian">{a.timeLimitMinutes ? `${a.timeLimitMinutes} phút` : 'Không giới hạn'}</Descriptions.Item>
-        <Descriptions.Item label="Số lần làm">{a.maxAttempts ?? 'Không giới hạn'}</Descriptions.Item>
-        <Descriptions.Item label="Điểm cao nhất">{a.progress.bestScore ?? 'Chưa làm'}</Descriptions.Item>
+        <Descriptions.Item label="Số câu">{data.questionCount}</Descriptions.Item>
+        <Descriptions.Item label="Điểm đạt">{data.passScore ?? 0}/100</Descriptions.Item>
+        <Descriptions.Item label="Thời gian">{data.timeLimitMinutes ? `${data.timeLimitMinutes} phút` : 'Không giới hạn'}</Descriptions.Item>
+        <Descriptions.Item label="Số lần làm">{data.maxAttempts == null ? 'Không giới hạn' : `${data.attemptsUsed}/${data.maxAttempts}`}</Descriptions.Item>
+        <Descriptions.Item label="Điểm cao nhất">{data.bestScore == null ? 'Chưa có'
+          : <Space>{data.bestScore}{data.passed ? <Tag color="success">Đạt</Tag> : <Tag color="warning">Chưa đạt</Tag>}</Space>}</Descriptions.Item>
       </Descriptions>
-      <Alert type="info" showIcon message="Chức năng làm bài kiểm tra đang được xây dựng (Sprint 8)." />
+      <Typography.Text type="secondary">Câu hỏi và phương án được xáo mỗi lần làm; điểm ghi nhận là điểm cao nhất.
+        Câu nhiều đáp án phải chọn đủ và đúng.</Typography.Text>
+      {data.openAttemptId
+        ? <Button type="primary" onClick={() => go(data.openAttemptId!)}>Tiếp tục lần làm đang dở</Button>
+        : data.startBlock
+          ? <Alert type="info" showIcon message={data.startBlock} />
+          : <Button type="primary" loading={busy} onClick={start}>
+            {data.attemptsUsed === 0 ? 'Bắt đầu làm bài' : `Làm lại${left != null ? ` (còn ${left} lần)` : ''}`}</Button>}
+      {data.attempts.length > 0 && (
+        <List size="small" bordered header={<strong>Các lần làm</strong>} dataSource={[...data.attempts].reverse()} renderItem={(t) => (
+          <List.Item actions={t.status === 'IN_PROGRESS' ? [] : [<Button key="v" size="small" type="link" onClick={() => go(t.attemptId)}>Xem kết quả</Button>]}>
+            <Space wrap>
+              <span>Lần {t.attemptNo}</span>
+              <LabelTag map={ATTEMPT_STATUS} code={t.status} />
+              {t.score != null && <strong>{t.score} điểm</strong>}
+              {t.status !== 'IN_PROGRESS' && (t.passed ? <Tag color="success">Đạt</Tag> : <Tag>Chưa đạt</Tag>)}
+              <Typography.Text type="secondary">{fmtDateTime(t.submittedAt ?? t.startedAt)}</Typography.Text>
+            </Space>
+          </List.Item>
+        )} />
+      )}
     </Space>
   )
 }
 
-function AssignmentActivity({ a }: { a: LearnActivity }) {
+/** Bài tập (FR04-12): yêu cầu, hạn nộp, nộp tệp, các lần nộp cùng điểm và nhận xét. */
+function AssignmentActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActivity }) {
+  const { data, isLoading } = useAssignment(enrollmentId, a.activityId)
+  const submit = useSubmitAssignment(enrollmentId, a.activityId)
+  const { message } = App.useApp()
+  if (isLoading || !data) return <Spin />
+  const upload = (file: File) => {
+    submit.mutate(file, {
+      onSuccess: () => message.success('Đã nộp bài'),
+      onError: (e) => message.error((e as ApiError).message),
+    })
+    return false
+  }
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
-      {a.instructions && <Card size="small" title="Yêu cầu"><Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{a.instructions}</Typography.Paragraph></Card>}
-      <Typography.Text type="secondary">Điểm đạt {a.passScore ?? '—'}/100{a.dueOffsetDays != null && ` · hạn nộp ${a.dueOffsetDays} ngày sau buổi học`}</Typography.Text>
-      <Alert type="info" showIcon message="Chức năng nộp bài đang được xây dựng." />
+      {data.instructions && <Card size="small" title="Yêu cầu"><Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{data.instructions}</Typography.Paragraph></Card>}
+      <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
+        <Descriptions.Item label="Hạn nộp">{data.dueDate ? fmtDate(data.dueDate) : 'Không có'}</Descriptions.Item>
+        <Descriptions.Item label="Điểm đạt">{data.passScore ?? 0}/100</Descriptions.Item>
+        <Descriptions.Item label="Nộp lại">{data.allowResubmit ? 'Được phép' : 'Không'}</Descriptions.Item>
+        <Descriptions.Item label="Điểm cao nhất">{data.bestScore == null ? 'Chưa chấm'
+          : <Space>{data.bestScore}{data.passed ? <Tag color="success">Đạt</Tag> : <Tag color="warning">Chưa đạt</Tag>}</Space>}</Descriptions.Item>
+      </Descriptions>
+      {data.submitBlock
+        ? <Alert type="info" showIcon message={data.submitBlock} />
+        : <Upload.Dragger accept={data.allowedExtensions.join(',')} maxCount={1} showUploadList={false} beforeUpload={upload}
+            disabled={submit.isPending}>
+          <p className="ant-upload-drag-icon"><InboxOutlined /></p>
+          <p>{submit.isPending ? 'Đang nộp…' : data.submissions.length > 0 ? 'Kéo thả hoặc bấm để nộp lại' : 'Kéo thả hoặc bấm để chọn tệp bài làm'}</p>
+          <p className="ant-upload-hint">Loại tệp: {data.allowedExtensions.join(', ')}</p>
+        </Upload.Dragger>}
+      {data.submissions.length > 0 && (
+        <List size="small" bordered header={<strong>Bài đã nộp</strong>} dataSource={data.submissions} renderItem={(s) => (
+          <List.Item>
+            <Space direction="vertical" size={2} style={{ width: '100%' }}>
+              <Space wrap>
+                <span>Lần {s.submissionNo}</span>
+                <a href={submissionFileUrl(s.submissionId)} target="_blank" rel="noreferrer"><DownloadOutlined /> {s.fileName}</a>
+                <LabelTag map={SUBMISSION_STATUS} code={s.status} />
+                {s.isLate && <Tag color="orange">Nộp muộn</Tag>}
+                <Typography.Text type="secondary">{fmtDateTime(s.submittedAt)}</Typography.Text>
+              </Space>
+              {s.status === 'GRADED' && <Space wrap>
+                <strong>{s.score} điểm</strong>
+                {(s.score ?? 0) >= (data.passScore ?? 0) ? <Tag color="success">Đạt</Tag> : <Tag color="warning">Chưa đạt</Tag>}
+                {s.gradedByName && <Typography.Text type="secondary">chấm bởi {s.gradedByName}</Typography.Text>}
+              </Space>}
+              {s.feedback && <Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>Nhận xét: {s.feedback}</Typography.Paragraph>}
+            </Space>
+          </List.Item>
+        )} />
+      )}
     </Space>
   )
 }

@@ -43,9 +43,18 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void ConfigureConventions(ModelConfigurationBuilder b)
     {
-        b.Properties<DateTime>().HaveColumnType("datetime2(0)");
+        // Thời gian lưu UTC: đọc ra gắn Kind = Utc để JSON có hậu tố "Z" (trình duyệt không hiểu nhầm là giờ máy)
+        b.Properties<DateTime>().HaveColumnType("datetime2(0)").HaveConversion<UtcConverter>();
+        b.Properties<DateTime?>().HaveColumnType("datetime2(0)").HaveConversion<NullableUtcConverter>();
         b.Properties<decimal>().HavePrecision(5, 2);
     }
+
+    private sealed class UtcConverter() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
+        v => v.Kind == DateTimeKind.Local ? v.ToUniversalTime() : v, v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
+    private sealed class NullableUtcConverter() : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime?, DateTime?>(
+        v => v.HasValue && v.Value.Kind == DateTimeKind.Local ? v.Value.ToUniversalTime() : v,
+        v => v.HasValue ? DateTime.SpecifyKind(v.Value, DateTimeKind.Utc) : v);
 
     // ---------- tiện ích ----------
     private static string In(string col, IEnumerable<string> values) =>

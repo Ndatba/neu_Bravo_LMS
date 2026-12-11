@@ -13,6 +13,8 @@ public class ScopeService(AppDbContext db, ICurrentUser me)
 {
     public int UserId => me.UserId ?? throw new BusinessException("Chưa đăng nhập.", StatusCodes.Status401Unauthorized);
 
+    /// <summary>Người đang đăng nhập, hoặc null khi chạy trong tiến trình nền.</summary>
+    public int? CurrentUserIdOrNull => me.UserId;
     public bool IsAdmin => me.IsInRole(RoleCodes.Admin);
     public bool IsTrainingManager => me.IsInRole(RoleCodes.TrainingManager);
 

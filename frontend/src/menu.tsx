@@ -44,7 +44,7 @@ export const MENU: MenuGroup[] = [
       { path: '/teach/courses', label: 'Khóa học phụ trách', icon: <BookOutlined />, sprint: 'S2' },
       { path: '/teach/documents', label: 'Tài liệu của tôi', icon: <FileTextOutlined /> },
       { path: '/teach/classes', label: 'Lớp và lịch dạy', icon: <ScheduleOutlined /> },
-      { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined />, sprint: 'S8' },
+      { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined /> },
     ],
   },
   {

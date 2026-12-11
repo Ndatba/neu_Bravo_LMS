@@ -52,12 +52,12 @@ export async function ensureCsrf(force = false) {
   }
 }
 
-export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+export async function api<T>(path: string, init: RequestInit & { json?: unknown } = {}, retried = false): Promise<T> {
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   if (init.json !== undefined) headers.set('Content-Type', 'application/json')
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    await ensureCsrf()
+    await ensureCsrf(retried)
     headers.set('X-XSRF-TOKEN', decodeURIComponent(readCookie('XSRF-TOKEN') ?? ''))
   }
   const res = await fetch(path, {
@@ -72,6 +72,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const data = text ? JSON.parse(text) : undefined
   if (!res.ok) {
     const problem: ProblemDetails = data ?? { status: res.status }
+    // Cookie token cũ (máy chủ đã khởi động lại với khóa khác) → xin token mới và gửi lại một lần
+    if (problem.code === 'ANTIFORGERY' && !retried) return api<T>(path, init, true)
     if (res.status === 401 && !path.startsWith('/api/auth/')) onUnauthorized?.()
     if (res.status === 429) problem.detail ??= 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.'
     throw new ApiError(res.status, problem)

@@ -211,3 +211,20 @@ Object.assign(AUDIT_ACTIONS, {
   ENROLLMENT_SELF: 'Tự đăng ký',
   ENROLLMENT_COMPLETE: 'Hoàn thành khóa học',
 })
+
+// Sprint 8 — đánh giá
+export const ATTEMPT_STATUS: Record<string, [string, string]> = {
+  IN_PROGRESS: ['Đang làm', 'processing'],
+  SUBMITTED: ['Đã nộp', 'default'],
+  EXPIRED: ['Hết giờ', 'warning'],
+}
+
+export const SUBMISSION_STATUS: Record<string, [string, string]> = {
+  SUBMITTED: ['Chờ chấm', 'processing'],
+  GRADED: ['Đã chấm', 'success'],
+}
+
+Object.assign(AUDIT_ACTIONS, {
+  SUBMISSION_GRADE: 'Chấm bài tập',
+  SUBMISSION_REGRADE: 'Chấm lại bài tập',
+})

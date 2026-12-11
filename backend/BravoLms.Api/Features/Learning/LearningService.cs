@@ -29,7 +29,7 @@ public sealed class LearningState
 /// Truy cập học tập của nhân viên (FR04-02 → FR04-05) và xét hoàn thành bản đầu (<c>CompletionService</c> theo kế hoạch S7):
 /// chỉ chủ ghi danh, ghi danh chưa bị rút/hủy; hoạt động thuộc đúng phiên bản đã ghi danh; khóa theo tiên quyết.
 /// </summary>
-public class LearningService(AppDbContext db, ScopeService scope, AuditService audit)
+public class LearningService(AppDbContext db, ScopeService scope, AuditService audit, Notifier notifier)
 {
     /// <summary>Ghi danh không còn quyền học (AD04-A1).</summary>
     public static readonly string[] BlockedStatuses = { EnrollmentStatus.Withdrawn, EnrollmentStatus.Cancelled };
@@ -84,11 +84,12 @@ public class LearningService(AppDbContext db, ScopeService scope, AuditService a
     }
 
     /// <summary>
-    /// Cập nhật ghi danh sau khi tiến độ thay đổi: bắt đầu học (NOT_STARTED → IN_PROGRESS), <c>ProgressPercent</c> theo hoạt động
-    /// bắt buộc, và công nhận hoàn thành (COMPLETED/PASSED) khi mọi hoạt động bắt buộc đạt tiêu chí của loại (AD04 bước 8–9).
-    /// Không bao giờ hạ trạng thái đã hoàn thành.
+    /// Xét lại ghi danh sau khi tiến độ thay đổi (FR04-17, FR04-18): bắt đầu học (NOT_STARTED → IN_PROGRESS),
+    /// <c>ProgressPercent</c> theo hoạt động bắt buộc, và công nhận hoàn thành (COMPLETED/PASSED) đúng một lần khi mọi hoạt động
+    /// bắt buộc đạt tiêu chí của loại — hoạt động tự chọn không xét. <c>FinalScore</c> = trung bình điểm các quiz/bài tập bắt buộc.
+    /// Không bao giờ hạ trạng thái đã hoàn thành; gửi thông báo cho học viên khi hoàn thành.
     /// </summary>
-    public void Recompute(LearningState s, DateTime now, bool started)
+    public async Task RecomputeAsync(LearningState s, DateTime now, bool started, CancellationToken ct)
     {
         var e = s.Enrollment;
         if (!EnrollmentRules.IsActive(e.Status) && e.Status != EnrollmentStatus.Completed) return;
@@ -106,7 +107,14 @@ public class LearningService(AppDbContext db, ScopeService scope, AuditService a
             e.Status = EnrollmentStatus.Completed;
             e.Result = EnrollmentResults.Passed;
             e.CompletedAt = now;
-            audit.Log("ENROLLMENT_COMPLETE", "Enrollment", e.EnrollmentId, "Hoàn thành mọi hoạt động bắt buộc");
+            var scores = s.Activities
+                .Where(a => a.IsRequired && a.ActivityType is ActivityTypes.Quiz or ActivityTypes.Assignment)
+                .Select(a => s.Progress.GetValueOrDefault(a.ActivityId)?.BestScore).Where(x => x is not null).Select(x => x!.Value).ToList();
+            e.FinalScore = scores.Count > 0 ? Math.Round(scores.Average(), 2) : null;
+            audit.Log("ENROLLMENT_COMPLETE", "Enrollment", e.EnrollmentId, "Hoàn thành mọi hoạt động bắt buộc", userId: scope.CurrentUserIdOrNull);
+            var course = await db.Courses.Where(c => c.CourseId == e.CourseId).Select(c => c.Code + " – " + c.Name).SingleAsync(ct);
+            notifier.Send([e.UserId], NotificationTypes.Enrollment, $"Bạn đã hoàn thành khóa {course}",
+                e.FinalScore is { } f ? $"Điểm tổng hợp: {f:0.##}" : null, NotificationRefs.Enrollment, e.EnrollmentId, includeActor: true);
         }
     }
 

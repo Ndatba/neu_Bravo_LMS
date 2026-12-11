@@ -2784,6 +2784,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/grading/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Status?: string;
+                    CourseId?: number;
+                    ClassId?: number;
+                    Keyword?: string;
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GradingRowPagedResult"];
+                        "application/json": components["schemas"]["GradingRowPagedResult"];
+                        "text/json": components["schemas"]["GradingRowPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grading/submissions/{submissionId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    submissionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/grading/submissions/{submissionId}/grade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    submissionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GradeRequest"];
+                    "text/json": components["schemas"]["GradeRequest"];
+                    "application/*+json": components["schemas"]["GradeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GradingRow"];
+                        "application/json": components["schemas"]["GradingRow"];
+                        "text/json": components["schemas"]["GradingRow"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/learn/{enrollmentId}": {
         parameters: {
             query?: never;
@@ -3947,6 +4071,321 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/learn/{enrollmentId}/activities/{activityId}/quiz": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["QuizOverview"];
+                        "application/json": components["schemas"]["QuizOverview"];
+                        "text/json": components["schemas"]["QuizOverview"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/{enrollmentId}/activities/{activityId}/quiz/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AttemptView"];
+                        "application/json": components["schemas"]["AttemptView"];
+                        "text/json": components["schemas"]["AttemptView"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/attempts/{attemptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    attemptId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AttemptView"];
+                        "application/json": components["schemas"]["AttemptView"];
+                        "text/json": components["schemas"]["AttemptView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/attempts/{attemptId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    attemptId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveAnswersRequest"];
+                    "text/json": components["schemas"]["SaveAnswersRequest"];
+                    "application/*+json": components["schemas"]["SaveAnswersRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SaveAnswersResult"];
+                        "application/json": components["schemas"]["SaveAnswersResult"];
+                        "text/json": components["schemas"]["SaveAnswersResult"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/attempts/{attemptId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    attemptId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveAnswersRequest"];
+                    "text/json": components["schemas"]["SaveAnswersRequest"];
+                    "application/*+json": components["schemas"]["SaveAnswersRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AttemptView"];
+                        "application/json": components["schemas"]["AttemptView"];
+                        "text/json": components["schemas"]["AttemptView"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/{enrollmentId}/activities/{activityId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AssignmentOverview"];
+                        "application/json": components["schemas"]["AssignmentOverview"];
+                        "text/json": components["schemas"]["AssignmentOverview"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    enrollmentId: number;
+                    activityId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        file?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AssignmentOverview"];
+                        "application/json": components["schemas"]["AssignmentOverview"];
+                        "text/json": components["schemas"]["AssignmentOverview"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/learn/submissions/{submissionId}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    submissionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/users": {
         parameters: {
             query?: never;
@@ -4679,6 +5118,11 @@ export interface components {
             enrollmentProgress: number;
             courseCompleted: boolean;
         };
+        AnswerInput: {
+            /** Format: int32 */
+            questionId: number;
+            selected: string[];
+        };
         ArchiveCourseRequest: {
             reason: string;
         };
@@ -4725,6 +5169,82 @@ export interface components {
             sharedCount: number;
             /** Format: int32 */
             recognizedCount: number;
+        };
+        AssignmentOverview: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            activityId: number;
+            title: string;
+            instructions?: string | null;
+            /** Format: double */
+            passScore?: number | null;
+            /** Format: date */
+            dueDate?: string | null;
+            allowResubmit: boolean;
+            /** Format: double */
+            bestScore?: number | null;
+            passed: boolean;
+            submitBlock?: string | null;
+            allowedExtensions: string[];
+            submissions: components["schemas"]["SubmissionItem"][];
+        };
+        AttemptOption: {
+            key: string;
+            text: string;
+        };
+        AttemptQuestion: {
+            /** Format: int32 */
+            questionId: number;
+            questionType: string;
+            content: string;
+            options: components["schemas"]["AttemptOption"][];
+            selected: string[];
+            isCorrect?: boolean | null;
+            correctKeys?: string[] | null;
+        };
+        AttemptSummary: {
+            /** Format: int64 */
+            attemptId: number;
+            /** Format: int32 */
+            attemptNo: number;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            /** Format: double */
+            score?: number | null;
+            status: string;
+            passed: boolean;
+        };
+        AttemptView: {
+            /** Format: int64 */
+            attemptId: number;
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            activityId: number;
+            title: string;
+            /** Format: int32 */
+            attemptNo: number;
+            status: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: date-time */
+            deadline?: string | null;
+            /** Format: date-time */
+            serverNow: string;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            /** Format: double */
+            score?: number | null;
+            /** Format: double */
+            passScore?: number | null;
+            passed?: boolean | null;
+            /** Format: int32 */
+            correctCount?: number | null;
+            showCorrectAnswers: boolean;
+            questions: components["schemas"]["AttemptQuestion"][];
         };
         AuditFacets: {
             actions: string[];
@@ -5283,6 +5803,55 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        GradeRequest: {
+            /** Format: double */
+            score: number;
+            feedback?: string | null;
+        };
+        GradingRow: {
+            /** Format: int32 */
+            submissionId: number;
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            userId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            /** Format: int32 */
+            activityId: number;
+            activityTitle: string;
+            /** Format: int32 */
+            submissionNo: number;
+            fileName: string;
+            /** Format: date-time */
+            submittedAt: string;
+            isLate: boolean;
+            status: string;
+            /** Format: double */
+            score?: number | null;
+            /** Format: double */
+            passScore?: number | null;
+            feedback?: string | null;
+            /** Format: date-time */
+            gradedAt?: string | null;
+        };
+        GradingRowPagedResult: {
+            items: components["schemas"]["GradingRow"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
         HealthResponse: {
             status: string;
             database: boolean;
@@ -5728,6 +6297,31 @@ export interface components {
             text: string;
             isCorrect: boolean;
         };
+        QuizOverview: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            activityId: number;
+            title: string;
+            description?: string | null;
+            /** Format: double */
+            passScore?: number | null;
+            /** Format: int32 */
+            timeLimitMinutes?: number | null;
+            /** Format: int32 */
+            maxAttempts?: number | null;
+            /** Format: int32 */
+            questionCount: number;
+            /** Format: double */
+            bestScore?: number | null;
+            passed: boolean;
+            /** Format: int32 */
+            attemptsUsed: number;
+            /** Format: int64 */
+            openAttemptId?: number | null;
+            startBlock?: string | null;
+            attempts: components["schemas"]["AttemptSummary"][];
+        };
         QuizSource: {
             /** Format: int32 */
             activityId: number;
@@ -5793,6 +6387,15 @@ export interface components {
             /** Format: double */
             passScore?: number | null;
             requireAttendance: boolean;
+        };
+        SaveAnswersRequest: {
+            answers: components["schemas"]["AnswerInput"][];
+        };
+        SaveAnswersResult: {
+            /** Format: date-time */
+            serverNow: string;
+            /** Format: date-time */
+            deadline?: string | null;
         };
         SaveCategoryRequest: {
             categoryType: string;
@@ -5885,6 +6488,23 @@ export interface components {
             fileName: string;
             /** Format: int64 */
             sizeBytes: number;
+        };
+        SubmissionItem: {
+            /** Format: int32 */
+            submissionId: number;
+            /** Format: int32 */
+            submissionNo: number;
+            fileName: string;
+            /** Format: date-time */
+            submittedAt: string;
+            isLate: boolean;
+            status: string;
+            /** Format: double */
+            score?: number | null;
+            feedback?: string | null;
+            /** Format: date-time */
+            gradedAt?: string | null;
+            gradedByName?: string | null;
         };
         TaskItem: {
             /** Format: int32 */

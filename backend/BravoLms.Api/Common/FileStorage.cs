@@ -23,6 +23,9 @@ public class FileStorage
 
     public long MaxBytes => maxBytes;
 
+    /// <summary>Loại tệp được tải lên theo cấu hình chung (PL-06).</summary>
+    public string[] AllowedExtensions => allowed.Order().ToArray();
+
     /// <param name="folder">Thư mục con tương đối, ví dụ <c>courses/12/v30</c>.</param>
     /// <param name="onlyExtensions">Giới hạn thêm theo ngữ cảnh (video chỉ .mp4…); phải nằm trong danh sách cấu hình chung.</param>
     public async Task<StoredFile> SaveAsync(IFormFile file, string folder, IReadOnlyCollection<string>? onlyExtensions, CancellationToken ct)

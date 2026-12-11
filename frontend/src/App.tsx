@@ -29,6 +29,8 @@ import CatalogCoursePage from './pages/learning/CatalogCoursePage'
 import MyCoursesPage from './pages/learning/MyCoursesPage'
 import MyTasksPage from './pages/learning/MyTasksPage'
 import LearnPage from './pages/learning/LearnPage'
+import QuizAttemptPage from './pages/learning/QuizAttemptPage'
+import GradingPage from './pages/learning/GradingPage'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -45,6 +47,7 @@ const PAGES: Record<string, JSX.Element> = {
   '/manage/paths': <PathsPage />,
   '/manage/classes': <ClassesPage />,
   '/teach/classes': <ClassesPage />,
+  '/teach/grading': <GradingPage />,
   '/manage/assign': <AssignPage />,
   '/explore': <ExplorePage />,
   '/my/courses': <MyCoursesPage />,
@@ -79,6 +82,7 @@ export default function App() {
             <Route path="/explore/:id" element={<CatalogCoursePage />} />
             {/* Trang học: máy chủ kiểm tra chủ ghi danh và trạng thái (403 hiển thị trên trang) */}
             <Route path="/learn/:id" element={<LearnPage />} />
+            <Route path="/learn/:id/quiz/:attemptId" element={<QuizAttemptPage />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
           {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}

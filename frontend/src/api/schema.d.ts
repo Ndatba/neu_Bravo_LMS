@@ -1368,6 +1368,154 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/classes/{id}/sessions/{sessionId}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    sessionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SessionAttendanceView"];
+                        "application/json": components["schemas"]["SessionAttendanceView"];
+                        "text/json": components["schemas"]["SessionAttendanceView"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    sessionId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SaveAttendanceRequest"];
+                    "text/json": components["schemas"]["SaveAttendanceRequest"];
+                    "application/*+json": components["schemas"]["SaveAttendanceRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SessionAttendanceView"];
+                        "application/json": components["schemas"]["SessionAttendanceView"];
+                        "text/json": components["schemas"]["SessionAttendanceView"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classes/{id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClassTracking"];
+                        "application/json": components["schemas"]["ClassTracking"];
+                        "text/json": components["schemas"]["ClassTracking"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/classes/{id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ClassTracking"];
+                        "application/json": components["schemas"]["ClassTracking"];
+                        "text/json": components["schemas"]["ClassTracking"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/course-versions/{vid}/outline": {
         parameters: {
             query?: never;
@@ -3333,6 +3481,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/learning-paths/{id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PathProgressView"];
+                        "application/json": components["schemas"]["PathProgressView"];
+                        "text/json": components["schemas"]["PathProgressView"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/my/courses": {
         parameters: {
             query?: never;
@@ -4274,6 +4461,47 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    All?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ScheduleEvent"][];
+                        "application/json": components["schemas"]["ScheduleEvent"][];
+                        "text/json": components["schemas"]["ScheduleEvent"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5246,6 +5474,27 @@ export interface components {
             showCorrectAnswers: boolean;
             questions: components["schemas"]["AttemptQuestion"][];
         };
+        AttendanceItem: {
+            /** Format: int32 */
+            enrollmentId: number;
+            status: string;
+            note?: string | null;
+        };
+        AttendanceLearner: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            userId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            enrollmentStatus: string;
+            status?: string | null;
+            note?: string | null;
+            recordedByName?: string | null;
+            /** Format: date-time */
+            recordedAt?: string | null;
+        };
         AuditFacets: {
             actions: string[];
             entityTypes: string[];
@@ -5551,6 +5800,23 @@ export interface components {
             estimatedHours?: number | null;
             /** Format: int32 */
             openClassCount: number;
+        };
+        ClassTracking: {
+            /** Format: int32 */
+            classId: number;
+            classCode: string;
+            classStatus: string;
+            finalized: boolean;
+            /** Format: date-time */
+            finalizedAt?: string | null;
+            finalizedByName?: string | null;
+            canFinalize: boolean;
+            finalizeIssues: string[];
+            warnings: string[];
+            /** Format: int32 */
+            willFailCount: number;
+            activities: components["schemas"]["TrackingActivity"][];
+            learners: components["schemas"]["TrackingLearner"][];
         };
         ContentIssue: {
             message: string;
@@ -5985,6 +6251,7 @@ export interface components {
             meetingUrl?: string | null;
             preparation?: string | null;
             status: string;
+            attendanceStatus?: string | null;
         };
         LearnView: {
             enrollment: components["schemas"]["LearnEnrollment"];
@@ -6223,6 +6490,60 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        PathProgressCell: {
+            /** Format: int32 */
+            courseId: number;
+            isPassed: boolean;
+            isRecognizedFromOther: boolean;
+            /** Format: date-time */
+            passedAt?: string | null;
+            /** Format: int32 */
+            currentEnrollmentId?: number | null;
+            currentStatus?: string | null;
+            /** Format: double */
+            currentProgress?: number | null;
+        };
+        PathProgressCourse: {
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            isRequired: boolean;
+        };
+        PathProgressLearner: {
+            /** Format: int32 */
+            trainingAssignmentId: number;
+            /** Format: int32 */
+            userId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            /** Format: date-time */
+            assignedAt: string;
+            /** Format: date */
+            dueDate?: string | null;
+            isOverdue: boolean;
+            /** Format: int32 */
+            passedRequired: number;
+            /** Format: double */
+            percent: number;
+            isCompleted: boolean;
+            courses: components["schemas"]["PathProgressCell"][];
+        };
+        PathProgressView: {
+            /** Format: int32 */
+            learningPathId: number;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            learnerCount: number;
+            /** Format: int32 */
+            completedCount: number;
+            /** Format: int32 */
+            overdueCount: number;
+            courses: components["schemas"]["PathProgressCourse"][];
+            learners: components["schemas"]["PathProgressLearner"][];
+        };
         PendingReview: {
             /** Format: int32 */
             courseVersionId: number;
@@ -6397,6 +6718,9 @@ export interface components {
             /** Format: date-time */
             deadline?: string | null;
         };
+        SaveAttendanceRequest: {
+            items: components["schemas"]["AttendanceItem"][];
+        };
         SaveCategoryRequest: {
             categoryType: string;
             /** Format: int32 */
@@ -6424,6 +6748,34 @@ export interface components {
             content: string;
             options: components["schemas"]["QuestionOption"][];
         };
+        ScheduleEvent: {
+            kind: string;
+            role: string;
+            /** Format: int32 */
+            sessionId?: number | null;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            title: string;
+            /** Format: date-time */
+            startTime?: string | null;
+            /** Format: date-time */
+            endTime?: string | null;
+            /** Format: date */
+            date?: string | null;
+            location?: string | null;
+            meetingUrl?: string | null;
+            preparation?: string | null;
+            status?: string | null;
+            instructorName?: string | null;
+            /** Format: int32 */
+            enrollmentId?: number | null;
+            attendanceStatus?: string | null;
+        };
         SessionActivityDto: {
             /** Format: int32 */
             activityId: number;
@@ -6432,6 +6784,25 @@ export interface components {
             isRequired: boolean;
             /** Format: int32 */
             scheduledCount: number;
+        };
+        SessionAttendanceView: {
+            /** Format: int32 */
+            sessionId: number;
+            /** Format: int32 */
+            classId: number;
+            /** Format: int32 */
+            activityId: number;
+            activityTitle: string;
+            requireAttendance: boolean;
+            /** Format: date-time */
+            startTime: string;
+            /** Format: date-time */
+            endTime: string;
+            sessionStatus: string;
+            instructorName: string;
+            canRecord: boolean;
+            block?: string | null;
+            learners: components["schemas"]["AttendanceLearner"][];
         };
         SessionDto: {
             /** Format: int32 */
@@ -6571,6 +6942,47 @@ export interface components {
             currentProgress?: number | null;
             classCode?: string | null;
             waiting?: string | null;
+        };
+        TrackingActivity: {
+            /** Format: int32 */
+            activityId: number;
+            title: string;
+            moduleTitle: string;
+            activityType: string;
+            isRequired: boolean;
+            /** Format: double */
+            passScore?: number | null;
+            requireAttendance: boolean;
+        };
+        TrackingCell: {
+            /** Format: int32 */
+            activityId: number;
+            status: string;
+            /** Format: double */
+            score?: number | null;
+            detail?: string | null;
+            pending: boolean;
+        };
+        TrackingLearner: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            userId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            status: string;
+            result?: string | null;
+            /** Format: double */
+            progressPercent: number;
+            /** Format: double */
+            finalScore?: number | null;
+            /** Format: date */
+            dueDate?: string | null;
+            /** Format: date-time */
+            completedAt?: string | null;
+            cells: components["schemas"]["TrackingCell"][];
+            missing: string[];
         };
         UnpublishDocumentRequest: {
             reason: string;

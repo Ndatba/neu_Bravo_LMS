@@ -16,7 +16,8 @@ public record LearnProgress(
     string Status, int? WatchedSeconds, decimal WatchPercent, int? LastPositionSec, DateTime? ReadConfirmedAt, decimal? BestScore,
     DateTime? LastAccessAt, DateTime? CompletedAt);
 
-public record LearnSession(int SessionId, DateTime StartTime, DateTime EndTime, string? Location, string? MeetingUrl, string? Preparation, string Status);
+public record LearnSession(int SessionId, DateTime StartTime, DateTime EndTime, string? Location, string? MeetingUrl, string? Preparation, string Status,
+    string? AttendanceStatus);
 
 public record LearnActivity(
     int ActivityId, int ModuleId, string Title, string? Description, string ActivityType, bool IsRequired, int? EstimatedMinutes,
@@ -60,6 +61,9 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
         var sessions = e.ClassId is { } classId
             ? await db.ClassSessions.Where(x => x.ClassId == classId).OrderBy(x => x.StartTime).ToListAsync(ct)
             : new();
+        var attendance = e.ClassId is not null
+            ? await db.Attendances.Where(x => x.EnrollmentId == e.EnrollmentId).ToDictionaryAsync(x => x.SessionId, x => x.Status, ct)
+            : new();
 
         var facts = s.Facts;
         var completed = s.Completed;
@@ -72,7 +76,8 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
             a.VideoDurationSec, a.MinWatchPercent, a.RequireReadConfirm, a.PassScore, a.TimeLimitMinutes, a.MaxAttempts, a.Instructions,
             a.DueOffsetDays, a.RequireAttendance,
             sessions.Where(x => x.ActivityId == a.ActivityId)
-                .Select(x => new LearnSession(x.SessionId, x.StartTime, x.EndTime, x.Location, x.MeetingUrl, x.Preparation, x.Status)).ToArray());
+                .Select(x => new LearnSession(x.SessionId, x.StartTime, x.EndTime, x.Location, x.MeetingUrl, x.Preparation, x.Status,
+                    attendance.GetValueOrDefault(x.SessionId))).ToArray());
         var mapped = activities.Select(Map).ToList();
 
         // Tiếp tục học (FR04-05): hoạt động truy cập gần nhất chưa hoàn thành, nếu không thì hoạt động mở đầu tiên chưa hoàn thành

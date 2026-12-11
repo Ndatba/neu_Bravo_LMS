@@ -39,6 +39,7 @@ if (!builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddHostedService<BravoLms.Api.Features.Training.ClassLifecycle>();
     builder.Services.AddHostedService<BravoLms.Api.Features.Learning.QuizExpiry>();
+    builder.Services.AddHostedService<BravoLms.Api.Features.Learning.Reminders>();
 }
 // Giới hạn kích thước tải lên theo Storage:MaxUploadMb (kiểm tra lại trong FileStorage)
 builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>

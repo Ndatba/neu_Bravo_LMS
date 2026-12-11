@@ -228,3 +228,23 @@ Object.assign(AUDIT_ACTIONS, {
   SUBMISSION_GRADE: 'Chấm bài tập',
   SUBMISSION_REGRADE: 'Chấm lại bài tập',
 })
+
+// Sprint 9 — học Blended
+export const ATTENDANCE_STATUS: Record<string, [string, string]> = {
+  PRESENT: ['Có mặt', 'success'],
+  LATE: ['Đi muộn', 'gold'],
+  ABSENT: ['Vắng', 'error'],
+  EXCUSED: ['Vắng có phép', 'default'],
+}
+
+export const PROGRESS_STATUS: Record<string, [string, string]> = {
+  NOT_STARTED: ['Chưa bắt đầu', 'default'],
+  IN_PROGRESS: ['Đang học', 'processing'],
+  COMPLETED: ['Hoàn thành', 'success'],
+}
+
+Object.assign(AUDIT_ACTIONS, {
+  ATTENDANCE_RECORD: 'Điểm danh',
+  ATTENDANCE_UPDATE: 'Sửa điểm danh',
+  CLASS_FINALIZE: 'Chốt kết quả lớp',
+})

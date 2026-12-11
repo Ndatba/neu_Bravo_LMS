@@ -118,6 +118,44 @@ public class LearningService(AppDbContext db, ScopeService scope, AuditService a
         }
     }
 
+    /// <summary>
+    /// Đồng bộ tiến độ các hoạt động buổi học từ điểm danh đã lưu (S9, FR04-15): hoàn thành theo
+    /// <see cref="BlendedRules.SessionActivityCompleted"/>; sửa điểm danh thành vắng thì hoạt động trở lại "Đang học" —
+    /// trừ khi ghi danh đã được công nhận hoàn thành (không hạ trạng thái). Đọc điểm danh từ CSDL: gọi sau khi đã lưu điểm danh.
+    /// Trả true nếu học viên đã tham dự ít nhất một buổi (coi như đã bắt đầu học).
+    /// </summary>
+    public async Task<bool> ApplySessionsAsync(LearningState s, DateTime now, CancellationToken ct)
+    {
+        var e = s.Enrollment;
+        var sessionActivities = s.Activities.Where(a => a.ActivityType == ActivityTypes.Session).ToList();
+        if (sessionActivities.Count == 0 || e.ClassId is not { } classId || !CanRecord(e.Status)) return false;
+        var rows = await db.ClassSessions.Where(x => x.ClassId == classId)
+            .Select(x => new
+            {
+                x.ActivityId, x.Status,
+                Attendance = db.Attendances.Where(a => a.SessionId == x.SessionId && a.EnrollmentId == e.EnrollmentId).Select(a => a.Status).FirstOrDefault(),
+            })
+            .ToListAsync(ct);
+        var attended = false;
+        foreach (var a in sessionActivities)
+        {
+            var facts = rows.Where(r => r.ActivityId == a.ActivityId).Select(r => new SessionAttendanceFact(r.Status, r.Attendance)).ToList();
+            attended |= facts.Any(f => f.SessionStatus != SessionStatus.Cancelled && BlendedRules.IsAttended(f.AttendanceStatus));
+            if (BlendedRules.SessionActivityCompleted(a.RequireAttendance, facts))
+            {
+                var p = ProgressFor(s, a);
+                p.LastAccessAt ??= now;
+                Complete(p, now);
+            }
+            else if (s.Progress.TryGetValue(a.ActivityId, out var p) && p.Status == ProgressStatus.Completed && e.Status != EnrollmentStatus.Completed)
+            {
+                p.Status = ProgressStatus.InProgress;
+                p.CompletedAt = null;
+            }
+        }
+        return attended;
+    }
+
     /// <summary>Lưu; hai tab cùng tạo dòng tiến độ lần đầu → lỗi khóa chính, coi như thao tác trùng (409, tải lại).</summary>
     public async Task SaveAsync(CancellationToken ct)
     {

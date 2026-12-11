@@ -31,6 +31,7 @@ import MyTasksPage from './pages/learning/MyTasksPage'
 import LearnPage from './pages/learning/LearnPage'
 import QuizAttemptPage from './pages/learning/QuizAttemptPage'
 import GradingPage from './pages/learning/GradingPage'
+import SchedulePage from './pages/learning/SchedulePage'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -52,6 +53,9 @@ const PAGES: Record<string, JSX.Element> = {
   '/explore': <ExplorePage />,
   '/my/courses': <MyCoursesPage />,
   '/my/tasks': <MyTasksPage />,
+  '/my/schedule': <SchedulePage mode="my" />,
+  '/teach/schedule': <SchedulePage mode="teach" />,
+  '/manage/schedule': <SchedulePage mode="manage" />,
 }
 
 export default function App() {
@@ -85,6 +89,8 @@ export default function App() {
             <Route path="/learn/:id/quiz/:attemptId" element={<QuizAttemptPage />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
+          {/* Thông báo nhắc buổi học (học viên và GV) mở lịch của chính người đó */}
+          <Route path="/schedule" element={<SchedulePage mode="my" />} />
           {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}
           <Route path="/documents/:id" element={<DocumentDetailPage />} />
           <Route path="/403" element={<ForbiddenPage />} />

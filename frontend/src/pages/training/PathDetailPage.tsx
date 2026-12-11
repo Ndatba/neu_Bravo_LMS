@@ -9,6 +9,7 @@ import {
   ArrowDownOutlined, ArrowUpOutlined, CheckCircleOutlined, DeleteOutlined, EditOutlined, StopOutlined,
 } from '@ant-design/icons'
 import { usePath, usePathActions } from '../../api/training'
+import PathProgressCard from './PathProgressCard'
 import { useCourses } from '../../api/courses'
 import { ApiError } from '../../api/http'
 import type { PathCourseDto, PathCourseItem, PathDetail } from '../../api/types'
@@ -28,6 +29,7 @@ export default function PathDetailPage() {
     <Space direction="vertical" size={16} style={{ width: '100%' }}>
       <InfoCard path={path} />
       <CoursesCard path={path} />
+      {path.assignedCount > 0 && <PathProgressCard path={path} />}
     </Space>
   )
 }

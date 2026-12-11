@@ -18,10 +18,13 @@ import { AUDIT_ACTIONS, CLASS_STATUS, SESSION_STATUS } from '../../lib/labels'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
 import ReasonModal from '../../components/ReasonModal'
 import EnrollmentTable from './EnrollmentTable'
+import AttendanceTab from './AttendanceTab'
+import TrackingTab from './TrackingTab'
 
 /**
  * Chi tiết lớp Blended (FR03-03, FR03-04, FR03-11): thông tin lớp, giảng viên lớp, lịch buổi học, kết thúc/hủy lớp.
- * QLĐT thao tác; GV được phân công chỉ xem.
+ * S9: điểm danh (GV lớp, QLĐT), theo dõi học viên × hoạt động, chốt kết quả (QLĐT). QLĐT quản lý lớp; GV được phân công
+ * điểm danh và theo dõi.
  */
 export default function ClassDetailPage() {
   const id = Number(useParams().id)
@@ -41,6 +44,8 @@ export default function ClassDetailPage() {
       <Card>
         <Tabs items={[
           { key: 'sessions', label: `Lịch buổi học (${cls.sessions.filter((s) => s.status !== 'CANCELLED').length})`, children: <Sessions cls={cls} /> },
+          { key: 'attendance', label: 'Điểm danh', children: <AttendanceTab cls={cls} />, disabled: cls.status === 'DRAFT' },
+          { key: 'tracking', label: 'Theo dõi và kết quả', children: <TrackingTab cls={cls} /> },
           {
             key: 'learners', label: `Học viên (${cls.enrolledCount})`,
             children: <EnrollmentTable classId={cls.classId} canManage={cls.canManage} showCourse={false} />,
@@ -61,7 +66,7 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
 
   const complete = () => modal.confirm({
     title: `Kết thúc lớp ${cls.code}?`,
-    content: 'Lớp không nhận ghi danh mới, diễn đàn lớp chuyển chỉ đọc. Kết quả từng học viên không tự đánh dấu hoàn thành.',
+    content: 'Lớp không nhận ghi danh mới, diễn đàn lớp chuyển chỉ đọc. Kết quả từng học viên không tự đánh dấu hoàn thành — chốt ở tab "Theo dõi và kết quả".',
     okText: 'Kết thúc lớp', cancelText: 'Hủy',
     onOk: () => act.complete.mutateAsync(undefined).then(() => message.success('Đã kết thúc lớp')),
   })

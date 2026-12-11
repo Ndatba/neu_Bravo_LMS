@@ -39,6 +39,35 @@ public record UpdatePathRequest(
 
 public record SetPathCoursesRequest([Required] PathCourseItem[] Courses);
 
+public record PathProgressCourse(int CourseId, string Code, string Name, bool IsRequired);
+
+/// <summary>Khóa trong tiến độ một người: đã Đạt (ghi danh được công nhận, có thể từ ghi danh khác — BR-16) hoặc ghi danh đang học.</summary>
+public record PathProgressCell(int CourseId, bool IsPassed, bool IsRecognizedFromOther, DateTime? PassedAt,
+    int? CurrentEnrollmentId, string? CurrentStatus, decimal? CurrentProgress);
+
+public record PathProgressLearner(int TrainingAssignmentId, int UserId, string EmployeeCode, string FullName, string? DepartmentName,
+    DateTime AssignedAt, DateOnly? DueDate, bool IsOverdue, int PassedRequired, decimal Percent, bool IsCompleted, PathProgressCell[] Courses);
+
+public record PathProgressView(int LearningPathId, int RequiredCount, int LearnerCount, int CompletedCount, int OverdueCount,
+    PathProgressCourse[] Courses, PathProgressLearner[] Learners);
+
+/// <summary>Dòng <c>vw_PathProgress</c> đầy đủ cho báo cáo tiến độ chương trình.</summary>
+public class PathProgressViewRow
+{
+    public int TrainingAssignmentId { get; set; }
+    public int UserId { get; set; }
+    public DateTime AssignedAt { get; set; }
+    public DateOnly? PathDueDate { get; set; }
+    public int CourseId { get; set; }
+    public bool IsRequired { get; set; }
+    public DateTime? RecognizedCompletedAt { get; set; }
+    public bool IsPassed { get; set; }
+    public bool IsRecognizedFromOther { get; set; }
+    public int? CurrentEnrollmentId { get; set; }
+    public decimal? CurrentProgressPercent { get; set; }
+    public bool IsOverdue { get; set; }
+}
+
 /// <summary>
 /// FR03-01 Chương trình đào tạo (QLĐT). Chương trình tham chiếu <b>khóa</b>, không phải phiên bản (BR-16).
 /// Nháp → Đang áp dụng (kiểm tra mọi khóa đã xuất bản) → Ngừng áp dụng. Đã giao cho nhân viên thì khóa danh sách khóa học.
@@ -202,6 +231,46 @@ public class LearningPathsController(AppDbContext db, AuditService audit) : Cont
             await db.SaveChangesAsync(ct);
         }
         return await Get(id, ct);
+    }
+
+    /// <summary>
+    /// Tiến độ chương trình theo từng người được giao (FR04-20, BR-16): mỗi chương trình tính độc lập từ ghi danh Đạt cùng khóa
+    /// (mọi phiên bản, không theo nguồn tạo); khóa công nhận từ ghi danh khác có cờ riêng; quá hạn theo hạn của lượt giao.
+    /// </summary>
+    [HttpGet("{id:int}/progress")]
+    public async Task<PathProgressView> Progress(int id, CancellationToken ct)
+    {
+        await Load(id, ct);
+        var rows = await db.Database.SqlQuery<PathProgressViewRow>($"""
+            SELECT TrainingAssignmentId, UserId, AssignedAt, PathDueDate, CourseId, IsRequired, RecognizedCompletedAt, IsPassed,
+                   IsRecognizedFromOther, CurrentEnrollmentId, CurrentProgressPercent, IsOverdue
+            FROM dbo.vw_PathProgress WHERE LearningPathId = {id}
+            """).ToListAsync(ct);
+        var courses = await db.LearningPathCourses.Where(x => x.LearningPathId == id)
+            .Join(db.Courses, x => x.CourseId, c => c.CourseId, (x, c) => new { x.SortOrder, c.CourseId, c.Code, c.Name, x.IsRequired })
+            .OrderBy(x => x.SortOrder).Select(x => new PathProgressCourse(x.CourseId, x.Code, x.Name, x.IsRequired)).ToArrayAsync(ct);
+        var userIds = rows.Select(r => r.UserId).Distinct().ToArray();
+        var users = await db.Users.Where(u => userIds.Contains(u.UserId))
+            .Select(u => new { u.UserId, u.EmployeeCode, u.FullName, Dept = db.Departments.Where(d => d.DepartmentId == u.DepartmentId).Select(d => d.Name).FirstOrDefault() })
+            .ToDictionaryAsync(u => u.UserId, ct);
+        var currentIds = rows.Where(r => r.CurrentEnrollmentId != null).Select(r => r.CurrentEnrollmentId!.Value).Distinct().ToArray();
+        var current = await db.Enrollments.Where(e => currentIds.Contains(e.EnrollmentId)).ToDictionaryAsync(e => e.EnrollmentId, e => e.Status, ct);
+        var required = courses.Count(c => c.IsRequired);
+        var learners = rows.GroupBy(r => r.TrainingAssignmentId).Select(g =>
+        {
+            var first = g.First();
+            var u = users[first.UserId];
+            var passed = g.Count(r => r.IsRequired && r.IsPassed);
+            var cells = courses.Select(c => g.FirstOrDefault(r => r.CourseId == c.CourseId) is { } r
+                ? new PathProgressCell(c.CourseId, r.IsPassed, r.IsRecognizedFromOther, r.RecognizedCompletedAt, r.CurrentEnrollmentId,
+                    r.CurrentEnrollmentId is { } ce ? current.GetValueOrDefault(ce) : null, r.CurrentProgressPercent)
+                : new PathProgressCell(c.CourseId, false, false, null, null, null, null)).ToArray();
+            return new PathProgressLearner(first.TrainingAssignmentId, first.UserId, u.EmployeeCode, u.FullName, u.Dept, first.AssignedAt,
+                first.PathDueDate, g.Any(r => r.IsRequired && r.IsOverdue), passed,
+                required == 0 ? 0 : Math.Round(passed * 100m / required, 1), required > 0 && passed == required, cells);
+        }).OrderBy(l => l.IsCompleted).ThenBy(l => l.FullName).ToArray();
+        return new PathProgressView(id, required, learners.Length, learners.Count(l => l.IsCompleted), learners.Count(l => l.IsOverdue && !l.IsCompleted),
+            courses, learners);
     }
 
     private async Task<LearningPath> Load(int id, CancellationToken ct) =>

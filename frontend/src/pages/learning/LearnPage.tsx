@@ -14,7 +14,7 @@ import type { ApiError } from '../../api/http'
 import type { ActivityState, LearnActivity, LearnView } from '../../api/types'
 import ActivityIcon from '../../components/ActivityIcon'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
-import { ACTIVITY_TYPES, ATTEMPT_STATUS, ENROLLMENT_STATUS, SESSION_STATUS, SUBMISSION_STATUS } from '../../lib/labels'
+import { ACTIVITY_TYPES, ATTEMPT_STATUS, ATTENDANCE_STATUS, ENROLLMENT_STATUS, SESSION_STATUS, SUBMISSION_STATUS } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
 
 const contentUrl = (activityId: number) => `/api/activities/${activityId}/content`
@@ -414,15 +414,26 @@ function AssignmentActivity({ enrollmentId, a }: { enrollmentId: number; a: Lear
 function SessionActivity({ a }: { a: LearnActivity }) {
   if (a.sessions.length === 0) return <Alert type="info" showIcon message="Lớp chưa xếp lịch cho buổi học này." />
   return (
+    <Space direction="vertical" style={{ width: '100%' }}>
+      <Typography.Text type="secondary">
+        {a.requireAttendance
+          ? 'Hoàn thành khi giảng viên ghi nhận bạn có mặt hoặc đi muộn ở một buổi của hoạt động này.'
+          : 'Buổi học không yêu cầu điểm danh; hoàn thành khi buổi đã diễn ra.'}
+      </Typography.Text>
     <List size="small" bordered dataSource={a.sessions} renderItem={(s) => (
       <List.Item>
         <Space direction="vertical" size={2}>
-          <Space wrap><strong>{fmtDateTime(s.startTime)} – {fmtDateTime(s.endTime).slice(11)}</strong><LabelTag map={SESSION_STATUS} code={s.status} /></Space>
+          <Space wrap>
+            <strong>{fmtDateTime(s.startTime)} – {fmtDateTime(s.endTime).slice(11)}</strong>
+            <LabelTag map={SESSION_STATUS} code={s.status} />
+            {s.attendanceStatus && <LabelTag map={ATTENDANCE_STATUS} code={s.attendanceStatus} />}
+          </Space>
           {s.location && <span><EnvironmentOutlined /> {s.location}</span>}
           {s.meetingUrl && <a href={s.meetingUrl} target="_blank" rel="noreferrer"><LinkOutlined /> Tham gia trực tuyến</a>}
           {s.preparation && <Typography.Text type="secondary">Chuẩn bị: {s.preparation}</Typography.Text>}
         </Space>
       </List.Item>
     )} />
+    </Space>
   )
 }

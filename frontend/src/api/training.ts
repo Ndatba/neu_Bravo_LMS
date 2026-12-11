@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, qs } from './http'
 import type {
+  AssignOptions, AssignPreview, AssignRequest, AssignResult, BatchDetail, BatchListItem, EnrollmentListItem, LearnerOption, OpenRequest,
   ClassDetail, ClassHistoryItem, ClassListItem, ClassSource, CreateClassRequest, CreatePathRequest, InstructorAssignmentItem,
   Paged, PathCourseItem, PathDetail, PathListItem, SessionRequest, UpdateClassRequest, UpdatePathRequest,
 } from './types'
@@ -114,5 +115,128 @@ export function useClassActions(id: number) {
     deleteSession: useM((sessionId: number) => api<ClassDetail>(`${base}/sessions/${sessionId}`, { method: 'DELETE' })),
     complete: useM(() => api<ClassDetail>(`${base}/complete`, { method: 'POST' })),
     cancel: useM((reason: string) => api<ClassDetail>(`${base}/cancel`, { method: 'POST', json: { reason } })),
+  }
+}
+
+// ───── Giao học, mở đăng ký (FR03-02, FR03-05, FR03-09) ─────
+
+export function useAssignOptions() {
+  return useQuery({ queryKey: ['assign', 'options'], queryFn: () => api<AssignOptions>('/api/assignments/options') })
+}
+
+export function useLearners(search: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['assign', 'learners', search],
+    queryFn: () => api<LearnerOption[]>(`/api/assignments/learners${qs({ search })}`),
+    enabled,
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Xem trước không phải thao tác ghi: lỗi chọn nội dung hiện ngay trên bước, không bật thông báo chung. */
+export function usePreviewAssign() {
+  return useMutation({
+    mutationFn: (v: AssignRequest) => api<AssignPreview>('/api/assignments/preview', { method: 'POST', json: v }),
+    meta: { silent: true },
+  })
+}
+
+export function useAssign() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: AssignRequest) => api<AssignResult>('/api/assignments', { method: 'POST', json: v }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['assign'] })
+      qc.invalidateQueries({ queryKey: ['enrollments'] })
+      qc.invalidateQueries({ queryKey: ['classes'] })
+      qc.invalidateQueries({ queryKey: ['paths'] })
+    },
+  })
+}
+
+export function useOpenRegistration() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: OpenRequest) => api<BatchListItem>('/api/assignments/open', { method: 'POST', json: v }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['assign'] }),
+  })
+}
+
+export interface BatchFilter {
+  page: number
+  pageSize: number
+  mode?: string
+  q?: string
+}
+
+export function useBatches(f: BatchFilter) {
+  return useQuery({
+    queryKey: ['assign', 'batches', f],
+    queryFn: () => api<Paged<BatchListItem>>(`/api/assignments${qs(f)}`),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useBatch(batchId?: string) {
+  return useQuery({
+    queryKey: ['assign', 'batch', batchId],
+    queryFn: () => api<BatchDetail>(`/api/assignments/batches/${batchId}`),
+    enabled: !!batchId,
+  })
+}
+
+export function useCancelBatch() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ batchId, reason }: { batchId: string; reason: string }) =>
+      api<void>(`/api/assignments/batches/${batchId}/cancel`, { method: 'POST', json: { reason } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['assign'] })
+      qc.invalidateQueries({ queryKey: ['enrollments'] })
+      qc.invalidateQueries({ queryKey: ['classes'] })
+    },
+  })
+}
+
+// ───── Danh sách ghi danh (FR03-10) ─────
+
+export interface EnrollmentFilter {
+  page: number
+  pageSize: number
+  q?: string
+  courseId?: number
+  classId?: number
+  status?: string
+  source?: string
+  overdue?: boolean
+}
+
+export function useEnrollments(f: EnrollmentFilter, enabled = true) {
+  return useQuery({
+    queryKey: ['enrollments', f],
+    queryFn: () => api<Paged<EnrollmentListItem>>(`/api/enrollments${qs(f)}`),
+    placeholderData: keepPreviousData,
+    enabled,
+  })
+}
+
+export function useEnrollmentActions() {
+  const qc = useQueryClient()
+  const done = () => {
+    qc.invalidateQueries({ queryKey: ['enrollments'] })
+    qc.invalidateQueries({ queryKey: ['classes'] })
+    qc.invalidateQueries({ queryKey: ['assign', 'batch'] })
+  }
+  return {
+    cancel: useMutation({
+      mutationFn: ({ id, status, reason }: { id: number; status: string; reason: string }) =>
+        api<void>(`/api/enrollments/${id}/cancel`, { method: 'POST', json: { status, reason } }),
+      onSuccess: done,
+    }),
+    setDueDate: useMutation({
+      mutationFn: ({ id, dueDate }: { id: number; dueDate: string | null }) =>
+        api<void>(`/api/enrollments/${id}/due-date`, { method: 'PUT', json: { dueDate } }),
+      onSuccess: done,
+    }),
   }
 }

@@ -185,11 +185,12 @@ public class SchemaRuleTests(DatabaseFixture fx) : IAsyncLifetime
     {
         var an = await UserAsync("nv.an");
         var sql = await CourseAsync("SQL-101");
-        var row = await db.Database
+        // Mọi chương trình giao cho nv.an có chứa SQL-101 (mẫu ONB-TK và các chương trình test S6 tạo thêm) đều công nhận
+        var rows = await db.Database
             .SqlQuery<PathRow>($"SELECT CAST(IsPassed AS bit) AS IsPassed, CAST(IsRecognizedFromOther AS bit) AS IsRecognizedFromOther FROM dbo.vw_PathProgress WHERE UserId = {an.UserId} AND CourseId = {sql.CourseId}")
-            .SingleAsync();
-        row.IsPassed.Should().BeTrue();
-        row.IsRecognizedFromOther.Should().BeTrue();
+            .ToListAsync();
+        rows.Should().NotBeEmpty();
+        rows.Should().OnlyContain(r => r.IsPassed && r.IsRecognizedFromOther);
     }
 
     public record PathRow(bool IsPassed, bool IsRecognizedFromOther);

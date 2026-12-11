@@ -163,3 +163,46 @@ Object.assign(AUDIT_ACTIONS, {
   INSTRUCTOR_REVOKE: 'Thu hồi phân công giảng viên',
 })
 Object.assign(ENTITY_TYPES, { LearningPath: 'Chương trình', Class: 'Lớp' })
+
+// ───── Giao học và ghi danh (Sprint 6) ─────
+
+export const ENROLLMENT_STATUS: Record<string, [string, string]> = {
+  NOT_STARTED: ['Chưa bắt đầu', 'default'],
+  IN_PROGRESS: ['Đang học', 'processing'],
+  COMPLETED: ['Hoàn thành', 'success'],
+  CLOSED: ['Không đạt', 'warning'],
+  WITHDRAWN: ['Đã rút', 'default'],
+  CANCELLED: ['Đã hủy', 'error'],
+}
+
+/** Tình huống T1–T4 khi giao học (BR-15, BR-16). */
+export const ASSIGN_SITUATION: Record<string, [string, string]> = {
+  NEW: ['Tạo mới', 'blue'],
+  SHARED: ['Dùng chung', 'gold'],
+  RECOGNIZED: ['Công nhận', 'success'],
+  RETAKE: ['Học lại', 'purple'],
+  SKIPPED: ['Không ghi danh', 'default'],
+}
+
+export const TARGET_TYPES: Record<string, string> = {
+  ALL: 'Toàn công ty',
+  DEPARTMENT: 'Phòng ban',
+  POSITION: 'Chức danh',
+  USER: 'Cá nhân',
+}
+
+export const CONTENT_TYPES: Record<string, string> = {
+  COURSE: 'Khóa Self-paced',
+  CLASS: 'Lớp Blended',
+  PATH: 'Chương trình',
+}
+
+Object.assign(AUDIT_ACTIONS, {
+  ASSIGN_CREATE: 'Giao học',
+  ASSIGN_CANCEL: 'Hủy đợt giao/mở đăng ký',
+  OPEN_CREATE: 'Mở tự đăng ký',
+  ENROLLMENT_WITHDRAW: 'Rút học viên',
+  ENROLLMENT_CANCEL: 'Hủy ghi danh',
+  ENROLLMENT_DUE: 'Đổi hạn ghi danh',
+})
+Object.assign(ENTITY_TYPES, { TrainingAssignment: 'Giao học', Enrollment: 'Ghi danh' })

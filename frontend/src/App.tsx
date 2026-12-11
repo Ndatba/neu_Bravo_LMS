@@ -22,6 +22,8 @@ import PathsPage from './pages/training/PathsPage'
 import PathDetailPage from './pages/training/PathDetailPage'
 import ClassesPage from './pages/training/ClassesPage'
 import ClassDetailPage from './pages/training/ClassDetailPage'
+import AssignPage from './pages/training/AssignPage'
+import AssignWizard from './pages/training/AssignWizard'
 
 // Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
 const PAGES: Record<string, JSX.Element> = {
@@ -38,6 +40,7 @@ const PAGES: Record<string, JSX.Element> = {
   '/manage/paths': <PathsPage />,
   '/manage/classes': <ClassesPage />,
   '/teach/classes': <ClassesPage />,
+  '/manage/assign': <AssignPage />,
 }
 
 export default function App() {
@@ -62,6 +65,7 @@ export default function App() {
           </Route>
           <Route element={<RequireAuth roles={['TM']} />}>
             <Route path="/paths/:id" element={<PathDetailPage />} />
+            <Route path="/manage/assign/new" element={<AssignWizard />} />
           </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
           {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}

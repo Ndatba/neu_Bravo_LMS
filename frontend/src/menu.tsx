@@ -58,7 +58,7 @@ export const MENU: MenuGroup[] = [
       { path: '/manage/document-categories', label: 'Danh mục tài liệu', icon: <TagsOutlined /> },
       { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined /> },
       { path: '/manage/classes', label: 'Lớp Blended', icon: <ScheduleOutlined /> },
-      { path: '/manage/assign', label: 'Giao học / mở đăng ký', icon: <SendOutlined />, sprint: 'S6' },
+      { path: '/manage/assign', label: 'Giao học / mở đăng ký', icon: <SendOutlined /> },
       { path: '/manage/reports', label: 'Báo cáo', icon: <BarChartOutlined />, sprint: 'S11' },
     ],
   },

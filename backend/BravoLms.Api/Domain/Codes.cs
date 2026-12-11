@@ -223,4 +223,7 @@ public static class NotificationRefs
     public const string Session = "SESSION";
     public const string ForumPost = "FORUM_POST";
     public const string Document = "DOCUMENT";
+    /// <summary>Lượt giao học (TrainingAssignments) — mở trang Nhiệm vụ được giao.</summary>
+    public const string Assignment = "ASSIGNMENT";
+    public const string LearningPath = "LEARNING_PATH";
 }

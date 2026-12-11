@@ -86,6 +86,317 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assignments/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AssignOptions"];
+                        "application/json": components["schemas"]["AssignOptions"];
+                        "text/json": components["schemas"]["AssignOptions"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LearnerOption"][];
+                        "application/json": components["schemas"]["LearnerOption"][];
+                        "text/json": components["schemas"]["LearnerOption"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AssignRequest"];
+                    "text/json": components["schemas"]["AssignRequest"];
+                    "application/*+json": components["schemas"]["AssignRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AssignPreview"];
+                        "application/json": components["schemas"]["AssignPreview"];
+                        "text/json": components["schemas"]["AssignPreview"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    Mode?: string;
+                    Q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BatchListItemPagedResult"];
+                        "application/json": components["schemas"]["BatchListItemPagedResult"];
+                        "text/json": components["schemas"]["BatchListItemPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["AssignRequest"];
+                    "text/json": components["schemas"]["AssignRequest"];
+                    "application/*+json": components["schemas"]["AssignRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["AssignResult"];
+                        "application/json": components["schemas"]["AssignResult"];
+                        "text/json": components["schemas"]["AssignResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["OpenRequest"];
+                    "text/json": components["schemas"]["OpenRequest"];
+                    "application/*+json": components["schemas"]["OpenRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BatchListItem"];
+                        "application/json": components["schemas"]["BatchListItem"];
+                        "text/json": components["schemas"]["BatchListItem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/batches/{batchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    batchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["BatchDetail"];
+                        "application/json": components["schemas"]["BatchDetail"];
+                        "text/json": components["schemas"]["BatchDetail"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assignments/batches/{batchId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    batchId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CancelBatchRequest"];
+                    "text/json": components["schemas"]["CancelBatchRequest"];
+                    "application/*+json": components["schemas"]["CancelBatchRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/admin/audit-logs": {
         parameters: {
             query?: never;
@@ -2219,6 +2530,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    Q?: string;
+                    CourseId?: number;
+                    ClassId?: number;
+                    Status?: string;
+                    Source?: string;
+                    Overdue?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["EnrollmentListItemPagedResult"];
+                        "application/json": components["schemas"]["EnrollmentListItemPagedResult"];
+                        "text/json": components["schemas"]["EnrollmentListItemPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enrollments/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CancelEnrollmentRequest"];
+                    "text/json": components["schemas"]["CancelEnrollmentRequest"];
+                    "application/*+json": components["schemas"]["CancelEnrollmentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enrollments/{id}/due-date": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["DueDateRequest"];
+                    "text/json": components["schemas"]["DueDateRequest"];
+                    "application/*+json": components["schemas"]["DueDateRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/learning-paths": {
         parameters: {
             query?: never;
@@ -3863,6 +4302,50 @@ export interface components {
         ArchiveCourseRequest: {
             reason: string;
         };
+        AssignOptions: {
+            courses: components["schemas"]["OptionCourse"][];
+            classes: components["schemas"]["OptionClass"][];
+            paths: components["schemas"]["OptionPath"][];
+        };
+        AssignPreview: {
+            contentType: string;
+            contentLabel: string;
+            targetLabel: string;
+            /** Format: date */
+            dueDate?: string | null;
+            courses: components["schemas"]["PlanCourseDto"][];
+            users: components["schemas"]["PlanUserDto"][];
+            summary: {
+                [key: string]: number;
+            };
+            issues: string[];
+            warnings: string[];
+        };
+        AssignRequest: {
+            /** Format: int32 */
+            courseId?: number | null;
+            /** Format: int32 */
+            classId?: number | null;
+            /** Format: int32 */
+            learningPathId?: number | null;
+            targetType: string;
+            targetIds?: number[] | null;
+            /** Format: date */
+            dueDate?: string | null;
+            classes?: components["schemas"]["ClassChoice"][] | null;
+        };
+        AssignResult: {
+            /** Format: uuid */
+            batchId: string;
+            /** Format: int32 */
+            assignmentCount: number;
+            /** Format: int32 */
+            enrollmentCount: number;
+            /** Format: int32 */
+            sharedCount: number;
+            /** Format: int32 */
+            recognizedCount: number;
+        };
         AuditFacets: {
             actions: string[];
             entityTypes: string[];
@@ -3893,6 +4376,71 @@ export interface components {
             /** Format: int32 */
             pageSize: number;
         };
+        BatchDetail: {
+            batch: components["schemas"]["BatchListItem"];
+            rows: components["schemas"]["BatchRowDto"][];
+        };
+        BatchEnrollmentDto: {
+            /** Format: int32 */
+            enrollmentId: number;
+            courseCode: string;
+            classCode?: string | null;
+            status: string;
+            /** Format: double */
+            progressPercent: number;
+        };
+        BatchListItem: {
+            /** Format: uuid */
+            batchId: string;
+            mode: string;
+            contentType: string;
+            /** Format: int32 */
+            contentId: number;
+            contentCode: string;
+            contentName: string;
+            targetLabel?: string | null;
+            /** Format: int32 */
+            rowCount: number;
+            /** Format: int32 */
+            activeCount: number;
+            /** Format: date */
+            dueDate?: string | null;
+            /** Format: date-time */
+            openFrom?: string | null;
+            /** Format: date-time */
+            openUntil?: string | null;
+            isOpenNow: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdByName?: string | null;
+        };
+        BatchListItemPagedResult: {
+            items: components["schemas"]["BatchListItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
+        BatchRowDto: {
+            /** Format: int32 */
+            trainingAssignmentId: number;
+            targetType: string;
+            /** Format: int32 */
+            targetId?: number | null;
+            targetName: string;
+            departmentName?: string | null;
+            status: string;
+            enrollments: components["schemas"]["BatchEnrollmentDto"][];
+        };
+        CancelBatchRequest: {
+            reason: string;
+        };
+        CancelEnrollmentRequest: {
+            status: string;
+            reason: string;
+        };
         CategoryDto: {
             /** Format: int32 */
             categoryId: number;
@@ -3911,6 +4459,12 @@ export interface components {
         CheckResult: {
             valid: boolean;
             issues: components["schemas"]["ContentIssue"][];
+        };
+        ClassChoice: {
+            /** Format: int32 */
+            courseId: number;
+            /** Format: int32 */
+            classId: number;
         };
         ClassDetail: {
             /** Format: int32 */
@@ -4209,6 +4763,56 @@ export interface components {
             /** Format: int32 */
             usageCount: number;
         };
+        DueDateRequest: {
+            /** Format: date */
+            dueDate?: string | null;
+        };
+        EnrollmentListItem: {
+            /** Format: int32 */
+            enrollmentId: number;
+            /** Format: int32 */
+            userId: number;
+            fullName: string;
+            username: string;
+            departmentName?: string | null;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            source: string;
+            /** Format: int32 */
+            trainingAssignmentId?: number | null;
+            /** Format: uuid */
+            batchId?: string | null;
+            sourceLabel?: string | null;
+            /** Format: date-time */
+            enrolledAt: string;
+            /** Format: date-time */
+            startedAt?: string | null;
+            /** Format: date */
+            dueDate?: string | null;
+            status: string;
+            /** Format: double */
+            progressPercent: number;
+            /** Format: date-time */
+            completedAt?: string | null;
+            result?: string | null;
+            isOverdue: boolean;
+        };
+        EnrollmentListItemPagedResult: {
+            items: components["schemas"]["EnrollmentListItem"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+        };
         HealthResponse: {
             status: string;
             database: boolean;
@@ -4235,6 +4839,14 @@ export interface components {
             fullName: string;
             username: string;
             isPrimary: boolean;
+        };
+        LearnerOption: {
+            /** Format: int32 */
+            userId: number;
+            fullName: string;
+            username: string;
+            departmentName?: string | null;
+            positionName?: string | null;
         };
         LibraryDocumentOption: {
             /** Format: int32 */
@@ -4290,6 +4902,65 @@ export interface components {
             total: number;
             /** Format: int32 */
             unreadCount: number;
+        };
+        OpenRequest: {
+            /** Format: int32 */
+            courseId?: number | null;
+            /** Format: int32 */
+            classId?: number | null;
+            targetType: string;
+            targetIds?: number[] | null;
+            /** Format: date-time */
+            openFrom?: string | null;
+            /** Format: date-time */
+            openUntil?: string | null;
+        };
+        OptionClass: {
+            /** Format: int32 */
+            classId: number;
+            code: string;
+            name: string;
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            /** Format: date */
+            startDate: string;
+            /** Format: date */
+            endDate: string;
+            /** Format: int32 */
+            capacity?: number | null;
+            /** Format: int32 */
+            enrolledCount: number;
+            status: string;
+        };
+        OptionCourse: {
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            /** Format: int32 */
+            courseVersionId: number;
+            /** Format: int32 */
+            versionNo: number;
+        };
+        OptionPath: {
+            /** Format: int32 */
+            learningPathId: number;
+            code: string;
+            name: string;
+            /** Format: int32 */
+            defaultDurationDays?: number | null;
+            courses: components["schemas"]["OptionPathCourse"][];
+        };
+        OptionPathCourse: {
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            deliveryMode: string;
+            isRequired: boolean;
+            acceptPriorResult: boolean;
         };
         PathCourseDto: {
             /** Format: int32 */
@@ -4368,6 +5039,39 @@ export interface components {
             submittedBy?: string | null;
             /** Format: date-time */
             submittedAt?: string | null;
+        };
+        PlanCourseDto: {
+            /** Format: int32 */
+            courseId: number;
+            code: string;
+            name: string;
+            deliveryMode: string;
+            isRequired: boolean;
+            acceptPriorResult: boolean;
+            /** Format: int32 */
+            classId?: number | null;
+            classCode?: string | null;
+            /** Format: int32 */
+            seatsLeft?: number | null;
+            /** Format: int32 */
+            newCount: number;
+        };
+        PlanItemDto: {
+            /** Format: int32 */
+            courseId: number;
+            situation: string;
+            /** Format: int32 */
+            enrollmentId?: number | null;
+            note?: string | null;
+        };
+        PlanUserDto: {
+            /** Format: int32 */
+            userId: number;
+            fullName: string;
+            username: string;
+            departmentName?: string | null;
+            skipReason?: string | null;
+            items: components["schemas"]["PlanItemDto"][];
         };
         PositionDto: {
             /** Format: int32 */

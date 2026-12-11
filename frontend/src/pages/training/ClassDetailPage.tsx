@@ -16,6 +16,8 @@ import type { ClassDetail, SessionDto } from '../../api/types'
 import { LabelTag } from '../../components/StatusTag'
 import { AUDIT_ACTIONS, CLASS_STATUS, SESSION_STATUS } from '../../lib/labels'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
+import ReasonModal from '../../components/ReasonModal'
+import EnrollmentTable from './EnrollmentTable'
 
 /**
  * Chi tiết lớp Blended (FR03-03, FR03-04, FR03-11): thông tin lớp, giảng viên lớp, lịch buổi học, kết thúc/hủy lớp.
@@ -39,6 +41,10 @@ export default function ClassDetailPage() {
       <Card>
         <Tabs items={[
           { key: 'sessions', label: `Lịch buổi học (${cls.sessions.filter((s) => s.status !== 'CANCELLED').length})`, children: <Sessions cls={cls} /> },
+          {
+            key: 'learners', label: `Học viên (${cls.enrolledCount})`,
+            children: <EnrollmentTable classId={cls.classId} canManage={cls.canManage} showCourse={false} />,
+          },
           { key: 'instructors', label: `Giảng viên (${cls.instructors.length})`, children: <Instructors cls={cls} /> },
           { key: 'history', label: 'Lịch sử', children: <History id={cls.classId} /> },
         ]} />
@@ -131,29 +137,6 @@ function EditClassModal({ cls, onClose }: { cls: ClassDetail; onClose: () => voi
           </Form.Item>
           <Form.Item name="forumEnabled" label="Diễn đàn riêng của lớp" valuePropName="checked"><Switch /></Form.Item>
         </Space>
-      </Form>
-    </Modal>
-  )
-}
-
-function ReasonModal({ title, okText, warning, danger, loading, onClose, onSubmit }: {
-  title: string
-  okText: string
-  warning?: string
-  danger?: boolean
-  loading: boolean
-  onClose: () => void
-  onSubmit: (reason: string, close: () => void) => void
-}) {
-  const [form] = Form.useForm<{ reason: string }>()
-  return (
-    <Modal open title={title} okText={okText} cancelText="Đóng" onOk={form.submit} confirmLoading={loading}
-      okButtonProps={{ danger }} onCancel={onClose} destroyOnClose>
-      {warning && <Alert type="warning" showIcon style={{ marginBottom: 12 }} message={warning} />}
-      <Form form={form} layout="vertical" onFinish={(v) => onSubmit(v.reason.trim(), onClose)}>
-        <Form.Item name="reason" label="Lý do" rules={[{ required: true, whitespace: true, message: 'Nhập lý do' }]}>
-          <Input.TextArea rows={3} maxLength={1000} showCount autoFocus />
-        </Form.Item>
       </Form>
     </Modal>
   )

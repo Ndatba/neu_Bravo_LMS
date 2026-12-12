@@ -78,7 +78,7 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
     <>
       <PageHeader
         title={`${cls.code} – ${cls.name}`}
-        parents={[cls.canManage ? ['Lớp Blended', '/manage/classes'] : ['Lớp phụ trách', '/teach/classes']]}
+        parents={[cls.canManage ? ['Lớp đào tạo', '/manage/classes'] : ['Lớp đào tạo phụ trách', '/teach/classes']]}
         status={<LabelTag map={CLASS_STATUS} code={cls.status} />}
         actions={cls.canManage && <HeaderActions actions={[
           cls.canComplete && { label: 'Kết thúc lớp', primary: true, onClick: complete },

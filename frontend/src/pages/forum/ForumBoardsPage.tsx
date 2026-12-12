@@ -4,8 +4,7 @@ import { Card, Space, Switch, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { boardPath, useForumBoards } from '../../api/forum'
 import type { ForumBoard } from '../../api/types'
-import { useMe } from '../../api/auth'
-import { hasAnyRole } from '../../auth/roles'
+import { useActiveRole } from '../../auth/activeRole'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import { fmtDateTime } from '../../lib/time'
@@ -16,8 +15,7 @@ import { BoardStatus, boardKind, boardTitle } from './shared'
  * QLĐT bật "Tất cả diễn đàn" để xem và cấu hình mọi diễn đàn.
  */
 export default function ForumBoardsPage() {
-  const { data: me } = useMe()
-  const isManager = hasAnyRole(me?.roles, ['TM'])
+  const isManager = useActiveRole() === 'TM'
   const [keyword, setKeyword] = useState<string>()
   const [all, setAll] = useState(isManager)
   const { data, isFetching } = useForumBoards(keyword ?? '', all && isManager)

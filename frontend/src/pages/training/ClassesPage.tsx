@@ -7,9 +7,10 @@ import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import { useClasses, useClassSources, useCreateClass, type ClassFilter } from '../../api/training'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
+import RouteTabs from '../../components/RouteTabs'
+import { CLASS_TABS } from '../../lib/sections'
 import type { ClassListItem } from '../../api/types'
-import { hasAnyRole } from '../../auth/roles'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
@@ -23,8 +24,7 @@ import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
  * GV (/teach/classes) thấy lớp mình được phân công.
  */
 export default function ClassesPage() {
-  const { data: me } = useMe()
-  const isTm = hasAnyRole(me?.roles, ['TM'])
+  const isTm = useActiveRole() === 'TM'
   const { filter, patch, clear, active, setPage } = useListFilter<ClassFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = useClasses(filter)
@@ -60,8 +60,9 @@ export default function ClassesPage() {
 
   return (
     <>
-      <PageHeader title={isTm ? 'Lớp Blended' : 'Lớp phụ trách'}
+      <PageHeader title={isTm ? 'Lớp đào tạo' : 'Lớp đào tạo phụ trách'}
         actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Mở lớp</Button>} />
+      {isTm && <RouteTabs label="Lớp đào tạo" tabs={CLASS_TABS} />}
       <Card>
       <FilterBar active={active} onClear={clear}>
         <SearchBox label="Tìm lớp" placeholder="Mã hoặc tên lớp" value={filter.q} onSearch={(q) => patch({ q })} />

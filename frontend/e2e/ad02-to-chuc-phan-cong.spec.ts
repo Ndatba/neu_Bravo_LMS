@@ -15,7 +15,7 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
   const qldt = await dangNhap('qldt')
 
   await test.step('Mở lớp', async () => {
-    await menu(qldt, 'Lớp Blended')
+    await menu(qldt, 'Lớp đào tạo')
     await qldt.getByRole('button', { name: 'Mở lớp' }).click()
     const form = hopThoai(qldt, 'Mở lớp Blended')
     await chon(form.getByLabel('Khóa học'), blended.code, true)
@@ -52,7 +52,7 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
 
   /** Trình giao học từ đầu tới bước xem trước. */
   const giao = async (loai: string, o: string, ma: string, nguoi: string[]) => {
-    await menu(qldt, 'Giao học / mở đăng ký')
+    await menu(qldt, 'Phân công đào tạo')
     await qldt.getByRole('button', { name: 'Giao học' }).click()
     await qldt.locator('#kind').getByText(loai, { exact: true }).click()
     await chon(qldt.getByLabel(o), ma, true)
@@ -87,7 +87,7 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
     await expect(learner.getByText(`Lớp ${classCode}`)).toBeVisible()
     await expect(learner.getByText(selfPaced.name)).toHaveCount(1)
     const teacher = await dangNhap(gv)
-    await menu(teacher, 'Lớp phụ trách')
+    await menu(teacher, 'Lớp đào tạo phụ trách')
     await expect(teacher.getByText(classCode, { exact: true })).toBeVisible()
   })
 })

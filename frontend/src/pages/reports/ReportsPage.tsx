@@ -17,29 +17,28 @@ import { ENROLLMENT_STATUS, PATH_STATUS, deliveryMode } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
 import { ExportButton, ReportFilterBar, totalRowClass } from './shared'
 import ClassReports from './ClassReports'
-import LearnerProfileTab from './LearnerProfileTab'
 
 const n = (v?: number | null) => (v ?? 0).toLocaleString('vi-VN')
 
 /**
  * F06 Báo cáo cho QLĐT (/manage/reports): Tổng quan (KPI-01 → KPI-06), Triển khai (FR06-01), Kết quả (FR06-02),
- * Phòng ban và chương trình (FR06-03), Lớp (FR06-04), Hồ sơ nhân viên (FR06-05). Mỗi bảng có nút xuất Excel theo bộ lọc (FR06-06).
+ * Phòng ban và Chương trình (FR06-03), Lớp (FR06-04). Hồ sơ nhân viên là trang riêng (/manage/profiles). Mỗi bảng có nút xuất Excel theo bộ lọc (FR06-06).
  */
 export default function ReportsPage() {
   const [filter, setFilter] = useState<ReportFilter>({})
   const [tab, setTab] = useState('overview')
-  const showFilter = !['classes', 'profile'].includes(tab)
+  const showFilter = tab !== 'classes'
   return (
     <>
-      <PageHeader title="Báo cáo đào tạo" />
+      <PageHeader title="Báo cáo thống kê" />
       {showFilter && <ReportFilterBar value={filter} onChange={setFilter} />}
       <Tabs activeKey={tab} onChange={setTab} destroyOnHidden items={[
         { key: 'overview', label: 'Tổng quan', children: <Overview filter={filter} /> },
         { key: 'deployment', label: 'Triển khai', children: <Deployment filter={filter} /> },
         { key: 'results', label: 'Kết quả học tập', children: <Results filter={filter} /> },
-        { key: 'departments', label: 'Phòng ban và chương trình', children: <Departments filter={filter} /> },
+        { key: 'departments', label: 'Phòng ban', children: <Departments filter={filter} /> },
+        { key: 'paths', label: 'Chương trình đào tạo', children: <Paths filter={filter} /> },
         { key: 'classes', label: 'Lớp', children: <ClassReports /> },
-        { key: 'profile', label: 'Hồ sơ nhân viên', children: <LearnerProfileTab /> },
       ]} />
     </>
   )
@@ -240,7 +239,6 @@ function CourseResultDrawer({ courseId, filter, onClose }: { courseId?: number; 
 
 function Departments({ filter }: { filter: ReportFilter }) {
   const { data, isFetching } = useDepartmentReport(filter)
-  const { data: paths, isFetching: loadingPaths } = usePathReport(filter)
   const rows = data ? [...data.rows, data.totals] : []
   const deptCols: ColumnsType<DepartmentRow> = [
     { title: 'Phòng ban', width: 170, render: (_, d) => d.departmentId === 0 ? 'Tổng' : d.departmentName },
@@ -254,6 +252,19 @@ function Departments({ filter }: { filter: ReportFilter }) {
     { title: 'Chương trình quá hạn', dataIndex: 'pathOverdue', align: 'right', render: n },
     { title: 'Tỷ lệ hoàn thành chương trình', width: 170, render: (_, d) => <RateBar value={d.pathCompletionRate} width={60} /> },
   ]
+  return (
+    <Card>
+      <TableHead note={`${periodText(filter)}. Hoàn thành khóa tính theo lượt ghi danh, kỳ theo ngày ghi danh; chương trình tính theo lượt giao, kỳ theo ngày giao.`}>
+        <ExportButton path="/api/reports/departments/export" params={filter} />
+      </TableHead>
+      <Table size="small" rowKey="departmentId" loading={isFetching} dataSource={rows} columns={deptCols} pagination={false}
+        scroll={{ x: 1280 }} rowClassName={(r) => totalRowClass(r.departmentId === 0)} />
+    </Card>
+  )
+}
+
+function Paths({ filter }: { filter: ReportFilter }) {
+  const { data: paths, isFetching: loadingPaths } = usePathReport(filter)
   const pathRows = paths ? [...paths.rows, paths.totals] : []
   const pathCols: ColumnsType<PathRow> = [
     {
@@ -271,21 +282,12 @@ function Departments({ filter }: { filter: ReportFilter }) {
     { title: 'Tỷ lệ hoàn thành', width: 170, render: (_, p) => <RateBar value={p.completionRate} width={70} /> },
   ]
   return (
-    <div className="bravo-stack">
-      <Card>
-      <TableHead title="Theo phòng ban" note={`${periodText(filter)}. Hoàn thành khóa tính theo lượt ghi danh, kỳ theo ngày ghi danh; chương trình tính theo lượt giao, kỳ theo ngày giao.`}>
-        <ExportButton path="/api/reports/departments/export" params={filter} />
-      </TableHead>
-      <Table size="small" rowKey="departmentId" loading={isFetching} dataSource={rows} columns={deptCols} pagination={false}
-        scroll={{ x: 1280 }} rowClassName={(r) => totalRowClass(r.departmentId === 0)} />
-      </Card>
-      <Card>
-      <TableHead title="Theo chương trình đào tạo" note="Khóa đã đạt từ một ghi danh khác vẫn được công nhận.">
+    <Card>
+      <TableHead note={`${periodText(filter)}, theo ngày giao. Khóa đã đạt từ một ghi danh khác vẫn được công nhận.`}>
         <ExportButton path="/api/reports/paths/export" params={filter} />
       </TableHead>
       <Table size="small" rowKey="learningPathId" loading={loadingPaths} dataSource={pathRows} columns={pathCols} pagination={false}
         scroll={{ x: 900 }} rowClassName={(r) => totalRowClass(r.learningPathId === 0)} />
-      </Card>
-    </div>
+    </Card>
   )
 }

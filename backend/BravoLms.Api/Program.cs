@@ -188,6 +188,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles(); // bản build của frontend đặt trong wwwroot khi triển khai
 app.UseRateLimiter();
 app.UseAuthentication();
+app.UseActiveRole();
 app.UseAuthorization();
 
 // Kiểm tra token CSRF cho mọi yêu cầu thay đổi dữ liệu tới /api (trừ /api/auth/csrf)

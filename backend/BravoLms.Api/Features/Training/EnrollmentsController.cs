@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using BravoLms.Api.Common;
 using BravoLms.Api.Data;
+using BravoLms.Api.Data.Entities;
 using BravoLms.Api.Domain;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,16 @@ public record EnrollmentListItem(int EnrollmentId, int UserId, string FullName, 
     int CourseId, string CourseCode, string CourseName, int VersionNo, int? ClassId, string? ClassCode,
     string Source, int? TrainingAssignmentId, Guid? BatchId, string? SourceLabel,
     DateTime EnrolledAt, DateTime? StartedAt, DateOnly? DueDate, string Status, decimal ProgressPercent,
-    DateTime? CompletedAt, string? Result, bool IsOverdue);
+    DateTime? CompletedAt, string? Result, bool IsOverdue, string EmployeeCode, string? PositionName, decimal? FinalScore);
+
+/// <summary>Một lần làm quiz, nộp bài hoặc điểm danh. <c>Status</c> là mã trạng thái của bảng nguồn.</summary>
+public record EnrollmentRecord(DateTime? At, int? No, decimal? Score, string Status);
+public record EnrollmentActivity(int ActivityId, string ModuleTitle, string Title, string ActivityType, bool IsRequired,
+    string Status, DateTime? CompletedAt, decimal? BestScore, EnrollmentRecord[] Records);
+public record EnrollmentPath(int LearningPathId, string Code, string Name);
+public record EnrollmentHistory(DateTime CreatedAt, string Action, string? UserName, string? Note);
+/// <summary>Chi tiết một ghi danh: thông tin, từng hoạt động, chương trình đang dùng chung ghi danh (tính động) và nhật ký.</summary>
+public record EnrollmentDetail(EnrollmentListItem Info, EnrollmentActivity[] Activities, EnrollmentPath[] Paths, EnrollmentHistory[] History);
 
 public class EnrollmentFilter
 {
@@ -24,6 +34,10 @@ public class EnrollmentFilter
     public string? Status { get; set; }
     public string? Source { get; set; }
     public bool? Overdue { get; set; }
+    public string? Result { get; set; }
+    public string? DeliveryMode { get; set; }
+    /// <summary>Gồm cả phòng ban con (như giao học và báo cáo).</summary>
+    public int? DepartmentId { get; set; }
 }
 
 public record CancelEnrollmentRequest([Required] string Status, [Required, MaxLength(500)] string Reason);
@@ -60,6 +74,15 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
         if (f.Overdue == true)
             query = query.Where(e => (e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress)
                                      && e.DueDate != null && e.DueDate < today);
+        if (!string.IsNullOrWhiteSpace(f.Result)) query = query.Where(e => e.Result == f.Result);
+        if (!string.IsNullOrWhiteSpace(f.DeliveryMode))
+            query = query.Where(e => db.Courses.Any(c => c.CourseId == e.CourseId && c.DeliveryMode == f.DeliveryMode));
+        if (f.DepartmentId is { } departmentId)
+        {
+            var parentOf = await db.Departments.ToDictionaryAsync(d => d.DepartmentId, d => d.ParentId, ct);
+            var depts = OrgRules.WithDescendants(parentOf, [departmentId]).ToArray();
+            query = query.Where(e => db.Users.Any(u => u.UserId == e.UserId && depts.Contains(u.DepartmentId)));
+        }
         if (!string.IsNullOrWhiteSpace(f.Q))
         {
             var kw = f.Q.Trim();
@@ -67,13 +90,18 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
                                                        && (u.FullName.Contains(kw) || u.Username.Contains(kw) || u.EmployeeCode.Contains(kw))));
         }
 
+        return await PageAsync(query, new PageQuery(f.Page, f.PageSize), today, ct);
+    }
+
+    private async Task<PagedResult<EnrollmentListItem>> PageAsync(IQueryable<Enrollment> query, PageQuery paging, DateOnly today, CancellationToken ct)
+    {
         var page = await query
             .OrderBy(e => e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress ? 0 : 1)
             .ThenByDescending(e => e.EnrolledAt).ThenBy(e => e.EnrollmentId)
             .Select(e => new
             {
                 e.EnrollmentId, e.UserId,
-                User = db.Users.Where(u => u.UserId == e.UserId).Select(u => new { u.FullName, u.Username, Dept = u.Department!.Name }).First(),
+                User = db.Users.Where(u => u.UserId == e.UserId).Select(u => new { u.FullName, u.Username, u.EmployeeCode, Dept = u.Department!.Name, Pos = u.Position!.Name }).First(),
                 e.CourseId,
                 Course = db.Courses.Where(c => c.CourseId == e.CourseId).Select(c => new { c.Code, c.Name }).First(),
                 VersionNo = db.CourseVersions.Where(v => v.CourseVersionId == e.CourseVersionId).Select(v => v.VersionNo).First(),
@@ -86,17 +114,64 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
                         PathCode = db.LearningPaths.Where(p => p.LearningPathId == t.LearningPathId).Select(p => p.Code).FirstOrDefault(),
                         IsClass = t.ClassId != null,
                     }).FirstOrDefault(),
-                e.EnrolledAt, e.StartedAt, e.DueDate, e.Status, e.ProgressPercent, e.CompletedAt, e.Result,
+                e.EnrolledAt, e.StartedAt, e.DueDate, e.Status, e.ProgressPercent, e.CompletedAt, e.Result, e.FinalScore,
             })
-            .ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
+            .ToPagedAsync(paging, ct);
 
         return new PagedResult<EnrollmentListItem>(page.Items.Select(e => new EnrollmentListItem(
                 e.EnrollmentId, e.UserId, e.User.FullName, e.User.Username, e.User.Dept, e.CourseId, e.Course.Code, e.Course.Name,
                 e.VersionNo, e.ClassId, e.ClassCode, e.Source, e.TrainingAssignmentId, e.Ta?.BatchId,
                 e.Ta is null ? "Tự đăng ký" : e.Ta.PathCode is { } code ? $"Chương trình {code}" : e.Ta.IsClass ? "Giao lớp" : "Giao khóa",
                 e.EnrolledAt, e.StartedAt, e.DueDate, e.Status, e.ProgressPercent, e.CompletedAt, e.Result,
-                EnrollmentRules.IsActive(e.Status) && e.DueDate is { } d && d < today)).ToList(),
+                EnrollmentRules.IsActive(e.Status) && e.DueDate is { } d && d < today,
+                e.User.EmployeeCode, e.User.Pos, e.FinalScore)).ToList(),
             page.Total, page.Page, page.PageSize);
+    }
+
+    /// <summary>
+    /// Chi tiết ghi danh: QLĐT mọi ghi danh; GV trong phạm vi phụ trách (lớp Blended, hoặc khóa Self-paced được giao nội dung).
+    /// </summary>
+    [HttpGet("{id:int}")]
+    public async Task<EnrollmentDetail> Get(int id, CancellationToken ct)
+    {
+        var e = await db.Enrollments.AsNoTracking().SingleOrDefaultAsync(x => x.EnrollmentId == id, ct)
+                ?? throw new BusinessException("Không tìm thấy ghi danh.", StatusCodes.Status404NotFound);
+        if (e.ClassId is { } classId) await scope.EnsureCanManageClassAsync(classId, ct);
+        else await scope.EnsureCanManageCourseAsync(e.CourseId, ct);
+
+        var info = (await PageAsync(db.Enrollments.Where(x => x.EnrollmentId == id), new PageQuery(1, 1), ClassRules.Today(DateTime.UtcNow), ct)).Items[0];
+        var activities = await (from a in db.LearningActivities
+                                join m in db.Modules on a.ModuleId equals m.ModuleId
+                                where a.CourseVersionId == e.CourseVersionId
+                                orderby m.SortOrder, a.SortOrder
+                                select new { a.ActivityId, Module = m.Title, a.Title, a.ActivityType, a.IsRequired }).ToListAsync(ct);
+        var progress = await db.ActivityProgress.Where(p => p.EnrollmentId == id).ToDictionaryAsync(p => p.ActivityId, ct);
+        var records = (await db.QuizAttempts.Where(q => q.EnrollmentId == id).OrderBy(q => q.AttemptNo)
+                .Select(q => new { q.ActivityId, At = (DateTime?)(q.SubmittedAt ?? q.StartedAt), No = (int?)q.AttemptNo, q.Score, q.Status }).ToListAsync(ct))
+            .Concat(await db.AssignmentSubmissions.Where(s => s.EnrollmentId == id).OrderBy(s => s.SubmissionNo)
+                .Select(s => new { s.ActivityId, At = (DateTime?)s.SubmittedAt, No = (int?)s.SubmissionNo, s.Score, s.Status }).ToListAsync(ct))
+            .Concat(await (from t in db.Attendances
+                           join s in db.ClassSessions on t.SessionId equals s.SessionId
+                           where t.EnrollmentId == id
+                           orderby s.StartTime
+                           select new { s.ActivityId, At = (DateTime?)s.StartTime, No = (int?)null, Score = (decimal?)null, t.Status }).ToListAsync(ct))
+            .ToLookup(r => r.ActivityId, r => new EnrollmentRecord(r.At, r.No, r.Score, r.Status));
+        var paths = await (from p in db.LearningPaths
+                           where db.LearningPathCourses.Any(c => c.LearningPathId == p.LearningPathId && c.CourseId == e.CourseId)
+                                 && db.TrainingAssignments.Any(t => t.LearningPathId == p.LearningPathId && t.Mode == AssignmentModes.Assign
+                                                                    && t.Status == AssignmentStatus.Active && t.TargetId == e.UserId)
+                           orderby p.Code
+                           select new EnrollmentPath(p.LearningPathId, p.Code, p.Name)).ToArrayAsync(ct);
+        var history = await db.AuditLogs.Where(l => l.EntityType == Entity && l.EntityId == id).OrderByDescending(l => l.AuditLogId).Take(50)
+            .Select(l => new EnrollmentHistory(l.CreatedAt, l.Action,
+                db.Users.Where(u => u.UserId == l.UserId).Select(u => u.FullName).FirstOrDefault(), l.Note)).ToArrayAsync(ct);
+
+        return new EnrollmentDetail(info, activities.Select(a =>
+        {
+            var p = progress.GetValueOrDefault(a.ActivityId);
+            return new EnrollmentActivity(a.ActivityId, a.Module, a.Title, a.ActivityType, a.IsRequired,
+                p?.Status ?? ProgressStatus.NotStarted, p?.CompletedAt, p?.BestScore, records[a.ActivityId].ToArray());
+        }).ToArray(), paths, history);
     }
 
     /// <summary>

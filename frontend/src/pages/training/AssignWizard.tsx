@@ -92,7 +92,7 @@ export default function AssignWizard() {
 
   return (
     <>
-    <PageHeader title="Giao học" parents={[['Giao học / mở đăng ký', '/manage/assign']]} />
+    <PageHeader title="Giao học" parents={[['Phân công đào tạo', '/manage/assign']]} />
     <Card>
       <Steps current={step} style={{ marginBottom: 24 }} items={[
         { title: 'Nội dung' }, { title: 'Đối tượng' }, { title: 'Hạn và lớp' }, { title: 'Xem trước và xác nhận' },

@@ -4,9 +4,10 @@ import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Spa
 import type { ColumnsType } from 'antd/es/table'
 import { InboxOutlined, PlusOutlined } from '@ant-design/icons'
 import { useCreateDocument, useManagedDocuments, type CreateDocumentValues, type DocumentFilter } from '../../api/documents'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
+import RouteTabs from '../../components/RouteTabs'
+import { documentTabs } from '../../lib/sections'
 import type { DocumentListItem } from '../../api/types'
-import { hasAnyRole } from '../../auth/roles'
 import { fmtDateTime } from '../../lib/time'
 import { DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS } from '../../lib/labels'
 import { pager, useListFilter } from '../../lib/listFilter'
@@ -21,8 +22,8 @@ import { AccessFields, DOCUMENT_ACCEPT, FileIcon } from './shared'
  * Dùng cho /manage/documents và /teach/documents.
  */
 export default function ManageDocumentsPage() {
-  const { data: me } = useMe()
-  const isTm = hasAnyRole(me?.roles, ['TM'])
+  const role = useActiveRole()
+  const isTm = role === 'TM'
   const { filter, patch, clear, active, setPage } = useListFilter<DocumentFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = useManagedDocuments(filter)
@@ -54,8 +55,9 @@ export default function ManageDocumentsPage() {
 
   return (
     <>
-      <PageHeader title={isTm ? 'Tài liệu và duyệt' : 'Tài liệu của tôi'}
+      <PageHeader title={isTm ? 'Kho tài liệu' : 'Tài liệu của tôi'}
         actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Đăng tài liệu</Button>} />
+      <RouteTabs label="Kho tài liệu" tabs={documentTabs(role) ?? []} />
       <Card>
       <FilterBar active={active} onClear={clear}>
         {isTm && (

@@ -8,7 +8,7 @@ import {
   useCourse, useCourseHistory, useInstructorCandidates, useSetInstructors, useUpdateCourse, useWorkflow,
 } from '../../api/courses'
 import type { CourseDetail, UpdateCourseRequest, VersionSummary } from '../../api/types'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
 import HeaderActions from '../../components/HeaderActions'
 import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
@@ -24,7 +24,7 @@ export default function CourseDetailPage() {
   const [dialog, setDialog] = useState<'info' | 'instructors' | 'version' | 'archive' | null>(null)
   const flow = useWorkflow(id)
   const navigate = useNavigate()
-  const { data: me } = useMe()
+  const role = useActiveRole()
   const { modal, message } = App.useApp()
 
   if (isLoading) return <Spin />
@@ -38,7 +38,7 @@ export default function CourseDetailPage() {
     <div className="bravo-stack">
       <PageHeader
         title={`${c.code} – ${c.name}`}
-        parents={[menuParent(me?.roles, '/manage/courses', '/teach/courses')]}
+        parents={[menuParent(role, '/manage/courses', '/teach/courses')]}
         status={<LabelTag map={COURSE_STATUS} code={c.status} />}
         actions={<HeaderActions actions={[
           draft && { label: `Soạn nội dung v${draft.versionNo}`, primary: true, onClick: () => navigate(`/courses/${c.courseId}/versions/${draft.courseVersionId}`) },

@@ -13,8 +13,9 @@ import { ApiError } from '../../api/http'
 import type { DocumentDetail, DocumentVersionDto } from '../../api/types'
 import { fmtDateTime } from '../../lib/time'
 import { AUDIT_ACTIONS, DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS, fmtSize } from '../../lib/labels'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
 import HeaderActions from '../../components/HeaderActions'
+import RoleHint from '../../components/RoleHint'
 import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
 import { menuParent } from '../../menu'
@@ -41,7 +42,7 @@ export default function DocumentDetailPage() {
         status={status === 403 || status === 404 ? 'warning' : 'error'}
         title={status === 403 ? 'Bạn không có quyền xem tài liệu này' : status === 404 ? 'Không tìm thấy tài liệu' : 'Không tải được tài liệu'}
         subTitle={status === 403 ? 'Tài liệu chưa công bố hoặc nằm ngoài phạm vi truy cập của bạn.' : error.message}
-        extra={<Link to="/documents">Về kho tài liệu</Link>}
+        extra={<>{status === 403 && <RoleHint />}<Link to="/documents">Về kho tài liệu</Link></>}
       />
     )
   }
@@ -120,7 +121,7 @@ function Preview({ doc, version }: { doc: DocumentDetail; version: DocumentVersi
 /** Tiêu đề trang và thao tác theo trạng thái: tải bản mới / gửi duyệt (người đăng), trả về / duyệt / ngừng công bố (QLĐT). */
 function Header({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionDto }) {
   const act = useDocumentActions(doc.documentId)
-  const { data: me } = useMe()
+  const role = useActiveRole()
   const { message, modal } = App.useApp()
   const [dialog, setDialog] = useState<'edit' | 'upload' | 'return' | 'approve' | 'unpublish' | null>(null)
   const editable = open && (open.status === 'DRAFT' || open.status === 'REJECTED')
@@ -137,7 +138,7 @@ function Header({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionDto 
     <>
       <PageHeader
         title={doc.title}
-        parents={[doc.canManage ? menuParent(me?.roles, '/manage/documents', '/teach/documents') : ['Kho tài liệu', '/documents']]}
+        parents={[doc.canManage ? menuParent(role, '/manage/documents', '/documents') : ['Kho tài liệu', '/documents']]}
         status={(doc.canManage || doc.status !== 'PUBLISHED') && <LabelTag map={DOCUMENT_STATUS} code={doc.status} />}
         actions={doc.canManage && <HeaderActions actions={[
           editable && { label: `Gửi duyệt bản ${open.versionNo}`, primary: true, loading: act.submit.isPending, onClick: submit },

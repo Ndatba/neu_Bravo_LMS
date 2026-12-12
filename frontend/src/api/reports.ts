@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api, ApiError, qs } from './http'
 import type {
-  ClassReportDetail, ClassReportRow, CourseResultDetail, DashboardView, DepartmentReport, DeploymentReport, PathReport,
+  ClassReportDetail, ClassReportRow, CourseResultDetail, DashboardView, DepartmentReport, DeploymentReport, LearnerRow, Paged, PathReport,
   ResultReport, TrainingProfile,
 } from './types'
 
@@ -23,7 +23,22 @@ export interface ClassReportFilter {
   status?: string
 }
 
+export interface LearnerFilter {
+  page: number
+  pageSize: number
+  q?: string
+  departmentId?: number
+  positionId?: number
+  from?: string
+  to?: string
+  has?: string
+}
+
 const opts = { placeholderData: keepPreviousData, staleTime: 30_000 }
+
+export function useLearnerList(f: LearnerFilter) {
+  return useQuery({ queryKey: ['reports', 'learners', f], queryFn: () => api<Paged<LearnerRow>>(`/api/reports/learners${qs(f)}`), ...opts })
+}
 
 export function useDashboard(f: ReportFilter) {
   return useQuery({ queryKey: ['reports', 'dashboard', f], queryFn: () => api<DashboardView>(`/api/reports/dashboard${qs(f)}`), ...opts })

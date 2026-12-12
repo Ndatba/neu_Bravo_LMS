@@ -14,7 +14,7 @@ test('AD05 – học Blended, điểm danh, chấm bài và chốt kết quả',
 
   const teacher = await dangNhap(gv)
   await test.step('GV điểm danh: An có mặt, Bình vắng', async () => {
-    await menu(teacher, 'Lớp phụ trách')
+    await menu(teacher, 'Lớp đào tạo phụ trách')
     await teacher.getByText(lop.code, { exact: true }).click()
     await teacher.getByRole('tab', { name: 'Điểm danh' }).click()
     const dong = (name: string) => teacher.getByRole('row').filter({ hasText: name })

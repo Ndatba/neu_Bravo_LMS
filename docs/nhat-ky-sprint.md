@@ -144,6 +144,10 @@
   - Khóa học của tôi đổi từ thẻ sang bảng (dưới 768 là danh sách dọc); lịch vẽ lại ô tháng, sự kiện là nút thật.
   - Lỗi gặp khi kiểm: `Radio.Group` của Ant Design đặt `font-size: 0`, chữ nằm ngoài `Radio` trong nhóm phải đặt lại cỡ (`.bravo-choice`). E2E AD03 bắt được.
   - Kiểm: tsc, eslint, build, E2E 5/5; chụp 40+ màn hình ở 1366, 1920, 360. Chưa kiểm bằng trình đọc màn hình thật và Firefox/Safari.
+- [x] **Điều hướng theo vai trò** (`docs/dac-ta-dieu-huong.md`), 12/12/2026:
+  - API: middleware `ActiveRole` (header `X-Active-Role` chỉ thu hẹp quyền, vai trò không được cấp trả 403 `ROLE_NOT_GRANTED`); `GET /api/enrollments/{id}` (hoạt động, lần làm/nộp/điểm danh, chương trình, nhật ký); bộ lọc ghi danh thêm phòng ban (gồm con), hình thức, kết quả; `GET /api/reports/learners`.
+  - Giao diện: sidebar 8/8/11/5 mục, chuyển vai trò trên thanh trên, trang tổng quan từng vai trò; danh mục, lịch đào tạo, tài liệu của tôi thành tab; tách Phòng ban và Chức danh; bỏ tab ghi danh ở trang giao học và tab hồ sơ ở báo cáo.
+  - Test: 238 (thêm `NavigationTests`), E2E 6 (thêm `dieu-huong.spec.ts`; AD01 duyệt ở Kiểm duyệt nội dung). Phần chưa làm: mục 11.3 của đặc tả.
 
 ## 2. Nhật ký quyết định (đầy đủ)
 
@@ -167,3 +171,4 @@
 | 12/12/2026 | Sprint 0 xong. Tên CSDL `BravoLms27_Dev` (tránh trùng CSDL `BravoLMS` cũ). Full-text chỉ tạo khi máy chủ có FTS; tìm kiếm tài liệu phải có phương án `LIKE` dự phòng. Kiểm thử chạy trên SQL Server thật thay vì Testcontainers (máy không có Docker) |
 | 12/12/2026 | Sprint 12: migration và tạo QTH đầu tiên chạy bằng lệnh riêng với quyền quản trị CSDL, ứng dụng chạy bằng tài khoản quyền tối thiểu; học liệu sao lưu bằng một bản chép dồn (tên tệp ngẫu nhiên, không ghi đè) và chép **sau** CSDL; khôi phục luôn sang CSDL mới; CSP cho phép `style-src 'unsafe-inline'` vì Ant Design chèn thẻ style lúc chạy |
 | 12/12/2026 | Ghi tiến độ học: mọi thao tác ghi `ActivityProgress`/`Enrollments` của một ghi danh khóa dòng ghi danh trước (`LearningService.LockAsync`, `UPDLOCK`) trong giao dịch, thao tác theo lớp (điểm danh, chốt kết quả) khóa mọi ghi danh của lớp (`LockClassAsync`); trang học gửi nhịp video lần lượt. E2E dùng CSDL riêng, trình duyệt cài sẵn, không tự chạy lại khi trượt |
+| 12/12/2026 | Điều hướng: giữ đường dẫn cũ thay cho `/employee/…`, `/training/…` của đặc tả vì thông báo và liên kết cũ trỏ vào; vai trò đang dùng áp cả ở máy chủ, không chỉ ẩn menu |

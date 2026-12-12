@@ -9,7 +9,7 @@ function ErrorPage({ title, text }: { title: string; text: string }) {
       <PageHeader title={title} />
       <Card>
         <p style={{ marginTop: 0 }}>{text}</p>
-        <Button type="primary" onClick={() => navigate('/')}>Về trang chủ</Button>
+        <Button type="primary" onClick={() => navigate('/')}>Về tổng quan</Button>
       </Card>
     </>
   )

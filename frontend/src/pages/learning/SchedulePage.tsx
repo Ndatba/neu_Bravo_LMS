@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { Button, Card, Col, DatePicker, Grid, Row, Segmented, Space, Switch, Typography } from 'antd'
+import { Button, Card, Col, DatePicker, Grid, Row, Segmented, Space, Typography } from 'antd'
 import { LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { useSchedule } from '../../api/blended'
 import type { ScheduleEvent } from '../../api/types'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
+import RouteTabs from '../../components/RouteTabs'
+import { CLASS_TABS } from '../../lib/sections'
 import PageHeader from '../../components/PageHeader'
 import dayjs from '../../lib/time'
 import { EventDrawer, EventList, MonthGrid, dayKey, groupByDay, useMonth } from './scheduleEvents'
@@ -11,19 +13,19 @@ import { EventDrawer, EventList, MonthGrid, dayKey, groupByDay, useMonth } from 
 type Mode = 'my' | 'teach' | 'manage'
 type View = 'month' | 'list'
 
-const TITLE: Record<Mode, string> = { my: 'Lịch học', teach: 'Lịch dạy', manage: 'Lịch đào tạo' }
+const TITLE: Record<Mode, string> = { my: 'Lịch học', teach: 'Lịch giảng dạy', manage: 'Lịch đào tạo' }
 
 /**
+ * `mode` trống (liên kết trong thông báo /schedule): lịch theo vai trò đang dùng.
  * Lịch học / lịch dạy dạng tháng (FR04-06, FR04-14): buổi học của lớp mình học (kèm kết quả điểm danh), buổi mình dạy,
  * hạn hoàn thành khóa; QLĐT xem toàn bộ lớp. Bấm một buổi để xem địa điểm, link họp, yêu cầu chuẩn bị.
  */
-export default function SchedulePage({ mode }: { mode: Mode }) {
+export default function SchedulePage({ mode: fixed }: { mode?: Mode }) {
   const screens = Grid.useBreakpoint()
   const narrow = screens.md === false
-  const { data: me } = useMe()
-  const isManager = !!me?.roles.includes('TM')
-  const [all, setAll] = useState(mode === 'manage')
-  const showAll = all && isManager
+  const role = useActiveRole()
+  const mode = fixed ?? (role === 'TM' ? 'manage' : role === 'INS' ? 'teach' : 'my')
+  const showAll = mode === 'manage'
   const { month, selected, from, to, select, go, goToday } = useMonth()
   const [picked, setPicked] = useState<View>()
   const view = picked ?? (narrow ? 'list' : 'month')
@@ -36,6 +38,7 @@ export default function SchedulePage({ mode }: { mode: Mode }) {
   return (
     <>
       <PageHeader title={TITLE[mode]} sub="Giờ Việt Nam" />
+      {mode === 'manage' && <RouteTabs label="Lớp đào tạo" tabs={CLASS_TABS} />}
       <Card>
         <div className="bravo-filter-bar">
           <Space.Compact>
@@ -44,23 +47,12 @@ export default function SchedulePage({ mode }: { mode: Mode }) {
             <Button icon={<RightOutlined />} aria-label="Tháng sau" title="Tháng sau" onClick={() => go(month.add(1, 'month'))} />
           </Space.Compact>
           <Button onClick={goToday}>Hôm nay</Button>
-          {isManager && (
-            <Space size={8}>
-              <Switch id="all-classes" checked={all} onChange={setAll} />
-              <label htmlFor="all-classes">Tất cả lớp</label>
-            </Space>
-          )}
           <Segmented style={{ marginInlineStart: narrow ? 0 : 'auto' }} aria-label="Cách xem" value={view} onChange={(v) => setPicked(v)}
             options={[{ value: 'month' as View, label: 'Tháng' }, { value: 'list' as View, label: 'Danh sách' }]} />
         </div>
         <div className="bravo-legend">
-          {showAll ? <span className="is-learn">Buổi học</span> : (
-            <>
-              <span className="is-learn">Buổi học của tôi</span>
-              <span className="is-teach">Buổi tôi dạy</span>
-              <span className="is-due">Hạn hoàn thành khóa</span>
-            </>
-          )}
+          {mode === 'teach' ? <span className="is-teach">Buổi tôi dạy</span> : <span className="is-learn">Buổi học</span>}
+          {mode === 'my' && <span className="is-due">Hạn hoàn thành khóa</span>}
           <span className="is-cancelled">Đã hủy</span>
         </div>
         {view === 'month' ? (

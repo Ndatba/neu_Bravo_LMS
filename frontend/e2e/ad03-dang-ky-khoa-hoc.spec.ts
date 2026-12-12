@@ -28,7 +28,7 @@ test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu
 
   await test.step('QLĐT mở đăng ký khóa và lớp cho toàn công ty', async () => {
     const qldt = await dangNhap('qldt')
-    await menu(qldt, 'Giao học / mở đăng ký')
+    await menu(qldt, 'Phân công đào tạo')
     const mo = async (chonNoiDung: (form: ReturnType<typeof hopThoai>) => Promise<void>) => {
       await qldt.getByRole('button', { name: 'Mở đăng ký' }).click()
       const form = hopThoai(qldt, 'Mở tự đăng ký')

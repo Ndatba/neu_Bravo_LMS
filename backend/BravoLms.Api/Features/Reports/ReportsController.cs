@@ -214,6 +214,11 @@ public class ReportsController(AppDbContext db, ReportService reports, ScopeServ
 
     // ───────── FR06-05 ─────────
 
+    /// <summary>Danh sách nhân viên để mở hồ sơ đào tạo, kèm số lượt học trong kỳ.</summary>
+    [HttpGet("learners")]
+    [Authorize(Roles = RoleCodes.TrainingManager)]
+    public Task<PagedResult<LearnerRow>> Learners([FromQuery] LearnerFilter f, CancellationToken ct) => reports.LearnersAsync(f, ct);
+
     /// <summary>QLĐT xem hồ sơ đào tạo của một nhân viên.</summary>
     [HttpGet("learners/{userId:int}/profile")]
     [Authorize(Roles = RoleCodes.TrainingManager)]

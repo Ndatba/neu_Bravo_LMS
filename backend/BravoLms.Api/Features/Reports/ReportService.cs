@@ -51,6 +51,44 @@ public class ReportService(AppDbContext db)
         catch (ArgumentException ex) { throw new BusinessException(ex.Message, code: "PERIOD_INVALID"); }
     }
 
+    /// <summary>Danh sách nhân viên (vai trò EMP, kể cả tài khoản đã khóa để giữ lịch sử) kèm số lượt học.</summary>
+    public async Task<PagedResult<LearnerRow>> LearnersAsync(LearnerFilter f, CancellationToken ct)
+    {
+        var valid = (await EnrollmentsAsync(new ReportFilter { From = f.From, To = f.To }, ct))
+            .Where(r => r.Status != EnrollmentStatus.Withdrawn && r.Status != EnrollmentStatus.Cancelled);
+        var q = db.Users.Where(u => u.Roles.Any(r => r.RoleCode == RoleCodes.Employee));
+        if (!string.IsNullOrWhiteSpace(f.Q))
+        {
+            var kw = f.Q.Trim();
+            q = q.Where(u => u.FullName.Contains(kw) || u.Username.Contains(kw) || u.EmployeeCode.Contains(kw));
+        }
+        if (await DepartmentScopeAsync(f.DepartmentId, ct) is { } depts) q = q.Where(u => EF.Constant(depts).Contains(u.DepartmentId));
+        if (f.PositionId is { } pos) q = q.Where(u => u.PositionId == pos);
+        if (f.Has == "OVERDUE") q = q.Where(u => valid.Any(r => r.UserId == u.UserId && r.IsOverdue));
+        else if (!string.IsNullOrWhiteSpace(f.Has)) q = q.Where(u => valid.Any(r => r.UserId == u.UserId && r.Result == f.Has));
+
+        var page = await q.OrderBy(u => u.EmployeeCode)
+            .Select(u => new { u.UserId, u.EmployeeCode, u.FullName, Dept = u.Department!.Name, Pos = u.Position!.Name })
+            .ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
+        var ids = page.Items.Select(u => u.UserId).ToArray();
+        var counts = await valid.Where(r => ids.Contains(r.UserId)).GroupBy(r => r.UserId)
+            .Select(g => new
+            {
+                UserId = g.Key, Total = g.Count(),
+                InProgress = g.Count(r => r.Status == EnrollmentStatus.InProgress),
+                Completed = g.Count(r => r.Status == EnrollmentStatus.Completed),
+                Passed = g.Count(r => r.Result == EnrollmentResults.Passed),
+                Failed = g.Count(r => r.Result == EnrollmentResults.Failed),
+                Overdue = g.Count(r => r.IsOverdue),
+            }).ToDictionaryAsync(x => x.UserId, ct);
+        return new PagedResult<LearnerRow>(page.Items.Select(u =>
+        {
+            var c = counts.GetValueOrDefault(u.UserId);
+            return new LearnerRow(u.UserId, u.EmployeeCode, u.FullName, u.Dept, u.Pos, c?.Total ?? 0, c?.InProgress ?? 0,
+                c?.Completed ?? 0, c?.Passed ?? 0, c?.Failed ?? 0, c?.Overdue ?? 0);
+        }).ToList(), page.Total, page.Page, page.PageSize);
+    }
+
     /// <summary>Ghi danh theo bộ lọc (kỳ theo ngày ghi danh). Gồm cả ghi danh Rút/Hủy — nơi dùng tự loại khỏi mẫu số.</summary>
     public async Task<IQueryable<EnrollmentStatusRow>> EnrollmentsAsync(ReportFilter f, CancellationToken ct)
     {

@@ -17,6 +17,24 @@ public class ReportFilter
     public int? LearningPathId { get; set; }
 }
 
+/// <summary>Bộ lọc danh sách hồ sơ đào tạo (QL-10). Kỳ tính theo ngày ghi danh, phòng ban gồm phòng ban con.</summary>
+public class LearnerFilter
+{
+    public int Page { get; set; } = 1;
+    public int PageSize { get; set; } = 20;
+    public string? Q { get; set; }
+    public int? DepartmentId { get; set; }
+    public int? PositionId { get; set; }
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
+    /// <summary><c>PASSED</c>, <c>FAILED</c> hoặc <c>OVERDUE</c>: chỉ người có ít nhất một lượt như vậy trong kỳ.</summary>
+    public string? Has { get; set; }
+}
+
+/// <summary>Một nhân viên và số lượt ghi danh hợp lệ (không tính Rút/Hủy) theo kết quả.</summary>
+public record LearnerRow(int UserId, string EmployeeCode, string FullName, string? DepartmentName, string? PositionName,
+    int Total, int InProgress, int Completed, int Passed, int Failed, int Overdue);
+
 // ───────── Dòng đọc từ view ─────────
 
 /// <summary>Dòng <c>vw_EnrollmentStatus</c>.</summary>

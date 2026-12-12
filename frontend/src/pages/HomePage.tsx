@@ -1,47 +1,49 @@
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Button, Card, Col, Row, Typography } from 'antd'
-import { useAuditLogs, useUsers } from '../api/admin'
+import { useAuditLogs, useDepartments, usePositions, useUsers } from '../api/admin'
 import { useMe } from '../api/auth'
 import { useSchedule } from '../api/blended'
-import { usePendingReviews } from '../api/courses'
+import { useCourses, usePendingReviews } from '../api/courses'
 import { useManagedDocuments } from '../api/documents'
 import { useGrading, useMyCourses, useMyTasks } from '../api/learning'
 import { useDashboard } from '../api/reports'
 import { useClasses } from '../api/training'
 import type { MyCourseItem, ScheduleEvent } from '../api/types'
+import { useActiveRole } from '../auth/activeRole'
 import { ROLES, type RoleCode } from '../auth/roles'
 import DueDate from '../components/DueDate'
 import { KpiRow } from '../components/KpiCard'
 import PageHeader from '../components/PageHeader'
 import ProgressCell from '../components/ProgressCell'
+import StatRow from '../components/StatRow'
 import TaskList from '../components/TaskList'
 import { AUDIT_ACTIONS, deliveryMode } from '../lib/labels'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../lib/time'
 import { EventDrawer, EventList, MonthGrid, groupByDay, useMonth } from './learning/scheduleEvents'
 
-// Vai trò quản lý đứng trước (design.md 10.2)
-const ORDER: [RoleCode, () => ReactNode][] = [
-  ['TM', () => <ManagerHome />],
-  ['ADM', () => <AdminHome />],
-  ['INS', () => <TeacherHome />],
-  ['EMP', () => <LearnerHome />],
-]
+const HOME: Record<RoleCode, () => ReactNode> = {
+  EMP: () => <LearnerHome />,
+  INS: () => <TeacherHome />,
+  TM: () => <ManagerHome />,
+  ADM: () => <AdminHome />,
+}
 
-/** Trang chủ theo vai trò: việc cần làm, lịch gần nhất, chỉ số. Chỉ đọc các API đã có. */
+/** Tổng quan của vai trò đang dùng (NV-01, GV-01, QL-01, QT-01): chỉ số, việc cần làm, lịch. Chỉ đọc các API đã có. */
 export default function HomePage() {
   const { data: me } = useMe()
-  if (!me) return null
-  const blocks = ORDER.filter(([r]) => me.roles.includes(r))
+  const role = useActiveRole()
+  const navigate = useNavigate()
+  if (!me || !role) return null
   return (
     <div className="bravo-stack">
-      <PageHeader title="Trang chủ" />
-      {blocks.map(([role, render]) => (
-        <section key={role} className="bravo-stack" aria-label={ROLES[role]}>
-          {blocks.length > 1 && <Typography.Title level={2} className="bravo-section-title">{ROLES[role]}</Typography.Title>}
-          {render()}
-        </section>
-      ))}
+      <PageHeader title={role === 'TM' ? 'Tổng quan đào tạo' : 'Tổng quan'} sub={[`Xin chào, ${me.fullName}`, me.departmentName].filter(Boolean).join(' · ')}
+        actions={role === 'TM' ? <>
+          <Button onClick={() => navigate('/manage/classes')}>Lớp đào tạo</Button>
+          <Button onClick={() => navigate('/manage/courses')}>Khóa học</Button>
+          <Button type="primary" onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
+        </> : role === 'ADM' ? <Button onClick={() => navigate('/admin/audit')}>Xem nhật ký</Button> : undefined} />
+      {HOME[role]()}
     </div>
   )
 }
@@ -62,20 +64,29 @@ const urgency = (a: MyCourseItem, b: MyCourseItem) =>
   || (b.lastAccessAt ?? '').localeCompare(a.lastAccessAt ?? '')
 
 function LearnerHome() {
-  const courses = useMyCourses({ status: 'ACTIVE' })
+  const mine = useMyCourses({})
+  const courses = { ...mine, data: mine.data?.filter((c) => c.status === 'NOT_STARTED' || c.status === 'IN_PROGRESS') }
+  const count = (match: (c: MyCourseItem) => boolean) => mine.data?.filter(match).length
   const tasks = useMyTasks()
   const paths = tasks.data?.paths.filter((p) => !p.isCompleted)
   return (
+    <>
+    <StatRow stats={[
+      { label: 'Đang học', value: count((c) => c.status === 'IN_PROGRESS') },
+      { label: 'Chưa bắt đầu', value: count((c) => c.status === 'NOT_STARTED') },
+      { label: 'Lượt hoàn thành', value: count((c) => c.status === 'COMPLETED') },
+      { label: 'Quá hạn', value: count((c) => c.isOverdue), alarm: true },
+    ]} />
     <TwoColumns
       main={<>
-        <TaskList title="Việc cần làm" all="/my/courses" empty="Không có khóa nào đang học." error={courses.error} onRetry={() => courses.refetch()}
+        <TaskList title="Việc cần làm" all="/my/tasks" empty="Không có khóa nào đang học. Xem Khám phá khóa học để tự đăng ký." error={courses.error} onRetry={() => courses.refetch()}
           items={courses.data && [...courses.data].sort(urgency).map((c) => ({
             key: c.enrollmentId, title: `${c.courseCode} – ${c.courseName}`, to: `/learn/${c.enrollmentId}`,
             context: <>{c.classCode ? `Lớp ${c.classCode}` : deliveryMode(c.deliveryMode)} · {c.dueDate && 'hạn '}<DueDate date={c.dueDate} overdue={c.isOverdue} none="không hạn" /></>,
             action: c.status === 'NOT_STARTED' ? 'Bắt đầu học' : 'Học tiếp',
           }))} />
         {!!paths?.length && (
-          <Card size="small" title="Tiến độ chương trình" extra={<Link to="/my/tasks">Xem tất cả</Link>}>
+          <Card size="small" title="Tiến độ chương trình" extra={<Link to="/my/paths">Xem tất cả</Link>}>
             <ul className="bravo-plain-list">
               {paths.slice(0, 5).map((p) => (
                 <li key={p.trainingAssignmentId} className="bravo-work-item">
@@ -92,6 +103,7 @@ function LearnerHome() {
       </>}
       side={<UpcomingEvents title="Buổi học 7 ngày tới" role="LEARNER" all="/my/schedule" />}
     />
+    </>
   )
 }
 
@@ -118,13 +130,27 @@ function TeacherHome() {
   const grading = useGrading({ page: 1, pageSize: 5, status: 'SUBMITTED' })
   const classes = useClasses({ page: 1, pageSize: 50 })
   const running = classes.data?.items.filter((c) => c.status === 'SCHEDULED' || c.status === 'IN_PROGRESS')
+  const courses = useCourses({ page: 1, pageSize: 100 })
+  const drafts = courses.data?.items.filter((c) => c.latestVersionStatus === 'DRAFT')
   return (
+    <>
+    <StatRow stats={[
+      { label: 'Khóa học phụ trách', value: courses.data?.total, to: '/teach/courses' },
+      { label: 'Phiên bản chờ duyệt', value: courses.data?.items.filter((c) => c.latestVersionStatus === 'PENDING').length },
+      { label: 'Lớp phụ trách', value: classes.data?.total, to: '/teach/classes' },
+      { label: 'Bài chờ chấm', value: grading.data?.total, to: '/teach/grading' },
+    ]} />
     <TwoColumns
       main={<>
         <TaskList title="Bài chờ chấm" all="/teach/grading" empty="Không có bài nào chờ chấm." total={grading.data?.total} error={grading.error} onRetry={() => grading.refetch()}
           items={grading.data?.items.map((g) => ({
             key: g.submissionId, title: `${g.fullName} – ${g.activityTitle}`, to: '/teach/grading', action: 'Chấm bài',
             context: `${g.classCode ?? g.courseCode} · nộp ${fmtDateTime(g.submittedAt)}${g.isLate ? ' · nộp muộn' : ''}`,
+          }))} />
+        <TaskList title="Phiên bản đang soạn" all="/teach/courses" empty="Không có phiên bản nháp nào." error={courses.error} onRetry={() => courses.refetch()}
+          items={drafts?.map((c) => ({
+            key: c.courseId, title: `${c.code} – ${c.name}`, to: c.latestVersionId ? `/courses/${c.courseId}/versions/${c.latestVersionId}` : `/courses/${c.courseId}`,
+            action: 'Soạn tiếp', context: `Phiên bản ${c.latestVersionNo} · ${deliveryMode(c.deliveryMode)}`,
           }))} />
         <TaskList title="Lớp phụ trách" all="/teach/classes" empty="Không có lớp nào sắp diễn ra." error={classes.error} onRetry={() => classes.refetch()}
           items={running?.map((c) => ({
@@ -134,6 +160,7 @@ function TeacherHome() {
       </>}
       side={<UpcomingEvents title="Buổi dạy 7 ngày tới" role="TEACHER" all="/teach/schedule" />}
     />
+    </>
   )
 }
 
@@ -143,18 +170,24 @@ function ManagerHome() {
   const reviews = usePendingReviews()
   const docs = useManagedDocuments({ page: 1, pageSize: 5, pendingReview: true })
   const dashboard = useDashboard({})
+  const drafts = useClasses({ page: 1, pageSize: 5, status: 'DRAFT' })
   return (
     <TwoColumns
         main={<>
-          <TaskList title="Khóa học chờ duyệt" all="/manage/courses" empty="Không có phiên bản nào chờ duyệt." error={reviews.error} onRetry={() => reviews.refetch()}
+          <TaskList title="Khóa học chờ duyệt" all="/manage/reviews" empty="Không có phiên bản nào chờ duyệt." error={reviews.error} onRetry={() => reviews.refetch()}
             items={reviews.data?.map((r) => ({
               key: r.courseVersionId, title: `${r.courseCode} – ${r.courseName}`, to: `/courses/${r.courseId}/versions/${r.courseVersionId}`, action: 'Xem để duyệt',
               context: `Phiên bản ${r.versionNo}${r.submittedBy ? ` · ${r.submittedBy}` : ''}${r.submittedAt ? ` gửi ${fmtDateTime(r.submittedAt)}` : ''}`,
             }))} />
-          <TaskList title="Tài liệu chờ duyệt" all="/manage/documents" empty="Không có tài liệu nào chờ duyệt." total={docs.data?.total} error={docs.error} onRetry={() => docs.refetch()}
+          <TaskList title="Tài liệu chờ duyệt" all="/manage/reviews?tab=documents" empty="Không có tài liệu nào chờ duyệt." total={docs.data?.total} error={docs.error} onRetry={() => docs.refetch()}
             items={docs.data?.items.map((d) => ({
               key: d.documentId, title: d.title, to: `/documents/${d.documentId}`, action: 'Xem để duyệt',
               context: [d.categoryName, d.openVersionNo && `phiên bản ${d.openVersionNo}`, d.ownerName].filter(Boolean).join(' · '),
+            }))} />
+          <TaskList title="Lớp chưa đủ lịch" all="/manage/classes?status=DRAFT" empty="Không có lớp nháp nào." total={drafts.data?.total} error={drafts.error} onRetry={() => drafts.refetch()}
+            items={drafts.data?.items.map((c) => ({
+              key: c.classId, title: `${c.code} – ${c.name}`, to: `/classes/${c.classId}`, action: 'Lập lịch',
+              context: `${c.courseCode} · ${fmtDate(c.startDate)} – ${fmtDate(c.endDate)} · ${c.sessionCount} buổi`,
             }))} />
           <KpiRow half kpis={dashboard.data?.kpis} error={dashboard.error} onRetry={() => dashboard.refetch()} />
         </>}
@@ -187,7 +220,28 @@ function MonthSide() {
 function AdminHome() {
   const locked = useUsers({ page: 1, pageSize: 5, status: 'LOCKED' })
   const audit = useAuditLogs({ page: 1, pageSize: 5 })
+  const users = useUsers({ page: 1, pageSize: 1 })
+  const depts = useDepartments()
+  const positions = usePositions()
+  const byRole: Record<RoleCode, number | undefined> = {
+    EMP: useUsers({ page: 1, pageSize: 1, role: 'EMP' }).data?.total,
+    INS: useUsers({ page: 1, pageSize: 1, role: 'INS' }).data?.total,
+    TM: useUsers({ page: 1, pageSize: 1, role: 'TM' }).data?.total,
+    ADM: useUsers({ page: 1, pageSize: 1, role: 'ADM' }).data?.total,
+  }
   return (
+    <>
+    <StatRow stats={[
+      { label: 'Tài khoản', value: users.data?.total, to: '/admin/users' },
+      { label: 'Bị khóa', value: locked.data?.total, to: '/admin/users?status=LOCKED', alarm: true },
+      { label: 'Phòng ban đang dùng', value: depts.data?.length, to: '/admin/departments' },
+      { label: 'Chức danh đang dùng', value: positions.data?.length, to: '/admin/positions' },
+    ]} />
+    <Card size="small" title="Tài khoản theo vai trò" extra={<span className="bravo-sub">Một tài khoản có thể có nhiều vai trò</span>}>
+      <div className="bravo-stat-row">
+        {(Object.keys(byRole) as RoleCode[]).map((r) => <div key={r}><Link to={`/admin/users?role=${r}`}>{ROLES[r]}</Link>: <strong>{byRole[r] ?? '…'}</strong></div>)}
+      </div>
+    </Card>
     <Row gutter={[16, 16]}>
       <Col xs={24} xl={12}>
         <TaskList title="Tài khoản bị khóa" all="/admin/users?status=LOCKED" empty="Không có tài khoản nào bị khóa." total={locked.data?.total} error={locked.error} onRetry={() => locked.refetch()}
@@ -203,5 +257,6 @@ function AdminHome() {
           }))} />
       </Col>
     </Row>
+    </>
   )
 }

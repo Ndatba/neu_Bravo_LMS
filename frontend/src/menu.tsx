@@ -1,100 +1,117 @@
 import type { ReactNode } from 'react'
 import {
-  AppstoreOutlined, AuditOutlined, BarChartOutlined, BookOutlined, CalendarOutlined, CheckSquareOutlined,
-  ClusterOutlined, CommentOutlined, FileTextOutlined, FolderOpenOutlined, HomeOutlined, NodeIndexOutlined,
-  ReadOutlined, ScheduleOutlined, TagsOutlined, SendOutlined, TeamOutlined, UserOutlined,
+  ApartmentOutlined, AppstoreOutlined, AuditOutlined, BarChartOutlined, BookOutlined, CalendarOutlined, CommentOutlined,
+  FileTextOutlined, FolderOpenOutlined, HomeOutlined, IdcardOutlined, NodeIndexOutlined, ProfileOutlined, ReadOutlined,
+  SafetyCertificateOutlined, ScheduleOutlined, SendOutlined, SolutionOutlined, TeamOutlined,
 } from '@ant-design/icons'
-import { hasAnyRole, type RoleCode } from './auth/roles'
+import type { RoleCode } from './auth/roles'
 
-// Menu theo vai trò (NFR-U02). `sprint` = sprint dự kiến làm chức năng (BRAVO-LMS-Ke-Hoach-Trien-Khai.md).
+// Menu theo vai trò đang sử dụng (docs/dac-ta-dieu-huong.md mục 2–5). Trong ngoặc là mã màn hình của đặc tả.
 export interface MenuEntry {
   path: string
   label: string
   icon: ReactNode
-  roles?: RoleCode[]
-  sprint?: string
+  /** Trang con, trang chi tiết thuộc mục này: menu vẫn sáng mục cha. */
+  also?: string[]
 }
 export interface MenuGroup {
-  key: string
   label: string
-  roles?: RoleCode[]
   items: MenuEntry[]
 }
 
-export const MENU: MenuGroup[] = [
-  { key: 'home', label: '', items: [{ path: '/', label: 'Trang chủ', icon: <HomeOutlined /> }] },
-  {
-    key: 'learn',
-    label: 'Học tập',
-    roles: ['EMP'],
-    items: [
-      { path: '/my/tasks', label: 'Nhiệm vụ được giao', icon: <CheckSquareOutlined /> },
-      { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined /> },
-      { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined /> },
-      { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined /> },
-      { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, roles: ['EMP', 'INS', 'TM'] },
-      { path: '/forum', label: 'Diễn đàn', icon: <CommentOutlined />, roles: ['EMP', 'INS', 'TM'] },
-      { path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <UserOutlined /> },
-    ],
-  },
-  {
-    key: 'teach',
-    label: 'Giảng dạy',
-    roles: ['INS'],
-    items: [
-      { path: '/teach/courses', label: 'Khóa học phụ trách', icon: <BookOutlined />, sprint: 'S2' },
-      { path: '/teach/documents', label: 'Tài liệu của tôi', icon: <FileTextOutlined /> },
-      { path: '/teach/schedule', label: 'Lịch dạy', icon: <CalendarOutlined /> },
-      { path: '/teach/classes', label: 'Lớp phụ trách', icon: <ScheduleOutlined /> },
-      { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined /> },
-      { path: '/teach/reports', label: 'Báo cáo lớp', icon: <BarChartOutlined /> },
-    ],
-  },
-  {
-    key: 'manage',
-    label: 'Quản lý đào tạo',
-    roles: ['TM'],
-    items: [
-      { path: '/manage/courses', label: 'Khóa học và duyệt', icon: <BookOutlined />, sprint: 'S2–S3' },
-      { path: '/manage/categories', label: 'Danh mục khóa học', icon: <TagsOutlined />, sprint: 'S2' },
-      { path: '/manage/documents', label: 'Tài liệu và duyệt', icon: <FileTextOutlined /> },
-      { path: '/manage/document-categories', label: 'Danh mục tài liệu', icon: <TagsOutlined /> },
-      { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined /> },
-      { path: '/manage/classes', label: 'Lớp Blended', icon: <ScheduleOutlined /> },
-      { path: '/manage/schedule', label: 'Lịch đào tạo', icon: <CalendarOutlined /> },
-      { path: '/manage/assign', label: 'Giao học / mở đăng ký', icon: <SendOutlined /> },
-      { path: '/manage/reports', label: 'Báo cáo', icon: <BarChartOutlined /> },
-    ],
-  },
-  {
-    key: 'admin',
-    label: 'Quản trị hệ thống',
-    roles: ['ADM'],
-    items: [
-      { path: '/admin/users', label: 'Tài khoản và vai trò', icon: <TeamOutlined />, sprint: 'S1' },
-      { path: '/admin/org', label: 'Phòng ban, chức danh', icon: <ClusterOutlined />, sprint: 'S1' },
-      { path: '/admin/audit', label: 'Nhật ký hoạt động', icon: <FileTextOutlined />, sprint: 'S1' },
-    ],
-  },
-]
+const home = (label = 'Tổng quan', also?: string[]): MenuGroup =>
+  ({ label: 'Tổng quan', items: [{ path: '/', label, icon: <HomeOutlined />, also }] })
+const FORUM: MenuEntry = { path: '/forum', label: 'Diễn đàn', icon: <CommentOutlined /> }
 
-/**
- * Menu hiển thị cho người dùng: mục có `roles` riêng thì xét theo đó (vd. Kho tài liệu cho cả NV, GV, QLĐT),
- * còn lại theo vai trò của nhóm; bỏ nhóm không còn mục nào.
- */
-export function visibleMenu(userRoles: readonly string[] | undefined): MenuGroup[] {
-  return MENU.map((g) => ({ ...g, items: g.items.filter((i) => hasAnyRole(userRoles, i.roles ?? g.roles)) }))
-    .filter((g) => g.items.length > 0)
+export const MENU: Record<RoleCode, MenuGroup[]> = {
+  EMP: [
+    home('Tổng quan', ['/my/tasks']), // NV-01
+    {
+      label: 'Học tập',
+      items: [
+        { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined /> }, // NV-02
+        { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined />, also: ['/learn'] }, // NV-03
+        { path: '/my/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined /> }, // NV-04
+        { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined />, also: ['/schedule'] }, // NV-05
+      ],
+    },
+    { label: 'Tri thức', items: [{ path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined /> }, FORUM] }, // NV-06, NV-07
+    { label: 'Kết quả', items: [{ path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <IdcardOutlined /> }] }, // NV-08
+  ],
+  INS: [
+    home(), // GV-01
+    {
+      label: 'Nội dung đào tạo',
+      items: [
+        { path: '/teach/courses', label: 'Khóa học phụ trách', icon: <BookOutlined />, also: ['/courses'] }, // GV-02
+        { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, also: ['/teach/documents'] }, // GV-03
+      ],
+    },
+    {
+      label: 'Giảng dạy',
+      items: [
+        { path: '/teach/classes', label: 'Lớp đào tạo phụ trách', icon: <ScheduleOutlined />, also: ['/classes'] }, // GV-04
+        { path: '/teach/schedule', label: 'Lịch giảng dạy', icon: <CalendarOutlined />, also: ['/schedule'] }, // GV-05
+        { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined /> }, // GV-06
+      ],
+    },
+    { label: 'Trao đổi và theo dõi', items: [FORUM, { path: '/teach/reports', label: 'Báo cáo', icon: <BarChartOutlined /> }] }, // GV-07, GV-08
+  ],
+  TM: [
+    home('Tổng quan đào tạo'), // QL-01
+    {
+      label: 'Quản lý nội dung',
+      items: [
+        { path: '/manage/courses', label: 'Khóa học', icon: <BookOutlined />, also: ['/manage/categories', '/courses'] }, // QL-02
+        { path: '/manage/reviews', label: 'Kiểm duyệt nội dung', icon: <SafetyCertificateOutlined /> }, // QL-03
+        { path: '/manage/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, also: ['/manage/document-categories', '/documents'] }, // QL-04
+      ],
+    },
+    {
+      label: 'Tổ chức đào tạo',
+      items: [
+        { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined />, also: ['/paths'] }, // QL-05
+        { path: '/manage/assign', label: 'Phân công đào tạo', icon: <SendOutlined /> }, // QL-06
+        { path: '/manage/classes', label: 'Lớp đào tạo', icon: <ScheduleOutlined />, also: ['/manage/schedule', '/classes', '/schedule'] }, // QL-07
+        { path: '/manage/enrollments', label: 'Quản lý ghi danh', icon: <SolutionOutlined /> }, // QL-08
+      ],
+    },
+    {
+      label: 'Theo dõi và đánh giá',
+      items: [
+        FORUM, // QL-09
+        { path: '/manage/profiles', label: 'Hồ sơ đào tạo', icon: <IdcardOutlined /> }, // QL-10
+        { path: '/manage/reports', label: 'Báo cáo thống kê', icon: <BarChartOutlined /> }, // QL-11
+      ],
+    },
+  ],
+  ADM: [
+    home(), // QT-01
+    {
+      label: 'Quản trị tổ chức',
+      items: [
+        { path: '/admin/users', label: 'Tài khoản', icon: <TeamOutlined /> }, // QT-02
+        { path: '/admin/departments', label: 'Phòng ban', icon: <ApartmentOutlined /> }, // QT-03
+        { path: '/admin/positions', label: 'Chức danh', icon: <ProfileOutlined /> }, // QT-04
+      ],
+    },
+    { label: 'Giám sát hệ thống', items: [{ path: '/admin/audit', label: 'Nhật ký hoạt động', icon: <FileTextOutlined /> }] }, // QT-05
+  ],
 }
 
-/** Mọi mục menu kèm vai trò hiệu lực (vai trò của mục, nếu không có thì của nhóm). */
-export const ALL_ENTRIES: (MenuEntry & { allowed?: RoleCode[] })[] = MENU.flatMap((g) =>
-  g.items.map((i) => ({ ...i, allowed: i.roles ?? g.roles })),
-)
+const entriesOf = (role?: RoleCode) => (role ? MENU[role].flatMap((g) => g.items) : [])
 
-/** Cấp cha của breadcrumb ở trang chi tiết: mục menu đầu tiên trong `paths` mà người dùng được vào. */
-export function menuParent(userRoles: readonly string[] | undefined, ...paths: string[]): [label: string, path: string] {
-  const entries = paths.map((p) => ALL_ENTRIES.find((e) => e.path === p)!)
-  const e = entries.find((x) => hasAnyRole(userRoles, x.allowed)) ?? entries[entries.length - 1]
-  return [e.label, e.path]
+/** Mục menu đang chọn: tiền tố dài nhất của trang hiện tại, tính cả `also` (vd. /classes/3 → Lớp đào tạo). */
+export function selectedEntry(role: RoleCode | undefined, pathname: string): string | undefined {
+  if (pathname === '/') return '/'
+  return entriesOf(role)
+    .flatMap((e) => [e.path, ...(e.also ?? [])].map((p) => ({ key: e.path, p })))
+    .filter(({ p }) => p !== '/' && (pathname === p || pathname.startsWith(p + '/')))
+    .sort((x, y) => y.p.length - x.p.length)[0]?.key
+}
+
+/** Cấp cha của breadcrumb ở trang chi tiết: mục đầu tiên trong `paths` có ở menu của vai trò đang dùng. */
+export function menuParent(role: RoleCode | undefined, ...paths: string[]): [label: string, path: string] {
+  const e = paths.map((p) => entriesOf(role).find((x) => x.path === p)).find(Boolean)
+  return e ? [e.label, e.path] : ['Tổng quan', '/']
 }

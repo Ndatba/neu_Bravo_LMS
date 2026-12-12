@@ -179,7 +179,7 @@ h2.ant-typography.bravo-card-title, h3.ant-typography.bravo-card-title { margin:
 .bravo-quiz-numbers .ant-btn { width: 32px; height: 32px; padding: 0; }
 .bravo-quiz-numbers .ant-btn.is-answered:not(.ant-btn-primary) { background: var(--bravo-primary-subtle); border-color: var(--bravo-primary); }
 
-/* Trang chủ và thẻ KPI */
+/* trang Tổng quan và thẻ KPI */
 h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .bravo-kpi { height: 100%; min-height: 104px; }
 .bravo-kpi .ant-statistic-title { margin-bottom: 0; }
@@ -265,3 +265,8 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Trang tổng quan: các thẻ số đếm chia đều, tự xuống hàng */
+.bravo-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--bravo-space-4); }
+/* Tab của các trang cùng mục menu, nằm giữa tiêu đề và thẻ nội dung */
+.bravo-route-tabs > .ant-tabs-nav { margin-bottom: var(--bravo-space-4); }

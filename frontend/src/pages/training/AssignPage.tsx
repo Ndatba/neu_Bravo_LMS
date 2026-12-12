@@ -16,11 +16,10 @@ import StatusTag, { LabelTag } from '../../components/StatusTag'
 import { pager, useListFilter } from '../../lib/listFilter'
 import { CONTENT_TYPES, ENROLLMENT_STATUS } from '../../lib/labels'
 import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
-import EnrollmentTable from './EnrollmentTable'
 
 /**
- * AD02 — trang Giao học / mở đăng ký (QLĐT): các đợt giao học (FR03-02, FR03-09), các đợt mở tự đăng ký (FR03-05)
- * và danh sách ghi danh toàn hệ thống (FR03-10).
+ * AD02 — trang Giao học / mở đăng ký (QLĐT): các đợt giao học (FR03-02, FR03-09), các đợt mở tự đăng ký (FR03-05).
+ * Danh sách ghi danh nằm ở trang Quản lý ghi danh.
  */
 export default function AssignPage() {
   const [params, setParams] = useSearchParams()
@@ -29,7 +28,7 @@ export default function AssignPage() {
   const [opening, setOpening] = useState(false)
   return (
     <>
-      <PageHeader title="Giao học / mở đăng ký" actions={<>
+      <PageHeader title="Phân công đào tạo" actions={<>
         <Button icon={<UnlockOutlined />} onClick={() => setOpening(true)}>Mở đăng ký</Button>
         <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
       </>} />
@@ -37,7 +36,6 @@ export default function AssignPage() {
       <Tabs activeKey={tab} onChange={(k) => setParams({ tab: k }, { replace: true })} destroyOnHidden items={[
         { key: 'assign', label: 'Đợt giao học', children: <Batches mode="ASSIGN" /> },
         { key: 'open', label: 'Mở tự đăng ký', children: <Batches mode="OPEN" /> },
-        { key: 'enrollments', label: 'Danh sách ghi danh', children: <EnrollmentTable canManage /> },
       ]} />
       </Card>
       {opening && <OpenModal onClose={() => setOpening(false)} onDone={() => setParams({ tab: 'open' }, { replace: true })} />}

@@ -264,7 +264,7 @@ Chuẩn chung: cỡ chữ theo mục 4; vùng bấm tối thiểu 24 × 24 trên
 
 | | |
 |---|---|
-| Mục đích | Thu gọn menu, thông báo, tài khoản |
+| Mục đích | Thu gọn menu, chuyển vai trò (khi có từ 2 vai trò), thông báo, tài khoản |
 | Hình thức | Cao 56, nền `--bravo-navy`, chữ và biểu tượng trắng, lề ngang 16–24. Dùng class `bravo-header` |
 | Nội dung | Trái: nút thu gọn. Phải: chuông, rồi ảnh đại diện 28, họ tên 14/600, vai trò 12 màu `--bravo-on-navy-muted`, nối bằng " · " |
 | Trạng thái | Rê chuột nền `--bravo-navy-hover`; focus vòng trắng. Số chưa đọc nền `--bravo-danger`, tối đa "99+" |
@@ -276,7 +276,7 @@ Chuẩn chung: cỡ chữ theo mục 4; vùng bấm tối thiểu 24 × 24 trên
 
 | | |
 |---|---|
-| Mục đích | Điều hướng theo vai trò; nguồn duy nhất là `src/menu.tsx` |
+| Mục đích | Điều hướng của **vai trò đang dùng**; nguồn duy nhất là `src/menu.tsx`. Trang cùng mục dùng `RouteTabs`, không thêm mục menu |
 | Hình thức | Nền trắng. Mục cao 36, cách nhau 2, bo 6, biểu tượng 16. Tiêu đề nhóm 12, `--bravo-text-secondary`, không viết hoa toàn bộ |
 | Đang chọn | Nền `--bravo-primary-subtle`, chữ và biểu tượng `--bravo-primary-active`, vạch trái 3px `--bravo-primary` (có vạch để không chỉ dựa vào màu) |
 | Rê chuột | Nền `--bravo-bg-app` |
@@ -290,7 +290,7 @@ Chuẩn chung: cỡ chữ theo mục 4; vùng bấm tối thiểu 24 × 24 trên
 |---|---|
 | Mục đích | Cho biết vị trí và là lối quay lại **duy nhất** ở trang con |
 | Hình thức | 13/20, chữ phụ; cấp cuối màu `--bravo-text`, không là liên kết. Nằm trên tên trang, cách 4 |
-| Cách dùng | Chỉ ở trang từ cấp 2. Ví dụ: `Lớp Blended / TK-201-2027-01`. Cấp đầu trùng tên mục menu và giữ bộ lọc cũ (NFR-U07) |
+| Cách dùng | Chỉ ở trang từ cấp 2. Ví dụ: `Lớp đào tạo / TK-201-2027-01`. Cấp đầu trùng tên mục menu và giữ bộ lọc cũ (NFR-U07) |
 | Trạng thái | Cấp trước rê chuột chuyển teal, có gạch chân |
 | Tiếp cận | `nav` có `aria-label="Đường dẫn"` |
 | Tránh | Breadcrumb ở trang cấp 1; thêm nút "Quay lại" hay liên kết "Danh sách…" ở góc phải |
@@ -669,9 +669,9 @@ Hiện là một thẻ ở giữa trang. Đích đến: từ 992 chia hai nửa.
 
 Không thêm "Quên mật khẩu", "Ghi nhớ" khi chưa có chức năng (QTH đặt lại mật khẩu). Không ảnh, khẩu hiệu hay hiệu ứng nền.
 
-### 10.2 Trang chủ theo vai trò
+### 10.2 Trang tổng quan theo vai trò
 
-Hiện là trang tạm (lời chào + danh sách liên kết trùng menu). Đích đến chỉ dùng API **đã có**:
+Chỉ dùng API **đã có**; hiện khối của vai trò đang chọn (chi tiết: `docs/dac-ta-dieu-huong.md`):
 
 | Vai trò | Khối, theo thứ tự | Nguồn |
 |---|---|---|
@@ -680,7 +680,7 @@ Hiện là trang tạm (lời chào + danh sách liên kết trùng menu). Đíc
 | QLĐT | Chờ duyệt (khóa, tài liệu); 6 KPI; Lịch tháng | `usePendingReviews`, `useManagedDocuments`, `useDashboard`, `useSchedule` |
 | QTH | Tài khoản bị khóa; Nhật ký mới nhất | `useUsers`, `useAuditLogs` |
 
-- `h1` là "Trang chủ"; không có dải chào mừng. Người nhiều vai trò thấy khối của từng vai trò, vai trò quản lý đứng trước.
+- `h1` là "Tổng quan" (QLĐT: "Tổng quan đào tạo"), dòng phụ là lời chào và phòng ban; không có dải chào mừng.
 - **Khối việc:** mỗi dòng có tên việc (liên kết), bối cảnh 12 ("ERP-101 · hạn 25/01/2027"), một nút nhỏ. Sắp theo mức gấp, tối đa 5 dòng rồi "Xem tất cả". Nút nói đúng việc kế tiếp: "Học tiếp", "Chấm bài", "Xem để duyệt".
 - Bố cục từ 1200: việc cần làm 16 cột, lịch 8 cột. Một khối lỗi thì chỉ khối đó báo lỗi.
 
@@ -995,7 +995,7 @@ h2.ant-typography.bravo-card-title, h3.ant-typography.bravo-card-title { margin:
 .bravo-quiz-numbers .ant-btn { width: 32px; height: 32px; padding: 0; }
 .bravo-quiz-numbers .ant-btn.is-answered:not(.ant-btn-primary) { background: var(--bravo-primary-subtle); border-color: var(--bravo-primary); }
 
-/* Trang chủ và thẻ KPI */
+/* trang Tổng quan và thẻ KPI */
 h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .bravo-kpi { height: 100%; min-height: 104px; }
 .bravo-kpi .ant-statistic-title { margin-bottom: 0; }
@@ -1081,6 +1081,11 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Trang tổng quan: các thẻ số đếm chia đều, tự xuống hàng */
+.bravo-stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--bravo-space-4); }
+/* Tab của các trang cùng mục menu, nằm giữa tiêu đề và thẻ nội dung */
+.bravo-route-tabs > .ant-tabs-nav { margin-bottom: var(--bravo-space-4); }
 ```
 
 ### 14.2 `frontend/src/theme/theme.ts`

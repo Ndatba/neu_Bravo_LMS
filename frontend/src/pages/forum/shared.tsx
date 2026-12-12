@@ -5,6 +5,7 @@ import { PaperClipOutlined, UploadOutlined } from '@ant-design/icons'
 import { ApiError } from '../../api/http'
 import { attachmentUrl, type PostInput } from '../../api/forum'
 import type { ForumBoard, ForumPostDto } from '../../api/types'
+import RoleHint from '../../components/RoleHint'
 import StatusTag from '../../components/StatusTag'
 import { fmtDateTime } from '../../lib/time'
 
@@ -38,7 +39,7 @@ export function ForumError({ error }: { error: unknown }) {
   return (
     <Result status={status === 403 || status === 404 ? 'warning' : 'error'}
       title={status === 403 ? 'Không có quyền truy cập' : status === 404 ? 'Không tìm thấy' : 'Có lỗi xảy ra'}
-      subTitle={message} extra={<Link to="/forum">Về danh sách diễn đàn</Link>} />
+      subTitle={message} extra={<>{status === 403 && <RoleHint />}<Link to="/forum">Về danh sách diễn đàn</Link></>} />
   )
 }
 

@@ -8,11 +8,10 @@ import {
 } from '@ant-design/icons'
 import { useOutline, useOutlineMutations } from '../../api/courses'
 import type { ActivityDto, ModuleDto, UpdateVersionRequest, VersionOutline } from '../../api/types'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
 import ActivityIcon from '../../components/ActivityIcon'
 import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
-import { hasAnyRole } from '../../auth/roles'
 import { menuParent } from '../../menu'
 import { ACTIVITY_TYPES, VERSION_STATUS, deliveryMode } from '../../lib/labels'
 import ActivityForm from './ActivityForm'
@@ -35,7 +34,7 @@ export default function CourseEditorPage() {
   const ops = useOutlineMutations(vid)
   const [selected, setSelected] = useState<Selection>(null)
   const [renaming, setRenaming] = useState<ModuleDto | 'new' | null>(null)
-  const { data: me } = useMe()
+  const role = useActiveRole()
   const { modal, message } = App.useApp()
 
   const activityById = useMemo(() => {
@@ -78,7 +77,7 @@ export default function CourseEditorPage() {
         {(buttons) => (
           <div className="bravo-sticky-head">
             <PageHeader title={`${outline.courseCode} – ${outline.courseName}`}
-              parents={[menuParent(me?.roles, '/manage/courses', '/teach/courses'), [outline.courseCode, `/courses/${courseId}`]]}
+              parents={[menuParent(role, '/manage/courses', '/teach/courses'), [outline.courseCode, `/courses/${courseId}`]]}
               current={`Phiên bản ${outline.versionNo}`}
               status={<><span className="bravo-sub">Bản {outline.versionNo} · {deliveryMode(outline.deliveryMode)}</span><LabelTag map={VERSION_STATUS} code={outline.status} /></>}
               actions={buttons} />
@@ -89,7 +88,7 @@ export default function CourseEditorPage() {
           <Alert type="info" showIcon
             message={outline.status !== 'PENDING'
               ? 'Phiên bản đã xuất bản hoặc lưu trữ nên chỉ xem được. Muốn thay đổi, hãy tạo phiên bản mới ở trang khóa học.'
-              : hasAnyRole(me?.roles, ['TM'])
+              : role === 'TM'
                 ? 'Phiên bản chờ duyệt: xem nội dung và câu hỏi rồi xuất bản hoặc yêu cầu chỉnh sửa.'
                 : 'Đang chờ Quản lý đào tạo duyệt nên nội dung chỉ xem được.'} />
         )}

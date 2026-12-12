@@ -11,7 +11,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
   const teacher = await dangNhap(gv)
 
   await test.step('QLĐT tạo khóa và phân công giảng viên', async () => {
-    await menu(qldt, 'Khóa học và duyệt')
+    await menu(qldt, 'Khóa học')
     await qldt.getByRole('button', { name: 'Tạo khóa học' }).click()
     const form = hopThoai(qldt, 'Tạo khóa học')
     await form.getByLabel('Mã khóa').fill(code)
@@ -81,7 +81,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
   })
 
   await test.step('QLĐT yêu cầu chỉnh sửa, bắt buộc ghi nội dung', async () => {
-    await menu(qldt, 'Khóa học và duyệt')
+    await menu(qldt, 'Kiểm duyệt nội dung')
     await qldt.getByText(`${code} – ${name}`).click()
     await qldt.getByRole('button', { name: 'Yêu cầu chỉnh sửa' }).click()
     const back = hopThoai(qldt, 'Yêu cầu giảng viên chỉnh sửa')
@@ -106,7 +106,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
   })
 
   await test.step('QLĐT xuất bản, phiên bản không sửa được nữa', async () => {
-    await menu(qldt, 'Khóa học và duyệt')
+    await menu(qldt, 'Kiểm duyệt nội dung')
     await qldt.getByText(`${code} – ${name}`).click()
     await expect(qldt.getByText('Chương 1. Tổng quan nghiệp vụ kho')).toBeVisible()
     await qldt.getByRole('button', { name: 'Xuất bản' }).click()

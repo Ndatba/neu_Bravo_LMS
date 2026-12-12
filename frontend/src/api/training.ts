@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, qs } from './http'
 import type {
-  AssignOptions, AssignPreview, AssignRequest, AssignResult, BatchDetail, BatchListItem, EnrollmentListItem, LearnerOption, OpenRequest,
+  AssignOptions, AssignPreview, AssignRequest, AssignResult, BatchDetail, BatchListItem, EnrollmentDetail, EnrollmentListItem, LearnerOption, OpenRequest,
   ClassDetail, ClassHistoryItem, ClassListItem, ClassSource, CreateClassRequest, CreatePathRequest, InstructorAssignmentItem,
   Paged, PathCourseItem, PathDetail, PathListItem, SessionRequest, UpdateClassRequest, UpdatePathRequest,
 } from './types'
@@ -209,6 +209,13 @@ export interface EnrollmentFilter {
   status?: string
   source?: string
   overdue?: boolean
+  result?: string
+  deliveryMode?: string
+  departmentId?: number
+}
+
+export function useEnrollment(id?: number) {
+  return useQuery({ queryKey: ['enrollments', 'detail', id], queryFn: () => api<EnrollmentDetail>(`/api/enrollments/${id}`), enabled: !!id })
 }
 
 export function useEnrollments(f: EnrollmentFilter, enabled = true) {

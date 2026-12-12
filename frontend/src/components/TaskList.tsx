@@ -14,7 +14,7 @@ export interface WorkItem {
 
 const MAX = 5
 
-/** Khối việc ở Trang chủ (design.md 10.2): tối đa 5 dòng rồi "Xem tất cả"; lỗi của khối nào chỉ báo ở khối đó. */
+/** Khối việc ở trang Tổng quan (design.md 10.2): tối đa 5 dòng rồi "Xem tất cả"; lỗi của khối nào chỉ báo ở khối đó. */
 export default function TaskList({ title, items, total, all, empty, error, onRetry }: {
   title: string
   items?: WorkItem[]

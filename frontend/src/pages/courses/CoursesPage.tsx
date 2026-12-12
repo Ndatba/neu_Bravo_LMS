@@ -3,10 +3,11 @@ import { Link, useNavigate } from 'react-router-dom'
 import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Table, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
-import { useCourses, useCreateCourse, usePendingReviews, type CourseFilter } from '../../api/courses'
-import { fmtDateTime } from '../../lib/time'
+import { useCourses, useCreateCourse, type CourseFilter } from '../../api/courses'
 import type { CourseListItem, CreateCourseRequest } from '../../api/types'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
+import { COURSE_TABS } from '../../lib/sections'
+import RouteTabs from '../../components/RouteTabs'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
@@ -23,9 +24,8 @@ export default function CoursesPage() {
   const { filter, patch, clear, active, setPage } = useListFilter<CourseFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = useCourses(filter)
-  const { data: me } = useMe()
   const navigate = useNavigate()
-  const isTm = me?.roles.includes('TM')
+  const isTm = useActiveRole() === 'TM'
 
   const columns: ColumnsType<CourseListItem> = [
     { title: 'Mã', dataIndex: 'code', width: 110 },
@@ -55,9 +55,9 @@ export default function CoursesPage() {
 
   return (
     <>
-      <PageHeader title={isTm ? 'Khóa học và duyệt' : 'Khóa học phụ trách'}
+      <PageHeader title={isTm ? 'Khóa học' : 'Khóa học phụ trách'}
         actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo khóa học</Button>} />
-      {isTm && <PendingReviews />}
+      {isTm && <RouteTabs label="Khóa học" tabs={COURSE_TABS} />}
       <Card>
       <FilterBar active={active} onClear={clear}>
         <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" value={filter.q} onSearch={(q) => patch({ q })} />
@@ -129,28 +129,5 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
         <Form.Item name="targetAudience" label="Đối tượng" rules={[{ max: 500 }]}><Input /></Form.Item>
       </Form>
     </Modal>
-  )
-}
-
-/** Phiên bản chờ QLĐT duyệt (AD01 bước 11), cũ nhất trước. */
-function PendingReviews() {
-  const { data } = usePendingReviews()
-  if (!data?.length) return null
-  return (
-    <Card size="small" style={{ marginBottom: 16 }} title={`Phiên bản chờ duyệt (${data.length})`}>
-      <Table
-        rowKey="courseVersionId"
-        size="small"
-        pagination={false}
-        dataSource={data}
-        columns={[
-          { title: 'Khóa', render: (_, r) => <Link to={`/courses/${r.courseId}/versions/${r.courseVersionId}`}>{r.courseCode} – {r.courseName}</Link> },
-          { title: 'Bản', dataIndex: 'versionNo', width: 60, render: (v) => `v${v}` },
-          { title: 'Hình thức', dataIndex: 'deliveryMode', width: 110, render: deliveryMode, responsive: ['md'] },
-          { title: 'Người gửi', dataIndex: 'submittedBy', width: 160 },
-          { title: 'Gửi lúc', dataIndex: 'submittedAt', width: 140, render: fmtDateTime },
-        ]}
-      />
-    </Card>
   )
 }

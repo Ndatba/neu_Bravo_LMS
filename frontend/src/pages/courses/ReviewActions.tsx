@@ -1,10 +1,9 @@
 import { useState, type ReactNode } from 'react'
 import { Alert, App, Button, Form, Input, List, Modal } from 'antd'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
 import { useCheckVersion, useWorkflow } from '../../api/courses'
 import { ApiError } from '../../api/http'
 import type { ContentIssue, VersionOutline } from '../../api/types'
-import { hasAnyRole } from '../../auth/roles'
 
 /**
  * Thanh thao tác AD01 trên trình soạn: kiểm tra, gửi duyệt (Nháp), yêu cầu chỉnh sửa / xuất bản (QLĐT, Chờ duyệt).
@@ -15,8 +14,8 @@ export default function ReviewActions({ outline, onSelectActivity, children }: {
   onSelectActivity: (activityId: number) => void
   children: (buttons: ReactNode) => ReactNode
 }) {
-  const { data: me } = useMe()
-  const isTm = hasAnyRole(me?.roles, ['TM'])
+  const role = useActiveRole()
+  const isTm = role === 'TM'
   const check = useCheckVersion()
   const flow = useWorkflow(outline.courseId)
   const { message, modal } = App.useApp()

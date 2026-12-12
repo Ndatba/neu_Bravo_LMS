@@ -6,6 +6,8 @@ import { useCategories, useSaveCategory } from '../../api/courses'
 import type { CategoryDto } from '../../api/types'
 import FilterBar from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
+import RouteTabs from '../../components/RouteTabs'
+import { COURSE_TABS, documentTabs } from '../../lib/sections'
 import { LabelTag } from '../../components/StatusTag'
 import { USAGE_STATUS } from '../../lib/labels'
 
@@ -60,6 +62,7 @@ export default function CategoriesPage({ type = 'COURSE' }: { type?: CategoryTyp
     <>
       <PageHeader title={isCourse ? 'Danh mục khóa học' : 'Danh mục tài liệu'}
         actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm danh mục</Button>} />
+      <RouteTabs label={isCourse ? 'Khóa học' : 'Kho tài liệu'} tabs={isCourse ? COURSE_TABS : documentTabs('TM')!} />
       <Card>
       <FilterBar>
         <Space size={8}>

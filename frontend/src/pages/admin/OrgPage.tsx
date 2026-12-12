@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { App, Button, Card, Form, Input, Modal, Space, Switch, Table, Tabs } from 'antd'
+import { App, Button, Card, Form, Input, Modal, Space, Switch, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { useDepartments, usePositions, useSaveDepartment, useSavePosition } from '../../api/admin'
@@ -10,25 +10,12 @@ import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
 import { USAGE_STATUS } from '../../lib/labels'
 
-/** FR01-07: cơ cấu tổ chức — cây phòng ban và chức danh. Không xóa, chỉ ngừng sử dụng. */
-export default function OrgPage() {
-  return (
-    <>
-    <PageHeader title="Phòng ban, chức danh" />
-    <Card>
-      <Tabs items={[
-        { key: 'dept', label: 'Phòng ban', children: <DepartmentsTab /> },
-        { key: 'pos', label: 'Chức danh', children: <PositionsTab /> },
-      ]} />
-    </Card>
-    </>
-  )
-}
+// FR01-07: cơ cấu tổ chức — cây phòng ban (QT-03) và chức danh (QT-04). Không xóa, chỉ ngừng sử dụng.
 
 const activeColumn = { title: 'Trạng thái', width: 150, render: (_: unknown, r: { isActive: boolean }) =>
   <LabelTag map={USAGE_STATUS} code={String(r.isActive)} /> }
 
-function DepartmentsTab() {
+export function DepartmentsPage() {
   const [showInactive, setShowInactive] = useState(false)
   const [editing, setEditing] = useState<DepartmentDto | 'new' | null>(null)
   const { data = [], isLoading } = useDepartments(showInactive)
@@ -47,7 +34,9 @@ function DepartmentsTab() {
 
   return (
     <>
-      <FilterBar extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm phòng ban</Button>}>
+      <PageHeader title="Phòng ban" actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm phòng ban</Button>} />
+      <Card>
+      <FilterBar>
         <Space size={8}>
           <Switch checked={showInactive} onChange={setShowInactive} id="dept-inactive" />
           <label htmlFor="dept-inactive">Hiện cả phòng ban đã ngừng sử dụng</label>
@@ -55,6 +44,7 @@ function DepartmentsTab() {
       </FilterBar>
       <Table rowKey="key" size="middle" loading={isLoading} columns={columns} dataSource={tree}
         scroll={{ x: 600 }} pagination={false} expandable={{ defaultExpandAllRows: true }} />
+      </Card>
       {editing && <DepartmentModal dept={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
   )
@@ -90,7 +80,7 @@ function DepartmentModal({ dept, onClose }: { dept?: DepartmentDto; onClose: () 
   )
 }
 
-function PositionsTab() {
+export function PositionsPage() {
   const [editing, setEditing] = useState<PositionDto | 'new' | null>(null)
   const { data = [], isLoading } = usePositions(true)
   const columns: ColumnsType<PositionDto> = [
@@ -105,8 +95,10 @@ function PositionsTab() {
   ]
   return (
     <>
-      <FilterBar extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm chức danh</Button>}>{null}</FilterBar>
+      <PageHeader title="Chức danh" actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm chức danh</Button>} />
+      <Card>
       <Table rowKey="positionId" size="middle" loading={isLoading} columns={columns} dataSource={data} scroll={{ x: 600 }} pagination={false} />
+      </Card>
       {editing && <PositionModal pos={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
   )

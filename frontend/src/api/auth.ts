@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { syncActiveRole } from '../auth/activeRole'
 import { api, ApiError, ensureCsrf } from './http'
 import type { components } from './schema'
 import type { ChangePasswordRequest, UpdateProfileRequest } from './types'
@@ -14,7 +15,9 @@ export function useMe() {
     queryKey: ME_KEY,
     queryFn: async () => {
       try {
-        return await api<Me>('/api/auth/me')
+        const me = await api<Me>('/api/auth/me')
+        syncActiveRole(me)
+        return me
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) return null
         throw e
@@ -30,7 +33,10 @@ export function useLogin() {
   return useMutation({
     mutationFn: (req: LoginRequest) => api<Me>('/api/auth/login', { method: 'POST', json: req }),
     meta: { silent: true }, // trang đăng nhập tự hiện lỗi
-    onSuccess: (me) => qc.setQueryData(ME_KEY, me),
+    onSuccess: (me) => {
+      syncActiveRole(me)
+      qc.setQueryData(ME_KEY, me)
+    },
   })
 }
 
@@ -40,6 +46,7 @@ export function useLogout() {
     mutationFn: () => api<void>('/api/auth/logout', { method: 'POST' }),
     onSettled: async () => {
       qc.clear()
+      syncActiveRole(null)
       qc.setQueryData(ME_KEY, null)
       await ensureCsrf(true)
     },

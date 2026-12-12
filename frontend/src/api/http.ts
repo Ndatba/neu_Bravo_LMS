@@ -1,3 +1,5 @@
+import { getActiveRole } from '../auth/activeRole'
+
 // Gọi API: cùng origin, gửi cookie phiên; mọi yêu cầu thay đổi dữ liệu kèm header X-XSRF-TOKEN (NFR-S08).
 
 export interface ProblemDetails {
@@ -56,6 +58,8 @@ export async function api<T>(path: string, init: RequestInit & { json?: unknown 
   const method = (init.method ?? 'GET').toUpperCase()
   const headers = new Headers(init.headers)
   if (init.json !== undefined) headers.set('Content-Type', 'application/json')
+  const role = getActiveRole()
+  if (role && !path.startsWith('/api/auth/')) headers.set('X-Active-Role', role)
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     await ensureCsrf(retried)
     headers.set('X-XSRF-TOKEN', decodeURIComponent(readCookie('XSRF-TOKEN') ?? ''))
@@ -96,6 +100,8 @@ export async function uploadFile<T>(path: string, file: File, onProgress?: (perc
     xhr.open('POST', path)
     xhr.withCredentials = true
     xhr.setRequestHeader('X-XSRF-TOKEN', decodeURIComponent(readCookie('XSRF-TOKEN') ?? ''))
+    const role = getActiveRole()
+    if (role) xhr.setRequestHeader('X-Active-Role', role)
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100))
     }

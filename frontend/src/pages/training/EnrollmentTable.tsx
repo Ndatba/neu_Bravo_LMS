@@ -7,12 +7,16 @@ import { CalendarOutlined, StopOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import { useEnrollmentActions, useEnrollments, type EnrollmentFilter } from '../../api/training'
 import type { EnrollmentListItem } from '../../api/types'
+import { useCourses } from '../../api/courses'
+import { DepartmentSelect } from '../../components/OrgSelects'
+import { fmtScore } from '../../lib/format'
+import EnrollmentDrawer from './EnrollmentDrawer'
 import DueDate from '../../components/DueDate'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
 import ProgressCell from '../../components/ProgressCell'
 import { LabelTag } from '../../components/StatusTag'
 import { pager } from '../../lib/listFilter'
-import { ENROLLMENT_STATUS } from '../../lib/labels'
+import { DELIVERY_OPTIONS, ENROLLMENT_STATUS, RESULT_STATUS } from '../../lib/labels'
 import dayjs, { fmtDateTime } from '../../lib/time'
 
 const ACTIVE = ['NOT_STARTED', 'IN_PROGRESS']
@@ -21,30 +25,33 @@ const ACTIVE = ['NOT_STARTED', 'IN_PROGRESS']
  * FR03-10: danh sách ghi danh có lọc trạng thái, nguồn, quá hạn. Dùng ở trang Giao học (mọi khóa) và tab Học viên của lớp.
  * <c>canManage</c> (QLĐT): đổi hạn, rút/hủy ghi danh đang hiệu lực.
  */
-export default function EnrollmentTable({ classId, courseId, canManage, showCourse = true }: {
+export default function EnrollmentTable({ classId, courseId, canManage, showCourse = true, full }: {
   classId?: number
   courseId?: number
   canManage: boolean
   showCourse?: boolean
+  /** Trang Quản lý ghi danh: thêm bộ lọc khóa, phòng ban, hình thức, kết quả và cột kết quả. */
+  full?: boolean
 }) {
   const [filter, setFilter] = useState<EnrollmentFilter>({ page: 1, pageSize: 20, classId, courseId, status: 'ACTIVE' })
   const { data, isFetching } = useEnrollments(filter)
   const [cancelling, setCancelling] = useState<EnrollmentListItem | null>(null)
   const [dueFor, setDueFor] = useState<EnrollmentListItem | null>(null)
+  const [viewing, setViewing] = useState<number>()
   const patch = (p: Partial<EnrollmentFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   const columns: ColumnsType<EnrollmentListItem> = [
     {
-      title: 'Học viên',
+      title: 'Học viên', width: full ? 200 : undefined,
       render: (_, e) => (
         <>
-          {e.fullName}
-          <div className="bravo-sub">{e.username}{e.departmentName && ` · ${e.departmentName}`}</div>
+          <Button type="link" className="bravo-inline-link" onClick={() => setViewing(e.enrollmentId)}>{e.fullName}</Button>
+          <div className="bravo-sub">{e.employeeCode}{e.departmentName && ` · ${e.departmentName}`}</div>
         </>
       ),
     },
     ...(showCourse ? [{
-      title: 'Khóa / lớp',
+      title: 'Khóa / lớp', width: full ? 130 : undefined,
       render: (_: unknown, e: EnrollmentListItem) => (
         <>
           {e.courseCode} <Typography.Text type="secondary">bản {e.versionNo}</Typography.Text>
@@ -62,16 +69,22 @@ export default function EnrollmentTable({ classId, courseId, canManage, showCour
       ),
     },
     {
-      title: 'Tiến độ', width: 160, responsive: ['lg'],
+      title: 'Tiến độ', width: 140, responsive: ['lg'],
       render: (_, e) => <ProgressCell value={e.progressPercent} done={e.status === 'COMPLETED'} />,
     },
     {
-      title: 'Hạn', width: 200,
+      title: 'Hạn', width: full ? 140 : 200,
       render: (_, e) => <DueDate date={e.dueDate} overdue={e.isOverdue} none="Không hạn" />,
     },
     { title: 'Trạng thái', width: 130, render: (_, e) => <LabelTag map={ENROLLMENT_STATUS} code={e.status} /> },
+    ...(full ? [{
+      title: 'Kết quả', width: 110,
+      render: (_: unknown, e: EnrollmentListItem) => (e.result
+        ? <>{RESULT_STATUS[e.result]?.[0] ?? e.result}{e.finalScore != null && <div className="bravo-sub">{fmtScore(e.finalScore)} điểm</div>}</>
+        : '—'),
+    }] : []),
     ...(canManage ? [{
-      title: 'Thao tác', width: 96, align: 'right' as const,
+      title: 'Thao tác', width: 88, align: 'right' as const, fixed: full ? 'right' as const : undefined,
       render: (_: unknown, e: EnrollmentListItem) => ACTIVE.includes(e.status) && (
         <Space size={4}>
           <Tooltip title="Đổi hạn"><Button size="small" type="text" icon={<CalendarOutlined />} aria-label={`Đổi hạn của ${e.fullName}`} onClick={() => setDueFor(e)} /></Tooltip>
@@ -83,26 +96,44 @@ export default function EnrollmentTable({ classId, courseId, canManage, showCour
 
   return (
     <>
-      <FilterBar active={!!(filter.q || filter.source || filter.overdue) || filter.status !== 'ACTIVE'}
-        onClear={() => patch({ q: undefined, source: undefined, overdue: undefined, status: 'ACTIVE' })}>
+      <FilterBar active={!!(filter.q || filter.source || filter.overdue || filter.result || filter.deliveryMode || filter.departmentId || (full && filter.courseId)) || filter.status !== 'ACTIVE'}
+        onClear={() => patch({ q: undefined, source: undefined, overdue: undefined, status: 'ACTIVE', result: undefined, deliveryMode: undefined, departmentId: undefined, courseId })}>
         <SearchBox label="Tìm học viên" placeholder="Tên, tài khoản, mã nhân viên" value={filter.q} onSearch={(q) => patch({ q })} />
         <Select style={{ width: 190 }} value={filter.status ?? ''} onChange={(v) => patch({ status: v || undefined })} aria-label="Trạng thái"
           options={[{ value: 'ACTIVE', label: 'Đang hiệu lực' }, { value: '', label: 'Mọi trạng thái' },
             ...Object.entries(ENROLLMENT_STATUS).map(([value, [label]]) => ({ value, label }))]} />
         <Select allowClear placeholder="Nguồn" aria-label="Nguồn" style={{ width: 150 }} value={filter.source} onChange={(v) => patch({ source: v })}
           options={[{ value: 'ASSIGNED', label: 'Được giao' }, { value: 'SELF', label: 'Tự đăng ký' }]} />
+        {full && <>
+          <CourseFilter value={filter.courseId} onChange={(v) => patch({ courseId: v })} />
+          <DepartmentSelect aria-label="Phòng ban" placeholder="Phòng ban" allowClear style={{ width: 200 }} value={filter.departmentId} onChange={(v) => patch({ departmentId: v })} />
+          <Select allowClear placeholder="Hình thức" aria-label="Hình thức" style={{ width: 140 }} options={DELIVERY_OPTIONS} value={filter.deliveryMode} onChange={(v) => patch({ deliveryMode: v })} />
+          <Select allowClear placeholder="Kết quả" aria-label="Kết quả" style={{ width: 130 }} value={filter.result} onChange={(v) => patch({ result: v, status: v ? undefined : filter.status })}
+            options={[{ value: 'PASSED', label: 'Đạt' }, { value: 'FAILED', label: 'Không đạt' }]} />
+        </>}
         <Space size={8}>
           <Switch size="small" checked={!!filter.overdue} onChange={(v) => patch({ overdue: v || undefined })} aria-label="Chỉ quá hạn" />
           Chỉ quá hạn
         </Space>
       </FilterBar>
       <Table rowKey="enrollmentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        scroll={{ x: 850 }}
+        scroll={{ x: full ? 1110 : 850 }}
         locale={{ emptyText: 'Không có ghi danh phù hợp bộ lọc.' }}
         pagination={pager(filter, data?.total, 'ghi danh', (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })))} />
+      <EnrollmentDrawer id={viewing} onClose={() => setViewing(undefined)} />
       {cancelling && <CancelModal enrollment={cancelling} onClose={() => setCancelling(null)} />}
       {dueFor && <DueModal enrollment={dueFor} onClose={() => setDueFor(null)} />}
     </>
+  )
+}
+
+function CourseFilter({ value, onChange }: { value?: number; onChange: (v?: number) => void }) {
+  const [q, setQ] = useState('')
+  const { data, isFetching } = useCourses({ page: 1, pageSize: 50, q })
+  return (
+    <Select showSearch allowClear filterOption={false} loading={isFetching} placeholder="Khóa học" aria-label="Khóa học" style={{ width: 240 }}
+      value={value} onSearch={setQ} onChange={onChange}
+      options={data?.items.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name}` }))} />
   )
 }
 

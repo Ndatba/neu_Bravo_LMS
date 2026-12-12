@@ -86,7 +86,7 @@ export function EventDrawer({ e, onClose }: { e: ScheduleEvent | null; onClose: 
   )
 }
 
-/** Lưới tháng. `compact`: ô nhỏ chỉ có số sự kiện (Trang chủ, màn hình hẹp); ngược lại tối đa 3 sự kiện mỗi ô. */
+/** Lưới tháng. `compact`: ô nhỏ chỉ có số sự kiện (trang Tổng quan, màn hình hẹp); ngược lại tối đa 3 sự kiện mỗi ô. */
 export function MonthGrid({ month, selected, events, loading, compact, onSelect, onOpen }: {
   month: Dayjs
   selected: Dayjs
@@ -123,7 +123,7 @@ export function MonthGrid({ month, selected, events, loading, compact, onSelect,
   )
 }
 
-/** Trạng thái tháng đang xem và ngày đang chọn, dùng chung cho trang Lịch và lịch nhỏ ở Trang chủ. */
+/** Trạng thái tháng đang xem và ngày đang chọn, dùng chung cho trang Lịch và lịch nhỏ ở trang Tổng quan. */
 export function useMonth() {
   const now = dayjs().tz(APP_TZ)
   const [month, setMonth] = useState(() => now.startOf('month'))

@@ -2822,6 +2822,9 @@ export interface paths {
                     Status?: string;
                     Source?: string;
                     Overdue?: boolean;
+                    Result?: string;
+                    DeliveryMode?: string;
+                    DepartmentId?: number;
                 };
                 header?: never;
                 path?: never;
@@ -2838,6 +2841,45 @@ export interface paths {
                         "text/plain": components["schemas"]["EnrollmentListItemPagedResult"];
                         "application/json": components["schemas"]["EnrollmentListItemPagedResult"];
                         "text/json": components["schemas"]["EnrollmentListItemPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/enrollments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["EnrollmentDetail"];
+                        "application/json": components["schemas"]["EnrollmentDetail"];
+                        "text/json": components["schemas"]["EnrollmentDetail"];
                     };
                 };
             };
@@ -5670,6 +5712,52 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/learners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    Q?: string;
+                    DepartmentId?: number;
+                    PositionId?: number;
+                    From?: string;
+                    To?: string;
+                    Has?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LearnerRowPagedResult"];
+                        "application/json": components["schemas"]["LearnerRowPagedResult"];
+                        "text/json": components["schemas"]["LearnerRowPagedResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports/learners/{userId}/profile": {
         parameters: {
             query?: never;
@@ -7574,6 +7662,33 @@ export interface components {
             /** Format: date */
             dueDate?: string | null;
         };
+        EnrollmentActivity: {
+            /** Format: int32 */
+            activityId: number;
+            moduleTitle: string;
+            title: string;
+            activityType: string;
+            isRequired: boolean;
+            status: string;
+            /** Format: date-time */
+            completedAt?: string | null;
+            /** Format: double */
+            bestScore?: number | null;
+            records: components["schemas"]["EnrollmentRecord"][];
+        };
+        EnrollmentDetail: {
+            info: components["schemas"]["EnrollmentListItem"];
+            activities: components["schemas"]["EnrollmentActivity"][];
+            paths: components["schemas"]["EnrollmentPath"][];
+            history: components["schemas"]["EnrollmentHistory"][];
+        };
+        EnrollmentHistory: {
+            /** Format: date-time */
+            createdAt: string;
+            action: string;
+            userName?: string | null;
+            note?: string | null;
+        };
         EnrollmentListItem: {
             /** Format: int32 */
             enrollmentId: number;
@@ -7610,6 +7725,10 @@ export interface components {
             completedAt?: string | null;
             result?: string | null;
             isOverdue: boolean;
+            employeeCode: string;
+            positionName?: string | null;
+            /** Format: double */
+            finalScore?: number | null;
         };
         EnrollmentListItemPagedResult: {
             items: components["schemas"]["EnrollmentListItem"][];
@@ -7619,6 +7738,21 @@ export interface components {
             page: number;
             /** Format: int32 */
             pageSize: number;
+        };
+        EnrollmentPath: {
+            /** Format: int32 */
+            learningPathId: number;
+            code: string;
+            name: string;
+        };
+        EnrollmentRecord: {
+            /** Format: date-time */
+            at?: string | null;
+            /** Format: int32 */
+            no?: number | null;
+            /** Format: double */
+            score?: number | null;
+            status: string;
         };
         ForumBoard: {
             kind: string;
@@ -7876,6 +8010,35 @@ export interface components {
             username: string;
             departmentName?: string | null;
             positionName?: string | null;
+        };
+        LearnerRow: {
+            /** Format: int32 */
+            userId: number;
+            employeeCode: string;
+            fullName: string;
+            departmentName?: string | null;
+            positionName?: string | null;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            inProgress: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            passed: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int32 */
+            overdue: number;
+        };
+        LearnerRowPagedResult: {
+            items: components["schemas"]["LearnerRow"][];
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
         };
         LibraryDocumentOption: {
             /** Format: int32 */

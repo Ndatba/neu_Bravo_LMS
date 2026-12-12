@@ -29,6 +29,7 @@
 | `backend/` | ASP.NET Core 8: `BravoLms.Api` (entity, migration, SQL thuần, seed, API) + `BravoLms.Tests` | Hướng dẫn chạy, tài khoản mẫu: `README.md` |
 | `frontend/` | React + TS + Vite + Ant Design; menu theo vai trò ở `src/menu.tsx` | `npm run gen:api` sinh kiểu từ Swagger |
 | `design.md` | Hệ thống thiết kế giao diện (navy/teal): token, thành phần, mẫu trang | Bắt buộc đọc trước khi sửa giao diện; mã **đã** áp dụng (`src/theme/`, `components/PageHeader`, `FilterBar`…) |
+| `docs/dac-ta-dieu-huong.md` | Đặc tả sidebar và màn hình theo 4 vai trò; mục 11: đường dẫn thật, phần chưa làm | Đọc trước khi thêm trang hoặc mục menu |
 | `frontend/e2e/` | E2E Playwright AD01–AD05: `npm run e2e` (tự build, API cổng 5090, CSDL `BravoLms27_E2E`) | Kết quả ở `e2e/ket-qua/`, không commit |
 | `README.md` | Cách chạy dự án, tài khoản và kịch bản dữ liệu mẫu | |
 | `docs/nhat-ky-sprint.md` | Chi tiết từng sprint (API, quy tắc, test, dữ liệu chạy thử) + nhật ký quyết định đầy đủ | Đọc khi làm tiếp phần liên quan |
@@ -93,6 +94,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | 12 | Kiểm tra chữ ký tệp, CSP + header, quét phân quyền mọi endpoint; `deploy/` (publish, quyền CSDL tối thiểu, sao lưu, khôi phục — đã thử thật); tài liệu cài đặt, sử dụng, kết quả AT-01→15; tải 100 người p95 366 ms (dữ liệu nhỏ) | 233 |
 | + | E2E Playwright 5 quy trình AD01–AD05; sửa 5 lỗi tìm thấy (ghi tiến độ song song, nhịp video, danh sách GV cắt ở 50, ô nhiều lựa chọn, nhãn danh mục) | 235 + 5 E2E |
 | + | Áp dụng `design.md` cho toàn bộ giao diện: token navy/teal, khung, thành phần chung, trang chủ theo vai trò, lịch, báo cáo; không đổi API, nghiệp vụ | 5 E2E |
+| + | Điều hướng theo vai trò đang dùng (`X-Active-Role`), sidebar riêng 4 vai trò; màn Kiểm duyệt, Quản lý ghi danh, Hồ sơ đào tạo, Chương trình của tôi | 238 + 6 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
 - **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho diễn đàn/báo cáo/quản trị; job E2E trên CI chưa chạy thật; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe; repo chưa có remote.
@@ -100,6 +102,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`, E2E `BravoLms27_E2E`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 
 **Lưu ý kỹ thuật:**
+- Giao diện xét quyền theo **vai trò đang dùng** (`useActiveRole`), không theo `me.roles`; API nhận header `X-Active-Role` (chỉ thu hẹp quyền). Trang mới khai ở `App.tsx` (`PAGES`) và `menu.tsx`.
 - Tham số `[FromQuery]` kiểu lớp **không được đặt tên `q`** (hay trùng tên khóa trong query string): ASP.NET coi đó là tiền tố và bỏ qua mọi bộ lọc. Quy ước đặt tên `f`.
 - Sắp xếp (`OrderBy`) phải đặt **trước** khi `Select` sang record DTO, nếu không EF không dịch được.
 - Bản API cũ ở cổng 5080 (chạy code trước S4) đã dừng từ 12/12/2026 → build/test bình thường. Nếu có tiến trình khóa `bin/` thì build/test bằng `--artifacts-path <thư mục tạm>` và chạy thử ở cổng khác (cấu hình `api-build-tam`, `web-api-5081` trong `.claude/launch.json`, Vite đọc biến `API_TARGET`).

@@ -1,25 +1,25 @@
 # BRAVO LMS — Hướng dẫn sử dụng theo vai trò
 
-Một tài khoản có thể có nhiều vai trò; menu bên trái hiện gộp các nhóm chức năng tương ứng.
+Một tài khoản có thể có nhiều vai trò. Mỗi lúc chỉ dùng một vai trò: bấm tên vai trò trên thanh trên cùng để chuyển, không cần đăng nhập lại. Menu và quyền đổi theo vai trò đang chọn.
 
 | Vai trò | Nhóm menu | Việc chính |
 |---|---|---|
-| Nhân viên (NV) | Học tập | Đăng ký, học, làm bài, xem lịch và hồ sơ |
-| Giảng viên (GV) | Giảng dạy | Soạn khóa, đăng tài liệu, dạy lớp, điểm danh, chấm bài |
-| Quản lý đào tạo (QLĐT) | Quản lý đào tạo | Duyệt nội dung, mở lớp, giao học, chốt kết quả, báo cáo |
-| Quản trị hệ thống (QTH) | Quản trị hệ thống | Tài khoản, vai trò, phòng ban, nhật ký |
+| Nhân viên (NV) | Học tập, Tri thức, Kết quả | Đăng ký, học, làm bài, xem lịch và hồ sơ |
+| Giảng viên (GV) | Nội dung đào tạo, Giảng dạy, Trao đổi và theo dõi | Soạn khóa, đăng tài liệu, dạy lớp, điểm danh, chấm bài |
+| Quản lý đào tạo (QLĐT) | Quản lý nội dung, Tổ chức đào tạo, Theo dõi và đánh giá | Duyệt nội dung, mở lớp, giao học, chốt kết quả, báo cáo |
+| Quản trị hệ thống (QTH) | Quản trị tổ chức, Giám sát hệ thống | Tài khoản, vai trò, phòng ban, nhật ký |
 
 ## 1. Dùng chung cho mọi vai trò
 
 - **Đăng nhập** bằng tài khoản do QTH cấp. Sai 5 lần liên tiếp thì tạm khóa 15 phút; cần gấp thì nhờ QTH mở khóa.
 - **Đổi mật khẩu:** bấm tên ở góc phải → **Hồ sơ cá nhân** → **Đổi mật khẩu**. Mật khẩu tối thiểu 8 ký tự, có cả chữ và số, không chứa tên đăng nhập.
-- **Thông báo:** biểu tượng chuông ở góc phải; bấm vào thông báo để mở đúng trang liên quan.
+- **Thông báo:** biểu tượng chuông ở góc phải; bấm vào thông báo để mở đúng trang liên quan. Trang thuộc vai trò khác của bạn thì hệ thống tự chuyển vai trò và báo.
 - Mọi giờ hiển thị theo giờ Việt Nam.
 
 ## 2. Nhân viên
 
 ### Nhận và đăng ký khóa học
-1. **Nhiệm vụ được giao**: khóa, lớp và chương trình được QLĐT giao, kèm hạn hoàn thành. Nhiệm vụ quá hạn được đánh dấu.
+1. **Tổng quan**: việc cần làm, hạn, buổi học sắp tới; bấm **Xem tất cả** để xem mọi nhiệm vụ được giao. **Chương trình đào tạo**: tiến độ từng chương trình và thứ tự các khóa.
 2. **Khám phá khóa học**: xem mọi khóa đang công bố. Khóa đang mở cho phòng ban của bạn thì đăng ký được; khóa Blended cần chọn lớp. Lớp hết chỗ sẽ báo ngay.
 3. **Khóa học của tôi**: lọc theo **Đang học**, **Đã kết thúc**, **Đã rút/hủy**.
 
@@ -54,40 +54,42 @@ Hoạt động có điều kiện tiên quyết chỉ mở khi đã xong hoạt 
 Phiên bản đã xuất bản không sửa được; muốn đổi nội dung thì **Tạo phiên bản mới**. Người đang học phiên bản cũ không bị ảnh hưởng.
 
 ### Dạy lớp và chấm bài
-- **Lịch dạy**, **Lớp phụ trách**: lịch, học viên và tiến độ các lớp của mình.
+- **Lịch giảng dạy**, **Lớp đào tạo phụ trách**: lịch, học viên và tiến độ các lớp của mình.
 - **Điểm danh**: mở lớp → tab **Điểm danh**; mở được từ 30 phút trước giờ học. Sửa lại điểm danh có thể làm thay đổi tiến độ của học viên.
 - **Chấm bài**: lọc **Chờ chấm**, tải bài, nhập điểm 0–100 và nhận xét, **Lưu điểm**.
-- **Báo cáo lớp**: số liệu các lớp mình dạy, xuất được Excel.
+- **Báo cáo**: số liệu các lớp mình dạy, xuất được Excel.
 
 ### Tài liệu và diễn đàn
-- **Tài liệu của tôi** → **Đăng tài liệu**: chọn phạm vi xem (tất cả, hoặc theo phòng ban/vai trò), **Lưu nháp** rồi **Gửi duyệt**. Sau khi gửi duyệt chỉ QLĐT đổi được phạm vi.
+- **Kho tài liệu** → tab **Tài liệu của tôi** → **Đăng tài liệu**: chọn phạm vi xem (tất cả, hoặc theo phòng ban/vai trò), **Lưu nháp** rồi **Gửi duyệt**. Sau khi gửi duyệt chỉ QLĐT đổi được phạm vi.
 - Trong diễn đàn mình phụ trách, GV **Chọn là câu trả lời**, ghim chủ đề, ẩn bài vi phạm (phải ghi lý do).
 
 ## 4. Quản lý đào tạo
 
 ### Chuẩn bị khóa học
-1. **Danh mục khóa học** → thêm danh mục nếu cần.
-2. **Khóa học và duyệt** → **Tạo khóa học** → **Phân công** giảng viên.
-3. Khi GV gửi duyệt: mở phiên bản, xem nội dung, rồi **Xuất bản** hoặc **Yêu cầu chỉnh sửa** (bắt buộc ghi phản hồi).
-4. **Tài liệu và duyệt**: mở tài liệu → **Duyệt và công bố** hoặc **Yêu cầu chỉnh sửa**.
+1. **Khóa học** → tab **Danh mục khóa học** → thêm danh mục nếu cần.
+2. **Khóa học** → **Tạo khóa học** → **Phân công** giảng viên.
+3. Khi GV gửi duyệt: **Kiểm duyệt nội dung** → mở phiên bản, xem nội dung, rồi **Xuất bản** hoặc **Yêu cầu chỉnh sửa** (bắt buộc ghi phản hồi).
+4. Tài liệu chờ duyệt: **Kiểm duyệt nội dung** → tab **Phiên bản tài liệu** → mở tài liệu → **Duyệt và công bố** hoặc **Yêu cầu chỉnh sửa**.
 
 ### Tổ chức đào tạo
 1. **Chương trình đào tạo** → **Tạo chương trình**: thêm khóa theo thứ tự, đánh dấu bắt buộc và tiên quyết, rồi **Áp dụng chương trình**. Chương trình đã giao thì không đổi được danh sách khóa.
-2. **Lớp Blended** → **Mở lớp**: chọn khóa, ngày, sức chứa → phân công giảng viên → **Thêm buổi học**. Lớp tự chuyển sang *Đã lập lịch* khi đủ buổi.
-3. **Giao học / mở đăng ký**:
+2. **Lớp đào tạo** → **Mở lớp**: chọn khóa, ngày, sức chứa → phân công giảng viên → **Thêm buổi học**. Lớp tự chuyển sang *Đã lập lịch* khi đủ buổi.
+3. **Phân công đào tạo**:
    - **Giao học**: chọn nội dung → đối tượng (toàn công ty, phòng ban, chức danh, cá nhân) → hạn → xem trước. Bước xem trước cho biết ai được ghi danh mới, ai dùng chung lượt đang học, ai được công nhận kết quả cũ. Chọn phòng ban là gồm cả phòng ban con.
    - **Mở đăng ký**: cho nhóm đối tượng tự đăng ký trong khoảng thời gian.
 4. Kết thúc lớp → tab **Theo dõi và kết quả** → **Chốt kết quả**. Phải chấm xong các bài còn chờ.
 
+**Quản lý ghi danh** liệt kê mọi lượt học; bấm tên để xem từng hoạt động, kết quả và nhật ký, hoặc đổi hạn, rút, hủy. **Hồ sơ đào tạo** tra cứu kết quả theo nhân viên.
+
 Rút học, hủy ghi danh, hủy lớp, hủy buổi đều bắt buộc ghi lý do và được lưu vào nhật ký.
 
 ### Báo cáo
-**Báo cáo** gồm Tổng quan, Triển khai, Kết quả học tập, Phòng ban và chương trình, Lớp, Hồ sơ nhân viên. Lọc theo kỳ, phòng ban, khóa, hình thức; tệp Excel xuất ra theo đúng bộ lọc đang chọn. Dấu "—" nghĩa là chưa có dữ liệu để tính tỷ lệ, không phải 0%.
+**Báo cáo thống kê** gồm Tổng quan, Triển khai, Kết quả học tập, Phòng ban, Chương trình đào tạo, Lớp. Lọc theo kỳ, phòng ban, khóa, hình thức; tệp Excel xuất ra theo đúng bộ lọc đang chọn. Dấu "—" nghĩa là chưa có dữ liệu để tính tỷ lệ, không phải 0%.
 
 ## 5. Quản trị hệ thống
 
-1. **Phòng ban, chức danh**: tạo cây phòng ban trước khi tạo tài khoản. Không xóa được, chỉ ngừng dùng.
-2. **Tài khoản và vai trò** → **Thêm tài khoản**: đặt mật khẩu ban đầu và báo cho người dùng đổi ngay. Các thao tác khác: **Vai trò**, **Đặt lại mật khẩu**, **Khóa tài khoản**, **Mở khóa**.
+1. **Phòng ban**, **Chức danh**: tạo cây phòng ban trước khi tạo tài khoản. Không xóa được, chỉ ngừng dùng.
+2. **Tài khoản** → **Thêm tài khoản**: đặt mật khẩu ban đầu và báo cho người dùng đổi ngay. Các thao tác khác: **Vai trò**, **Đặt lại mật khẩu**, **Khóa tài khoản**, **Mở khóa**.
 3. Khóa tài khoản, đổi vai trò hoặc đặt lại mật khẩu đều làm người đó bị đăng xuất ngay.
 4. **Nhật ký hoạt động**: lọc theo người, hành động, thời gian. Nhật ký chỉ xem, không sửa hoặc xóa được.
 

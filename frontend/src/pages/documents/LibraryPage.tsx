@@ -3,9 +3,10 @@ import { Button, Card, Space, Table, Tooltip } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { DownloadOutlined } from '@ant-design/icons'
 import { documentFileUrl, useLibrary, type DocumentFilter } from '../../api/documents'
-import { useMe } from '../../api/auth'
+import { useActiveRole } from '../../auth/activeRole'
+import RouteTabs from '../../components/RouteTabs'
+import { documentTabs } from '../../lib/sections'
 import type { DocumentListItem } from '../../api/types'
-import { hasAnyRole } from '../../auth/roles'
 import { fmtDateTime } from '../../lib/time'
 import { fmtSize } from '../../lib/labels'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
@@ -21,8 +22,7 @@ import { FileIcon } from './shared'
 export default function LibraryPage() {
   const { filter, patch, clear, active, setPage } = useListFilter<DocumentFilter>({ page: 1, pageSize: 20 })
   const { data, isFetching } = useLibrary(filter)
-  const { data: me } = useMe()
-  const managePath = hasAnyRole(me?.roles, ['TM']) ? '/manage/documents' : hasAnyRole(me?.roles, ['INS']) ? '/teach/documents' : null
+  const tabs = documentTabs(useActiveRole())
 
   const columns: ColumnsType<DocumentListItem> = [
     {
@@ -57,7 +57,8 @@ export default function LibraryPage() {
 
   return (
     <>
-      <PageHeader title="Kho tài liệu" actions={managePath && <Link to={managePath}>Quản lý tài liệu</Link>} />
+      <PageHeader title="Kho tài liệu" />
+      {tabs && <RouteTabs label="Kho tài liệu" tabs={tabs} />}
       <Card>
       <FilterBar active={active} onClear={clear}>
         <SearchBox label="Tìm tài liệu" placeholder="Tiêu đề, từ khóa, mô tả" width={280} value={filter.q} onSearch={(q) => patch({ q })} />

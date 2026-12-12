@@ -1,20 +1,20 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import NotificationsPage from './pages/notifications/NotificationsPage'
 import AppLayout from './layouts/AppLayout'
 import RequireAuth from './auth/RequireAuth'
+import type { RoleCode } from './auth/roles'
 import LoginPage from './pages/LoginPage'
 import HomePage from './pages/HomePage'
-import PlaceholderPage from './pages/PlaceholderPage'
 import { ForbiddenPage, NotFoundPage } from './pages/ErrorPages'
-import { ALL_ENTRIES } from './menu'
 import AccountPage from './pages/AccountPage'
 import UsersPage from './pages/admin/UsersPage'
-import OrgPage from './pages/admin/OrgPage'
+import { DepartmentsPage, PositionsPage } from './pages/admin/OrgPage'
 import AuditPage from './pages/admin/AuditPage'
 import CategoriesPage from './pages/courses/CategoriesPage'
 import CoursesPage from './pages/courses/CoursesPage'
 import CourseDetailPage from './pages/courses/CourseDetailPage'
 import CourseEditorPage from './pages/courses/CourseEditorPage'
+import ReviewsPage from './pages/courses/ReviewsPage'
 import LibraryPage from './pages/documents/LibraryPage'
 import ManageDocumentsPage from './pages/documents/ManageDocumentsPage'
 import DocumentDetailPage from './pages/documents/DocumentDetailPage'
@@ -24,9 +24,11 @@ import ClassesPage from './pages/training/ClassesPage'
 import ClassDetailPage from './pages/training/ClassDetailPage'
 import AssignPage from './pages/training/AssignPage'
 import AssignWizard from './pages/training/AssignWizard'
+import EnrollmentsPage from './pages/training/EnrollmentsPage'
 import ExplorePage from './pages/learning/ExplorePage'
 import CatalogCoursePage from './pages/learning/CatalogCoursePage'
 import MyCoursesPage from './pages/learning/MyCoursesPage'
+import MyPathsPage from './pages/learning/MyPathsPage'
 import MyTasksPage from './pages/learning/MyTasksPage'
 import LearnPage from './pages/learning/LearnPage'
 import QuizAttemptPage from './pages/learning/QuizAttemptPage'
@@ -37,36 +39,73 @@ import ForumBoardPage from './pages/forum/ForumBoardPage'
 import TopicPage from './pages/forum/TopicPage'
 import ReportsPage from './pages/reports/ReportsPage'
 import ClassReports from './pages/reports/ClassReports'
+import LearnersPage, { LearnerProfilePage } from './pages/reports/LearnersPage'
 import MyProfilePage from './pages/reports/MyProfilePage'
 
-// Trang đã làm; mục menu chưa có ở đây hiển thị trang chờ
-const PAGES: Record<string, JSX.Element> = {
-  '/admin/users': <UsersPage />,
-  '/admin/org': <OrgPage />,
-  '/admin/audit': <AuditPage />,
-  '/manage/courses': <CoursesPage />,
-  '/manage/categories': <CategoriesPage />,
-  '/teach/courses': <CoursesPage />,
-  '/documents': <LibraryPage />,
-  '/manage/documents': <ManageDocumentsPage />,
-  '/teach/documents': <ManageDocumentsPage />,
-  '/manage/document-categories': <CategoriesPage type="DOCUMENT" />,
-  '/manage/paths': <PathsPage />,
-  '/manage/classes': <ClassesPage />,
-  '/teach/classes': <ClassesPage />,
-  '/teach/grading': <GradingPage />,
-  '/manage/assign': <AssignPage />,
-  '/explore': <ExplorePage />,
-  '/my/courses': <MyCoursesPage />,
-  '/my/tasks': <MyTasksPage />,
-  '/my/schedule': <SchedulePage mode="my" />,
-  '/teach/schedule': <SchedulePage mode="teach" />,
-  '/manage/schedule': <SchedulePage mode="manage" />,
-  '/forum': <ForumBoardsPage />,
-  '/manage/reports': <ReportsPage />,
-  '/teach/reports': <ClassReports title="Báo cáo lớp phụ trách" />,
-  '/my/profile': <MyProfilePage />,
-}
+// Trang theo vai trò. Mở bằng vai trò khác mà tài khoản cũng có thì RequireAuth tự chuyển vai trò.
+const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
+  [['EMP'], {
+    '/explore': <ExplorePage />,
+    '/explore/:id': <CatalogCoursePage />,
+    '/my/courses': <MyCoursesPage />,
+    '/my/paths': <MyPathsPage />,
+    '/my/tasks': <MyTasksPage />,
+    '/my/schedule': <SchedulePage mode="my" />,
+    '/my/profile': <MyProfilePage />,
+    // Trang học: máy chủ kiểm tra chủ ghi danh và trạng thái (403 hiển thị trên trang)
+    '/learn/:id': <LearnPage />,
+    '/learn/:id/quiz/:attemptId': <QuizAttemptPage />,
+  }],
+  [['INS'], {
+    '/teach/courses': <CoursesPage />,
+    '/teach/documents': <ManageDocumentsPage />,
+    '/teach/classes': <ClassesPage />,
+    '/teach/schedule': <SchedulePage mode="teach" />,
+    '/teach/grading': <GradingPage />,
+    '/teach/reports': <ClassReports title="Báo cáo lớp phụ trách" />,
+  }],
+  [['TM'], {
+    '/manage/courses': <CoursesPage />,
+    '/manage/categories': <CategoriesPage />,
+    '/manage/reviews': <ReviewsPage />,
+    '/manage/documents': <ManageDocumentsPage />,
+    '/manage/document-categories': <CategoriesPage type="DOCUMENT" />,
+    '/manage/paths': <PathsPage />,
+    '/paths/:id': <PathDetailPage />,
+    '/manage/assign': <AssignPage />,
+    '/manage/assign/new': <AssignWizard />,
+    '/manage/classes': <ClassesPage />,
+    '/manage/schedule': <SchedulePage mode="manage" />,
+    '/manage/enrollments': <EnrollmentsPage />,
+    '/manage/profiles': <LearnersPage />,
+    '/manage/profiles/:userId': <LearnerProfilePage />,
+    '/manage/reports': <ReportsPage />,
+  }],
+  [['ADM'], {
+    '/admin/users': <UsersPage />,
+    '/admin/departments': <DepartmentsPage />,
+    '/admin/positions': <PositionsPage />,
+    '/admin/org': <Navigate to="/admin/departments" replace />,
+    '/admin/audit': <AuditPage />,
+  }],
+  [['TM', 'INS'], {
+    '/courses/:id': <CourseDetailPage />,
+    '/courses/:id/versions/:vid': <CourseEditorPage />,
+    // Lớp: QLĐT mọi lớp, GV lớp được phân công (máy chủ kiểm tra)
+    '/classes/:id': <ClassDetailPage />,
+  }],
+  // Thông báo nhắc buổi học (học viên và GV) mở lịch theo vai trò đang dùng
+  [['EMP', 'INS', 'TM'], {
+    '/documents': <LibraryPage />,
+    // Chi tiết tài liệu, diễn đàn: máy chủ xét phạm vi và thành viên (403 hiển thị ngay trên trang)
+    '/documents/:id': <DocumentDetailPage />,
+    '/forum': <ForumBoardsPage />,
+    '/forum/courses/:courseId': <ForumBoardPage />,
+    '/forum/courses/:courseId/classes/:classId': <ForumBoardPage />,
+    '/forum/topics/:id': <TopicPage />,
+    '/schedule': <SchedulePage />,
+  }],
+]
 
 export default function App() {
   return (
@@ -75,38 +114,13 @@ export default function App() {
       <Route element={<RequireAuth />}>
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
-          {/* Mỗi mục menu: trang thật nếu đã làm, ngược lại trang chờ ghi sprint dự kiến */}
-          {ALL_ENTRIES.filter((e) => e.path !== '/').map((e) => (
-            <Route key={e.path} element={<RequireAuth roles={e.allowed} />}>
-              <Route path={e.path} element={PAGES[e.path] ?? <PlaceholderPage title={e.label} />} />
+          {PAGES.map(([roles, pages]) => (
+            <Route key={roles.join()} element={<RequireAuth roles={roles} />}>
+              {Object.entries(pages).map(([path, element]) => <Route key={path} path={path} element={element} />)}
             </Route>
           ))}
           <Route path="/account" element={<AccountPage />} />
-          <Route element={<RequireAuth roles={['TM', 'INS']} />}>
-            <Route path="/courses/:id" element={<CourseDetailPage />} />
-            <Route path="/courses/:id/versions/:vid" element={<CourseEditorPage />} />
-            {/* Lớp: QLĐT mọi lớp, GV lớp được phân công (máy chủ kiểm tra) */}
-            <Route path="/classes/:id" element={<ClassDetailPage />} />
-          </Route>
-          <Route element={<RequireAuth roles={['TM']} />}>
-            <Route path="/paths/:id" element={<PathDetailPage />} />
-            <Route path="/manage/assign/new" element={<AssignWizard />} />
-          </Route>
-          <Route element={<RequireAuth roles={['EMP']} />}>
-            <Route path="/explore/:id" element={<CatalogCoursePage />} />
-            {/* Trang học: máy chủ kiểm tra chủ ghi danh và trạng thái (403 hiển thị trên trang) */}
-            <Route path="/learn/:id" element={<LearnPage />} />
-            <Route path="/learn/:id/quiz/:attemptId" element={<QuizAttemptPage />} />
-          </Route>
           <Route path="/notifications" element={<NotificationsPage />} />
-          {/* Diễn đàn: máy chủ xét thành viên khóa/lớp (AT-12) */}
-          <Route path="/forum/courses/:courseId" element={<ForumBoardPage />} />
-          <Route path="/forum/courses/:courseId/classes/:classId" element={<ForumBoardPage />} />
-          <Route path="/forum/topics/:id" element={<TopicPage />} />
-          {/* Thông báo nhắc buổi học (học viên và GV) mở lịch của chính người đó */}
-          <Route path="/schedule" element={<SchedulePage mode="my" />} />
-          {/* Chi tiết tài liệu: máy chủ tự kiểm tra quyền xem (403 hiển thị ngay trên trang) */}
-          <Route path="/documents/:id" element={<DocumentDetailPage />} />
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

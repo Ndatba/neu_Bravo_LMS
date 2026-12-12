@@ -8,7 +8,7 @@ import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import ProgressCell from '../../components/ProgressCell'
 import { LabelTag } from '../../components/StatusTag'
-import { DELIVERY_OPTIONS, ENROLLMENT_STATUS, deliveryMode } from '../../lib/labels'
+import { DELIVERY_OPTIONS, ENROLLMENT_STATUS } from '../../lib/labels'
 import { useListFilter } from '../../lib/listFilter'
 import { fmtDateTime } from '../../lib/time'
 
@@ -45,13 +45,11 @@ export default function MyCoursesPage() {
         <ul className="bravo-card-grid">
           {data?.map((e) => (
             <li key={e.enrollmentId}>
-              <Card className="bravo-course-card" size="small" cover={<CourseCover categoryId={e.categoryId} categoryName={e.categoryName} />}>
+              <Card className="bravo-course-card" size="small" cover={<CourseCover courseId={e.courseId} categoryId={e.categoryId} categoryName={e.categoryName} deliveryMode={e.deliveryMode} />}>
                 <Typography.Title level={2} className="bravo-card-title">
                   {canOpen(e) ? <Link to={`/learn/${e.enrollmentId}`}>{e.courseName}</Link> : e.courseName}
                 </Typography.Title>
-                <div className="bravo-sub">{e.courseCode} · {deliveryMode(e.deliveryMode)}</div>
-                {e.classCode && <div className="bravo-sub">Lớp {e.classCode}</div>}
-                <div className="bravo-sub">{e.sourceLabel}</div>
+                <div className="bravo-sub">{e.courseCode} · {e.classCode && `Lớp ${e.classCode} · `}<span>{e.sourceLabel}</span></div>
                 <ProgressCell value={e.progressPercent} done={e.status === 'COMPLETED'} />
                 <div className="bravo-list-line">
                   {e.completedAt ? <span>Hoàn thành {fmtDateTime(e.completedAt).slice(0, 10)}</span> : <span>{e.dueDate && 'Hạn '}<DueDate date={e.dueDate} overdue={e.isOverdue} none="Không hạn" /></span>}

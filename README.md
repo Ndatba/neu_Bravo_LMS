@@ -57,6 +57,16 @@ Mọi tài khoản dùng chung mật khẩu demo khai báo ở hằng `DevSeeder
 
 QTH (`admin`) tạo thêm tài khoản ở trang **Quản trị hệ thống → Tài khoản và vai trò** và đặt mật khẩu ban đầu; người dùng tự đổi ở **Hồ sơ cá nhân**. Đăng nhập sai 5 lần liên tiếp → tạm khóa 15 phút (QTH mở khóa được ngay).
 
+## Dữ liệu trình diễn (đầy đặn, chạy khi cần)
+
+Dữ liệu mẫu bên dưới chỉ vừa đủ cho bộ kiểm thử. Để các màn hình và báo cáo có số liệu, nạp thêm (một lần, ở môi trường Development, sau khi API đã tạo CSDL):
+
+```powershell
+cd backend/BravoLms.Api; dotnet run --launch-profile http -- seed-demo
+```
+
+Lệnh thêm 9 khóa học, 18 nhân viên (`nv.duc`, `nv.ha`, `nv.khoa`… cùng mật khẩu demo), 5 tài liệu, 5 lớp, chương trình HN-CHUNG và lịch sử học tập sáu tháng. Chỉ thêm, không xóa; riêng mô tả còn trống của các khóa có sẵn được viết lại. Chạy lại không thêm gì. Tên người và số liệu là giả lập. API đang chạy thì dừng trước, vì nó khóa tệp build.
+
 ## Dữ liệu mẫu (nhỏ, đủ để demo các quy tắc chính)
 
 - 3 khóa: **ERP-101** Tổng quan BRAVO ERP (Self-paced: video → tài liệu → quiz 3 câu, quiz yêu cầu xem xong video), **SQL-101** SQL cơ bản (Self-paced: video + quiz 2 câu), **TK-201** Triển khai phân hệ Kho (Blended: video tự học, buổi thực hành, bài tập hạn 7 ngày).

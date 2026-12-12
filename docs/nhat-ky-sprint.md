@@ -171,6 +171,13 @@
   - Lỗi sửa kèm: kết thúc lớp khi đang ở tab Theo dõi thì nút "Chốt kết quả" vẫn khóa tới khi tải lại; KPI-05 không trả số khi lọc khóa tự học trực tuyến.
   - Test: 243 (thêm `ManagerScreensTests`), E2E 7 (thêm `qldt-bao-cao.spec.ts`: hàng việc, bộ lọc, tải Excel, dựng 3 bản PDF và kiểm bảng không rộng hơn khổ A4). Chụp 19 màn ở 1024, 1280, 1440, 1920: không tràn trang, không lỗi console.
   - E2E: `dotnet run --artifacts-path` chạy nhầm bản API cũ trong `bin/`, nay build rồi chạy thẳng tệp dll. Chạy song song làm Windows thiếu bộ nhớ, SQL Server tự co lại và mọi truy vấn (dù chỉ xin 1 MB) chờ `RESOURCE_SEMAPHORE` 10–20 giây nên kịch bản quá hạn. Chạy tuần tự đỡ hơn nhưng chưa hết: với mã cuối cùng, từng kịch bản đều đạt nhưng chưa có lượt nào đạt trọn 7/7 (hai lượt 7/7 là trước khi chỉnh bề rộng cột và bản in).
+- [x] **Làm giao diện có điểm nhấn, đợt 1** (người dùng chê "chưa xịn", chọn làm 5 việc), 12/12/2026:
+  - Trang học: chế độ tập trung (menu tự thu gọn), đầu trang navy có tiến độ, mục lục bám theo khi cuộn, nút chuyển bài ghi tên bài.
+  - Tổng quan QLĐT: việc cần xử lý lên đầu dạng ô màu, sáu chỉ số gom thành một dải, biểu đồ 6 tháng không phụ thuộc bộ lọc kỳ. GV, QTH: ẩn khối rỗng; QTH có thanh so theo vai trò, phòng ban, thao tác mới nhất không kể đăng nhập.
+  - Bìa khóa học: họa tiết riêng từng khóa theo chủ đề danh mục, ghi hình thức và số giờ.
+  - Lệnh `seed-demo` (`DemoSeeder`, chỉ Development): 9 khóa, 18 nhân viên, 5 tài liệu, 5 lớp, 99 lượt ghi danh rải 6 tháng. Tách khỏi `DevSeeder` để không đổi dữ liệu nền của bộ test. Nội dung ở `Data/Seed/demo/noi-dung.json`, PDF sinh lại bằng `tao-pdf.mjs`. Tiến độ, điểm, điểm danh tính theo quy tắc của hệ thống; thử trên bản sao CSDL trước khi nạp, 9 câu kiểm nhất quán đều ra 0.
+  - Không đổi API, quyền, nghiệp vụ. Test: 243. E2E: cả 7 kịch bản đều đạt với mã cuối nhưng chưa có lượt nào trọn 7/7, mỗi lượt một kịch bản khác nhau quá hạn vì SQL Server thiếu RAM (truy vấn danh mục cũng chờ 12 giây); chạy riêng thì đạt. Chụp các màn ở 360, 1366, 1440, 1920: không tràn ngang, không lỗi trang.
+  - **Đợt 2 chưa làm** (chờ người dùng chọn): bóng nhẹ và viền ô lọc mềm hơn, trang đăng nhập, hình trạng thái rỗng, bảng thành thẻ trên điện thoại, cột báo cáo lớp.
 
 ## 2. Nhật ký quyết định (đầy đủ)
 

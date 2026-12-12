@@ -15,6 +15,7 @@ import { ROLES, type RoleCode } from '../auth/roles'
 import DueDate from '../components/DueDate'
 import FilterBar from '../components/FilterBar'
 import { Hero, SessionRow, useHashScroll } from '../components/home'
+import { CountBars, GroupedBarChart } from '../components/charts'
 import { KpiRow } from '../components/KpiCard'
 import { DepartmentSelect } from '../components/OrgSelects'
 import PageHeader from '../components/PageHeader'
@@ -203,14 +204,20 @@ function TeacherHome({ fullName }: { fullName: string }) {
   const pending = courses.data?.items.filter((c) => c.latestVersionStatus === 'PENDING').length
   const { schedule, sessions } = useNextSessions('TEACHER')
   const next = sessions?.[0]
+  const nextClass = running && [...running].sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
+  const otherDrafts = !next && !nextClass ? drafts?.slice(1) : drafts
+  // Lớp đã nằm ở khối navy thì không lặp lại bên dưới
+  const otherClasses = next ? running : running?.filter((c) => c !== nextClass)
   useHashScroll(!grading.isLoading && !classes.isLoading && !courses.isLoading && !schedule.isLoading)
   const waiting = grading.data?.total
 
   return (
     <>
-      <PageHeader title={`Chào ${callName(fullName)}${waiting ? `, có ${waiting} bài chờ chấm` : ''}`} />
+      <PageHeader title={`Chào ${callName(fullName)}${waiting ? `, có ${waiting} bài chờ chấm` : ''}`}
+        sub={[sessions?.length === 0 && `Không có buổi dạy nào trong ${AHEAD_DAYS} ngày tới`, waiting === 0 && 'Không có bài chờ chấm',
+          !!pending && `${pending} phiên bản đang chờ duyệt`].filter(Boolean).join(' · ') || undefined} />
       {schedule.error ? <Card><BlockError error={schedule.error} onRetry={() => schedule.refetch()} /></Card>
-        : schedule.isLoading ? <Card><Skeleton active title={false} /></Card>
+        : schedule.isLoading || classes.isLoading || courses.isLoading ? <Card><Skeleton active title={false} /></Card>
           : next ? (
             <Hero label="Buổi dạy kế tiếp" title={next.title} side={<>
               <Button type="primary" size="large" onClick={() => navigate(`/classes/${next.classId}`)}>Mở lớp</Button>
@@ -219,23 +226,33 @@ function TeacherHome({ fullName }: { fullName: string }) {
               <div>{dayjs.utc(next.startTime).tz(APP_TZ).format('dddd DD/MM/YYYY, HH:mm').replace(/^./, (c) => c.toUpperCase())} – {dayjs.utc(next.endTime).tz(APP_TZ).format('HH:mm')}{next.location && `, ${next.location}`}</div>
               <div className="bravo-hero-label">Lớp {next.classCode} · {next.courseName}</div>
             </Hero>
-          ) : <Card size="small"><span className="bravo-sub">Không có buổi dạy nào trong {AHEAD_DAYS} ngày tới.</span></Card>}
+          ) : nextClass ? (
+            <Hero label="Lớp phụ trách kế tiếp" title={nextClass.name} side={<Button type="primary" size="large" onClick={() => navigate(`/classes/${nextClass.classId}`)}>Mở lớp</Button>}>
+              <div>{fmtDate(nextClass.startDate)} – {fmtDate(nextClass.endDate)}</div>
+              <div className="bravo-hero-label">Lớp {nextClass.code} · {nextClass.enrolledCount} học viên</div>
+            </Hero>
+          ) : drafts?.[0] && (
+            <Hero label="Soạn tiếp" title={drafts[0].name} side={<Button type="primary" size="large" onClick={() => navigate(`/courses/${drafts[0].courseId}/versions/${drafts[0].latestVersionId}`)}>Soạn tiếp</Button>}>
+              <div className="bravo-hero-label">{drafts[0].code} · phiên bản {drafts[0].latestVersionNo} đang là bản nháp</div>
+            </Hero>
+          )}
+      {/* Khối không có việc thì bỏ hẳn; dòng dưới lời chào đã nói rõ */}
       <TwoColumns
         main={<>
-          <TaskList title="Bài chờ chấm" all="/teach/grading" empty="Không có bài nào chờ chấm." total={waiting} error={grading.error} onRetry={() => grading.refetch()}
+          {waiting !== 0 && <TaskList title="Bài chờ chấm" all="/teach/grading" empty="Không có bài nào chờ chấm." total={waiting} error={grading.error} onRetry={() => grading.refetch()}
             items={grading.data?.items.map((g) => ({
               key: g.submissionId, title: `${g.fullName} – ${g.activityTitle}`, to: '/teach/grading', action: 'Chấm bài',
               context: `${g.classCode ?? g.courseCode} · nộp ${fmtDateTime(g.submittedAt)}${g.isLate ? ' · nộp muộn' : ''}`,
-            }))} />
-          <TaskList title="Lớp phụ trách" all="/teach/classes" empty="Không có lớp nào sắp diễn ra." error={classes.error} onRetry={() => classes.refetch()}
-            items={running?.map((c) => ({
+            }))} />}
+          <TaskList title={!next && nextClass ? 'Lớp phụ trách khác' : 'Lớp phụ trách'} all="/teach/classes" empty={!next && nextClass ? 'Không còn lớp nào khác sắp diễn ra.' : 'Không có lớp nào sắp diễn ra.'} error={classes.error} onRetry={() => classes.refetch()}
+            items={otherClasses?.map((c) => ({
               key: c.classId, title: c.name, to: `/classes/${c.classId}`, action: 'Mở lớp',
               context: `${c.code} · ${fmtDate(c.startDate)} – ${fmtDate(c.endDate)} · ${c.enrolledCount} học viên`,
             }))} />
         </>}
         side={(
           <TaskList title="Phiên bản đang soạn" all="/teach/courses" empty={pending ? `Không có bản nháp. ${pending} phiên bản đang chờ duyệt.` : 'Không có phiên bản nháp nào.'} error={courses.error} onRetry={() => courses.refetch()}
-            items={drafts?.map((c) => ({
+            items={otherDrafts?.map((c) => ({
               key: c.courseId, title: c.name, to: c.latestVersionId ? `/courses/${c.courseId}/versions/${c.latestVersionId}` : `/courses/${c.courseId}`,
               action: 'Soạn tiếp', context: `${c.code} · phiên bản ${c.latestVersionNo}`,
             }))} />
@@ -263,36 +280,49 @@ function ManagerHome() {
   const { from, to, departmentId, deliveryMode: mode } = filter
   const scope = { from, to, departmentId, deliveryMode: mode }
   const dashboard = useDashboard(scope)
+  // Bỏ kỳ thì máy chủ trả 6 tháng gần nhất: xem được xu hướng dù đang lọc "Tháng này"
+  const trend = useDashboard({ departmentId, deliveryMode: mode })
   const queue = useWorkQueue()
   return (
     <>
-      <div>
+      <Card size="small" title="Công việc cần xử lý">
+        {queue.error ? <BlockError error={queue.error} onRetry={() => queue.refetch()} />
+          : !queue.data ? <Skeleton active title={false} paragraph={{ rows: 2 }} /> : (
+            <ul className="bravo-queue">
+              {QUEUE.map(([key, label, href]) => (
+                <li key={key} className={`bravo-row-link ${queue.data[key] ? key === 'enrollmentsOverdue' ? 'is-late' : 'is-waiting' : 'is-zero'}`}>
+                  <strong>{fmtNumber(queue.data[key])}</strong><Link className="bravo-stretch" to={href}>{label}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+      </Card>
+      <Card size="small" title="Chỉ số trong kỳ" extra={<Link to={`/manage/reports${qs(scope)}`}>Xem báo cáo</Link>}>
         <FilterBar active={active} onClear={clear}>
           <PeriodSelect from={from} to={to} onChange={(a, b) => patch({ from: a, to: b })} />
           <DepartmentSelect aria-label="Phòng ban" placeholder="Phòng ban" allowClear style={{ width: 200 }} value={departmentId} onChange={(v) => patch({ departmentId: v })} />
           <Select aria-label="Hình thức học" placeholder="Hình thức học" allowClear style={{ width: 180 }} options={DELIVERY_OPTIONS} value={mode} onChange={(v) => patch({ deliveryMode: v })} />
         </FilterBar>
-        <div className="bravo-sub">
-          {periodText(scope)}. Bộ lọc áp dụng cho sáu chỉ số và tình hình học tập, không áp dụng cho việc cần xử lý và lịch.
+        <KpiRow strip kpis={dashboard.data?.kpis} error={dashboard.error} onRetry={() => dashboard.refetch()} />
+        <div className="bravo-sub" style={{ marginTop: 12 }}>
+          {periodText(scope)}. Biểu đồ 6 tháng chỉ theo phòng ban và hình thức học; việc cần xử lý và lịch không theo bộ lọc.
           {mode && ' Tỷ lệ hoàn thành chương trình không tách theo hình thức học.'}
         </div>
-      </div>
-      <KpiRow kpis={dashboard.data?.kpis} error={dashboard.error} onRetry={() => dashboard.refetch()} />
+      </Card>
       <TwoColumns
         main={<>
-          <Card size="small" title="Công việc cần xử lý">
-            {queue.error ? <BlockError error={queue.error} onRetry={() => queue.refetch()} />
-              : !queue.data ? <Skeleton active title={false} paragraph={{ rows: 5 }} /> : (
-                <ul className="bravo-queue">
-                  {QUEUE.map(([key, label, href]) => (
-                    <li key={key} className={queue.data[key] ? undefined : 'is-zero'}>
-                      <Link to={href}>{label}</Link><strong>{fmtNumber(queue.data[key])}</strong>
-                    </li>
-                  ))}
-                </ul>
+          <Card size="small" title="Ghi danh và hoàn thành 6 tháng gần nhất">
+            {trend.error ? <BlockError error={trend.error} onRetry={() => trend.refetch()} />
+              : !trend.data ? <Skeleton active title={false} paragraph={{ rows: 6 }} /> : (
+                <GroupedBarChart unit="lượt" height={220}
+                  labels={trend.data.months.map((m) => `${String(m.month).padStart(2, '0')}/${String(m.year).slice(2)}`)}
+                  series={[
+                    { name: 'Ghi danh mới', values: trend.data.months.map((m) => m.enrolled) },
+                    { name: 'Hoàn thành', values: trend.data.months.map((m) => m.completed) },
+                  ]} />
               )}
           </Card>
-          <Card size="small" title="Tình hình học tập" extra={<Link to={`/manage/reports${qs(scope)}`}>Xem báo cáo</Link>}>
+          <Card size="small" title="Tình hình học tập">
             {dashboard.data ? <StatusBreakdown data={dashboard.data} /> : !dashboard.error && <Skeleton active title={false} />}
           </Card>
         </>}
@@ -340,7 +370,12 @@ function MonthSide() {
 
 function AdminHome() {
   const locked = useUsers({ page: 1, pageSize: 5, status: 'LOCKED' })
-  const audit = useAuditLogs({ page: 1, pageSize: 5 })
+  // Đăng nhập chiếm gần hết nhật ký: đếm riêng, danh sách chỉ giữ thao tác làm thay đổi dữ liệu
+  const today = dayjs().tz(APP_TZ).format('YYYY-MM-DD')
+  const logins = useAuditLogs({ page: 1, pageSize: 1, action: 'LOGIN', from: today, to: today })
+  const audit = useAuditLogs({ page: 1, pageSize: 100 })
+  const actions = audit.data?.items.filter((a) => a.action !== 'LOGIN')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5)
   const users = useUsers({ page: 1, pageSize: 1 })
   const depts = useDepartments()
   const positions = usePositions()
@@ -355,24 +390,33 @@ function AdminHome() {
     <StatRow stats={[
       { label: 'Tài khoản', value: users.data?.total, to: '/admin/users' },
       { label: 'Bị khóa', value: locked.data?.total, to: '/admin/users?status=LOCKED', alarm: true },
+      { label: 'Lượt đăng nhập hôm nay', value: logins.data?.total, to: '/admin/audit' },
       { label: 'Phòng ban đang dùng', value: depts.data?.length, to: '/admin/departments' },
       { label: 'Chức danh đang dùng', value: positions.data?.length, to: '/admin/positions' },
     ]} />
-    <Card size="small" title="Tài khoản theo vai trò" extra={<span className="bravo-sub">Một tài khoản có thể có nhiều vai trò</span>}>
-      <div className="bravo-stat-row">
-        {(Object.keys(byRole) as RoleCode[]).map((r) => <div key={r}><Link to={`/admin/users?role=${r}`}>{ROLES[r]}</Link>: <strong>{byRole[r] ?? '…'}</strong></div>)}
-      </div>
-    </Card>
     <Row gutter={[16, 16]}>
       <Col xs={24} xl={12}>
+        <Card size="small" title="Tài khoản theo vai trò" extra={<span className="bravo-sub">Một tài khoản có thể có nhiều vai trò</span>} style={{ height: '100%' }}>
+          <CountBars rows={(Object.keys(byRole) as RoleCode[]).map((r) => ({ key: r, label: ROLES[r], value: byRole[r], to: `/admin/users?role=${r}` }))} />
+        </Card>
+      </Col>
+      <Col xs={24} xl={12}>
+        <Card size="small" title="Nhân sự theo phòng ban" extra={<Link to="/admin/departments">Xem tất cả</Link>} style={{ height: '100%' }}>
+          {depts.error ? <BlockError error={depts.error} onRetry={() => depts.refetch()} /> : (
+            <CountBars rows={[...(depts.data ?? [])].sort((a, b) => b.userCount - a.userCount).slice(0, 6)
+              .map((d) => ({ key: d.departmentId, label: d.name, value: d.userCount, to: `/admin/users?departmentId=${d.departmentId}` }))} />
+          )}
+        </Card>
+      </Col>
+      {locked.data?.total !== 0 && <Col xs={24} xl={12}>
         <TaskList title="Tài khoản bị khóa" all="/admin/users?status=LOCKED" empty="Không có tài khoản nào bị khóa." total={locked.data?.total} error={locked.error} onRetry={() => locked.refetch()}
           items={locked.data?.items.map((u) => ({
             key: u.userId, title: `${u.fullName} (${u.username})`, to: '/admin/users?status=LOCKED', context: `${u.employeeCode} · ${u.departmentName}`,
           }))} />
-      </Col>
-      <Col xs={24} xl={12}>
-        <TaskList title="Nhật ký mới nhất" all="/admin/audit" empty="Chưa có thao tác nào." error={audit.error} onRetry={() => audit.refetch()}
-          items={audit.data?.items.map((a) => ({
+      </Col>}
+      <Col xs={24} xl={locked.data?.total ? 12 : 24}>
+        <TaskList title="Thao tác mới nhất" all="/admin/audit" empty="Chưa có thao tác nào ngoài đăng nhập gần đây." error={audit.error} onRetry={() => audit.refetch()}
+          items={actions?.map((a) => ({
             key: a.auditLogId, title: AUDIT_ACTIONS[a.action] ?? a.action, to: '/admin/audit',
             context: [a.fullName ?? a.username ?? 'Hệ thống', fmtDateTime(a.createdAt), a.note].filter(Boolean).join(' · '),
           }))} />

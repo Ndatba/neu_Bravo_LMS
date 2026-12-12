@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Data\Sql\*.sql" />
+    <!-- Dữ liệu trình diễn chỉ dùng khi phát triển, không đưa vào bản triển khai -->
+    <Content Remove="Data\Seed\demo\**" />
   </ItemGroup>
 
 </Project>

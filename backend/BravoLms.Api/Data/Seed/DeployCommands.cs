@@ -12,13 +12,14 @@ namespace BravoLms.Api.Data.Seed;
 /// <item><c>migrate</c> — tạo/cập nhật CSDL; chạy bằng chuỗi kết nối của người quản trị CSDL, không phải tài khoản của ứng dụng.</item>
 /// <item><c>create-admin &lt;tên đăng nhập&gt; &lt;email&gt;</c> — tạo tài khoản QTH đầu tiên; mật khẩu đọc từ biến môi trường
 /// <see cref="PasswordVariable"/> để không nằm trong lịch sử lệnh.</item>
+/// <item><c>seed-demo</c> — thêm dữ liệu trình diễn (<see cref="DemoSeeder"/>); chỉ chạy ở Development.</item>
 /// </list>
 /// </summary>
 public static class DeployCommands
 {
     public const string PasswordVariable = "BRAVOLMS_ADMIN_PASSWORD";
 
-    public static bool IsCommand(string[] args) => args is ["migrate", ..] or ["create-admin", ..];
+    public static bool IsCommand(string[] args) => args is ["migrate", ..] or ["create-admin", ..] or ["seed-demo", ..];
 
     public static async Task<int> RunAsync(string[] args, IServiceProvider services)
     {
@@ -29,6 +30,18 @@ public static class DeployCommands
         {
             await db.Database.MigrateAsync();
             Console.WriteLine("Đã cập nhật cấu trúc CSDL.");
+            return 0;
+        }
+        if (args[0] == "seed-demo")
+        {
+            var env = scope.ServiceProvider.GetRequiredService<IWebHostEnvironment>();
+            if (!env.IsDevelopment())
+            {
+                Console.Error.WriteLine("seed-demo chỉ chạy ở môi trường Development: dữ liệu này có tài khoản dùng mật khẩu demo.");
+                return 2;
+            }
+            Console.WriteLine(await new DemoSeeder(db, scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+                scope.ServiceProvider.GetRequiredService<FileStorage>(), Path.Combine(env.ContentRootPath, "Data", "Seed", "demo")).RunAsync());
             return 0;
         }
         if (args.Length < 3)

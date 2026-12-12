@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { Segmented, Table, Typography } from 'antd'
+import { Segmented, Skeleton, Table, Typography } from 'antd'
+import { Link } from 'react-router-dom'
 import { fmtNumber, fmtRate } from '../lib/format'
 
 // Biểu đồ nhẹ bằng SVG (không thêm thư viện), theo design.md mục 9: một trục, đầu cột bo 4px nằm trên đường gốc,
@@ -118,6 +119,23 @@ export function RateBar({ value, width = 120 }: { value?: number | null; width?:
       </span>
       <span style={{ minWidth: 44, textAlign: 'right' }}>{fmtRate(value)}</span>
     </span>
+  )
+}
+
+/** Thanh ngang so số đếm giữa vài nhóm (một chuỗi): tên nhóm, thanh theo nhóm lớn nhất, số. Chưa tải xong thì hiện khung chờ. */
+export function CountBars({ rows }: { rows: { key: string | number; label: string; value?: number; to: string }[] }) {
+  if (!rows.length || rows.some((r) => r.value == null)) return <Skeleton active title={false} paragraph={{ rows: 4 }} />
+  const max = Math.max(1, ...rows.map((r) => r.value!))
+  return (
+    <ul className="bravo-count-bars">
+      {rows.map((r) => (
+        <li key={r.key}>
+          <Link to={r.to}>{r.label}</Link>
+          <span aria-hidden><span style={{ width: `${(r.value! * 100) / max}%` }} /></span>
+          <strong>{fmtNumber(r.value)}</strong>
+        </li>
+      ))}
+    </ul>
   )
 }
 

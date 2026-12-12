@@ -7,7 +7,7 @@ import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import StatusTag from '../../components/StatusTag'
 import { CategorySelect } from '../courses/CategoriesPage'
-import { DELIVERY_OPTIONS, deliveryMode } from '../../lib/labels'
+import { DELIVERY_OPTIONS } from '../../lib/labels'
 import { useListFilter } from '../../lib/listFilter'
 import { fmtDateTime } from '../../lib/time'
 
@@ -21,7 +21,7 @@ export function RegisterStateTag({ c }: { c: CatalogItem }) {
 }
 
 const infoOf = (c: CatalogItem) => [
-  c.code, deliveryMode(c.deliveryMode), c.estimatedHours != null && `${c.estimatedHours.toLocaleString('vi-VN')} giờ`, `${c.activityCount} hoạt động`,
+  c.code, `${c.activityCount} hoạt động`,
   c.defaultCompletionDays != null && `học trong ${c.defaultCompletionDays} ngày`,
 ].filter(Boolean).join(' · ')
 
@@ -51,7 +51,7 @@ export default function ExplorePage() {
         <ul className="bravo-card-grid">
           {data?.items.map((c) => (
             <li key={c.courseId}>
-              <Card className="bravo-row-link bravo-course-card" size="small" cover={<CourseCover categoryId={c.categoryId} categoryName={c.categoryName} />}>
+              <Card className="bravo-row-link bravo-course-card" size="small" cover={<CourseCover courseId={c.courseId} categoryId={c.categoryId} categoryName={c.categoryName} deliveryMode={c.deliveryMode} hours={c.estimatedHours} />}>
                 <Typography.Title level={2} className="bravo-card-title">
                   <Link className="bravo-stretch" to={`/explore/${c.courseId}`}>{c.name}</Link>
                 </Typography.Title>

@@ -29,6 +29,11 @@ export default function AppLayout() {
   const [collapsed, setCollapsed] = useState(false)
   const [drawer, setDrawer] = useState(false)
   const mobile = !screens.md
+  // Trang học và làm quiz: menu tự thu gọn để nhường chỗ cho bài học; người học vẫn mở ra được, rời trang thì trở lại như cũ
+  const focus = /^\/learn\//.test(location.pathname)
+  const [openInFocus, setOpenInFocus] = useState(false)
+  useEffect(() => setOpenInFocus(false), [focus])
+  const narrow = focus ? !openInFocus : collapsed
 
   const role = useActiveRole()
   const switchRole = useSwitchRole()
@@ -53,7 +58,7 @@ export default function AppLayout() {
       <Menu mode="inline" items={items} selectedKeys={[selected]} onClick={() => setDrawer(false)} />
     </nav>
   )
-  const closed = mobile ? !drawer : collapsed
+  const closed = mobile ? !drawer : narrow
 
   return (
     <Layout style={{ minHeight: '100%' }}>
@@ -64,11 +69,11 @@ export default function AppLayout() {
           {menu}
         </Drawer>
       ) : (
-        <Sider className="bravo-sider" width={240} collapsedWidth={64} collapsible collapsed={collapsed} onCollapse={setCollapsed}
+        <Sider className="bravo-sider" width={240} collapsedWidth={64} collapsible collapsed={narrow} onCollapse={setCollapsed}
           breakpoint="lg" trigger={null} theme="light">
           <div className="bravo-logo">
             <Link to="/" aria-label="BRAVO LMS – về trang tổng quan">
-              <img src={collapsed ? logoIcon : logo} alt="" height={collapsed ? 36 : 40} style={{ display: 'block' }} />
+              <img src={narrow ? logoIcon : logo} alt="" height={narrow ? 36 : 40} style={{ display: 'block' }} />
             </Link>
           </div>
           {menu}
@@ -80,7 +85,7 @@ export default function AppLayout() {
             type="text"
             aria-label={closed ? 'Mở menu' : 'Thu gọn menu'}
             icon={closed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => (mobile ? setDrawer(true) : setCollapsed(!collapsed))}
+            onClick={() => (mobile ? setDrawer(true) : focus ? setOpenInFocus(!openInFocus) : setCollapsed(!collapsed))}
           />
           <div className="bravo-header-fill">{screens.md && <HeaderSearch role={role} />}</div>
           {role && roles.length > 1 && (

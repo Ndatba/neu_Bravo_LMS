@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tabs, Typography, Upload,
+  Alert, App, Button, Card, Drawer, Empty, Grid, List, Progress, Result, Space, Spin, Tabs, Typography, Upload,
 } from 'antd'
 import {
   CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
@@ -23,11 +23,13 @@ import { fmtDate, fmtDateTime } from '../../lib/time'
 import { AssessmentTab, ForumTab, OverviewTab, ResultTab, SessionsTab } from './LearnTabs'
 
 const contentUrl = (activityId: number) => `/api/activities/${activityId}/content`
+const isDone = (a: LearnActivity) => a.progress.status === 'COMPLETED'
 const isPdf = (name?: string | null) => !!name && name.toLowerCase().endsWith('.pdf')
 
 /**
  * Trang học (AD04, FR04-02 → FR04-05, FR04-07), 6 tab theo docs/dac-ta-dieu-huong.md NV-03. Tab nằm ở địa chỉ (?tab=);
  * mặc định là Nội dung học để "Tiếp tục" vào thẳng bài: mục lục có trạng thái/khóa bên trái, nội dung bên phải.
+ * Chế độ tập trung (design.md 10.8): menu chính thu gọn, đầu trang navy có tiến độ, mục lục bám theo khi cuộn.
  * Màn hình hẹp (< 992 px) mục lục nằm trong ngăn kéo. Tiến độ ghi theo từng hoạt động; mở lại trang tiếp tục đúng chỗ.
  */
 export default function LearnPage() {
@@ -56,6 +58,8 @@ export default function LearnPage() {
       extra={<Button onClick={() => navigate('/my/courses')}>Về Khóa học của tôi</Button>} />
 
   const index = all.findIndex((a) => a.activityId === selectedId)
+  const prev = all[index - 1]
+  const next = index < 0 ? undefined : all[index + 1]
   const outline = <Outline view={data} selectedId={selectedId} onSelect={select} />
   const wide = screens.lg
   const changeTab = (key: string) => setParams((p) => {
@@ -67,18 +71,34 @@ export default function LearnPage() {
   const content = (
     <>
       {!wide && <Button icon={<MenuOutlined />} style={{ marginBottom: 12 }} onClick={() => setOutlineOpen(true)}>Mục lục</Button>}
-      <Row gutter={[16, 16]} wrap={!wide}>
-        {wide && <Col flex="320px"><Card size="small" title="Nội dung khóa học" styles={{ body: { padding: 8 } }}>{outline}</Card></Col>}
-        <Col flex={wide ? 'auto' : '100%'} style={{ minWidth: 0 }}>
+      <div className="bravo-learn">
+        {wide && (
+          <Card className="bravo-learn-outline" size="small" title="Nội dung khóa học" extra={<span className="bravo-sub">{all.filter(isDone).length}/{all.length} bài</span>}>
+            {outline}
+          </Card>
+        )}
+        <div className="bravo-learn-main">
           {selected
             ? <ActivityPanel key={selected.activityId} view={data} activity={selected} />
             : <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Khóa học chưa có hoạt động nào." /></Card>}
-          <Space style={{ marginTop: 12, width: '100%', justifyContent: 'space-between' }}>
-            <Button icon={<LeftOutlined />} disabled={index <= 0} onClick={() => select(all[index - 1].activityId)}>Trước</Button>
-            <Button disabled={index < 0 || index >= all.length - 1} onClick={() => select(all[index + 1].activityId)}>Tiếp <RightOutlined /></Button>
-          </Space>
-        </Col>
-      </Row>
+          <nav className="bravo-learn-nav" aria-label="Chuyển bài">
+            {prev ? (
+              <Button size="large" icon={<LeftOutlined />} onClick={() => select(prev.activityId)}>
+                <span><small>Bài trước</small>{prev.title}</span>
+              </Button>
+            ) : <span />}
+            {next ? (
+              <Button size="large" className="is-next" type={selected && isDone(selected) ? 'primary' : 'default'} onClick={() => select(next.activityId)}>
+                <span><small>Bài tiếp theo</small>{next.title}</span><RightOutlined />
+              </Button>
+            ) : (
+              <Button size="large" className="is-next" type={data.enrollment.status === 'COMPLETED' ? 'primary' : 'default'} onClick={() => changeTab('result')}>
+                <span><small>Đã đến bài cuối</small>Xem kết quả khóa học</span><RightOutlined />
+              </Button>
+            )}
+          </nav>
+        </div>
+      </div>
       <Drawer title="Nội dung khóa học" placement="left" open={outlineOpen} onClose={() => setOutlineOpen(false)} width={320}
         styles={{ body: { padding: 8 } }}>
         {outline}
@@ -108,6 +128,7 @@ function Header({ view }: { view: LearnView }) {
   const e = view.enrollment
   return (
     <>
+      <section className="bravo-learn-head" aria-label="Khóa học đang học">
       <PageHeader
         title={`${e.courseCode} – ${e.courseName}`}
         back={{ label: 'Về Khóa học của tôi', path: '/my/courses' }}
@@ -117,10 +138,14 @@ function Header({ view }: { view: LearnView }) {
           {' · '}{e.completedAt ? `Hoàn thành ${fmtDateTime(e.completedAt)}` : e.dueDate ? <>Hạn <DueDate date={e.dueDate} overdue={e.isOverdue} /></> : 'Không giới hạn thời gian'}
         </>}
       />
-        <Space wrap>
-          <ProgressCell value={e.progressPercent} done={e.status === 'COMPLETED'} width={260} />
-          <Typography.Text type="secondary">{e.completedRequiredCount}/{e.requiredCount} hoạt động bắt buộc đã hoàn thành</Typography.Text>
-        </Space>
+      <div className="bravo-learn-progress">
+        <div className="bravo-learn-rate"><strong>{fmtRate(Number(e.progressPercent))}</strong></div>
+        <div className="bravo-hero-bar">
+          <div aria-hidden><div style={{ width: `${Number(e.progressPercent)}%` }} /></div>
+        </div>
+        <div className="bravo-hero-label">{e.completedRequiredCount}/{e.requiredCount} hoạt động bắt buộc đã hoàn thành</div>
+      </div>
+      </section>
         {e.status === 'COMPLETED' && <Alert type="success" showIcon message="Bạn đã hoàn thành khóa học. Bạn vẫn có thể xem lại nội dung." />}
         {!e.canRecord && <Alert type="warning" showIcon message="Lượt học đã được chốt; nội dung chỉ để xem lại, tiến độ không được ghi thêm." />}
     </>
@@ -139,7 +164,10 @@ function Outline({ view, selectedId, onSelect }: { view: LearnView; selectedId?:
     <div>
       {view.modules.map((m, i) => (
         <div key={m.moduleId}>
-          <div className="bravo-outline-head">Chương {i + 1}. {m.title}</div>
+          <div className="bravo-outline-head">
+            <span>Chương {i + 1}. {m.title}</span>
+            <span className="bravo-sub">{m.activities.filter(isDone).length}/{m.activities.length}</span>
+          </div>
           <ul className="bravo-outline-list">
             {m.activities.map((a) => (
               <li key={a.activityId} className={`bravo-outline-item${a.activityId === selectedId ? ' is-active' : ''}`}>
@@ -189,14 +217,24 @@ function ActivityPanel({ view, activity: a }: { view: LearnView; activity: Learn
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const title = <Space wrap><ActivityIcon type={a.activityType} />{a.title}{!a.isRequired && ' (tự chọn)'}
-    {a.progress.status === 'COMPLETED' && <StatusTag tone="success">Đã hoàn thành</StatusTag>}</Space>
+  const title = (
+    <div className="bravo-learn-title">
+      <span className="bravo-learn-type" aria-hidden><ActivityIcon type={a.activityType} /></span>
+      <div>
+        <div className="bravo-sub">
+          {ACTIVITY_TYPES[a.activityType] ?? a.activityType}{a.estimatedMinutes != null && ` · ${a.estimatedMinutes} phút`}{!a.isRequired && ' · tự chọn'}
+        </div>
+        {a.title}
+      </div>
+      {isDone(a) && <StatusTag tone="success">Đã hoàn thành</StatusTag>}
+    </div>
+  )
 
   if (a.lockReason)
-    return <Card title={title}><Result icon={<LockOutlined />} title="Hoạt động đang bị khóa" subTitle={a.lockReason} /></Card>
+    return <Card className="bravo-learn-panel" title={title}><Result icon={<LockOutlined />} title="Hoạt động đang bị khóa" subTitle={a.lockReason} /></Card>
 
   return (
-    <Card title={title}>
+    <Card className="bravo-learn-panel" title={title}>
       <Space direction="vertical" size="middle" style={{ width: '100%' }}>
         {openError && <Alert type="error" showIcon message={openError} />}
         {a.description && <Typography.Paragraph style={{ whiteSpace: 'pre-line', marginBottom: 0 }}>{a.description}</Typography.Paragraph>}
@@ -338,6 +376,13 @@ function DocumentActivity({ enrollmentId, a, canRecord, onState }: {
 
 const PassTag = ({ passed }: { passed: boolean }) => <StatusTag tone={passed ? 'success' : 'warning'}>{passed ? 'Đạt' : 'Chưa đạt'}</StatusTag>
 
+/** Vài thông số chính của bài, đọc lướt được trước khi bắt đầu. */
+const Facts = ({ items }: { items: [label: string, value: ReactNode][] }) => (
+  <dl className="bravo-facts">
+    {items.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+  </dl>
+)
+
 /** Bài kiểm tra (FR04-10, FR04-11): thông tin, các lần làm, bắt đầu/tiếp tục lần làm. */
 function QuizActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActivity }) {
   const { data, isLoading } = useQuiz(enrollmentId, a.activityId)
@@ -354,21 +399,20 @@ function QuizActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActiv
   const left = data.maxAttempts != null ? Math.max(0, data.maxAttempts - data.attemptsUsed) : null
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
-      <Descriptions size="small" column={{ xs: 1, sm: 2 }}>
-        <Descriptions.Item label="Số câu">{data.questionCount}</Descriptions.Item>
-        <Descriptions.Item label="Điểm đạt">{data.passScore ?? 0}/100</Descriptions.Item>
-        <Descriptions.Item label="Thời gian">{data.timeLimitMinutes ? `${data.timeLimitMinutes} phút` : 'Không giới hạn'}</Descriptions.Item>
-        <Descriptions.Item label="Số lần làm">{data.maxAttempts == null ? 'Không giới hạn' : `${data.attemptsUsed}/${data.maxAttempts}`}</Descriptions.Item>
-        <Descriptions.Item label="Điểm cao nhất">{data.bestScore == null ? 'Chưa có'
-          : <Space>{fmtScore(data.bestScore)}<PassTag passed={data.passed} /></Space>}</Descriptions.Item>
-      </Descriptions>
+      <Facts items={[
+        ['Số câu', data.questionCount],
+        ['Thời gian', data.timeLimitMinutes ? `${data.timeLimitMinutes} phút` : 'Không giới hạn'],
+        ['Điểm đạt', `${data.passScore ?? 0}/100`],
+        ['Đã làm', data.maxAttempts == null ? `${data.attemptsUsed} lần` : `${data.attemptsUsed}/${data.maxAttempts} lần`],
+        ['Điểm cao nhất', data.bestScore == null ? 'Chưa có' : <>{fmtScore(data.bestScore)} <PassTag passed={data.passed} /></>],
+      ]} />
       <Typography.Text type="secondary">Câu hỏi và phương án được xáo mỗi lần làm; điểm ghi nhận là điểm cao nhất.
         Câu nhiều đáp án phải chọn đủ và đúng.</Typography.Text>
       {data.openAttemptId
-        ? <Button type="primary" onClick={() => go(data.openAttemptId!)}>Tiếp tục lần làm đang dở</Button>
+        ? <Button type="primary" size="large" onClick={() => go(data.openAttemptId!)}>Tiếp tục lần làm đang dở</Button>
         : data.startBlock
           ? <Alert type="info" showIcon message={data.startBlock} />
-          : <Button type="primary" loading={busy} onClick={start}>
+          : <Button type={data.passed ? 'default' : 'primary'} size="large" loading={busy} onClick={start}>
             {data.attemptsUsed === 0 ? 'Bắt đầu làm bài' : `Làm lại${left != null ? ` (còn ${left} lần)` : ''}`}</Button>}
       {data.attempts.length > 0 && (
         <List size="small" header={<strong>Các lần làm</strong>} dataSource={[...data.attempts].reverse()} renderItem={(t) => (
@@ -403,13 +447,12 @@ function AssignmentActivity({ enrollmentId, a }: { enrollmentId: number; a: Lear
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
       {data.instructions && <Card size="small" title="Yêu cầu"><Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{data.instructions}</Typography.Paragraph></Card>}
-      <Descriptions size="small" column={{ xs: 1, sm: 2 }}>
-        <Descriptions.Item label="Hạn nộp">{data.dueDate ? fmtDate(data.dueDate) : 'Không có'}</Descriptions.Item>
-        <Descriptions.Item label="Điểm đạt">{data.passScore ?? 0}/100</Descriptions.Item>
-        <Descriptions.Item label="Nộp lại">{data.allowResubmit ? 'Được phép' : 'Không'}</Descriptions.Item>
-        <Descriptions.Item label="Điểm cao nhất">{data.bestScore == null ? 'Chưa chấm'
-          : <Space>{fmtScore(data.bestScore)}<PassTag passed={data.passed} /></Space>}</Descriptions.Item>
-      </Descriptions>
+      <Facts items={[
+        ['Hạn nộp', data.dueDate ? fmtDate(data.dueDate) : 'Không có'],
+        ['Điểm đạt', `${data.passScore ?? 0}/100`],
+        ['Nộp lại', data.allowResubmit ? 'Được phép' : 'Không'],
+        ['Điểm cao nhất', data.bestScore == null ? 'Chưa chấm' : <>{fmtScore(data.bestScore)} <PassTag passed={data.passed} /></>],
+      ]} />
       {data.submitBlock
         ? <Alert type="info" showIcon message={data.submitBlock} />
         : <Upload.Dragger accept={data.allowedExtensions.join(',')} maxCount={1} showUploadList={false} beforeUpload={upload}

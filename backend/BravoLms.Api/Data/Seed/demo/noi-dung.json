@@ -1,0 +1,194 @@
+{
+  "categories": { "ERP": "Nghiệp vụ ERP", "TECH": "Kỹ năng kỹ thuật", "SOFT": "Kỹ năng mềm", "SEC": "An toàn thông tin" },
+  "descriptions": {
+    "ERP-101": "Bức tranh chung về BRAVO ERP: các phân hệ chính, dòng dữ liệu giữa chúng và cách một chứng từ đi qua hệ thống.",
+    "SQL-101": "Truy vấn dữ liệu với SELECT, lọc và nối bảng để tự tra cứu, đối chiếu số liệu khi hỗ trợ khách hàng.",
+    "TK-201": "Cấu hình phân hệ Kho cho khách hàng mẫu: danh mục kho, vật tư, phiếu nhập và kiểm tra tồn. Có buổi thực hành tại lớp.",
+    "ERP-102": "Nắm các khái niệm nền tảng của ERP trước khi đi vào từng phân hệ, kèm buổi thực hành cấu hình.",
+    "SQL-102": "Gom nhóm, hàm cửa sổ và đọc kế hoạch thực thi để viết truy vấn báo cáo nhanh và đúng.",
+    "SKG-001": "Chuẩn bị nội dung, làm chủ giọng nói và xử lý câu hỏi khi thuyết trình trước đám đông."
+  },
+  "courses": [
+    {
+      "code": "ATTT-101", "name": "An toàn thông tin cho nhân viên", "category": "SEC", "mode": "SELF_PACED", "hours": 1.5, "days": 14, "teacher": "gv.lan",
+      "description": "Nhận biết thư lừa đảo, giữ mật khẩu an toàn và xử lý đúng dữ liệu khách hàng trong công việc hằng ngày.",
+      "objectives": "Nhận ra dấu hiệu của thư và cuộc gọi lừa đảo.\nĐặt và giữ mật khẩu đúng cách.\nBiết dữ liệu nào không được gửi ra ngoài và báo cho ai khi có sự cố.",
+      "audience": "Toàn thể nhân viên",
+      "modules": [
+        { "title": "Những nguy cơ thường gặp", "activities": [ { "type": "DOCUMENT", "title": "Sổ tay an toàn thông tin", "doc": "so-tay-an-toan-thong-tin", "library": true, "minutes": 25 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra an toàn thông tin", "minutes": 10, "questions": [
+          ["SINGLE", "Bạn nhận thư báo tài khoản sắp bị khóa, kèm liên kết đăng nhập. Nên làm gì trước?", ["Bấm liên kết để kiểm tra", false], ["Không bấm, báo bộ phận kỹ thuật", true], ["Chuyển thư cho đồng nghiệp xem hộ", false]],
+          ["SINGLE", "Cách giữ mật khẩu nào an toàn?", ["Ghi vào giấy dán ở màn hình", false], ["Dùng chung một mật khẩu cho dễ nhớ", false], ["Dùng trình quản lý mật khẩu", true]],
+          ["TRUE_FALSE", "Có thể gửi bản sao dữ liệu khách hàng qua thư cá nhân nếu đang gấp.", ["Đúng", false], ["Sai", true]],
+          ["MULTIPLE", "Dấu hiệu nào cho thấy một thư có thể là lừa đảo?", ["Địa chỉ người gửi lạ", true], ["Thúc giục làm ngay", true], ["Có chữ ký của phòng ban", false]],
+          ["SINGLE", "Rời bàn làm việc ít phút thì nên làm gì?", ["Khóa màn hình", true], ["Tắt loa", false], ["Để nguyên", false]] ] } ] }
+      ]
+    },
+    {
+      "code": "GIT-101", "name": "Quản lý mã nguồn với Git", "category": "TECH", "mode": "SELF_PACED", "hours": 3, "days": 21, "teacher": "gv.lan",
+      "description": "Làm việc nhóm trên cùng một kho mã: tạo nhánh, ghi thay đổi rõ ràng, gộp nhánh và gỡ xung đột.",
+      "objectives": "Tạo nhánh và ghi thay đổi theo quy ước chung.\nGộp nhánh, xử lý xung đột.\nXem lại lịch sử để tìm thay đổi gây lỗi.",
+      "audience": "Phòng Lập trình, Phòng Triển khai",
+      "modules": [
+        { "title": "Làm việc với nhánh", "activities": [ { "type": "DOCUMENT", "title": "Cẩm nang Git cho nhóm dự án", "doc": "cam-nang-git", "library": true, "minutes": 40 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra Git cơ bản", "minutes": 15, "questions": [
+          ["SINGLE", "Lệnh nào tạo nhánh mới và chuyển sang nhánh đó?", ["git switch -c", true], ["git merge", false], ["git pull", false]],
+          ["SINGLE", "Khi nào xảy ra xung đột?", ["Hai nhánh sửa cùng một đoạn", true], ["Hai nhánh sửa hai tệp khác nhau", false], ["Nhánh mới chưa có thay đổi", false]],
+          ["TRUE_FALSE", "Nên gom nhiều việc không liên quan vào một lần ghi thay đổi.", ["Đúng", false], ["Sai", true]],
+          ["MULTIPLE", "Nội dung nào nên có trong mô tả thay đổi?", ["Đã đổi gì", true], ["Vì sao đổi", true], ["Mật khẩu kết nối", false]],
+          ["SINGLE", "Lệnh nào xem lịch sử thay đổi?", ["git log", true], ["git add", false], ["git clone", false]] ] } ] }
+      ]
+    },
+    {
+      "code": "KNM-102", "name": "Quản lý thời gian hiệu quả", "category": "SOFT", "mode": "SELF_PACED", "hours": 2, "days": 14, "teacher": "gv.minh",
+      "description": "Sắp việc theo mức quan trọng và khẩn cấp, bảo vệ khoảng thời gian tập trung, bớt việc chen ngang.",
+      "objectives": "Phân loại việc theo ma trận quan trọng – khẩn cấp.\nLập kế hoạch tuần và xem lại cuối tuần.",
+      "audience": "Toàn thể nhân viên",
+      "modules": [
+        { "title": "Nguyên tắc và công cụ", "activities": [ { "type": "DOCUMENT", "title": "Bốn bước sắp xếp công việc", "doc": "quan-ly-thoi-gian", "minutes": 30 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra quản lý thời gian", "minutes": 10, "questions": [
+          ["SINGLE", "Việc quan trọng nhưng chưa khẩn cấp nên xử lý thế nào?", ["Xếp lịch cụ thể để làm", true], ["Bỏ qua", false], ["Chờ đến khi gấp", false]],
+          ["TRUE_FALSE", "Làm nhiều việc cùng lúc luôn giúp xong nhanh hơn.", ["Đúng", false], ["Sai", true]],
+          ["SINGLE", "Nên xem lại kế hoạch tuần vào lúc nào?", ["Cuối tuần", true], ["Cuối năm", false], ["Khi bị nhắc", false]],
+          ["MULTIPLE", "Cách nào giúp giữ tập trung?", ["Tắt thông báo không cần thiết", true], ["Đặt khung giờ làm việc sâu", true], ["Mở hộp thư liên tục", false]],
+          ["SINGLE", "Việc khẩn cấp nhưng không quan trọng nên làm gì?", ["Giao lại hoặc làm nhanh gọn", true], ["Dành cả buổi sáng để làm", false], ["Luôn làm trước tiên", false]] ] } ] }
+      ]
+    },
+    {
+      "code": "ERP-201", "name": "Kế toán tổng hợp trên BRAVO ERP", "category": "ERP", "mode": "SELF_PACED", "hours": 5, "days": 30, "teacher": "gv.minh",
+      "description": "Từ chứng từ gốc đến báo cáo cuối kỳ: hạch toán, kết chuyển, khóa sổ và đối chiếu số liệu.",
+      "objectives": "Nắm trình tự xử lý số liệu cuối kỳ.\nKiểm tra cân đối và tìm chênh lệch.\nKhóa sổ, mở sổ đúng quyền.",
+      "audience": "Phòng Triển khai, Phòng Kế toán",
+      "modules": [
+        { "title": "Trình tự cuối kỳ", "activities": [ { "type": "DOCUMENT", "title": "Trình tự khóa sổ cuối kỳ", "doc": "khoa-so-cuoi-ky", "minutes": 45 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra kế toán tổng hợp", "minutes": 20, "questions": [
+          ["SINGLE", "Việc nào cần làm trước khi khóa sổ?", ["Đối chiếu số liệu các phân hệ", true], ["Xóa chứng từ cũ", false], ["Đổi niên độ", false]],
+          ["TRUE_FALSE", "Bảng cân đối phát sinh cân thì chắc chắn mọi bút toán đều đúng.", ["Đúng", false], ["Sai", true]],
+          ["MULTIPLE", "Số liệu nào cần đối chiếu cuối kỳ?", ["Công nợ với sổ cái", true], ["Tồn kho với sổ cái", true], ["Số lượt đăng nhập", false]],
+          ["SINGLE", "Sau khi khóa sổ phát hiện sai thì làm gì?", ["Xin mở sổ theo quy trình rồi sửa", true], ["Sửa trực tiếp trong cơ sở dữ liệu", false], ["Bỏ qua đến cuối năm", false]],
+          ["SINGLE", "Bút toán kết chuyển dùng để làm gì?", ["Chuyển doanh thu, chi phí sang xác định kết quả", true], ["Nhập số dư đầu kỳ", false], ["In phiếu thu", false]] ] } ] }
+      ]
+    },
+    {
+      "code": "ERP-202", "name": "Quản lý mua hàng và công nợ", "category": "ERP", "mode": "SELF_PACED", "hours": 4, "days": 30, "teacher": "gv.minh",
+      "description": "Theo một đơn mua hàng từ đề nghị, đặt hàng, nhập kho đến thanh toán và đối chiếu công nợ nhà cung cấp.",
+      "objectives": "Mô tả được các bước của quy trình mua hàng.\nĐối chiếu ba bên: đơn hàng, phiếu nhập, hóa đơn.\nTheo dõi công nợ theo hạn thanh toán.",
+      "audience": "Phòng Triển khai, Phòng Kinh doanh",
+      "modules": [
+        { "title": "Quy trình mua hàng", "activities": [ { "type": "DOCUMENT", "title": "Từ đề nghị mua đến thanh toán", "doc": "quy-trinh-mua-hang", "minutes": 35 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra mua hàng và công nợ", "minutes": 15, "questions": [
+          ["SINGLE", "Đối chiếu ba bên gồm những chứng từ nào?", ["Đơn hàng, phiếu nhập, hóa đơn", true], ["Phiếu thu, phiếu chi, sổ quỹ", false], ["Hợp đồng, bảng lương, hóa đơn", false]],
+          ["TRUE_FALSE", "Công nợ phải trả tăng khi ghi nhận hóa đơn mua hàng chưa thanh toán.", ["Đúng", true], ["Sai", false]],
+          ["SINGLE", "Hàng về thiếu so với đơn thì ghi phiếu nhập theo số nào?", ["Số thực nhận", true], ["Số trên đơn", false], ["Số trên báo giá", false]],
+          ["MULTIPLE", "Thông tin nào cần để theo dõi hạn thanh toán?", ["Ngày hóa đơn", true], ["Điều khoản thanh toán", true], ["Màu bao bì", false]],
+          ["SINGLE", "Ai thường duyệt đề nghị mua?", ["Người có thẩm quyền theo hạn mức", true], ["Nhà cung cấp", false], ["Thủ kho", false]] ] } ] }
+      ]
+    },
+    {
+      "code": "KT-301", "name": "Thiết kế báo cáo cho khách hàng", "category": "TECH", "mode": "SELF_PACED", "hours": 4, "days": 30, "teacher": "gv.lan",
+      "description": "Biến yêu cầu bằng lời của khách thành báo cáo đúng số, dễ đọc và chạy nhanh.",
+      "objectives": "Hỏi đúng câu hỏi trước khi làm báo cáo.\nChọn cách trình bày phù hợp với người đọc.\nKiểm tra số liệu với nguồn trước khi bàn giao.",
+      "audience": "Phòng Lập trình, Phòng Triển khai",
+      "modules": [
+        { "title": "Từ yêu cầu đến báo cáo", "activities": [ { "type": "DOCUMENT", "title": "Các bước làm một báo cáo", "doc": "thiet-ke-bao-cao", "minutes": 35 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra thiết kế báo cáo", "minutes": 15, "questions": [
+          ["SINGLE", "Câu hỏi nào nên hỏi khách đầu tiên?", ["Báo cáo dùng để quyết định việc gì", true], ["Thích màu gì", false], ["In khổ giấy nào", false]],
+          ["SINGLE", "Muốn xem xu hướng theo tháng nên dùng gì?", ["Biểu đồ cột hoặc đường", true], ["Biểu đồ tròn", false], ["Danh sách không sắp xếp", false]],
+          ["TRUE_FALSE", "Tỷ lệ phần trăm nên đi kèm tử số và mẫu số.", ["Đúng", true], ["Sai", false]],
+          ["MULTIPLE", "Cần kiểm gì trước khi bàn giao?", ["Tổng số khớp nguồn", true], ["Bộ lọc chạy đúng", true], ["Tên máy in", false]],
+          ["SINGLE", "Báo cáo chạy chậm thì nên xem gì trước?", ["Kế hoạch thực thi của truy vấn", true], ["Màu tiêu đề", false], ["Cỡ chữ", false]] ] } ] }
+      ]
+    },
+    {
+      "code": "KNM-101", "name": "Giao tiếp với khách hàng", "category": "SOFT", "mode": "BLENDED", "hours": 8, "teacher": "gv.lan",
+      "description": "Lắng nghe, đặt câu hỏi và xử lý tình huống khó với khách hàng qua hai buổi đóng vai tại lớp.",
+      "objectives": "Dùng câu hỏi mở để làm rõ nhu cầu.\nXử lý phàn nàn theo bốn bước.\nGhi lại và gửi biên bản sau buổi làm việc.",
+      "audience": "Phòng Triển khai, Phòng Kinh doanh, Phòng Chăm sóc khách hàng",
+      "modules": [
+        { "title": "Chuẩn bị trước buổi học", "activities": [ { "type": "DOCUMENT", "title": "Cẩm nang giao tiếp với khách hàng", "doc": "giao-tiep-khach-hang", "library": true, "minutes": 30 } ] },
+        { "title": "Thực hành tại lớp", "activities": [
+          { "type": "SESSION", "title": "Buổi 1: Lắng nghe và đặt câu hỏi", "minutes": 180, "description": "Đóng vai theo cặp, luân phiên vai khách hàng và tư vấn." },
+          { "type": "SESSION", "title": "Buổi 2: Xử lý phàn nàn", "minutes": 180, "description": "Mỗi nhóm chuẩn bị một tình huống đã gặp." },
+          { "type": "ASSIGNMENT", "title": "Biên bản một buổi làm việc với khách", "pass": 70, "due": 14, "instructions": "Viết biên bản cho một buổi làm việc với khách hàng, thật hoặc giả định: bối cảnh, yêu cầu đã thống nhất, việc của mỗi bên và thời hạn. Nộp một tệp PDF." } ] }
+      ]
+    },
+    {
+      "code": "TK-202", "name": "Khảo sát và phân tích yêu cầu", "category": "ERP", "mode": "BLENDED", "hours": 10, "teacher": "gv.minh",
+      "description": "Chuẩn bị, dẫn dắt buổi khảo sát và viết tài liệu yêu cầu mà cả khách hàng lẫn lập trình viên đều hiểu.",
+      "objectives": "Lập kế hoạch khảo sát theo phòng ban.\nPhân biệt yêu cầu bắt buộc và mong muốn.\nViết yêu cầu kiểm tra được.",
+      "audience": "Phòng Triển khai",
+      "modules": [
+        { "title": "Chuẩn bị trước buổi học", "activities": [ { "type": "DOCUMENT", "title": "Hướng dẫn khảo sát yêu cầu", "doc": "khao-sat-yeu-cau", "minutes": 40 } ] },
+        { "title": "Thực hành tại lớp", "activities": [
+          { "type": "SESSION", "title": "Thực hành phỏng vấn khách hàng", "minutes": 180, "description": "Chia nhóm, mỗi nhóm khảo sát một phòng ban giả định." },
+          { "type": "ASSIGNMENT", "title": "Tài liệu yêu cầu cho khách hàng mẫu", "pass": 70, "due": 10, "instructions": "Từ kết quả phỏng vấn, viết tài liệu yêu cầu gồm ít nhất 10 yêu cầu, mỗi yêu cầu có cách kiểm tra. Nộp một tệp PDF." } ] }
+      ]
+    },
+    {
+      "code": "ERP-203", "name": "Quản lý nhân sự và tiền lương", "category": "ERP", "mode": "SELF_PACED", "hours": 4, "days": 30, "teacher": "gv.lan", "pending": true,
+      "description": "Hồ sơ nhân viên, chấm công và tính lương trên BRAVO ERP, từ khai báo công thức đến bảng lương.",
+      "objectives": "Khai báo hồ sơ và hợp đồng.\nKiểm tra bảng công trước khi tính lương.",
+      "audience": "Phòng Triển khai, Phòng Kế toán",
+      "modules": [
+        { "title": "Từ bảng công đến bảng lương", "activities": [ { "type": "DOCUMENT", "title": "Các bước tính lương tháng", "doc": "tinh-luong-thang", "minutes": 35 } ] },
+        { "title": "Kiểm tra", "activities": [ { "type": "QUIZ", "title": "Kiểm tra nhân sự và tiền lương", "minutes": 10, "questions": [
+          ["SINGLE", "Dữ liệu nào phải chốt trước khi tính lương?", ["Bảng công", true], ["Danh sách khách hàng", false], ["Tồn kho", false]],
+          ["TRUE_FALSE", "Công thức lương nên được kiểm tra trên vài nhân viên mẫu trước khi áp dụng.", ["Đúng", true], ["Sai", false]] ] } ] }
+      ]
+    }
+  ],
+  "documents": [
+    { "file": "so-tay-an-toan-thong-tin", "title": "Sổ tay an toàn thông tin", "keywords": "bảo mật, mật khẩu, lừa đảo", "summary": "Nhận biết lừa đảo, giữ mật khẩu và xử lý dữ liệu khách hàng.", "sections": [
+      ["Nhận biết thư lừa đảo", ["Xem kỹ địa chỉ người gửi, không chỉ tên hiển thị.", "Cảnh giác với lời thúc giục: tài khoản sắp khóa, cần chuyển tiền ngay.", "Rê chuột lên liên kết để xem địa chỉ thật trước khi bấm.", "Không chắc thì gọi lại cho người gửi bằng số đã biết."]],
+      ["Giữ mật khẩu", ["Mỗi hệ thống một mật khẩu riêng, dài và khó đoán.", "Dùng trình quản lý mật khẩu thay cho sổ tay.", "Không đọc mật khẩu hay mã xác thực cho bất kỳ ai, kể cả người tự xưng là bộ phận kỹ thuật."]],
+      ["Dữ liệu khách hàng", ["Chỉ lấy phần dữ liệu cần cho công việc.", "Không gửi qua thư cá nhân hoặc ứng dụng nhắn tin cá nhân.", "Xóa bản sao trên máy khi đã xong việc."]],
+      ["Khi có sự cố", ["Ngắt mạng máy đang dùng, không tự xóa dấu vết.", "Báo ngay cho bộ phận kỹ thuật và người quản lý trực tiếp.", "Ghi lại thời điểm và việc vừa làm trước khi xảy ra sự cố."]] ] },
+    { "file": "cam-nang-git", "title": "Cẩm nang Git cho nhóm dự án", "keywords": "git, nhánh, mã nguồn", "summary": "Quy ước nhánh, mô tả thay đổi và cách gỡ xung đột.", "sections": [
+      ["Quy ước nhánh", ["Mỗi việc một nhánh, tách từ nhánh chính mới nhất.", "Đặt tên nhánh ngắn, nói rõ việc, ví dụ: sua-loi-in-phieu-nhap.", "Gộp về nhánh chính sau khi có người khác xem lại."]],
+      ["Ghi thay đổi", ["Mỗi lần ghi chỉ chứa một việc.", "Dòng đầu nói đã đổi gì, phần sau nói vì sao.", "Không ghi mật khẩu, chuỗi kết nối hay dữ liệu khách hàng vào kho mã."]],
+      ["Gỡ xung đột", ["Cập nhật nhánh chính về máy rồi gộp vào nhánh của mình.", "Đọc cả hai phía trước khi chọn, hỏi người viết nếu chưa rõ.", "Chạy lại kiểm thử sau khi gỡ xong."]],
+      ["Tìm thay đổi gây lỗi", ["Dùng git log để xem lịch sử của một tệp.", "Dùng git bisect để khoanh vùng lần thay đổi gây lỗi."]] ] },
+    { "file": "quan-ly-thoi-gian", "title": "Bốn bước sắp xếp công việc", "sections": [
+      ["Bước 1. Ghi hết việc ra", ["Gom mọi việc vào một danh sách duy nhất.", "Mỗi việc viết bằng một động từ: gọi, viết, kiểm tra."]],
+      ["Bước 2. Phân loại", ["Quan trọng và khẩn cấp: làm ngay.", "Quan trọng, chưa khẩn cấp: xếp lịch cụ thể.", "Khẩn cấp, không quan trọng: giao lại hoặc làm nhanh.", "Không quan trọng, không khẩn cấp: bỏ."]],
+      ["Bước 3. Giữ khung giờ tập trung", ["Dành một đến hai khung 90 phút mỗi ngày cho việc khó nhất.", "Tắt thông báo, báo trước cho đồng nghiệp."]],
+      ["Bước 4. Xem lại cuối tuần", ["Việc nào chưa xong và vì sao.", "Tuần tới cần giữ chỗ cho việc gì."]] ] },
+    { "file": "khoa-so-cuoi-ky", "title": "Trình tự khóa sổ cuối kỳ", "sections": [
+      ["Trước khi khóa sổ", ["Nhập đủ chứng từ phát sinh trong kỳ.", "Đối chiếu công nợ, tồn kho, quỹ và ngân hàng với sổ cái.", "Xử lý các chứng từ còn treo."]],
+      ["Tính toán cuối kỳ", ["Tính giá vốn, khấu hao, phân bổ chi phí.", "Kết chuyển doanh thu và chi phí để xác định kết quả."]],
+      ["Kiểm tra", ["Xem bảng cân đối phát sinh: tổng nợ bằng tổng có.", "Soát các tài khoản có số dư bất thường.", "So với kỳ trước để tìm biến động lớn."]],
+      ["Khóa sổ", ["Người có quyền thực hiện khóa kỳ.", "Muốn sửa sau khi khóa phải xin mở sổ và ghi rõ lý do."]] ] },
+    { "file": "quy-trinh-mua-hang", "title": "Từ đề nghị mua đến thanh toán", "sections": [
+      ["Đề nghị và duyệt", ["Bộ phận cần hàng lập đề nghị: mặt hàng, số lượng, ngày cần.", "Người có thẩm quyền duyệt theo hạn mức."]],
+      ["Đặt hàng", ["So sánh báo giá, chọn nhà cung cấp.", "Lập đơn đặt hàng, ghi rõ điều khoản thanh toán."]],
+      ["Nhập kho", ["Đếm và ghi số thực nhận, không ghi theo đơn.", "Hàng lỗi hoặc thiếu thì lập biên bản ngay khi nhận."]],
+      ["Hóa đơn và công nợ", ["Đối chiếu ba bên: đơn hàng, phiếu nhập, hóa đơn.", "Ghi nhận công nợ phải trả và hạn thanh toán.", "Cuối tháng đối chiếu số dư với nhà cung cấp."]] ] },
+    { "file": "thiet-ke-bao-cao", "title": "Các bước làm một báo cáo", "sections": [
+      ["Hỏi trước khi làm", ["Báo cáo giúp người đọc quyết định việc gì?", "Ai đọc, bao lâu một lần?", "Số liệu lấy từ đâu và ai chịu trách nhiệm?"]],
+      ["Chọn cách trình bày", ["So sánh giữa các nhóm: biểu đồ cột hoặc thanh ngang.", "Xu hướng theo thời gian: cột hoặc đường.", "Cần tra từng dòng: bảng có sắp xếp và bộ lọc."]],
+      ["Viết truy vấn", ["Lọc sớm, chỉ lấy cột cần dùng.", "Xem kế hoạch thực thi khi chạy chậm."]],
+      ["Kiểm tra và bàn giao", ["Đối chiếu tổng số với nguồn.", "Thử với kỳ không có dữ liệu.", "Ghi cách tính ngay trên báo cáo."]] ] },
+    { "file": "giao-tiep-khach-hang", "title": "Cẩm nang giao tiếp với khách hàng", "keywords": "giao tiếp, khách hàng, phàn nàn", "summary": "Cách đặt câu hỏi, xử lý phàn nàn và ghi biên bản.", "sections": [
+      ["Lắng nghe", ["Để khách nói hết trước khi trả lời.", "Nhắc lại bằng lời của mình để xác nhận đã hiểu đúng."]],
+      ["Đặt câu hỏi", ["Bắt đầu bằng câu hỏi mở: hiện nay anh chị đang làm việc này thế nào?", "Dùng câu hỏi đóng để chốt: vậy hạn là thứ Sáu đúng không?"]],
+      ["Xử lý phàn nàn theo bốn bước", ["Ghi nhận và xin lỗi vì sự bất tiện.", "Hỏi để nắm rõ sự việc.", "Nêu cách xử lý và thời hạn cụ thể.", "Báo lại kết quả, kể cả khi chưa xong."]],
+      ["Sau buổi làm việc", ["Gửi biên bản trong ngày.", "Ghi việc của mỗi bên, người phụ trách và thời hạn."]] ] },
+    { "file": "khao-sat-yeu-cau", "title": "Hướng dẫn khảo sát yêu cầu", "sections": [
+      ["Chuẩn bị", ["Tìm hiểu ngành nghề và cơ cấu của khách hàng.", "Lập danh sách phòng ban, người cần gặp và câu hỏi cho từng người.", "Xin trước mẫu chứng từ và báo cáo đang dùng."]],
+      ["Trong buổi khảo sát", ["Hỏi theo dòng công việc: bắt đầu từ đâu, ai làm, kết quả là gì.", "Hỏi về ngoại lệ: khi nào quy trình không chạy như vậy?", "Xem người dùng làm thật thay vì chỉ nghe kể."]],
+      ["Viết yêu cầu", ["Mỗi yêu cầu nói một việc và kiểm tra được.", "Phân loại bắt buộc, nên có, có thể có.", "Ghi nguồn: ai yêu cầu, ở buổi nào."]],
+      ["Xác nhận", ["Gửi lại cho khách đọc và xác nhận bằng văn bản.", "Thay đổi sau đó phải ghi lại lý do và ảnh hưởng."]] ] },
+    { "file": "tinh-luong-thang", "title": "Các bước tính lương tháng", "sections": [
+      ["Chuẩn bị dữ liệu", ["Cập nhật hợp đồng, phụ cấp và người phụ thuộc.", "Chốt bảng công, nghỉ phép và làm thêm giờ."]],
+      ["Tính và kiểm tra", ["Chạy thử công thức trên vài nhân viên mẫu.", "So với tháng trước, tìm chênh lệch lớn."]],
+      ["Duyệt và chi trả", ["Trình duyệt bảng lương.", "Khóa bảng lương trước khi lập lệnh chi."]] ] },
+    { "file": "mau-bien-ban-khao-sat", "title": "Mẫu biên bản khảo sát", "keywords": "biểu mẫu, khảo sát", "summary": "Mẫu ghi nội dung buổi khảo sát, dùng cho dự án triển khai.", "library": true, "sections": [
+      ["Thông tin chung", ["Khách hàng, địa điểm, thời gian.", "Thành phần tham dự của hai bên."]],
+      ["Nội dung", ["Quy trình hiện tại.", "Khó khăn đang gặp.", "Yêu cầu đã thống nhất."]],
+      ["Việc tiếp theo", ["Việc, người phụ trách, thời hạn."]] ] },
+    { "file": "huong-dan-ban-giao", "title": "Hướng dẫn bàn giao dự án", "keywords": "bàn giao, nghiệm thu", "summary": "Danh sách việc cần hoàn tất trước khi bàn giao cho bộ phận hỗ trợ.", "library": true, "pending": true, "sections": [
+      ["Trước khi bàn giao", ["Khách hàng đã ký biên bản nghiệm thu.", "Tài liệu cấu hình khớp với hệ thống đang chạy."]],
+      ["Nội dung bàn giao", ["Danh sách yêu cầu còn treo.", "Người liên hệ phía khách hàng.", "Tài khoản và quyền: ghi nơi cất giữ, không ghi mật khẩu."]],
+      ["Sau bàn giao", ["Đồng hành cùng bộ phận hỗ trợ trong hai tuần đầu."]] ] }
+  ]
+}

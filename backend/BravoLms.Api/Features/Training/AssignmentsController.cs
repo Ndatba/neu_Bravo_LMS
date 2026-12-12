@@ -238,16 +238,23 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         if (until is not null && until <= now) throw new BusinessException("Thời điểm đóng đăng ký đã qua.");
 
         int? versionId = null, classId = null;
+        int contentCourseId;
+        string label;
         if (req.CourseId is { } courseId)
         {
             var course = await PublishedSelfPacedAsync(courseId, ct);
             versionId = course.CourseVersionId;
+            contentCourseId = courseId;
+            label = "khóa ";
         }
         else
         {
             var c = await EnrollableClassAsync(req.ClassId!.Value, null, ct);
             classId = c.ClassId;
+            contentCourseId = c.CourseId;
+            label = $"lớp {c.Code} – khóa ";
         }
+        label += await db.Courses.Where(x => x.CourseId == contentCourseId).Select(x => x.Code + " – " + x.Name).SingleAsync(ct);
 
         var targets = await TargetsAsync(req.TargetType, req.TargetIds, ct);
         var batch = Guid.NewGuid();
@@ -260,6 +267,17 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         await db.SaveChangesAsync(ct);
         audit.Log("OPEN_CREATE", Entity, rows[0].TrainingAssignmentId,
             string.Join(", ", targets.Select(t => t.Label)), new { batch, versionId, classId, from, until });
+
+        // Báo cho nhân viên thuộc đối tượng; bỏ qua người đang học hoặc đã đạt khóa này
+        var enrolled = await db.Enrollments
+            .Where(e => e.CourseId == contentCourseId && (EnrollmentStatus.Active.Contains(e.Status) || e.Status == EnrollmentStatus.Completed))
+            .Select(e => e.UserId).ToListAsync(ct);
+        var audience = (await LearnersOfAsync(req.TargetType, targets.Select(t => t.Id).ToArray(), ct)).Select(u => u.UserId).Except(enrolled);
+        string Local(DateTime utc) => $"{utc + ClassRules.LocalOffset:HH:mm dd/MM/yyyy}";
+        var window = string.Join(", ", new[] { from > now ? $"mở từ {Local(from)}" : null, until is { } end ? $"đăng ký trước {Local(end)}" : null }
+            .Where(x => x is not null));
+        notifier.Send(audience, NotificationTypes.Enrollment, $"Mở đăng ký {label}",
+            window.Length > 0 ? char.ToUpper(window[0]) + window[1..] + "." : null, NotificationRefs.Catalog, contentCourseId);
         await db.SaveChangesAsync(ct);
         return (await BatchesQuery(b => b.BatchId == batch).ToListAsync(ct)).Select(ToItem).Single();
     }

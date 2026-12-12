@@ -78,7 +78,7 @@ Các bảng nghiệp vụ có thể chỉnh sửa có thêm 4 cột sau; bảng 
 
 - `NOT_STARTED`, `IN_PROGRESS` là trạng thái **đang hiệu lực** (dùng cho BR-15).
 - `COMPLETED`: đã đáp ứng mọi điều kiện bắt buộc; `Result` = `PASSED`.
-- `CLOSED`: QLĐT đã chốt khi lớp/đợt kết thúc mà chưa đủ điều kiện; `Result` = `FAILED`.
+- `CLOSED`: QLĐT đã chốt khi lớp/đợt kết thúc mà chưa đủ điều kiện, hoặc hệ thống tự kết thúc khóa Self-paced khi học viên đã hết lượt làm bài kiểm tra mà chưa đạt và không còn phần bắt buộc nào để làm *(cập nhật 1.3)*; `Result` = `FAILED`.
 - `WITHDRAWN`, `CANCELLED`: rút học, hủy; không tính vào kết quả.
 - **Quá hạn** không phải trạng thái: là cờ tính toán `DueDate < hôm nay` và đang hiệu lực.
 
@@ -216,7 +216,7 @@ Bốn vai trò cố định; quyền của từng vai trò định nghĩa trong 
 | Type | VARCHAR(30) | NN | `ASSIGNMENT`, `SCHEDULE`, `DUE_REMINDER`, `REVIEW`, `PUBLISH`, `ENROLLMENT`, `GRADE`, `FORUM_REPLY` |
 | Title | NVARCHAR(200) | NN | |
 | Content | NVARCHAR(1000) | NULL | |
-| RefType | VARCHAR(30) | NULL | Loại đối tượng để điều hướng: `COURSE` *(bổ sung S3: phân công GV nội dung)*, `COURSE_VERSION`, `ENROLLMENT`, `CLASS`, `SESSION`, `FORUM_POST`, `DOCUMENT` |
+| RefType | VARCHAR(30) | NULL | Loại đối tượng để điều hướng: `COURSE` *(bổ sung S3: phân công GV nội dung)*, `COURSE_VERSION`, `CATALOG` *(1.3: khóa trong trang khám phá)*, `ENROLLMENT`, `CLASS`, `SESSION`, `FORUM_POST`, `DOCUMENT` |
 | RefId | INT | NULL | Id đối tượng; khi mở vẫn kiểm tra quyền (FR01-05) |
 | IsRead | BIT | NN, DF 0 | |
 | ReadAt | DATETIME2(0) | NULL | |
@@ -462,7 +462,7 @@ UQ (DocumentId, VersionNo). Phiên bản `APPROVED` không bị sửa hoặc tha
 | CourseId | INT | PK, FK → Courses | Tham chiếu **khóa**, không phải phiên bản: mọi phiên bản đều được công nhận (BR-16) |
 | SortOrder | INT | NN | Thứ tự gợi ý |
 | IsRequired | BIT | NN, DF 1 | |
-| PrerequisiteCourseId | INT | NULL | FK kép (LearningPathId, PrerequisiteCourseId) → LearningPathCourses: khóa tiên quyết phải thuộc cùng chương trình |
+| PrerequisiteCourseId | INT | NULL | FK kép (LearningPathId, PrerequisiteCourseId) → LearningPathCourses: khóa tiên quyết phải thuộc cùng chương trình. Chặn học khi ghi danh khóa sau chưa bắt đầu *(cập nhật 1.3)* |
 | AcceptPriorResult | BIT | NN, DF 1 | Công nhận kết quả Đạt có trước ngày giao (C-10) |
 
 #### 3.19. TrainingAssignments — Lượt giao học / mở đăng ký
@@ -555,7 +555,7 @@ UQ (DocumentId, VersionNo). Phiên bản `APPROVED` không bị sửa hoặc tha
 | CompletedAt | DATETIME2(0) | NULL | |
 | Result | VARCHAR(10) | NULL, CK | `PASSED` / `FAILED` |
 | FinalScore | DECIMAL(5,2) | NULL | Điểm tổng nếu khóa có cấu hình |
-| FinalizedBy | INT | FK → Users, NULL | QLĐT chốt kết quả (FR04-19) |
+| FinalizedBy | INT | FK → Users, NULL | QLĐT chốt kết quả (FR04-19); NULL khi hệ thống tự kết thúc *(cập nhật 1.3)* |
 | FinalizedAt | DATETIME2(0) | NULL | |
 
 **Ràng buộc:**
@@ -565,7 +565,7 @@ UQ (DocumentId, VersionNo). Phiên bản `APPROVED` không bị sửa hoặc tha
 - `Source = SELF` ⇒ `TrainingAssignmentId` IS NULL; `ASSIGNED` ⇒ NOT NULL.
 - Khóa `BLENDED` ⇒ `ClassId` NOT NULL; `SELF_PACED` ⇒ `ClassId` NULL (BR-02; kiểm tra ở ứng dụng hoặc trigger vì cần đọc Courses).
 - `Status = COMPLETED` ⇔ `Result = PASSED` và `CompletedAt` NOT NULL.
-- `Status = CLOSED` ⇒ `Result = FAILED` và `FinalizedBy`, `FinalizedAt` NOT NULL.
+- `Status = CLOSED` ⇒ `Result = FAILED` và `FinalizedAt` NOT NULL; `FinalizedBy` NULL nghĩa là hệ thống tự kết thúc *(cập nhật 1.3)*.
 - Chỉ mục: (UserId, Status), (ClassId), (CourseVersionId, Status), (DueDate) WHERE Status IN (đang hiệu lực).
 
 **Ghi danh lớp có giới hạn (NFR-P03, AT-06)**, trong một giao dịch:

@@ -178,6 +178,9 @@ public class QuizController(AppDbContext db, LearningService learning, QuizServi
                     ?? (LearningService.CanRecord(s.Enrollment.Status) ? null : "Lượt ghi danh đã được chốt, chỉ xem lại được kết quả.")
                     ?? (count == 0 ? "Bài kiểm tra chưa có câu hỏi." : null)
                     ?? (open is null ? AssessmentRules.StartBlock(attempts.Count, a.MaxAttempts, false) : null);
+        if (block is not null && s.CourseLock is null && s.Exhausted.Contains(a.ActivityId))
+            block = $"Bạn đã dùng hết {a.MaxAttempts} lần làm và chưa đạt. Điểm cao nhất {best ?? 0:0.##} được ghi nhận là kết quả của bài này"
+                    + (EnrollmentRules.IsActive(s.Enrollment.Status) ? "; bạn vẫn học tiếp được các phần còn lại." : "; lượt học đã kết thúc.");
         return new QuizOverview(s.Enrollment.EnrollmentId, a.ActivityId, a.Title, a.Description, a.PassScore, a.TimeLimitMinutes, a.MaxAttempts,
             count, best, AssessmentRules.Passed(best, a.PassScore), attempts.Count, open?.QuizAttemptId, block,
             attempts.Select(x => new AttemptSummary(x.QuizAttemptId, x.AttemptNo, x.StartedAt, x.SubmittedAt, x.Score, x.Status,

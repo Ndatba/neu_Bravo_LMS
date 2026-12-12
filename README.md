@@ -11,7 +11,7 @@ Hệ thống quản lý đào tạo nội bộ — khóa luận tốt nghiệp. 
 | `frontend` | React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query. Kiểu dữ liệu API sinh từ Swagger (`src/api/schema.d.ts`) |
 | `frontend/e2e` | Kịch bản E2E Playwright cho AD01–AD05, điều hướng và báo cáo của QLĐT |
 | `deploy/` | Script đóng gói, cấp quyền CSDL, sao lưu, khôi phục |
-| `docs/` | [Cài đặt và vận hành](docs/huong-dan-cai-dat.md), [hướng dẫn sử dụng](docs/huong-dan-su-dung.md), [kết quả kiểm thử](docs/ket-qua-kiem-thu.md), nhật ký sprint |
+| `docs/` | [Cài đặt và vận hành](docs/huong-dan-cai-dat.md), [hướng dẫn sử dụng](docs/huong-dan-su-dung.md), [5 quy trình từng bước](docs/huong-dan-5-quy-trinh.md), [kết quả kiểm thử](docs/ket-qua-kiem-thu.md), nhật ký sprint |
 | `.github/workflows/ci.yml` | CI: build + test backend (SQL Server trong container), lint + build frontend, E2E 5 quy trình |
 
 ## Chạy trên máy phát triển

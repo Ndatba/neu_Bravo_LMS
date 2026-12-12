@@ -13,7 +13,8 @@ public record MyCourseItem(
     int EnrollmentId, int CourseId, string CourseCode, string CourseName, string DeliveryMode, int VersionNo,
     int? ClassId, string? ClassCode, string Source, string SourceLabel, string Status, decimal ProgressPercent,
     DateTime EnrolledAt, DateTime? StartedAt, DateOnly? DueDate, bool IsOverdue, string? Result, DateTime? CompletedAt,
-    DateTime? LastAccessAt, int CategoryId, string CategoryName, int RequiredCount, int CompletedRequiredCount, NextActivity? Next);
+    DateTime? LastAccessAt, int CategoryId, string CategoryName, int RequiredCount, int CompletedRequiredCount, NextActivity? Next,
+    string? LockReason);
 
 /// <summary>Bài học kế tiếp của ghi danh đang học (cùng quy tắc với nút "Học tiếp" ở trang học).</summary>
 public record NextActivity(int ActivityId, string Title, string ActivityType);
@@ -21,7 +22,7 @@ public record NextActivity(int ActivityId, string Title, string ActivityType);
 public record TaskPathCourse(
     int CourseId, string Code, string Name, string DeliveryMode, int SortOrder, bool IsRequired, bool AcceptPriorResult,
     string? PrerequisiteCode, bool IsPassed, bool IsRecognizedFromOther, DateTime? PassedAt,
-    int? CurrentEnrollmentId, string? CurrentStatus, decimal? CurrentProgress, string? ClassCode, string? Waiting);
+    int? CurrentEnrollmentId, string? CurrentStatus, decimal? CurrentProgress, string? ClassCode, string? Waiting, bool IsLocked);
 
 public record TaskPath(
     int TrainingAssignmentId, int LearningPathId, string Code, string Name, DateTime AssignedAt, DateOnly? DueDate, bool IsOverdue,
@@ -63,7 +64,7 @@ public class PathProgressRow
 [ApiController]
 [Route("api/my")]
 [Authorize(Roles = RoleCodes.Employee)]
-public class MyLearningController(AppDbContext db, ScopeService scope) : ControllerBase
+public class MyLearningController(AppDbContext db, ScopeService scope, LearningService learning) : ControllerBase
 {
     /// <summary>Khóa học của tôi. <c>Status</c>: ACTIVE (đang học), DONE (đã hoàn thành/chốt), ENDED (rút/hủy) hoặc trống = tất cả.</summary>
     [HttpGet("courses")]
@@ -110,17 +111,27 @@ public class MyLearningController(AppDbContext db, ScopeService scope) : Control
         var activities = (await db.LearningActivities.Where(a => versionIds.Contains(a.CourseVersionId))
             .Join(db.Modules, a => a.ModuleId, m => m.ModuleId, (a, m) => new { a, ModuleOrder = m.SortOrder })
             .OrderBy(x => x.ModuleOrder).ThenBy(x => x.a.SortOrder)
-            .Select(x => new { x.a.CourseVersionId, x.a.ActivityId, x.a.ActivityType, x.a.IsRequired, x.a.PrerequisiteActivityId, x.a.Title })
-            .ToListAsync(ct)).ToLookup(a => a.CourseVersionId, a => new ActivityFacts(a.ActivityId, a.ActivityType, a.IsRequired, a.PrerequisiteActivityId, a.Title));
+            .Select(x => new { x.a.CourseVersionId, x.a.ActivityId, x.a.ActivityType, x.a.IsRequired, x.a.PrerequisiteActivityId, x.a.Title, x.a.MaxAttempts, x.a.PassScore })
+            .ToListAsync(ct)).ToLookup(a => a.CourseVersionId);
+        var attempts = (await db.QuizAttempts.Where(x => ids.Contains(x.EnrollmentId)).GroupBy(x => new { x.EnrollmentId, x.ActivityId })
+            .Select(g => new { g.Key.EnrollmentId, g.Key.ActivityId, Used = g.Count(), Open = g.Count(x => x.Status == AttemptStatus.InProgress) })
+            .ToListAsync(ct)).ToDictionary(x => (x.EnrollmentId, x.ActivityId));
+        var locks = rows.Any(r => LearningService.IsPathLocked(r.Status)) ? await learning.PathLocksAsync(uid, ct) : [];
         var progress = (await db.ActivityProgress.Where(p => ids.Contains(p.EnrollmentId))
-            .Select(p => new { p.EnrollmentId, p.ActivityId, p.Status, p.LastAccessAt }).ToListAsync(ct)).ToLookup(p => p.EnrollmentId);
+            .Select(p => new { p.EnrollmentId, p.ActivityId, p.Status, p.LastAccessAt, p.BestScore }).ToListAsync(ct)).ToLookup(p => p.EnrollmentId);
 
         return rows.Select(r =>
         {
-            var facts = activities[r.CourseVersionId].ToList();
+            var own = activities[r.CourseVersionId].ToList();
+            var facts = own.Select(a => new ActivityFacts(a.ActivityId, a.ActivityType, a.IsRequired, a.PrerequisiteActivityId, a.Title)).ToList();
             var completed = progress[r.EnrollmentId].Where(p => p.Status == ProgressStatus.Completed).Select(p => p.ActivityId).ToHashSet();
-            var next = EnrollmentRules.IsActive(r.Status)
-                ? LearningRules.NextActivity(facts, completed, progress[r.EnrollmentId].Where(p => p.LastAccessAt != null).ToDictionary(p => p.ActivityId, p => p.LastAccessAt!.Value))
+            // Hết lượt kiểm tra mà chưa đạt: điểm cao nhất là kết quả cuối, không gợi ý quay lại bài đó (cùng quy tắc trang học)
+            var settled = own.Where(a => attempts.TryGetValue((r.EnrollmentId, a.ActivityId), out var t) && AssessmentRules.Exhausted(t.Used, a.MaxAttempts,
+                    t.Open > 0, progress[r.EnrollmentId].FirstOrDefault(p => p.ActivityId == a.ActivityId)?.BestScore, a.PassScore))
+                .Select(a => a.ActivityId).Concat(completed).ToHashSet();
+            var locked = LearningService.IsPathLocked(r.Status) ? locks.GetValueOrDefault(r.CourseId) : null;
+            var next = EnrollmentRules.IsActive(r.Status) && locked is null
+                ? LearningRules.NextActivity(facts, settled, progress[r.EnrollmentId].Where(p => p.LastAccessAt != null).ToDictionary(p => p.ActivityId, p => p.LastAccessAt!.Value))
                 : null;
             var nextFacts = facts.FirstOrDefault(a => a.ActivityId == next);
             return new MyCourseItem(r.EnrollmentId, r.CourseId, r.Course.Code, r.Course.Name, r.Course.DeliveryMode, r.VersionNo,
@@ -129,7 +140,7 @@ public class MyLearningController(AppDbContext db, ScopeService scope) : Control
             r.Status, r.ProgressPercent, r.EnrolledAt, r.StartedAt, r.DueDate,
             EnrollmentRules.IsActive(r.Status) && r.DueDate is { } d && d < today, r.Result, r.CompletedAt, r.LastAccessAt,
                 r.Course.CategoryId, r.Course.CategoryName, facts.Count(a => a.IsRequired), facts.Count(a => a.IsRequired && completed.Contains(a.ActivityId)),
-                nextFacts is null ? null : new NextActivity(nextFacts.ActivityId, nextFacts.Title!, nextFacts.ActivityType));
+                nextFacts is null ? null : new NextActivity(nextFacts.ActivityId, nextFacts.Title!, nextFacts.ActivityType), locked);
         }).ToList();
     }
 
@@ -166,6 +177,7 @@ public class MyLearningController(AppDbContext db, ScopeService scope) : Control
         var courses = await db.Courses.Where(c => courseIds.Contains(c.CourseId))
             .Select(c => new { c.CourseId, c.Code, c.Name, c.DeliveryMode }).ToDictionaryAsync(c => c.CourseId, ct);
 
+        var locks = await learning.PathLocksAsync(uid, ct);
         var taskPaths = progress.GroupBy(p => p.TrainingAssignmentId).Select(g =>
         {
             var first = g.First();
@@ -175,17 +187,16 @@ public class MyLearningController(AppDbContext db, ScopeService scope) : Control
                 var c = courses[p.CourseId];
                 var cur = p.CurrentEnrollmentId is { } ce ? enrollments.FirstOrDefault(e => e.EnrollmentId == ce) : null;
                 var pre = pathCourses.First(x => x.LearningPathId == first.LearningPathId && x.CourseId == p.CourseId).PrerequisiteCourseId;
-                var preDone = pre is null || g.Any(o => o.CourseId == pre && o.IsPassed);
+                var locked = !p.IsPassed && cur is not null && LearningService.IsPathLocked(cur.Status) ? locks.GetValueOrDefault(p.CourseId) : null;
                 string? waiting = null;
                 if (!p.IsPassed && cur is null)
                     waiting = c.DeliveryMode == DeliveryModes.Blended ? "Chưa có lớp — chờ QLĐT xếp lớp hoặc tự đăng ký lớp đang mở"
                                                                       : "Chưa có ghi danh — liên hệ QLĐT";
-                else if (!p.IsPassed && !preDone)
-                    waiting = $"Nên hoàn thành {courses.GetValueOrDefault(pre!.Value)?.Code} trước";
+                else waiting = locked;
                 return new TaskPathCourse(p.CourseId, c.Code, c.Name, c.DeliveryMode, p.SortOrder, p.IsRequired, p.AcceptPriorResult,
                     pre is { } pid && courses.TryGetValue(pid, out var pc) ? pc.Code : null,
                     p.IsPassed, p.IsRecognizedFromOther, p.RecognizedCompletedAt,
-                    cur?.EnrollmentId, cur?.Status, cur?.ProgressPercent, cur?.ClassCode, waiting);
+                    cur?.EnrollmentId, cur?.Status, cur?.ProgressPercent, cur?.ClassCode, waiting, locked is not null);
             }).ToArray();
             var required = items.Count(i => i.IsRequired);
             var passed = items.Count(i => i.IsRequired && i.IsPassed);

@@ -1,10 +1,10 @@
 # Mô tả 5 quy trình nghiệp vụ hệ thống BRAVO LMS
 
-**Phiên bản:** 1.2  
+**Phiên bản:** 1.3  
 **Ngày tổng hợp:** 12/12/2026  
 **Căn cứ:** Sơ đồ BFD 6 nhóm chức năng, Use Case đã thống nhất, file `BRAVO-LMS-5-Activity-Diagram.drawio` và `BRAVO-LMS-Thong-Nhat-Nghiep-Vu-27-Bang.md`.
 
-> **Cập nhật 1.1, 1.2:** Tên bảng gợi ý được thống nhất theo phương án CSDL 27 bảng; bổ sung quy tắc ghi danh dùng chung khi một khóa thuộc nhiều chương trình (AD02). Các nội dung thay đổi được đánh dấu *(cập nhật 1.1)* hoặc *(cập nhật 1.2)*.
+> **Cập nhật 1.1, 1.2:** Tên bảng gợi ý được thống nhất theo phương án CSDL 27 bảng; bổ sung quy tắc ghi danh dùng chung khi một khóa thuộc nhiều chương trình (AD02). Các nội dung thay đổi được đánh dấu *(cập nhật 1.1)* hoặc *(cập nhật 1.2)*. **Cập nhật 1.3:** bổ sung nhánh hết lượt làm bài, chặn khóa tiên quyết trong chương trình và thông báo khi mở đăng ký, đánh dấu *(cập nhật 1.3)*.
 
 > Tài liệu mô tả phương án nghiệp vụ đề xuất cho LMS nội bộ BRAVO, tương ứng từng Activity Diagram AD01–AD05. Những quy tắc chi tiết chưa được xác nhận với doanh nghiệp được ghi chú riêng, không được coi là quy định hiện hành của BRAVO.
 
@@ -189,7 +189,7 @@ stateDiagram-v2
 | AD02-A1 | Chỉ triển khai Self-paced | Bỏ qua bước lựa chọn/tạo lớp. Chuyển trực tiếp đến xác định phương thức triển khai. |
 | AD02-A2 | Đã có lớp Blended phù hợp | Chọn lớp đã lập lịch thay vì tạo lớp mới. |
 | AD02-A3 | Dữ liệu lớp không hợp lệ | Quản lý đào tạo điều chỉnh lịch, sức chứa, giảng viên hoặc thông tin lớp; hệ thống kiểm tra lại. |
-| AD02-A4 | Mở tự đăng ký thay vì giao học | Hệ thống cấu hình quyền và công bố khóa/lớp cho đối tượng được phép đăng ký. Chưa tạo lượt ghi danh cá nhân; ghi danh thực hiện tại AD03. |
+| AD02-A4 | Mở tự đăng ký thay vì giao học | Hệ thống cấu hình quyền và công bố khóa/lớp cho đối tượng được phép đăng ký. Chưa tạo lượt ghi danh cá nhân; ghi danh thực hiện tại AD03. Nhân viên thuộc đối tượng nhận thông báo dẫn tới trang đăng ký. *(cập nhật 1.3)* |
 | AD02-A5 | Điều kiện phân công không hợp lệ | Hệ thống không tạo lượt ghi danh không hợp lệ; quản lý đào tạo điều chỉnh đối tượng, lớp hoặc thông tin phân công rồi kiểm tra lại. |
 | AD02-A6 | *(cập nhật 1.1)* Nhân viên đã có ghi danh cùng khóa học (từ chương trình khác, giao lẻ hoặc tự đăng ký) | Đang hiệu lực hoặc đã Đạt: không tạo ghi danh mới, chương trình mới dùng chung ghi danh đó; hệ thống hiển thị danh sách các trường hợp này trên màn hình xác nhận và cảnh báo nếu hạn chương trình sớm hơn hạn ghi danh. Không đạt/hủy/rút: tạo ghi danh mới (học lại). |
 
@@ -332,8 +332,8 @@ Cho phép nhân viên tự học theo thời gian phù hợp, ghi nhận tiến 
 | Mã | Tình huống | Xử lý |
 |---|---|---|
 | AD04-A1 | Không có quyền học hoặc lượt ghi danh không hợp lệ | Hiển thị thông báo không được truy cập; kết thúc phiên thao tác. |
-| AD04-A2 | Chưa đáp ứng điều kiện tiên quyết | Hiển thị yêu cầu còn thiếu; quay lại lựa chọn hoạt động phù hợp. |
-| AD04-A3 | Hoạt động chưa đạt tiêu chí hoặc quiz chưa đạt | Ghi nhận trạng thái/kết quả thực tế, chưa công nhận hoàn thành; học viên chỉ được thực hiện lại nếu cấu hình cho phép. |
+| AD04-A2 | Chưa đáp ứng điều kiện tiên quyết | Hiển thị yêu cầu còn thiếu; quay lại lựa chọn hoạt động phù hợp. Khóa có khóa tiên quyết trong chương trình được giao thì cả khóa bị chặn tới khi đạt khóa đó; đã bắt đầu học thì không khóa lại. *(cập nhật 1.3)* |
+| AD04-A3 | Hoạt động chưa đạt tiêu chí hoặc quiz chưa đạt | Ghi nhận trạng thái/kết quả thực tế, chưa công nhận hoàn thành; học viên chỉ được thực hiện lại nếu cấu hình cho phép. Hết lượt làm bài kiểm tra mà chưa đạt: ghi nhận điểm cao nhất, mở phần tiếp theo; khi không còn phần bắt buộc nào để làm, khóa tự kết thúc "chưa đạt" và nhân viên có thể được giao hoặc đăng ký học lại. *(cập nhật 1.3)* |
 | AD04-A4 | Chưa đủ toàn bộ điều kiện hoàn thành khóa | Tiếp tục học các hoạt động phù hợp hoặc tạm dừng. |
 | AD04-A5 | Nhân viên tạm dừng trước khi hoàn thành | Giữ tiến độ, kết quả đã lưu; kết thúc phiên học, không đồng nghĩa kết thúc khóa học. |
 
@@ -438,7 +438,7 @@ Ba nhánh được hợp nhất sau khi hệ thống ghi nhận kết quả. Ch�
 | AD05-A2 | Chưa đáp ứng điều kiện tiên quyết | Nhân viên xem yêu cầu còn thiếu và quay lại lựa chọn hoạt động phù hợp. |
 | AD05-A3 | Nhân viên vắng buổi học | Giảng viên ghi nhận vắng mặt nếu buổi học yêu cầu điểm danh; hệ thống xét điều kiện hoàn thành theo quy định khóa. |
 | AD05-A4 | Bài tập chưa được chấm | Ghi nhận trạng thái còn chờ kết quả; không coi hoạt động cần điểm là đạt trước khi có kết quả chấm. |
-| AD05-A5 | Quiz hoặc bài tập chưa đạt | Lưu điểm/kết quả; cho phép thực hiện lại chỉ khi cấu hình và quy định cho phép. |
+| AD05-A5 | Quiz hoặc bài tập chưa đạt | Lưu điểm/kết quả; cho phép thực hiện lại chỉ khi cấu hình và quy định cho phép. Hết lượt làm bài kiểm tra: ghi nhận điểm cao nhất, học tiếp phần còn lại; kết quả cuối do QLĐT chốt theo lớp. *(cập nhật 1.3)* |
 | AD05-A6 | Chưa đủ điều kiện hoàn thành | Học viên xem yêu cầu còn thiếu, tiếp tục hoặc tạm dừng; tiến độ được bảo toàn. |
 
 ### 6.7. Quy tắc nghiệp vụ

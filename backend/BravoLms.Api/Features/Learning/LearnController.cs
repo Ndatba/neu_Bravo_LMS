@@ -89,10 +89,11 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
 
         var facts = s.Facts;
         var completed = s.Completed;
+        var settled = s.Settled;
         var activities = s.Activities.OrderBy(a => modules.FindIndex(m => m.ModuleId == a.ModuleId)).ThenBy(a => a.SortOrder).ToList();
         LearnActivity Map(Data.Entities.LearningActivity a) => new(
             a.ActivityId, a.ModuleId, a.Title, a.Description, a.ActivityType, a.IsRequired, a.EstimatedMinutes, a.PrerequisiteActivityId,
-            LearningRules.LockReason(facts[a.ActivityId], facts, completed), ProgressOf(s, a),
+            s.CourseLock ?? LearningRules.LockReason(facts[a.ActivityId], facts, settled), ProgressOf(s, a),
             a.ContentPath is not null || a.DocumentVersionId is not null,
             a.DocumentVersionId is { } dv ? docNames.GetValueOrDefault(dv) : a.ContentPath is { } p ? Path.GetFileName(p) : null,
             a.VideoDurationSec, a.MinWatchPercent, a.RequireReadConfirm, a.PassScore, a.TimeLimitMinutes, a.MaxAttempts, a.Instructions,
@@ -105,7 +106,7 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
 
         // Tiếp tục học (FR04-05): hoạt động truy cập gần nhất chưa hoàn thành, nếu không thì hoạt động mở đầu tiên chưa hoàn thành
         var lastAccess = s.Progress.Values.Where(p => p.LastAccessAt != null).ToDictionary(p => p.ActivityId, p => p.LastAccessAt!.Value);
-        var resume = LearningRules.NextActivity(activities.Select(a => facts[a.ActivityId]).ToList(), completed, lastAccess)
+        var resume = LearningRules.NextActivity(activities.Select(a => facts[a.ActivityId]).ToList(), settled, lastAccess)
                      ?? mapped.FirstOrDefault()?.ActivityId;
 
         var required = s.Activities.Where(a => a.IsRequired).ToList();

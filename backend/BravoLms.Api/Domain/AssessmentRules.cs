@@ -76,6 +76,13 @@ public static class AssessmentRules
         return null;
     }
 
+    /// <summary>
+    /// Đã dùng hết số lần làm mà điểm cao nhất vẫn chưa đạt: điểm cao nhất (PL-01) là kết quả cuối của bài kiểm tra.
+    /// Không công nhận là đạt, nhưng người học được đi tiếp phần sau thay vì mắc kẹt ở bài này.
+    /// </summary>
+    public static bool Exhausted(int attemptsUsed, int? maxAttempts, bool hasOpenAttempt, decimal? bestScore, decimal? passScore) =>
+        maxAttempts is { } max && attemptsUsed >= max && !hasOpenAttempt && !Passed(bestScore, passScore);
+
     /// <summary>PL-02: đáp án đúng chỉ hiện khi đã Đạt hoặc đã dùng hết số lần làm.</summary>
     public static bool ShowCorrectAnswers(decimal? bestScore, decimal? passScore, int attemptsUsed, int? maxAttempts) =>
         Passed(bestScore, passScore) || (maxAttempts is { } max && attemptsUsed >= max);

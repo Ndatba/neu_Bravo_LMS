@@ -1,7 +1,7 @@
 # ĐẶC TẢ YÊU CẦU CHỨC NĂNG VÀ PHI CHỨC NĂNG
 ## Hệ thống quản lý học tập nội bộ BRAVO (BRAVO LMS)
 
-**Phiên bản:** 1.2  
+**Phiên bản:** 1.3  
 **Ngày:** 12/12/2026  
 **Phạm vi:** Corporate LMS hỗ trợ Self-paced và Blended Learning.
 
@@ -10,6 +10,8 @@
 > **Cập nhật 1.1:** Điều chỉnh theo phương án CSDL rút gọn và quy tắc ghi danh dùng chung giữa nhiều chương trình. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.1)*.
 >
 > **Cập nhật 1.2:** Điều chỉnh theo phương án CSDL 27 bảng: bỏ chức năng lưu tài liệu yêu thích; thay các tham số cấu hình riêng của quiz/bài tập/diễn đàn bằng chính sách cố định PL-01 → PL-07. Chi tiết tại `BRAVO-LMS-Thong-Nhat-Nghiep-Vu-27-Bang.md`. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.2)*.
+>
+> **Cập nhật 1.3:** Hết lượt làm bài kiểm tra mà chưa đạt thì chốt điểm cao nhất, không để người học mắc kẹt; khóa tiên quyết trong chương trình được chặn thật; mở đăng ký có thông báo. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.3)*.
 
 ## 1. Mục đích và phạm vi
 
@@ -127,11 +129,11 @@
 
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
-| FR03-01 | Chương trình đào tạo | Tạo và cập nhật chương trình bao gồm nhiều khóa học, xác định khóa bắt buộc/tùy chọn, thứ tự và điều kiện tiên quyết. | QLĐT | M | Chương trình chứa danh sách khóa hợp lệ; có thể dùng lại một khóa trong nhiều chương trình. |
+| FR03-01 | Chương trình đào tạo | Tạo và cập nhật chương trình bao gồm nhiều khóa học, xác định khóa bắt buộc/tùy chọn, thứ tự và điều kiện tiên quyết. | QLĐT | M | Chương trình chứa danh sách khóa hợp lệ; có thể dùng lại một khóa trong nhiều chương trình. Khóa có tiên quyết chỉ mở học khi đã đạt khóa tiên quyết; ghi danh đã bắt đầu học thì không khóa lại. *(cập nhật 1.3)* |
 | FR03-02 | Thiết lập phân công | Lựa chọn khóa hoặc chương trình, cá nhân/nhóm đối tượng và hạn hoàn thành tương ứng. Nhóm đối tượng được chốt thành danh sách nhân viên tại thời điểm giao; mỗi nhân viên có một bản ghi giao học. Nhân viên vào nhóm sau thời điểm giao không tự động được giao. *(cập nhật 1.1)* | QLĐT | M | Hệ thống xác định đúng nhân viên được giao; khóa/chương trình chưa đủ điều kiện triển khai không được giao. |
 | FR03-03 | Mở lớp Blended | Tạo lớp từ phiên bản khóa Blended đã xuất bản với mã, thời gian, sức chứa, thông tin tổ chức. | QLĐT | M | Không mở lớp từ khóa chưa xuất bản; lớp gắn đúng phiên bản và có khoảng thời gian hợp lệ. |
 | FR03-04 | Lập lịch và phân công giảng viên lớp | Tạo lịch cho hoạt động đồng bộ, chỉ định giảng viên, địa điểm hoặc link họp; kiểm tra thời gian và tính khả thi cơ bản. | QLĐT | M | Buổi học thuộc đúng phiên bản/lớp và khoảng thời gian lớp; hoạt động đồng bộ bắt buộc được lập lịch trước khi triển khai. |
-| FR03-05 | Công bố tự đăng ký | Cho phép cấu hình đối tượng, thời gian và khả năng tự đăng ký đối với khóa Self-paced hoặc từng lớp Blended. | QLĐT | M | Khóa/lớp mở đăng ký hiển thị đúng đối tượng; khóa/lớp chưa mở hoặc đã đóng không tiếp nhận đăng ký mới. |
+| FR03-05 | Công bố tự đăng ký | Cho phép cấu hình đối tượng, thời gian và khả năng tự đăng ký đối với khóa Self-paced hoặc từng lớp Blended. | QLĐT | M | Khóa/lớp mở đăng ký hiển thị đúng đối tượng; khóa/lớp chưa mở hoặc đã đóng không tiếp nhận đăng ký mới. Nhân viên thuộc đối tượng, chưa học và chưa đạt khóa đó, nhận thông báo khi mở. *(cập nhật 1.3)* |
 | FR03-06 | Khám phá khóa học | Hiển thị các khóa học được công bố và thông tin cần thiết trước khi đăng ký, bao gồm hình thức, thời lượng và điều kiện. | NV | M | NV tìm và lọc được khóa theo danh mục/hình thức; chi tiết Blended hiển thị lớp mở đăng ký, lịch và thông tin cần thiết. |
 | FR03-07 | Đăng ký đào tạo | Cho phép NV xác nhận đăng ký trực tiếp khóa Self-paced hoặc chọn lớp Blended trước khi đăng ký. | NV | M | Ghi danh thành công xuất hiện trong Khóa học của tôi; Self-paced không cần ClassId, Blended có ClassId. |
 | FR03-08 | Kiểm tra điều kiện ghi danh | Kiểm tra quyền, trạng thái công bố/triển khai, trùng lặp, đối tượng và sức chứa (nếu lớp giới hạn) trước khi tạo ghi danh. | Hệ thống; NV/QLĐT kích hoạt | M | Lượt ghi danh không hợp lệ bị từ chối đúng lý do; không vượt sức chứa kể cả khi yêu cầu đồng thời. |
@@ -172,7 +174,7 @@
 | FR04-08 | Quản lý câu hỏi bài kiểm tra | Quản lý câu hỏi, lựa chọn, đáp án của từng bài kiểm tra trắc nghiệm theo quyền nội dung. Câu hỏi thuộc một bài kiểm tra; tái sử dụng bằng cách sao chép. *(cập nhật 1.1)* | GV, QLĐT | M | Câu hỏi hợp lệ được đưa vào quiz; đáp án đúng không bị hiển thị trái phép cho học viên trước khi được phép xem. |
 | FR04-09 | Cấu hình đánh giá | Thiết lập quiz/bài tập: điểm đạt (thang 0–100), thời gian, số lần làm, hạn nộp, cho phép nộp lại và điều kiện hoàn thành. Cách tính điểm, hiện đáp án, xáo câu, loại tệp theo chính sách cố định PL-01 → PL-06. *(cập nhật 1.2)* | GV, QLĐT | M | Bài kiểm tra/bài tập gắn đúng hoạt động của phiên bản; thông số được kiểm tra hợp lệ trước khi xuất bản. |
 | FR04-10 | Thực hiện bài kiểm tra | Cho phép NV bắt đầu, làm, nộp bài theo thời gian và số lượt được phép. | NV | M | Hệ thống ghi nhận lần làm, đáp án và kết quả; không vượt số lượt/thời gian quy định theo chính sách. |
-| FR04-11 | Chấm điểm tự động | Chấm bài trắc nghiệm theo đáp án; điểm = số câu đúng / tổng số câu × 100; nhiều lần làm lấy điểm cao nhất; công bố đáp án theo PL-02. *(cập nhật 1.2)* | Hệ thống | M | Với bộ đáp án kiểm thử, điểm tính đúng; lần nộp trùng không tạo thêm kết quả sai. |
+| FR04-11 | Chấm điểm tự động | Chấm bài trắc nghiệm theo đáp án; điểm = số câu đúng / tổng số câu × 100; nhiều lần làm lấy điểm cao nhất; công bố đáp án theo PL-02. *(cập nhật 1.2)* | Hệ thống | M | Với bộ đáp án kiểm thử, điểm tính đúng; lần nộp trùng không tạo thêm kết quả sai. Hết lượt mà chưa đạt: điểm cao nhất là kết quả cuối của bài, không công nhận đạt, người học đi tiếp phần sau; khóa Self-paced không còn gì để làm thì tự kết thúc "chưa đạt" và được học lại bằng ghi danh mới. *(cập nhật 1.3)* |
 | FR04-12 | Nộp bài tập | Cho phép NV gửi bài thực hành theo định dạng, hạn và điều kiện đã cấu hình. | NV | M | Bài nộp gắn đúng NV, lượt ghi danh và hoạt động; thời điểm nộp và trạng thái được lưu. |
 | FR04-13 | Chấm bài và nhận xét | GV xem bài nộp của phạm vi phụ trách, nhập điểm và nhận xét, cập nhật kết quả hợp lệ. | GV | M | GV ngoài phạm vi không thể chấm; điểm ngoài thang bị từ chối; NV xem kết quả sau khi công bố theo quy định. |
 | FR04-14 | Thực hiện buổi đào tạo | Cho phép GV truy cập danh sách lớp, lịch và học liệu của buổi học được phân công. | GV | M | GV có thể xem thông tin tổ chức của đúng lớp/buổi học phụ trách. |
@@ -202,7 +204,7 @@
 
 | Mã | Chính sách |
 |---|---|
-| PL-01 | Có nhiều lần làm quiz thì lấy **điểm cao nhất**. |
+| PL-01 | Có nhiều lần làm quiz thì lấy **điểm cao nhất**. Hết lượt mà chưa đạt thì điểm đó là kết quả cuối của bài. *(cập nhật 1.3)* |
 | PL-02 | Sau khi nộp, học viên thấy điểm và câu đúng/sai của mình; **đáp án đúng** chỉ hiện khi đã Đạt hoặc đã dùng hết số lần làm. |
 | PL-03 | Thứ tự câu hỏi luôn được xáo trộn ở mỗi lần làm. |
 | PL-04 | Quiz và bài tập dùng chung thang điểm **0–100**; điểm đạt cấu hình theo thang này. |

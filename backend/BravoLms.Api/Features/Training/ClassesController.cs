@@ -146,9 +146,15 @@ public class ClassesController(AppDbContext db, ScopeService scope, AuditService
             page.Total, page.Page, page.PageSize);
     }
 
-    /// <summary>Lớp đã kết thúc mà chưa có bản ghi chốt kết quả (AuditLogs <c>CLASS_FINALIZE</c>) — dùng chung với bảng việc cần xử lý.</summary>
+    /// <summary>
+    /// Lớp chờ QLĐT khép lại: đang diễn ra nhưng đã qua ngày kết thúc (giờ Việt Nam), hoặc đã kết thúc mà chưa có bản ghi chốt kết quả
+    /// (AuditLogs <c>CLASS_FINALIZE</c>) — dùng chung với bảng việc cần xử lý.
+    /// </summary>
     internal static IQueryable<Class> NeedsFinalize(AppDbContext db, IQueryable<Class> classes) =>
-        classes.Where(c => c.Status == ClassStatus.Completed
+        NeedsFinalize(db, classes, ClassRules.Today(DateTime.UtcNow));
+
+    private static IQueryable<Class> NeedsFinalize(AppDbContext db, IQueryable<Class> classes, DateOnly today) =>
+        classes.Where(c => (c.Status == ClassStatus.InProgress && c.EndDate < today) || c.Status == ClassStatus.Completed
                            && !db.AuditLogs.Any(l => l.EntityType == Entity && l.Action == ClassResultsController.FinalizeAction && l.EntityId == c.ClassId));
 
     /// <summary>Phiên bản đang xuất bản của các khóa Blended đang công bố — chỉ những phiên bản này mới mở lớp được (BR-01, AT-03).</summary>

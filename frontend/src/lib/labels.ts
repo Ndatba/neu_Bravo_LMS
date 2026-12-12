@@ -259,6 +259,7 @@ Object.assign(ENTITY_TYPES, { TrainingAssignment: 'Giao học', Enrollment: 'Ghi
 Object.assign(AUDIT_ACTIONS, {
   ENROLLMENT_SELF: 'Tự đăng ký',
   ENROLLMENT_COMPLETE: 'Hoàn thành khóa học',
+  ENROLLMENT_AUTO_CLOSE: 'Hệ thống kết thúc khóa, chưa đạt',
 })
 
 // Sprint 8 — đánh giá

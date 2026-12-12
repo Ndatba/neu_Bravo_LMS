@@ -1,5 +1,7 @@
 # BRAVO LMS — Hướng dẫn sử dụng theo vai trò
 
+Làm thử trọn 5 quy trình theo từng bước: [huong-dan-5-quy-trinh.md](huong-dan-5-quy-trinh.md).
+
 Một tài khoản có thể có nhiều vai trò. Mỗi lúc chỉ dùng một vai trò: bấm tên vai trò trên thanh trên cùng để chuyển, không cần đăng nhập lại. Menu và quyền đổi theo vai trò đang chọn.
 
 | Vai trò | Nhóm menu | Việc chính |
@@ -38,6 +40,8 @@ Trang học có các tab: **Tổng quan** (mục tiêu, hạn, việc bắt bu�
 
 Hoạt động có điều kiện tiên quyết chỉ mở khi đã xong hoạt động trước. Khóa được công nhận hoàn thành khi xong mọi hoạt động bắt buộc.
 
+Hết lượt làm bài kiểm tra mà chưa đạt: hệ thống giữ điểm cao nhất và mở phần tiếp theo. Khóa tự học không còn phần nào để làm thì kết thúc với kết quả **chưa đạt**; bạn có thể đăng ký học lại nếu khóa đang mở, hoặc chờ được giao lại. Trong chương trình đào tạo, khóa có khóa tiên quyết chỉ mở khi bạn đã đạt khóa đó.
+
 ### Các mục khác
 - **Tổng quan**: khối **Học tiếp** mở thẳng bài kế tiếp của khóa gấp nhất.
 - **Ô tìm nhanh** trên cùng: gõ từ khóa rồi chọn tìm trong khóa học hay kho tài liệu.
@@ -61,7 +65,7 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 - **Lịch giảng dạy** ở cuối trang **Tổng quan**. **Lớp đào tạo phụ trách**: học viên và tiến độ các lớp của mình.
 - **Điểm danh**: mở lớp → tab **Điểm danh**; mở được từ 30 phút trước giờ học. Sửa lại điểm danh có thể làm thay đổi tiến độ của học viên.
 - **Chấm bài**: lọc **Chờ chấm**, tải bài, nhập điểm 0–100 và nhận xét, **Lưu điểm**.
-- **Báo cáo**: tab **Lớp** là số liệu các lớp mình dạy, xuất được Excel; tab **Khóa Self-paced** là tiến độ, kết quả các khóa tự học mình phụ trách.
+- **Báo cáo**: tab **Lớp** là số liệu các lớp mình dạy, xuất được Excel; tab **Khóa tự học** là tiến độ, kết quả các khóa tự học mình phụ trách.
 - **Học viên khóa tự học**: **Khóa học phụ trách** → mở khóa → tab **Học viên**; bấm tên để xem từng hoạt động, điểm và bài nộp. Đổi hạn, rút, hủy ghi danh do QLĐT làm.
 
 ### Tài liệu và diễn đàn
@@ -82,7 +86,7 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 3. **Triển khai đào tạo**:
    - **Giao học**: chọn nội dung → đối tượng (toàn công ty, phòng ban, chức danh, cá nhân) → hạn → xem trước. Bước xem trước cho biết ai được ghi danh mới, ai dùng chung lượt đang học, ai được công nhận kết quả cũ. Chọn phòng ban là gồm cả phòng ban con.
    - **Mở đăng ký**: cho nhóm đối tượng tự đăng ký trong khoảng thời gian.
-4. Kết thúc lớp → tab **Theo dõi và kết quả** → **Chốt kết quả**. Phải chấm xong các bài còn chờ.
+4. Kết thúc lớp → tab **Theo dõi và kết quả** → **Chốt kết quả**. Phải chấm xong các bài còn chờ. Lớp qua ngày kết thúc mà chưa khép lại hiện ở **Công việc cần xử lý** trên trang Tổng quan.
 
 **Quản lý ghi danh** liệt kê mọi lượt học; bấm tên để xem từng hoạt động, kết quả và nhật ký, hoặc đổi hạn, rút, hủy. **Hồ sơ đào tạo** tra cứu kết quả theo nhân viên.
 

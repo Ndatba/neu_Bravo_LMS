@@ -984,7 +984,7 @@ namespace BravoLms.Api.Data.Migrations
 
                     b.ToTable("Enrollments", t =>
                         {
-                            t.HasCheckConstraint("CK_Enrollments_Closed", "[Status] <> 'CLOSED' OR ([Result] = 'FAILED' AND [FinalizedBy] IS NOT NULL AND [FinalizedAt] IS NOT NULL)");
+                            t.HasCheckConstraint("CK_Enrollments_Closed", "[Status] <> 'CLOSED' OR ([Result] = 'FAILED' AND [FinalizedAt] IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_Enrollments_Completed", "([Status] = 'COMPLETED' AND [Result] = 'PASSED' AND [CompletedAt] IS NOT NULL) OR ([Status] <> 'COMPLETED' AND ([Result] IS NULL OR [Result] <> 'PASSED'))");
 

@@ -55,7 +55,8 @@ export default function MyCoursesPage() {
                   {e.completedAt ? <span>Hoàn thành {fmtDateTime(e.completedAt).slice(0, 10)}</span> : <span>{e.dueDate && 'Hạn '}<DueDate date={e.dueDate} overdue={e.isOverdue} none="Không hạn" /></span>}
                   {e.status !== 'IN_PROGRESS' && e.status !== 'COMPLETED' && <LabelTag map={ENROLLMENT_STATUS} code={e.status} />}
                 </div>
-                {canOpen(e) && <Button block aria-label={`${actionOf(e)} ${e.courseCode}`} onClick={() => navigate(`/learn/${e.enrollmentId}`)}>{actionOf(e)}</Button>}
+                {e.lockReason && <div className="bravo-sub">{e.lockReason}</div>}
+                {canOpen(e) && <Button block disabled={!!e.lockReason} aria-label={`${actionOf(e)} ${e.courseCode}`} onClick={() => navigate(`/learn/${e.enrollmentId}`)}>{actionOf(e)}</Button>}
               </Card>
             </li>
           ))}

@@ -219,6 +219,8 @@ public static class NotificationRefs
     public const string Course = "COURSE";
     public const string CourseVersion = "COURSE_VERSION";
     public const string Enrollment = "ENROLLMENT";
+    /// <summary>Khóa trong danh mục khám phá (RefId = CourseId) — nhân viên xem và tự đăng ký.</summary>
+    public const string Catalog = "CATALOG";
     public const string Class = "CLASS";
     public const string Session = "SESSION";
     public const string ForumPost = "FORUM_POST";

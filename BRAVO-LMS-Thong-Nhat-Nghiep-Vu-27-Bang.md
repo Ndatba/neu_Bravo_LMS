@@ -84,7 +84,7 @@ Báo cáo (F06) không có bảng riêng; mọi chỉ tiêu được tính từ 
 
 | Mã | Chính sách |
 |---|---|
-| PL-01 | Có nhiều lần làm quiz thì lấy **điểm cao nhất** |
+| PL-01 | Có nhiều lần làm quiz thì lấy **điểm cao nhất**. Hết lượt mà chưa đạt: điểm đó là kết quả cuối của bài, không công nhận đạt nhưng không chặn phần sau. *(cập nhật 1.3)* |
 | PL-02 | Sau khi nộp, học viên thấy điểm và câu đúng/sai của mình; **đáp án đúng** chỉ hiện khi đã Đạt hoặc đã dùng hết số lần làm |
 | PL-03 | Thứ tự câu hỏi luôn được xáo trộn ở mỗi lần làm |
 | PL-04 | Quiz và bài tập dùng chung thang điểm **0–100** |

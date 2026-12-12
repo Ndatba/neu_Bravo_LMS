@@ -8491,6 +8491,7 @@ export interface components {
             /** Format: int32 */
             completedRequiredCount: number;
             next: components["schemas"]["NextActivity"];
+            lockReason?: string | null;
         };
         MyCourseState: {
             /** Format: int32 */
@@ -9297,6 +9298,7 @@ export interface components {
             currentProgress?: number | null;
             classCode?: string | null;
             waiting?: string | null;
+            isLocked: boolean;
         };
         TopCourse: {
             /** Format: int32 */

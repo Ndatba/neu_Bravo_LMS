@@ -321,7 +321,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             Ck(e, "Completed",
                 "([Status] = 'COMPLETED' AND [Result] = 'PASSED' AND [CompletedAt] IS NOT NULL)"
                 + " OR ([Status] <> 'COMPLETED' AND ([Result] IS NULL OR [Result] <> 'PASSED'))");
-            Ck(e, "Closed", "[Status] <> 'CLOSED' OR ([Result] = 'FAILED' AND [FinalizedBy] IS NOT NULL AND [FinalizedAt] IS NOT NULL)");
+            Ck(e, "Closed", "[Status] <> 'CLOSED' OR ([Result] = 'FAILED' AND [FinalizedAt] IS NOT NULL)");
             // BR-15: tối đa một ghi danh đang hiệu lực cho mỗi nhân viên + khóa học
             e.HasIndex(x => new { x.UserId, x.CourseId }).IsUnique()
                 .HasFilter("[Status] IN ('NOT_STARTED', 'IN_PROGRESS')")

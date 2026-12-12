@@ -81,6 +81,12 @@ public static class LearningRules
         return required.Count > 0 && required.All(a => completed.Contains(a.ActivityId));
     }
 
+    /// <summary>
+    /// Không còn gì để làm: mọi hoạt động bắt buộc đã hoàn thành hoặc đã chốt điểm (hết lượt làm bài kiểm tra).
+    /// <paramref name="settled"/> = đã hoàn thành ∪ đã chốt điểm. Khóa tự học gặp trường hợp này mà chưa hoàn thành thì kết thúc "chưa đạt".
+    /// </summary>
+    public static bool NothingLeft(IReadOnlyCollection<ActivityFacts> activities, ISet<int> settled) => CourseCompleted(activities, settled);
+
     /// <summary>Hạn của ghi danh tự đăng ký: Self-paced = hôm nay + thời hạn mặc định của phiên bản; Blended = ngày kết thúc lớp.</summary>
     public static DateOnly? SelfDueDate(DateOnly today, int? defaultCompletionDays, DateOnly? classEndDate) =>
         classEndDate ?? (defaultCompletionDays is { } d ? today.AddDays(d) : null);

@@ -17,8 +17,8 @@
 | Tệp | Nội dung | Ghi chú |
 |---|---|---|
 | `tai-lieu-goc/BRAVO-LMS-Scope.md` | Phạm vi ban đầu | Chưa cập nhật theo 27 bảng (còn nhắc Roles, DocumentBookmarks ở phần gợi ý dữ liệu) — cố ý giữ nguyên |
-| `tai-lieu-goc/BRAVO-LMS-Dac-Ta-Yeu-Cau.md` | Đặc tả FR/NFR, BR-01→BR-16, AT-01→AT-15, chính sách PL-01→PL-07 (mục 2.4a) | **Bản 1.2**; thay đổi đánh dấu *(cập nhật 1.1)*, *(cập nhật 1.2)* |
-| `tai-lieu-goc/BRAVO-LMS-Mo-Ta-5-Quy-Trinh.md` | Mô tả AD01–AD05 | **Bản 1.2** |
+| `tai-lieu-goc/BRAVO-LMS-Dac-Ta-Yeu-Cau.md` | Đặc tả FR/NFR, BR-01→BR-16, AT-01→AT-15, chính sách PL-01→PL-07 (mục 2.4a) | **Bản 1.3**; thay đổi đánh dấu *(cập nhật 1.1)* → *(cập nhật 1.3)* |
+| `tai-lieu-goc/BRAVO-LMS-Mo-Ta-5-Quy-Trinh.md` | Mô tả AD01–AD05 | **Bản 1.3** |
 | `tai-lieu-goc/*.drawio` | BFD/Use Case (27 bảng), 5 Activity Diagram, 3 State Diagram, Use Case chuẩn UML | Người dùng tự vẽ/sửa trong draw.io |
 | `BRAVO-LMS-Thong-Nhat-Nghiep-Vu-27-Bang.md` | Nghiệp vụ bị loại (X-01→X-08), đơn giản hóa (S-01→S-13), chính sách cố định (3a), ghi danh dùng chung giữa chương trình (mục 4: P-01→P-04, T1→T4), ràng buộc C-01→C-10 | Tài liệu ưu tiên khi mâu thuẫn về dữ liệu/nghiệp vụ |
 | `BRAVO-LMS-Dac-Ta-CSDL-27-Bang.md` | **Đặc tả chi tiết 27 bảng**: cột, kiểu SQL Server, ràng buộc, 4 view báo cáo, đối chiếu BR, danh sách cột đã bỏ | Nguồn chuẩn để viết migration |
@@ -67,7 +67,7 @@
 - Lịch sử thao tác (người duyệt, người ẩn bài, lý do hủy lớp, lý do rút học…) ghi vào **AuditLogs**, không lưu thành cột.
 - Giá trị suy ra được (tỷ lệ xem, nộp muộn, đạt/không, hạn quiz) tính khi cần, không lưu. Ngoại lệ có chủ ý: `Enrollments.ProgressPercent`, `Classes.EnrolledCount`.
 - Chính sách cố định thay cấu hình: PL-01 lấy điểm cao nhất; PL-02 đáp án hiện khi đạt/hết lượt; PL-03 luôn xáo câu; PL-04 thang 0–100; PL-05 mọi câu cùng trọng số; PL-06 loại tệp theo cấu hình chung; PL-07 thành viên được đăng bài + 1 tệp khi diễn đàn mở.
-- Thời gian lưu UTC, hiển thị Asia/Ho_Chi_Minh. Trạng thái `CLOSED` = QLĐT chốt chưa đạt; "quá hạn" là cờ tính toán.
+- Thời gian lưu UTC, hiển thị Asia/Ho_Chi_Minh. Trạng thái `CLOSED` = kết thúc chưa đạt: QLĐT chốt, hoặc hệ thống tự kết thúc khóa Self-paced khi hết lượt kiểm tra (`FinalizedBy` NULL); "quá hạn" là cờ tính toán.
 
 ## 4. Công nghệ đã chọn
 
@@ -98,9 +98,10 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | + | Nâng cấp giao diện đợt 1: thanh trên trắng + ô tìm nhanh, Tổng quan NV/GV có khối việc kế tiếp và lịch (bỏ mục menu lịch), thẻ khóa có bìa | 239 + 6 E2E |
 | + | Nâng cấp 11 màn QLĐT (TM-01→11): bộ lọc trên đường dẫn, hàng việc cần xử lý, báo cáo xuất Excel/PDF theo mã BC-DT01→05, HS-DT01; nhãn "Tự học trực tuyến"/"Học kết hợp" | 243 + 7 E2E |
 | + | Giao diện có điểm nhấn đợt 1: trang học chế độ tập trung, tổng quan QLĐT/GV/QTH, bìa khóa học có họa tiết, lệnh `seed-demo`; **đợt 2 còn**: bóng/viền, đăng nhập, trạng thái rỗng, bảng trên điện thoại | 243 + 7 E2E |
+| + | Nối liền 5 quy trình: hết lượt kiểm tra thì chốt điểm cao nhất (Self-paced tự kết thúc chưa đạt), khóa tiên quyết trong chương trình chặn thật, báo khi mở đăng ký, lớp quá ngày vào việc cần xử lý, thông báo chấm bài dẫn đúng trang; hướng dẫn `docs/huong-dan-5-quy-trinh.md` | 248 + 7 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
-- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe.
+- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; bài tập không cho nộp lại bị chấm chưa đạt trong khóa Self-paced chưa tự kết thúc; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe.
 
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`, E2E `BravoLms27_E2E`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 

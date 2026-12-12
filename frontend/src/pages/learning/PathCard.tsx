@@ -50,7 +50,7 @@ export default function PathCard({ p }: { p: TaskPath }) {
     {
       title: 'Thao tác', width: 110, align: 'right',
       render: (_, c) => c.currentEnrollmentId
-        ? <Button size="small" aria-label={`${c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'} ${c.code}`} onClick={() => navigate(`/learn/${c.currentEnrollmentId}`)}>{c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'}</Button>
+        ? <Button size="small" disabled={c.isLocked} title={c.isLocked ? c.waiting ?? undefined : undefined} aria-label={`${c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'} ${c.code}`} onClick={() => navigate(`/learn/${c.currentEnrollmentId}`)}>{c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'}</Button>
         : !c.isPassed && c.deliveryMode === 'BLENDED'
           ? <Button size="small" aria-label={`Xem lớp của ${c.code}`} onClick={() => navigate(`/explore/${c.courseId}`)}>Xem lớp</Button>
           : null,

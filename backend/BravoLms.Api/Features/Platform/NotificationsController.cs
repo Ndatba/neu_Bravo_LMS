@@ -39,9 +39,12 @@ public class NotificationsController(AppDbContext db, ScopeService scope) : Cont
                 VersionCourseId = n.RefType == NotificationRefs.CourseVersion
                     ? db.CourseVersions.Where(v => v.CourseVersionId == n.RefId).Select(v => (int?)v.CourseId).FirstOrDefault()
                     : null,
+                // Thông báo chấm bài gửi cho người chấm tham chiếu ghi danh của học viên, không phải của người nhận
+                OthersEnrollment = n.RefType == NotificationRefs.Enrollment && n.Type == NotificationTypes.Grade
+                                   && db.Enrollments.Any(e => e.EnrollmentId == n.RefId && e.UserId != me),
             }).ToListAsync(ct);
         return new NotificationPage(rows.Select(n => new NotificationDto(n.NotificationId, n.Type, n.Title, n.Content,
-            LinkOf(n.RefType, n.RefId, n.VersionCourseId), n.IsRead, n.CreatedAt)).ToList(), total, unread);
+            n.OthersEnrollment ? "/teach/grading" : LinkOf(n.RefType, n.RefId, n.VersionCourseId), n.IsRead, n.CreatedAt)).ToList(), total, unread);
     }
 
     /// <summary>Số thông báo chưa đọc — chuông trên thanh tiêu đề gọi lại định kỳ.</summary>
@@ -76,6 +79,7 @@ public class NotificationsController(AppDbContext db, ScopeService scope) : Cont
     {
         NotificationRefs.Course => $"/courses/{refId}",
         NotificationRefs.CourseVersion when versionCourseId is not null => $"/courses/{versionCourseId}/versions/{refId}",
+        NotificationRefs.Catalog => $"/explore/{refId}",
         NotificationRefs.Document => $"/documents/{refId}",
         NotificationRefs.ForumPost => $"/forum/topics/{refId}",
         NotificationRefs.Class => $"/classes/{refId}",

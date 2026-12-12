@@ -6,7 +6,6 @@ import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
 import { useClassReport, useClassReports, type ClassReportFilter } from '../../api/reports'
 import type { ClassLearnerRow, ClassReportRow } from '../../api/types'
 import FilterBar from '../../components/FilterBar'
-import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
 import { RateBar } from '../../components/charts'
 import { fmtRate, fmtScore } from '../../lib/format'
@@ -14,10 +13,10 @@ import { CLASS_STATUS, ENROLLMENT_STATUS } from '../../lib/labels'
 import { ExportButton } from './shared'
 
 /**
- * FR06-04 Báo cáo lớp: QLĐT mọi lớp (tab trong /manage/reports), GV lớp được phân công (/teach/reports — máy chủ lọc phạm vi).
+ * FR06-04 Báo cáo lớp: QLĐT mọi lớp (tab trong /manage/reports), GV lớp được phân công (tab trong /teach/reports — máy chủ lọc phạm vi).
  * Tỷ lệ tham dự tính trên buổi có yêu cầu điểm danh đã diễn ra (KPI-05).
  */
-export default function ClassReports({ title }: { title?: string }) {
+export default function ClassReports() {
   const [filter, setFilter] = useState<ClassReportFilter>({})
   const [classId, setClassId] = useState<number>()
   const { data = [], isFetching } = useClassReports(filter)
@@ -42,7 +41,7 @@ export default function ClassReports({ title }: { title?: string }) {
     { title: 'Tỷ lệ hoàn thành', width: 170, render: (_, c) => <RateBar value={c.completionRate} width={60} /> },
   ]
   const active = Object.values(filter).some((v) => v != null)
-  const body = (
+  return (
     <Card>
       <FilterBar active={active} onClear={() => setFilter({})} extra={<ExportButton path="/api/reports/classes/export" params={filter} />}>
         <DatePicker.RangePicker format="DD/MM/YYYY" placeholder={['Lớp diễn ra từ', 'đến']}
@@ -57,7 +56,6 @@ export default function ClassReports({ title }: { title?: string }) {
       <ClassReportDrawer classId={classId} onClose={() => setClassId(undefined)} />
     </Card>
   )
-  return title ? <><PageHeader title={title} />{body}</> : body
 }
 
 function ClassReportDrawer({ classId, onClose }: { classId?: number; onClose: () => void }) {

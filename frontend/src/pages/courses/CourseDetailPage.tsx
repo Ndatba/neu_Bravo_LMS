@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Select, Space, Spin, Switch, Table, Typography,
+  Alert, App, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Select, Space, Spin, Switch, Table, Tabs, Typography,
 } from 'antd'
 import { BranchesOutlined, EditOutlined, TeamOutlined } from '@ant-design/icons'
 import {
@@ -15,9 +15,13 @@ import { LabelTag } from '../../components/StatusTag'
 import { AUDIT_ACTIONS, COURSE_STATUS, DELIVERY_HINT, DELIVERY_OPTIONS, VERSION_STATUS, deliveryMode } from '../../lib/labels'
 import { menuParent } from '../../menu'
 import { fmtDateTime } from '../../lib/time'
+import EnrollmentTable from '../training/EnrollmentTable'
 import { CategorySelect } from './CategoriesPage'
 
-/** Chi tiết khóa học: thông tin chung, giảng viên phụ trách (FR02-03), các phiên bản. */
+/**
+ * Chi tiết khóa học: thông tin chung, giảng viên phụ trách (FR02-03), các phiên bản. Khóa Self-paced có thêm tab Học viên (GV-02);
+ * học viên khóa Blended xem ở từng lớp vì lớp được phân công riêng.
+ */
 export default function CourseDetailPage() {
   const id = Number(useParams().id)
   const { data: c, isLoading, error } = useCourse(id)
@@ -26,6 +30,7 @@ export default function CourseDetailPage() {
   const navigate = useNavigate()
   const role = useActiveRole()
   const { modal, message } = App.useApp()
+  const [params, setParams] = useSearchParams()
 
   if (isLoading) return <Spin />
   if (error || !c) return <Alert type="error" showIcon message={error?.message ?? 'Không tải được khóa học'} />
@@ -33,6 +38,8 @@ export default function CourseDetailPage() {
   const draft = c.versions.find((v) => v.status === 'DRAFT')
   const working = c.versions.find((v) => v.status === 'DRAFT' || v.status === 'PENDING')
   const archived = c.status === 'ARCHIVED'
+  const selfPaced = c.deliveryMode === 'SELF_PACED'
+  const tab = selfPaced && params.get('tab') === 'learners' ? 'learners' : 'info'
 
   return (
     <div className="bravo-stack">
@@ -58,6 +65,13 @@ export default function CourseDetailPage() {
         <Alert type="warning" showIcon message="Khóa học đã ngừng công bố"
           description="Không đưa vào giao học hoặc mở đăng ký mới; kết quả học tập đã có vẫn được giữ và tra cứu được." />
       )}
+      {selfPaced && (
+        <Tabs className="bravo-route-tabs" aria-label="Các phần của khóa học" activeKey={tab}
+          onChange={(k) => setParams(k === 'info' ? {} : { tab: k }, { replace: true })}
+          items={[{ key: 'info', label: 'Thông tin và phiên bản' }, { key: 'learners', label: 'Học viên' }]} />
+      )}
+      {tab === 'learners' && <Card><EnrollmentTable courseId={c.courseId} canManage={role === 'TM'} showCourse={false} /></Card>}
+      {tab === 'info' && <>
       <Card>
         <Descriptions column={{ xs: 1, md: 2 }} size="small">
           <Descriptions.Item label="Danh mục">{c.categoryName}</Descriptions.Item>
@@ -115,6 +129,7 @@ export default function CourseDetailPage() {
         </Col>
       </Row>
       <HistoryCard courseId={c.courseId} />
+      </>}
 
       {dialog === 'version' && <NewVersionModal courseId={c.courseId} onClose={() => setDialog(null)} />}
       {dialog === 'archive' && <ArchiveModal courseId={c.courseId} onClose={() => setDialog(null)} />}

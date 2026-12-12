@@ -38,7 +38,7 @@ import ForumBoardsPage from './pages/forum/ForumBoardsPage'
 import ForumBoardPage from './pages/forum/ForumBoardPage'
 import TopicPage from './pages/forum/TopicPage'
 import ReportsPage from './pages/reports/ReportsPage'
-import ClassReports from './pages/reports/ClassReports'
+import TeachReportsPage from './pages/reports/TeachReportsPage'
 import LearnersPage, { LearnerProfilePage } from './pages/reports/LearnersPage'
 import MyProfilePage from './pages/reports/MyProfilePage'
 
@@ -62,7 +62,7 @@ const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
     '/teach/classes': <ClassesPage />,
     '/teach/schedule': <SchedulePage mode="teach" />,
     '/teach/grading': <GradingPage />,
-    '/teach/reports': <ClassReports title="Báo cáo lớp phụ trách" />,
+    '/teach/reports': <TeachReportsPage />,
   }],
   [['TM'], {
     '/manage/courses': <CoursesPage />,

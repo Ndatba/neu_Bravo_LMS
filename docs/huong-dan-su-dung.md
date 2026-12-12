@@ -59,7 +59,8 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 - **Lịch giảng dạy**, **Lớp đào tạo phụ trách**: lịch, học viên và tiến độ các lớp của mình.
 - **Điểm danh**: mở lớp → tab **Điểm danh**; mở được từ 30 phút trước giờ học. Sửa lại điểm danh có thể làm thay đổi tiến độ của học viên.
 - **Chấm bài**: lọc **Chờ chấm**, tải bài, nhập điểm 0–100 và nhận xét, **Lưu điểm**.
-- **Báo cáo**: số liệu các lớp mình dạy, xuất được Excel.
+- **Báo cáo**: tab **Lớp** là số liệu các lớp mình dạy, xuất được Excel; tab **Khóa Self-paced** là tiến độ, kết quả các khóa tự học mình phụ trách.
+- **Học viên khóa tự học**: **Khóa học phụ trách** → mở khóa → tab **Học viên**; bấm tên để xem từng hoạt động, điểm và bài nộp. Đổi hạn, rút, hủy ghi danh do QLĐT làm.
 
 ### Tài liệu và diễn đàn
 - **Kho tài liệu** → tab **Tài liệu của tôi** → **Đăng tài liệu**: chọn phạm vi xem (tất cả, hoặc theo phòng ban/vai trò), **Lưu nháp** rồi **Gửi duyệt**. Sau khi gửi duyệt chỉ QLĐT đổi được phạm vi.

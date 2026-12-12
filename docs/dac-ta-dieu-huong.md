@@ -661,4 +661,5 @@ Giữ đường dẫn sẵn có vì thông báo đã gửi và liên kết cũ t
 | QL-01 | Bộ lọc, biểu đồ xu hướng trên trang tổng quan | Đang nằm ở Báo cáo thống kê |
 | QL-03 | Lịch sử duyệt gộp; người gửi và thời điểm gửi của tài liệu | Lịch sử xem ở từng khóa, từng tài liệu |
 | QL-08 | Lọc theo phiên bản, chức danh, kỳ; chốt kết quả từng ghi danh Self-paced | Chốt kết quả cần thống nhất nghiệp vụ |
-| GV-02, GV-08 | Danh sách học viên và báo cáo khóa Self-paced cho giảng viên | API chi tiết ghi danh đã cho phép, chưa có màn danh sách |
+| GV-02 | Chia trang chi tiết khóa thành đủ 6 tab | Đã có tab Thông tin và phiên bản, Học viên (chỉ khóa Self-paced) |
+| GV-08 | Thẻ chỉ tiêu ở tab Lớp | Đã có ở tab Khóa Self-paced |

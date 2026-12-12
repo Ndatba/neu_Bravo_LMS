@@ -91,10 +91,30 @@ public class ReportsController(AppDbContext db, ReportService reports, ScopeServ
         new("Tỷ lệ đạt (%)", x => x.PassRate, XlsxExport.PercentFormat),
     ];
 
+    /// <summary>QLĐT mọi khóa; GV chỉ khóa Self-paced được phân công nội dung (khóa Blended xem theo lớp được phân công).</summary>
     [HttpGet("results/courses/{courseId:int}")]
-    [Authorize(Roles = RoleCodes.TrainingManager)]
-    public Task<CourseResultDetail> CourseResult(int courseId, [FromQuery] ReportFilter f, CancellationToken ct) =>
-        reports.CourseResultAsync(courseId, f, ct);
+    [Authorize(Roles = $"{RoleCodes.TrainingManager},{RoleCodes.Instructor}")]
+    public async Task<CourseResultDetail> CourseResult(int courseId, [FromQuery] ReportFilter f, CancellationToken ct)
+    {
+        await scope.EnsureCanManageCourseAsync(courseId, ct);
+        if (!scope.IsTrainingManager && !await db.Courses.AnyAsync(c => c.CourseId == courseId && c.DeliveryMode == DeliveryModes.SelfPaced, ct))
+            throw ScopeService.Forbidden();
+        return await reports.CourseResultAsync(courseId, f, ct);
+    }
+
+    /// <summary>Khóa Self-paced phụ trách (GV-08): tiến độ, kết quả theo khóa. Không có xuất Excel cho GV (xuất tổng hợp là của QLĐT).</summary>
+    [HttpGet("self-paced")]
+    [Authorize(Roles = $"{RoleCodes.TrainingManager},{RoleCodes.Instructor}")]
+    public Task<SelfPacedReport> SelfPaced([FromQuery] SelfPacedFilter f, CancellationToken ct)
+    {
+        var courses = db.Courses.AsQueryable();
+        if (!scope.IsTrainingManager)
+        {
+            var uid = scope.UserId;
+            courses = courses.Where(c => db.InstructorAssignments.Any(a => a.UserId == uid && a.CourseId == c.CourseId));
+        }
+        return reports.SelfPacedAsync(courses, f, ct);
+    }
 
     [HttpGet("results/courses/{courseId:int}/export")]
     [Authorize(Roles = RoleCodes.TrainingManager)]

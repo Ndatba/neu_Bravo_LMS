@@ -33,7 +33,10 @@ export default function EnrollmentTable({ classId, courseId, canManage, showCour
   /** Trang Quản lý ghi danh: thêm bộ lọc khóa, phòng ban, hình thức, kết quả và cột kết quả. */
   full?: boolean
 }) {
-  const [filter, setFilter] = useState<EnrollmentFilter>({ page: 1, pageSize: 20, classId, courseId, status: 'ACTIVE' })
+  // Một khóa: hiện cả người đã xong; danh sách chung và lớp: mặc định ghi danh đang hiệu lực
+  const initialStatus = courseId ? undefined : 'ACTIVE'
+  const showResult = full || !!courseId
+  const [filter, setFilter] = useState<EnrollmentFilter>({ page: 1, pageSize: 20, classId, courseId, status: initialStatus })
   const { data, isFetching } = useEnrollments(filter)
   const [cancelling, setCancelling] = useState<EnrollmentListItem | null>(null)
   const [dueFor, setDueFor] = useState<EnrollmentListItem | null>(null)
@@ -77,7 +80,7 @@ export default function EnrollmentTable({ classId, courseId, canManage, showCour
       render: (_, e) => <DueDate date={e.dueDate} overdue={e.isOverdue} none="Không hạn" />,
     },
     { title: 'Trạng thái', width: 130, render: (_, e) => <LabelTag map={ENROLLMENT_STATUS} code={e.status} /> },
-    ...(full ? [{
+    ...(showResult ? [{
       title: 'Kết quả', width: 110,
       render: (_: unknown, e: EnrollmentListItem) => (e.result
         ? <>{RESULT_STATUS[e.result]?.[0] ?? e.result}{e.finalScore != null && <div className="bravo-sub">{fmtScore(e.finalScore)} điểm</div>}</>
@@ -96,8 +99,8 @@ export default function EnrollmentTable({ classId, courseId, canManage, showCour
 
   return (
     <>
-      <FilterBar active={!!(filter.q || filter.source || filter.overdue || filter.result || filter.deliveryMode || filter.departmentId || (full && filter.courseId)) || filter.status !== 'ACTIVE'}
-        onClear={() => patch({ q: undefined, source: undefined, overdue: undefined, status: 'ACTIVE', result: undefined, deliveryMode: undefined, departmentId: undefined, courseId })}>
+      <FilterBar active={!!(filter.q || filter.source || filter.overdue || filter.result || filter.deliveryMode || filter.departmentId || (full && filter.courseId)) || filter.status !== initialStatus}
+        onClear={() => patch({ q: undefined, source: undefined, overdue: undefined, status: initialStatus, result: undefined, deliveryMode: undefined, departmentId: undefined, courseId })}>
         <SearchBox label="Tìm học viên" placeholder="Tên, tài khoản, mã nhân viên" value={filter.q} onSearch={(q) => patch({ q })} />
         <Select style={{ width: 190 }} value={filter.status ?? ''} onChange={(v) => patch({ status: v || undefined })} aria-label="Trạng thái"
           options={[{ value: 'ACTIVE', label: 'Đang hiệu lực' }, { value: '', label: 'Mọi trạng thái' },
@@ -117,7 +120,7 @@ export default function EnrollmentTable({ classId, courseId, canManage, showCour
         </Space>
       </FilterBar>
       <Table rowKey="enrollmentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        scroll={{ x: full ? 1110 : 850 }}
+        scroll={{ x: full ? 1110 : showResult ? 960 : 850 }}
         locale={{ emptyText: 'Không có ghi danh phù hợp bộ lọc.' }}
         pagination={pager(filter, data?.total, 'ghi danh', (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })))} />
       <EnrollmentDrawer id={viewing} onClose={() => setViewing(undefined)} />

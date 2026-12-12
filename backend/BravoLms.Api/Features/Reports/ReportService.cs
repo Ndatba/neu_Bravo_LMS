@@ -396,6 +396,45 @@ public class ReportService(AppDbContext db)
         }).OrderByDescending(c => c.StartDate).ThenBy(c => c.ClassCode).ToList();
     }
 
+    /// <summary>Báo cáo khóa Self-paced trong phạm vi <paramref name="courses"/> (GV-08).</summary>
+    public async Task<SelfPacedReport> SelfPacedAsync(IQueryable<Data.Entities.Course> courses, SelfPacedFilter f, CancellationToken ct)
+    {
+        var list = await courses.Where(c => c.DeliveryMode == DeliveryModes.SelfPaced).OrderBy(c => c.Code)
+            .Select(c => new { c.CourseId, c.Code, c.Name }).ToListAsync(ct);
+        var ids = list.Select(c => c.CourseId).ToArray();
+        var valid = (await EnrollmentsAsync(new ReportFilter { From = f.From, To = f.To }, ct))
+            .Where(r => EF.Constant(ids).Contains(r.CourseId) && r.Status != W && r.Status != C);
+        var groups = await valid.GroupBy(r => r.CourseId)
+            .Select(g => new
+            {
+                CourseId = g.Key, Total = g.Count(),
+                NotStarted = g.Count(r => r.Status == EnrollmentStatus.NotStarted),
+                InProgress = g.Count(r => r.Status == EnrollmentStatus.InProgress),
+                Completed = g.Count(r => r.Status == EnrollmentStatus.Completed),
+                Overdue = g.Count(r => r.IsOverdue),
+                Passed = g.Count(r => r.Result == EnrollmentResults.Passed),
+                Failed = g.Count(r => r.Result == EnrollmentResults.Failed),
+                Average = g.Average(r => r.Result != null ? r.FinalScore : null),
+            })
+            .ToDictionaryAsync(x => x.CourseId, ct);
+        var pending = await db.AssignmentSubmissions.Where(s => s.Status == SubmissionStatus.Submitted)
+            .Join(valid, s => s.EnrollmentId, r => r.EnrollmentId, (s, r) => r.CourseId)
+            .GroupBy(x => x).Select(g => new { CourseId = g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.CourseId, x => x.Count, ct);
+        var rows = list.Select(c =>
+        {
+            var g = groups.GetValueOrDefault(c.CourseId);
+            return new SelfPacedRow(c.CourseId, c.Code, c.Name, g?.Total ?? 0, g?.NotStarted ?? 0, g?.InProgress ?? 0, g?.Completed ?? 0,
+                g?.Overdue ?? 0, g?.Passed ?? 0, g?.Failed ?? 0, pending.GetValueOrDefault(c.CourseId), Round(g?.Average),
+                ReportRules.Rate(g?.Completed ?? 0, g?.Total ?? 0));
+        }).ToArray();
+        int total = rows.Sum(r => r.Total), completed = rows.Sum(r => r.Completed);
+        var avg = await valid.Where(r => r.Result != null).AverageAsync(r => r.FinalScore, ct);
+        return new SelfPacedReport(rows, new SelfPacedRow(0, "Tổng", "", total, rows.Sum(r => r.NotStarted), rows.Sum(r => r.InProgress), completed,
+            rows.Sum(r => r.Overdue), rows.Sum(r => r.Passed), rows.Sum(r => r.Failed), rows.Sum(r => r.PendingGrading), Round(avg),
+            ReportRules.Rate(completed, total)));
+    }
+
     public async Task<ClassReportDetail> ClassDetailAsync(int classId, CancellationToken ct)
     {
         var summary = (await ClassesAsync(db.Classes.Where(c => c.ClassId == classId), ct)).SingleOrDefault()

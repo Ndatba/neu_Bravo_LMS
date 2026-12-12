@@ -44,7 +44,8 @@ public record CancelEnrollmentRequest([Required] string Status, [Required, MaxLe
 public record DueDateRequest(DateOnly? DueDate);
 
 /// <summary>
-/// FR03-10 Danh sách ghi danh: QLĐT xem mọi khóa/lớp; GV xem học viên lớp mình dạy (cần <c>classId</c>).
+/// FR03-10 Danh sách ghi danh: QLĐT xem mọi khóa/lớp; GV xem học viên lớp mình dạy (<c>classId</c>)
+/// hoặc khóa Self-paced mình phụ trách nội dung (<c>courseId</c>, không gồm ghi danh lớp — lớp cần phân công riêng).
 /// Hủy/rút ghi danh (lý do ghi AuditLogs, trả chỗ lớp) và điều chỉnh hạn cá nhân. Không xóa ghi danh để giữ lịch sử.
 /// </summary>
 [ApiController]
@@ -59,11 +60,13 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
     {
         if (!scope.IsTrainingManager)
         {
-            if (f.ClassId is not { } cid) throw ScopeService.Forbidden();
-            await scope.EnsureCanManageClassAsync(cid, ct);
+            if (f.ClassId is { } cid) await scope.EnsureCanManageClassAsync(cid, ct);
+            else if (f.CourseId is { } own) await scope.EnsureCanManageCourseAsync(own, ct);
+            else throw ScopeService.Forbidden();
         }
         var today = ClassRules.Today(DateTime.UtcNow);
         var query = db.Enrollments.AsQueryable();
+        if (!scope.IsTrainingManager && f.ClassId is null) query = query.Where(e => e.ClassId == null);
         if (f.CourseId is { } courseId) query = query.Where(e => e.CourseId == courseId);
         if (f.ClassId is { } classId) query = query.Where(e => e.ClassId == classId);
         if (!string.IsNullOrWhiteSpace(f.Status))

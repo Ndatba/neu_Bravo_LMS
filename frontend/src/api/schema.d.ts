@@ -5343,6 +5343,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/self-paced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["SelfPacedReport"];
+                        "application/json": components["schemas"]["SelfPacedReport"];
+                        "text/json": components["schemas"]["SelfPacedReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports/results/courses/{courseId}/export": {
         parameters: {
             query?: never;
@@ -8703,6 +8743,36 @@ export interface components {
             /** Format: int32 */
             enrollmentId?: number | null;
             attendanceStatus?: string | null;
+        };
+        SelfPacedReport: {
+            rows: components["schemas"]["SelfPacedRow"][];
+            totals: components["schemas"]["SelfPacedRow"];
+        };
+        SelfPacedRow: {
+            /** Format: int32 */
+            courseId: number;
+            courseCode: string;
+            courseName: string;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            notStarted: number;
+            /** Format: int32 */
+            inProgress: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            passed: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int32 */
+            pendingGrading: number;
+            /** Format: double */
+            averageScore?: number | null;
+            /** Format: double */
+            completionRate?: number | null;
         };
         SessionActivityDto: {
             /** Format: int32 */

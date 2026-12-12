@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api, ApiError, qs } from './http'
 import type {
   ClassReportDetail, ClassReportRow, CourseResultDetail, DashboardView, DepartmentReport, DeploymentReport, LearnerRow, Paged, PathReport,
-  ResultReport, TrainingProfile,
+  ResultReport, SelfPacedReport, TrainingProfile,
 } from './types'
 
 /** Bộ lọc báo cáo (FR06-01 → 03). Ngày dạng YYYY-MM-DD theo giờ Việt Nam. */
@@ -76,6 +76,11 @@ export function useClassReports(f: ClassReportFilter, enabled = true) {
   return useQuery({
     queryKey: ['reports', 'classes', f], queryFn: () => api<ClassReportRow[]>(`/api/reports/classes${qs(f)}`), enabled, ...opts,
   })
+}
+
+/** GV: khóa Self-paced phụ trách nội dung (GV-08). */
+export function useSelfPacedReport(f: Pick<ReportFilter, 'from' | 'to'>) {
+  return useQuery({ queryKey: ['reports', 'self-paced', f], queryFn: () => api<SelfPacedReport>(`/api/reports/self-paced${qs(f)}`), ...opts })
 }
 
 export function useClassReport(classId: number | undefined) {

@@ -94,7 +94,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | 12 | Kiểm tra chữ ký tệp, CSP + header, quét phân quyền mọi endpoint; `deploy/` (publish, quyền CSDL tối thiểu, sao lưu, khôi phục — đã thử thật); tài liệu cài đặt, sử dụng, kết quả AT-01→15; tải 100 người p95 366 ms (dữ liệu nhỏ) | 233 |
 | + | E2E Playwright 5 quy trình AD01–AD05; sửa 5 lỗi tìm thấy (ghi tiến độ song song, nhịp video, danh sách GV cắt ở 50, ô nhiều lựa chọn, nhãn danh mục) | 235 + 5 E2E |
 | + | Áp dụng `design.md` cho toàn bộ giao diện: token navy/teal, khung, thành phần chung, trang chủ theo vai trò, lịch, báo cáo; không đổi API, nghiệp vụ | 5 E2E |
-| + | Điều hướng theo vai trò đang dùng (`X-Active-Role`), sidebar riêng 4 vai trò; màn Kiểm duyệt, Quản lý ghi danh, Hồ sơ đào tạo, Chương trình của tôi | 238 + 6 E2E |
+| + | Điều hướng theo vai trò đang dùng (`X-Active-Role`), sidebar riêng 4 vai trò; màn Kiểm duyệt, Quản lý ghi danh, Hồ sơ đào tạo, Chương trình của tôi; trang học 6 tab; GV theo dõi khóa Self-paced | 239 + 6 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
 - **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho diễn đàn/báo cáo/quản trị; job E2E trên CI chưa chạy thật; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe; repo chưa có remote.

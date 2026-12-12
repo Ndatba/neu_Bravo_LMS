@@ -188,6 +188,19 @@ public record ClassLearnerRow(int EnrollmentId, string EmployeeCode, string Full
 
 public record ClassReportDetail(ClassReportRow Summary, ClassLearnerRow[] Learners);
 
+/// <summary>Bộ lọc báo cáo khóa Self-paced; kỳ tính theo ngày ghi danh.</summary>
+public class SelfPacedFilter
+{
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
+}
+
+/// <summary>Một khóa Self-paced (kể cả khóa chưa có ai học). Số đếm là lượt ghi danh hợp lệ, không tính Rút/Hủy.</summary>
+public record SelfPacedRow(int CourseId, string CourseCode, string CourseName, int Total, int NotStarted, int InProgress, int Completed,
+    int Overdue, int Passed, int Failed, int PendingGrading, decimal? AverageScore, decimal? CompletionRate);
+
+public record SelfPacedReport(SelfPacedRow[] Rows, SelfPacedRow Totals);
+
 // ───────── FR06-05 Hồ sơ đào tạo cá nhân ─────────
 
 public record ProfileEnrollment(int EnrollmentId, int CourseId, string CourseCode, string CourseName, string DeliveryMode, int VersionNo,

@@ -152,6 +152,10 @@
   - `GET /api/learn/{id}` trả thêm mục tiêu/mô tả, ngày ghi danh, thời gian lớp, điểm tổng, giảng viên từng buổi và `assessment` (hạn nộp, số lần, đang chờ chấm) của quiz/bài tập.
   - Rời tab hoặc đổi hoạt động khi video đang phát: gửi nốt đoạn vừa xem bằng layout effect (trước đó đoạn dưới 10 giây có thể mất).
   - Test: 238 (mở rộng kịch bản bài tập), E2E 6 (AD04, AD05 thêm bước kiểm các tab).
+- [x] **Giảng viên theo dõi khóa Self-paced** (GV-02, GV-08), 12/12/2026:
+  - `GET /api/enrollments?courseId=` cho GV phụ trách khóa, không trả ghi danh lớp; `GET /api/reports/self-paced`; `GET /api/reports/results/courses/{id}` mở cho GV với khóa Self-paced phụ trách, xuất Excel vẫn chỉ QLĐT.
+  - Giao diện: tab Học viên ở chi tiết khóa Self-paced, trang Báo cáo của GV có tab Lớp và Khóa Self-paced.
+  - Test: 239 (phạm vi GV, số liệu khớp báo cáo QLĐT), E2E 6 (AD04 thêm bước giảng viên).
 
 ## 2. Nhật ký quyết định (đầy đủ)
 
@@ -176,3 +180,4 @@
 | 12/12/2026 | Sprint 12: migration và tạo QTH đầu tiên chạy bằng lệnh riêng với quyền quản trị CSDL, ứng dụng chạy bằng tài khoản quyền tối thiểu; học liệu sao lưu bằng một bản chép dồn (tên tệp ngẫu nhiên, không ghi đè) và chép **sau** CSDL; khôi phục luôn sang CSDL mới; CSP cho phép `style-src 'unsafe-inline'` vì Ant Design chèn thẻ style lúc chạy |
 | 12/12/2026 | Ghi tiến độ học: mọi thao tác ghi `ActivityProgress`/`Enrollments` của một ghi danh khóa dòng ghi danh trước (`LearningService.LockAsync`, `UPDLOCK`) trong giao dịch, thao tác theo lớp (điểm danh, chốt kết quả) khóa mọi ghi danh của lớp (`LockClassAsync`); trang học gửi nhịp video lần lượt. E2E dùng CSDL riêng, trình duyệt cài sẵn, không tự chạy lại khi trượt |
 | 12/12/2026 | Điều hướng: giữ đường dẫn cũ thay cho `/employee/…`, `/training/…` của đặc tả vì thông báo và liên kết cũ trỏ vào; vai trò đang dùng áp cả ở máy chủ, không chỉ ẩn menu |
+| 12/12/2026 | GV phụ trách nội dung xem được học viên khóa **Self-paced** của mình; khóa Blended phải được phân công lớp mới xem được học viên lớp đó |

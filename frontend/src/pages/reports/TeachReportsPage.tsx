@@ -7,6 +7,7 @@ import { useSelfPacedReport, type ReportFilter } from '../../api/reports'
 import type { SelfPacedRow } from '../../api/types'
 import FilterBar from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
+import { AimOutlined, CheckCircleOutlined, ClockCircleOutlined, EditOutlined, ReadOutlined, UserAddOutlined } from '@ant-design/icons'
 import StatRow from '../../components/StatRow'
 import { RateBar } from '../../components/charts'
 import { fmtRate, fmtScore } from '../../lib/format'
@@ -60,12 +61,12 @@ function SelfPacedReports() {
   return (
     <div className="bravo-stack">
       <StatRow stats={[
-        { label: 'Lượt ghi danh', value: t?.total, note: 'Không tính rút học, hủy' },
-        { label: 'Đang học', value: t?.inProgress, note: t && `${t.notStarted} chưa bắt đầu` },
-        { label: 'Hoàn thành', value: t?.completed, note: t && `${fmtRate(t.completionRate)} lượt ghi danh` },
-        { label: 'Quá hạn', value: t?.overdue, alarm: true },
-        { label: 'Đã có kết quả', value: t && t.passed + t.failed, note: t && `${t.passed} đạt, ${t.failed} không đạt` },
-        { label: 'Bài chờ chấm', value: t?.pendingGrading, to: '/teach/grading' },
+        { label: 'Lượt ghi danh', icon: <UserAddOutlined />, tone: 'blue', value: t?.total, note: 'Không tính rút học, hủy' },
+        { label: 'Đang học', icon: <ReadOutlined />, tone: 'blue', value: t?.inProgress, note: t && `${t.notStarted} chưa bắt đầu` },
+        { label: 'Hoàn thành', icon: <CheckCircleOutlined />, tone: 'teal', value: t?.completed, note: t && `${fmtRate(t.completionRate)} lượt ghi danh` },
+        { label: 'Quá hạn', icon: <ClockCircleOutlined />, tone: 'neutral', value: t?.overdue, alarm: true },
+        { label: 'Đã có kết quả', icon: <AimOutlined />, tone: 'teal', value: t && t.passed + t.failed, note: t && `${t.passed} đạt, ${t.failed} không đạt` },
+        { label: 'Bài chờ chấm', icon: <EditOutlined />, tone: 'amber', value: t?.pendingGrading, to: '/teach/grading' },
       ]} />
       <Card>
         <FilterBar active={!!filter.from} onClear={() => setFilter({})}>

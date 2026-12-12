@@ -2,14 +2,14 @@ import { ClusterOutlined, CodeOutlined, ReadOutlined, SafetyOutlined, TeamOutlin
 import { deliveryMode as modeLabel } from '../lib/labels'
 
 type Motif = 'blocks' | 'code' | 'people' | 'rings'
-// Biểu tượng và kiểu họa tiết đoán theo tên danh mục; không khớp thì dùng quyển sách
-const KINDS: [RegExp, JSX.Element, Motif][] = [
-  [/erp|nghiệp vụ|quy trình/i, <ClusterOutlined key="erp" />, 'blocks'],
-  [/kỹ thuật|lập trình|sql|công nghệ/i, <CodeOutlined key="tech" />, 'code'],
-  [/mềm|giao tiếp|lãnh đạo|quản lý/i, <TeamOutlined key="soft" />, 'people'],
-  [/an toàn|bảo mật/i, <SafetyOutlined key="safe" />, 'rings'],
+// Màu nền (is-tone-…), biểu tượng và họa tiết đoán theo tên danh mục; không khớp thì dùng quyển sách, màu theo mã danh mục
+const KINDS: [RegExp, JSX.Element, Motif, number][] = [
+  [/erp|nghiệp vụ|quy trình/i, <ClusterOutlined key="erp" />, 'blocks', 0],
+  [/kỹ thuật|lập trình|sql|công nghệ/i, <CodeOutlined key="tech" />, 'code', 1],
+  [/mềm|giao tiếp|lãnh đạo|quản lý/i, <TeamOutlined key="soft" />, 'people', 2],
+  [/an toàn|bảo mật/i, <SafetyOutlined key="safe" />, 'rings', 3],
 ]
-const TONES = 4
+const TONES = 5
 
 /** Dãy số giả ngẫu nhiên cố định theo mã khóa: mỗi khóa một hình, mở lại vẫn hình đó. */
 function sequence(seed: number) {
@@ -72,9 +72,9 @@ export default function CourseCover({ courseId, categoryId, categoryName, delive
   deliveryMode: string
   hours?: number | null
 }) {
-  const [, icon, motif] = KINDS.find(([match]) => match.test(categoryName)) ?? [null, <ReadOutlined key="read" />, 'rings' as const]
+  const [, icon, motif, tone] = KINDS.find(([match]) => match.test(categoryName)) ?? [null, <ReadOutlined key="read" />, 'rings' as const, categoryId % TONES]
   return (
-    <div className={`bravo-cover is-tone-${categoryId % TONES}`}>
+    <div className={`bravo-cover is-tone-${tone}`}>
       <svg aria-hidden viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMax slice" fill="currentColor">{shapes(motif, courseId)}</svg>
       <span className="bravo-cover-icon" aria-hidden>{icon}</span>
       <div>

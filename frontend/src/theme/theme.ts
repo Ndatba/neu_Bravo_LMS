@@ -30,7 +30,7 @@ export const bravoTheme: ThemeConfig = {
     colorTextDescription: '#566479',
     colorTextPlaceholder: '#64748b',
     colorTextDisabled: '#94a3b8',
-    colorBgLayout: '#f5f7f9',
+    colorBgLayout: '#f1f5fb',
     colorBorder: '#cbd3dd',
     colorBorderSecondary: '#e0e4e9',
     colorSplit: '#e0e4e9',
@@ -52,15 +52,17 @@ export const bravoTheme: ThemeConfig = {
   },
   components: {
     Input: control, InputNumber: control, Select: control, DatePicker: control, Checkbox: control, Radio: control, Upload: control,
-    Layout: { headerBg: '#ffffff', headerColor: '#182230', headerHeight: 56, headerPadding: '0 24px', bodyBg: '#f5f7f9', lightSiderBg: '#ffffff' },
+    Layout: { headerBg: '#ffffff', headerColor: '#182230', headerHeight: 56, headerPadding: '0 24px', bodyBg: '#f1f5fb', lightSiderBg: '#12213b' },
+    // Chỉ menu trái dùng Menu: nền navy
     Menu: {
       itemHeight: 36, itemMarginBlock: 2, itemBorderRadius: 6, iconSize: 16, groupTitleFontSize: 12,
-      itemColor: '#182230', itemHoverBg: '#eef1f5', itemSelectedBg: '#e0f2ef', itemSelectedColor: '#005b50', groupTitleColor: '#566479',
+      itemBg: 'transparent', itemColor: '#d5deeb', itemHoverBg: '#1e3152', itemHoverColor: '#ffffff', itemActiveBg: '#1e3152',
+      itemSelectedBg: '#00796b', itemSelectedColor: '#ffffff', groupTitleColor: '#94a6c0',
     },
     Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none', dangerShadow: 'none', contentFontSizeLG: 14 },
     Card: { headerFontSize: 16, headerFontSizeSM: 15, headerHeight: 48, headerHeightSM: 40, bodyPadding: 20, bodyPaddingSM: 16 },
     Table: {
-      headerBg: '#f8f9fb', headerColor: '#182230', headerSplitColor: 'transparent', borderColor: '#e0e4e9', rowHoverBg: '#f8f9fb',
+      headerBg: '#f4f7fc', headerColor: '#182230', headerSplitColor: 'transparent', borderColor: '#e0e4e9', rowHoverBg: '#f4f7fc',
       rowSelectedBg: '#e0f2ef', rowSelectedHoverBg: '#cde9e4', cellFontSizeSM: 13, headerBorderRadius: 0,
     },
     Tabs: { itemColor: '#566479', itemSelectedColor: '#005b50', itemHoverColor: '#00695c', inkBarColor: '#00796b', horizontalItemGutter: 24 },

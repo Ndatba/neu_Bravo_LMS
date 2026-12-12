@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button, Card, Col, Row, Skeleton } from 'antd'
-import { CheckCircleFilled, PlayCircleFilled } from '@ant-design/icons'
+import { ApartmentOutlined, CheckCircleFilled, IdcardOutlined, LockOutlined, LoginOutlined, PlayCircleFilled, UserOutlined } from '@ant-design/icons'
 import { useAuditLogs, useDepartments, usePositions, useUsers } from '../api/admin'
 import { useMe } from '../api/auth'
 import { useSchedule } from '../api/blended'
@@ -274,11 +274,11 @@ function AdminHome() {
   return (
     <>
     <StatRow stats={[
-      { label: 'Tài khoản', value: users.data?.total, to: '/admin/users' },
-      { label: 'Bị khóa', value: locked.data?.total, to: '/admin/users?status=LOCKED', alarm: true },
-      { label: 'Lượt đăng nhập hôm nay', value: logins.data?.total, to: '/admin/audit' },
-      { label: 'Phòng ban đang dùng', value: depts.data?.length, to: '/admin/departments' },
-      { label: 'Chức danh đang dùng', value: positions.data?.length, to: '/admin/positions' },
+      { label: 'Tài khoản', icon: <UserOutlined />, tone: 'blue', value: users.data?.total, to: '/admin/users' },
+      { label: 'Bị khóa', icon: <LockOutlined />, tone: 'neutral', value: locked.data?.total, to: '/admin/users?status=LOCKED', alarm: true },
+      { label: 'Lượt đăng nhập hôm nay', icon: <LoginOutlined />, tone: 'teal', value: logins.data?.total, to: '/admin/audit' },
+      { label: 'Phòng ban đang dùng', icon: <ApartmentOutlined />, tone: 'amber', value: depts.data?.length, to: '/admin/departments' },
+      { label: 'Chức danh đang dùng', icon: <IdcardOutlined />, tone: 'amber', value: positions.data?.length, to: '/admin/positions' },
     ]} />
     <Row gutter={[16, 16]}>
       <Col xs={24} xl={12}>

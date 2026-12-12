@@ -16,7 +16,7 @@ import { DepartmentSelect } from '../../components/OrgSelects'
 import PageHeader from '../../components/PageHeader'
 import PeriodSelect from '../../components/PeriodSelect'
 import { LabelTag } from '../../components/StatusTag'
-import { GroupedBarChart, RateBar } from '../../components/charts'
+import { CHART, GroupedBarChart, RateBar } from '../../components/charts'
 import { fmtScore } from '../../lib/format'
 import { BATCH_STATE, CLASS_STATUS, CONTENT_TYPES, DELIVERY_OPTIONS, PATH_STATUS, deliveryMode, optionsOf } from '../../lib/labels'
 import { useListFilter } from '../../lib/listFilter'
@@ -197,8 +197,8 @@ function MonthChart({ data, filter }: { data: DashboardView; filter: Filter }) {
   return (
     <>
       <GroupedBarChart labels={labels} unit="lượt" series={[
-        { name: 'Ghi danh mới', values: data.months.map((m) => m.enrolled) },
-        { name: 'Hoàn thành', values: data.months.map((m) => m.completed) },
+        { name: 'Ghi danh mới', color: CHART.enrolled, values: data.months.map((m) => m.enrolled) },
+        { name: 'Hoàn thành', color: CHART.done, values: data.months.map((m) => m.completed) },
       ]} />
       <div className="bravo-sub" style={{ marginTop: 8 }}>
         {range}, theo ngày phát sinh từng sự kiện: ghi danh theo ngày ghi danh, hoàn thành theo ngày hoàn thành.

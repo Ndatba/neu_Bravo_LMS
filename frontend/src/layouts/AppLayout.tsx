@@ -11,7 +11,6 @@ import { MENU, selectedEntry } from '../menu'
 import HeaderSearch from '../components/HeaderSearch'
 import NotificationBell from '../components/NotificationBell'
 import { initials } from '../lib/format'
-import logo from '../assets/logo-gon.webp'
 import logoIcon from '../assets/logo-bieu-tuong.webp'
 
 const { Header, Sider, Content } = Layout
@@ -65,16 +64,14 @@ export default function AppLayout() {
       <a className="bravo-skip" href="#noi-dung">Bỏ qua menu</a>
       {mobile ? (
         <Drawer open={drawer} onClose={() => setDrawer(false)} placement="left" width={280}
-          title={<img src={logo} alt="BRAVO LMS" height={36} style={{ display: 'block' }} />} styles={{ body: { padding: 4 } }}>
+          className="bravo-nav-drawer" title={<Brand />} styles={{ body: { padding: 4 } }}>
           {menu}
         </Drawer>
       ) : (
         <Sider className="bravo-sider" width={240} collapsedWidth={64} collapsible collapsed={narrow} onCollapse={setCollapsed}
           breakpoint="lg" trigger={null} theme="light">
           <div className="bravo-logo">
-            <Link to="/" aria-label="BRAVO LMS – về trang tổng quan">
-              <img src={narrow ? logoIcon : logo} alt="" height={narrow ? 36 : 40} style={{ display: 'block' }} />
-            </Link>
+            <Link to="/" aria-label="BRAVO LMS – về trang tổng quan"><Brand iconOnly={narrow} /></Link>
           </div>
           {menu}
         </Sider>
@@ -130,5 +127,15 @@ export default function AppLayout() {
         </Content>
       </Layout>
     </Layout>
+  )
+}
+
+/** Logo trên nền navy: biểu tượng giữ màu gốc trong ô trắng, tên viết chữ trắng (logo gốc chữ đen sẽ chìm). */
+function Brand({ iconOnly }: { iconOnly?: boolean }) {
+  return (
+    <span className="bravo-brand">
+      <span><img src={logoIcon} alt="" width={30} height={30} style={{ display: 'block' }} /></span>
+      {!iconOnly && <span>BRAVO LMS</span>}
+    </span>
   )
 }

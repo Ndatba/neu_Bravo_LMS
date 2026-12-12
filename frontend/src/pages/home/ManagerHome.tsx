@@ -10,7 +10,7 @@ import FilterBar from '../../components/FilterBar'
 import { KpiRow } from '../../components/KpiCard'
 import { DepartmentSelect } from '../../components/OrgSelects'
 import PeriodSelect, { periods } from '../../components/PeriodSelect'
-import { GroupedBarChart, RateBar } from '../../components/charts'
+import { CHART, GroupedBarChart, RateBar } from '../../components/charts'
 import { BlockError } from '../../components/home'
 import { fmtNumber } from '../../lib/format'
 import { DELIVERY_OPTIONS, deliveryMode } from '../../lib/labels'
@@ -54,8 +54,8 @@ export default function ManagerHome({ userId }: { userId: number }) {
               <GroupedBarChart unit="lượt" height={260}
                 labels={trend.data.months.map((m) => `${String(m.month).padStart(2, '0')}/${String(m.year).slice(2)}`)}
                 series={[
-                  { name: 'Ghi danh mới', values: trend.data.months.map((m) => m.enrolled) },
-                  { name: 'Hoàn thành', values: trend.data.months.map((m) => m.completed) },
+                  { name: 'Ghi danh mới', color: CHART.enrolled, values: trend.data.months.map((m) => m.enrolled) },
+                  { name: 'Hoàn thành', color: CHART.done, values: trend.data.months.map((m) => m.completed) },
                 ]} />
             )}
         </Card>

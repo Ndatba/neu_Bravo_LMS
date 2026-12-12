@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Tooltip } from 'antd'
 import type { DashboardView } from '../../api/types'
 import { LabelTag } from '../../components/StatusTag'
-import { RateBar } from '../../components/charts'
+import { CHART, RateBar } from '../../components/charts'
 import { fmtNumber } from '../../lib/format'
 import { ENROLLMENT_STATUS } from '../../lib/labels'
 import { fmtDate } from '../../lib/time'
@@ -19,6 +19,8 @@ export function MaybeOff({ reason, children }: { reason?: string; children: Reac
   return reason ? <Tooltip title={reason}><span>{children}</span></Tooltip> : <>{children}</>
 }
 
+const STATUS_COLOR: Record<string, string> = { NOT_STARTED: CHART.waiting, IN_PROGRESS: CHART.enrolled, COMPLETED: CHART.done, CLOSED: CHART.failed }
+
 /**
  * Tình hình học tập: mỗi lượt thuộc đúng một trạng thái; kết quả đạt/không đạt và quá hạn ghi riêng bên dưới vì không cộng vào tổng.
  */
@@ -33,7 +35,7 @@ export function StatusBreakdown({ data }: { data: DashboardView }) {
         {data.statuses.map((s) => (
           <li key={s.status}>
             <LabelTag map={ENROLLMENT_STATUS} code={s.status} />
-            <RateBar value={Math.round((s.count * 1000) / total) / 10} width={140} />
+            <RateBar value={Math.round((s.count * 1000) / total) / 10} width={140} color={STATUS_COLOR[s.status]} />
             <span className="bravo-nowrap">{fmtNumber(s.count)} lượt</span>
           </li>
         ))}

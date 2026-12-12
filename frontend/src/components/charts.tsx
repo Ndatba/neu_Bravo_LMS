@@ -11,8 +11,12 @@ const SERIES = ['var(--bravo-chart-1)', 'var(--bravo-chart-2)', 'var(--bravo-cha
 const TEXT2 = 'var(--bravo-text-secondary)'
 const GRID = 'var(--bravo-chart-grid)'
 
+/** Màu theo ý nghĩa, không theo thứ tự: ghi danh, đang học xanh dương; hoàn thành teal; chưa đạt đỏ. */
+export const CHART = { enrolled: 'var(--bravo-chart-3)', done: 'var(--bravo-chart-1)', waiting: 'var(--bravo-border-control)', failed: 'var(--bravo-danger)' }
+
 export interface BarSeries {
   name: string
+  color?: string
   values: number[]
 }
 
@@ -50,7 +54,7 @@ export function GroupedBarChart({ labels, series, height = 240, unit = '' }: {
         <div style={{ display: 'flex', gap: 16 }}>
           {series.length > 1 && series.map((s, i) => (
             <span key={s.name} style={{ fontSize: 12, color: TEXT2 }}>
-              <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: SERIES[i], marginRight: 8 }} />
+              <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 2, background: s.color ?? SERIES[i], marginRight: 8 }} />
               {s.name}
             </span>
           ))}
@@ -81,7 +85,7 @@ export function GroupedBarChart({ labels, series, height = 240, unit = '' }: {
                   {series.map((s, si) => {
                     const v = s.values[gi] ?? 0
                     const x = gx + (groupW - inner) / 2 + si * (barW + 2)
-                    return v > 0 ? <path key={s.name} d={topRounded(x, y(v), barW, y(0) - y(v), 4)} fill={SERIES[si]} /> : null
+                    return v > 0 ? <path key={s.name} d={topRounded(x, y(v), barW, y(0) - y(v), 4)} fill={s.color ?? SERIES[si]} /> : null
                   })}
                   <text x={gx + groupW / 2} y={H - 6} textAnchor="middle" fontSize={12} fill={TEXT2}>{label}</text>
                 </g>
@@ -97,7 +101,7 @@ export function GroupedBarChart({ labels, series, height = 240, unit = '' }: {
               <Typography.Text strong style={{ fontSize: 12 }}>{labels[hover]}</Typography.Text>
               {series.map((s, i) => (
                 <div key={s.name}>
-                  <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: SERIES[i], marginRight: 6 }} />
+                  <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: s.color ?? SERIES[i], marginRight: 6 }} />
                   {s.name}: <b>{fmtNumber(s.values[hover])}{unit && ` ${unit}`}</b>
                 </div>
               ))}
@@ -110,12 +114,12 @@ export function GroupedBarChart({ labels, series, height = 240, unit = '' }: {
 }
 
 /** Thanh tỷ lệ ngang một chuỗi (0–100%) kèm số — dùng trong bảng phòng ban/khóa. Không có tỷ lệ → gạch ngang. */
-export function RateBar({ value, width = 120 }: { value?: number | null; width?: number }) {
+export function RateBar({ value, width = 120, color = SERIES[0] }: { value?: number | null; width?: number; color?: string }) {
   if (value == null) return <Typography.Text type="secondary">—</Typography.Text>
   return (
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }} title={fmtRate(value)}>
       <span style={{ width, height: 8, background: 'var(--bravo-chart-track)', borderRadius: 4, overflow: 'hidden', display: 'inline-block' }}>
-        <span style={{ display: 'block', height: 8, width: `${Math.min(100, value)}%`, background: SERIES[0], borderRadius: 4 }} />
+        <span style={{ display: 'block', height: 8, width: `${Math.min(100, value)}%`, background: color, borderRadius: 4 }} />
       </span>
       <span style={{ minWidth: 44, textAlign: 'right' }}>{fmtRate(value)}</span>
     </span>

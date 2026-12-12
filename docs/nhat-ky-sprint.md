@@ -190,6 +190,12 @@
   - Việc cần xử lý (`WorkChecklist`, `lib/workDone.ts`): mở/gập theo năm hàng đợi, nút Hoàn thành/Hoàn tác, lưu `localStorage` theo tài khoản và theo ngày. Không thêm API, không thêm bảng.
   - Bóng nhẹ cho thẻ, viền ô lọc nhạt hơn, trang đăng nhập có hình, `EmptyState` thay 13 chỗ dùng hình rỗng mặc định, `DataTable` đổi bảng thành thẻ dưới 768 (trừ Nhật ký hoạt động vì có dòng mở rộng), báo cáo lớp gộp từ 12 còn 8 cột, hết cuộn ngang từ 1366.
   - Không đổi API, quyền, nghiệp vụ. Test: 248. E2E: 7/7 trong một lượt, rồi chạy lại hai kịch bản có trang tổng quan QLĐT với mã cuối, đều đạt. Chụp 23 màn ở 375 và 1440: không tràn trang, không lỗi console.
+- [x] **Thêm màu cho giao diện, mức 2** (người dùng muốn nhiều màu hơn, chọn mức 2 trong ba mức), 12/12/2026:
+  - Menu trái và ngăn kéo menu nền navy, logo là biểu tượng trong ô trắng kèm tên chữ trắng; nền trang hơi ngả xanh.
+  - Bìa khóa đào tạo nền đậm chữ trắng, màu theo danh mục (trước đây Kỹ thuật và An toàn thông tin trùng màu vì tính theo mã danh mục chia dư).
+  - Ô biểu tượng có màu cho chỉ số, thẻ số của GV và QTH; lịch màu cam; biểu đồ: ghi danh xanh dương, hoàn thành teal; thanh trạng thái học theo màu trạng thái.
+  - Tương phản đã tính: chữ trên ô màu từ 5,06:1, chữ trắng trên bìa từ 5,84:1, chữ menu 11,85:1. Hai màu cột biểu đồ vẫn tách được khi mù màu (ΔE thấp nhất 15).
+  - Không đổi API, quyền, nghiệp vụ. Test: 250, E2E 7/7. Chụp 13 màn ở 375 và 1440: không tràn ngang.
 
 ## 2. Nhật ký quyết định (đầy đủ)
 
@@ -225,3 +231,4 @@
 | 12/12/2026 | QLĐT **đăng ngay** được phiên bản khóa và tài liệu ở trạng thái Nháp (`publish-now`), thay cho tự gửi rồi tự duyệt. Khóa vẫn qua đúng bộ kiểm tra của bước gửi duyệt; nhật ký ghi "đăng ngay". Bản đang Chờ duyệt vẫn phải duyệt hoặc trả về. GV không đổi: luôn phải gửi duyệt |
 | 12/12/2026 | Trường `TargetAudience` hiển thị là "Phù hợp với", chỉ là chữ giới thiệu; học viên thật được chọn khi giao học hoặc mở đăng ký |
 | 12/12/2026 | Đổi cách gọi "khóa học" thành **"khóa đào tạo"** ở giao diện, thông báo, báo cáo và tài liệu; mã nguồn, tên bảng (`Courses`) và đường dẫn giữ nguyên. Không đổi: `BRAVO-LMS-Scope.md`, nhật ký này, thông báo đã lưu trong CSDL, các tệp `.drawio` người dùng tự vẽ |
+| 12/12/2026 | Giao diện thêm màu theo ý nghĩa: xanh dương là ghi danh và đang học, teal là hoàn thành và thao tác chính, cam là lịch và việc đang chờ, đỏ chỉ cho quá hạn, lỗi, không đạt; màu bìa khóa đào tạo theo danh mục, luôn kèm tên danh mục |

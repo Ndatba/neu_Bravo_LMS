@@ -4,6 +4,7 @@
   --bravo-navy-hover: #1e3152;
   --bravo-on-navy: #ffffff;
   --bravo-on-navy-muted: #b8c4d6;
+  --bravo-on-navy-accent: #4db6a9;
   --bravo-primary: #00796b;
   --bravo-primary-hover: #00695c;
   --bravo-primary-active: #005b50;
@@ -11,9 +12,9 @@
   --bravo-primary-subtle-hover: #cde9e4;
 
   /* Nền và đường viền */
-  --bravo-bg-app: #f5f7f9;
+  --bravo-bg-app: #f1f5fb;
   --bravo-bg-surface: #ffffff;
-  --bravo-bg-subtle: #f8f9fb;
+  --bravo-bg-subtle: #f4f7fc;
   --bravo-bg-neutral: #eef1f5;
   --bravo-border: #e0e4e9;
   --bravo-border-strong: #cbd3dd;
@@ -54,15 +55,23 @@
   --bravo-chart-grid: #e0e4e9;
   --bravo-chart-track: #e0e4e9;
 
-  /* Bìa khóa đào tạo theo danh mục: nền / chữ (chữ từ 7:1 trở lên) */
-  --bravo-cover-0: #f6e9d2;
-  --bravo-cover-0-text: #5f3d08;
-  --bravo-cover-1: #d6ece8;
-  --bravo-cover-1-text: #004d44;
-  --bravo-cover-2: #dbe5f2;
-  --bravo-cover-2-text: #173a66;
-  --bravo-cover-3: #efe0e4;
-  --bravo-cover-3-text: #6b2537;
+  /* Màu theo ý nghĩa cho ô biểu tượng, lịch, thanh số: nền / chữ và hình. Đỏ chỉ dành cho quá hạn, lỗi, không đạt */
+  --bravo-blue-tile: #dbe8f7;
+  --bravo-blue-ink: #1f5590;
+  --bravo-teal-tile: #d3eee9;
+  --bravo-teal-ink: #005b50;
+  --bravo-amber-tile: #fdebcf;
+  --bravo-amber-ink: #8a5a12;
+  --bravo-amber-line: #d97706;
+  --bravo-red-tile: #fbdfdf;
+  --bravo-red-ink: #a93232;
+
+  /* Bìa khóa đào tạo theo danh mục: nền đậm, chữ trắng từ 5:1 trở lên */
+  --bravo-cover-0: #1f5590;
+  --bravo-cover-1: #00695c;
+  --bravo-cover-2: #a8480c;
+  --bravo-cover-3: #4f661c;
+  --bravo-cover-4: #7c3350;
 
   /* Khoảng cách */
   --bravo-space-1: 4px;
@@ -108,15 +117,22 @@ a:focus-visible,
 .ant-menu-item:has(a:focus-visible) { outline: 2px solid var(--bravo-primary); outline-offset: 2px; }
 
 /* Khung: menu trái dính và cuộn riêng, logo đứng yên; mục đang chọn có vạch để không chỉ dựa vào màu */
-.bravo-sider { border-inline-end: 1px solid var(--bravo-border); }
+.bravo-sider.ant-layout-sider { background: var(--bravo-navy); }
 .bravo-sider.ant-layout-sider { position: sticky; top: 0; height: 100vh; }
 .bravo-sider > .ant-layout-sider-children { display: flex; flex-direction: column; }
 .bravo-logo { flex: none; height: var(--bravo-header-height); display: flex; align-items: center; justify-content: center; }
-.bravo-nav { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
-.bravo-nav .ant-menu { border-inline-end: 0; }
-.bravo-nav .ant-menu-inline-collapsed .ant-menu-item-group-title { height: 0; margin: var(--bravo-space-2) var(--bravo-space-4); padding: 0; border-top: 1px solid var(--bravo-border); font-size: 0; }
+.bravo-brand { display: flex; align-items: center; gap: var(--bravo-space-3); color: var(--bravo-on-navy); font-size: 18px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+.bravo-brand:hover { color: var(--bravo-on-navy); }
+.bravo-brand > span:first-child { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--bravo-radius); background: var(--bravo-bg-surface); }
+.bravo-sider a:focus-visible, .bravo-nav .ant-menu-item:has(a:focus-visible), .bravo-nav .ant-menu.ant-menu-root.ant-menu-light:focus-visible, .bravo-nav-drawer .ant-drawer-close:focus-visible { outline: 2px solid var(--bravo-on-navy); outline-offset: -2px; }
+.bravo-nav-drawer.ant-drawer-content { background: var(--bravo-navy); }
+.bravo-nav-drawer .ant-drawer-header { border-bottom-color: var(--bravo-navy-hover); }
+.bravo-nav-drawer .ant-drawer-close { color: var(--bravo-on-navy-muted); }
+.bravo-nav { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 30%) transparent; }
+.bravo-nav .ant-menu.ant-menu-root.ant-menu-light:not(.ant-menu-horizontal) { border-inline-end: 0; }
+.bravo-nav .ant-menu-inline-collapsed .ant-menu-item-group-title { height: 0; margin: var(--bravo-space-2) var(--bravo-space-4); padding: 0; border-top: 1px solid rgb(255 255 255 / 20%); font-size: 0; }
 .bravo-nav .ant-menu-inline-collapsed .ant-menu-item-group:first-child > .ant-menu-item-group-title { display: none; }
-.bravo-nav .ant-menu-item-selected { box-shadow: inset 3px 0 0 var(--bravo-primary); }
+.bravo-nav .ant-menu-item-selected { box-shadow: inset 3px 0 0 var(--bravo-on-navy-accent); font-weight: 600; }
 .bravo-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--bravo-space-2); border-bottom: 1px solid var(--bravo-border); }
 .bravo-header-fill { flex: 1; min-width: 0; display: flex; }
 .bravo-header .bravo-header-search { width: 100%; max-width: 360px; }
@@ -178,15 +194,21 @@ a:focus-visible,
 .bravo-list-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-1) var(--bravo-space-2); }
 
 /* Thẻ khóa đào tạo có bìa: Khám phá, Khóa đào tạo của tôi */
-.ant-card-cover > .bravo-cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 112px; padding: var(--bravo-space-3) var(--bravo-space-4); font-size: 13px; line-height: 20px; font-weight: 600; overflow: hidden; }
-.bravo-cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ant-card-cover > .bravo-cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 112px; padding: var(--bravo-space-3) var(--bravo-space-4); color: #fff; font-size: 13px; line-height: 20px; font-weight: 600; overflow: hidden; }
+.bravo-cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.7; }
 .bravo-cover > :not(svg) { position: relative; }
 .bravo-cover-icon { font-size: 24px; line-height: 1; }
 .bravo-cover-meta { font-size: 12px; line-height: 18px; font-weight: 400; }
-.bravo-cover.is-tone-0 { background: var(--bravo-cover-0); color: var(--bravo-cover-0-text); }
-.bravo-cover.is-tone-1 { background: var(--bravo-cover-1); color: var(--bravo-cover-1-text); }
-.bravo-cover.is-tone-2 { background: var(--bravo-cover-2); color: var(--bravo-cover-2-text); }
-.bravo-cover.is-tone-3 { background: var(--bravo-cover-3); color: var(--bravo-cover-3-text); }
+.bravo-cover.is-tone-0 { background: var(--bravo-cover-0); }
+.bravo-cover.is-tone-1 { background: var(--bravo-cover-1); }
+.bravo-cover.is-tone-2 { background: var(--bravo-cover-2); }
+.bravo-cover.is-tone-3 { background: var(--bravo-cover-3); }
+.bravo-cover.is-tone-4 { background: var(--bravo-cover-4); }
+.bravo-course-card:has(.is-tone-0) .ant-progress-status-normal .ant-progress-bg { background: var(--bravo-cover-0); }
+.bravo-course-card:has(.is-tone-1) .ant-progress-status-normal .ant-progress-bg { background: var(--bravo-cover-1); }
+.bravo-course-card:has(.is-tone-2) .ant-progress-status-normal .ant-progress-bg { background: var(--bravo-cover-2); }
+.bravo-course-card:has(.is-tone-3) .ant-progress-status-normal .ant-progress-bg { background: var(--bravo-cover-3); }
+.bravo-course-card:has(.is-tone-4) .ant-progress-status-normal .ant-progress-bg { background: var(--bravo-cover-4); }
 .bravo-course-card.ant-card { display: flex; flex-direction: column; overflow: hidden; }
 .bravo-course-card .bravo-card-title a { color: var(--bravo-text); }
 .bravo-course-card:hover .bravo-card-title a { color: var(--bravo-primary-hover); }
@@ -256,20 +278,28 @@ h2.ant-typography.bravo-card-title, h3.ant-typography.bravo-card-title { margin:
 .bravo-step.is-active > :nth-child(2) { font-weight: 600; }
 .bravo-step > :nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bravo-date-row { display: flex; gap: var(--bravo-space-4); align-items: flex-start; }
-.bravo-date-tile { flex: none; width: 56px; padding-block: var(--bravo-space-2); border-radius: var(--bravo-radius); background: var(--bravo-primary-subtle); color: var(--bravo-primary-active); text-align: center; font-size: 12px; line-height: 16px; }
+.bravo-date-tile { flex: none; width: 56px; padding-block: var(--bravo-space-2); border-radius: var(--bravo-radius); background: var(--bravo-amber-tile); color: var(--bravo-amber-ink); text-align: center; font-size: 12px; line-height: 16px; }
 .bravo-date-tile strong { display: block; font-size: 22px; line-height: 26px; }
 .bravo-schedule { scroll-margin-top: calc(var(--bravo-header-height) + var(--bravo-space-4)); }
 .bravo-schedule .bravo-filter-bar > .bravo-card-title { margin-inline-end: var(--bravo-space-3); }
 h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
 .bravo-kpi { height: 100%; min-height: 104px; }
 .bravo-kpi .ant-statistic-title { margin-bottom: 0; }
+/* Ô biểu tượng có màu đứng trước con số; con số cùng màu với ô */
+.bravo-tile { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--tile-bg); color: var(--tile-ink); font-size: 16px; vertical-align: 2px; }
+.is-blue { --tile-bg: var(--bravo-blue-tile); --tile-ink: var(--bravo-blue-ink); }
+.is-teal { --tile-bg: var(--bravo-teal-tile); --tile-ink: var(--bravo-teal-ink); }
+.is-amber { --tile-bg: var(--bravo-amber-tile); --tile-ink: var(--bravo-amber-ink); }
+.is-red { --tile-bg: var(--bravo-red-tile); --tile-ink: var(--bravo-red-ink); }
+.is-neutral { --tile-bg: var(--bravo-bg-neutral); --tile-ink: var(--bravo-neutral-text); }
+.bravo-tinted .ant-statistic-content { color: var(--tile-ink); }
+.bravo-tinted .ant-statistic .ant-statistic-content .ant-statistic-content-prefix { margin-inline-end: var(--bravo-space-2); }
 .bravo-plain-list > li.bravo-work-item { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--bravo-space-3); padding-block: var(--bravo-space-2); }
 .bravo-work-item > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .bravo-work-item > :not(:first-child) { flex: none; }
 
-/* Lịch: màu theo loại sự kiện, không tô theo lớp */
-.is-learn { --event-bg: var(--bravo-primary-subtle); --event-line: var(--bravo-primary); --event-text: var(--bravo-primary-active); }
-.is-teach { --event-bg: var(--bravo-info-bg); --event-line: var(--bravo-info); --event-text: var(--bravo-info-text); }
+/* Lịch: buổi học, buổi dạy màu cam; hạn hoàn thành đỏ kèm chữ; không tô theo lớp */
+.is-learn, .is-teach { --event-bg: var(--bravo-amber-tile); --event-line: var(--bravo-amber-line); --event-text: var(--bravo-amber-ink); }
 .is-due { --event-bg: var(--bravo-danger-bg); --event-line: var(--bravo-danger); --event-text: var(--bravo-danger-text); }
 .is-cancelled { --event-bg: var(--bravo-bg-neutral); --event-line: var(--bravo-text-disabled); --event-text: var(--bravo-neutral-text); }
 .bravo-legend { display: flex; flex-wrap: wrap; gap: var(--bravo-space-1) var(--bravo-space-4); margin-bottom: var(--bravo-space-3); color: var(--bravo-text-secondary); font-size: 12px; }
@@ -287,15 +317,13 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 .bravo-cal-cell { display: flex; flex-direction: column; gap: 2px; min-height: 104px; padding: var(--bravo-space-1); text-align: start; }
 .bravo-cal-cell:hover { background: var(--bravo-bg-subtle); }
 .bravo-cal-cell.is-selected { background: var(--bravo-primary-subtle); }
-.bravo-cal-cell.is-selected .bravo-event.is-learn { background: var(--bravo-bg-surface); }
 .bravo-cal-day { align-self: flex-end; min-width: 24px; height: 24px; border-radius: var(--bravo-radius-sm); color: var(--bravo-text); font-size: 13px; line-height: 24px; text-align: center; }
 .bravo-cal-cell.is-outside .bravo-cal-day { color: var(--bravo-text-disabled); }
 .bravo-cal-cell.is-today .bravo-cal-day { background: var(--bravo-primary); color: #fff; font-weight: 600; }
 .bravo-calendar.is-compact .bravo-cal-cell { min-height: 44px; align-items: center; padding: 2px; gap: 0; }
 .bravo-calendar.is-compact .bravo-cal-day { align-self: center; }
 .bravo-calendar.is-compact.ant-picker-calendar .ant-picker-content th { text-align: center; padding: 0; }
-.bravo-cal-count { min-width: 16px; padding-inline: 4px; border-radius: var(--bravo-radius-sm); background: var(--bravo-primary-subtle); color: var(--bravo-primary-active); font-size: 11px; line-height: 14px; font-weight: 600; text-align: center; }
-.is-selected > .bravo-cal-count { background: var(--bravo-bg-surface); }
+.bravo-cal-count { min-width: 16px; padding-inline: 4px; border-radius: var(--bravo-radius-sm); background: var(--bravo-amber-tile); color: var(--bravo-amber-ink); font-size: 11px; line-height: 14px; font-weight: 600; text-align: center; }
 
 /* Bài viết diễn đàn */
 .bravo-narrow { max-width: 960px; }

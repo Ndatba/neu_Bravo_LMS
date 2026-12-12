@@ -7,6 +7,8 @@ import { useLogout, useMe } from '../api/auth'
 import { ROLES, type RoleCode } from '../auth/roles'
 import { ALL_ENTRIES, visibleMenu } from '../menu'
 import NotificationBell from '../components/NotificationBell'
+import logo from '../assets/logo-gon.webp'
+import logoIcon from '../assets/logo-bieu-tuong.webp'
 
 const { Header, Sider, Content } = Layout
 
@@ -49,8 +51,8 @@ export default function AppLayout() {
         theme="light"
         style={{ borderRight: `1px solid ${token.colorBorderSecondary}` }}
       >
-        <div style={{ height: 56, display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, color: token.colorPrimary }}>
-          {collapsed ? 'B' : 'BRAVO LMS'}
+        <div style={{ height: 64, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <img src={collapsed ? logoIcon : logo} alt="BRAVO LMS" height={collapsed ? 36 : 44} />
         </div>
         <Menu mode="inline" items={items} selectedKeys={[selected]} style={{ borderInlineEnd: 0 }} />
       </Sider>

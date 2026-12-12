@@ -1,6 +1,7 @@
 import { Alert, Button, Card, Form, Input, Typography } from 'antd'
 import { LockOutlined, UserOutlined } from '@ant-design/icons'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import logo from '../assets/logo.webp'
 import { useLogin, useMe, type LoginRequest } from '../api/auth'
 
 export default function LoginPage() {
@@ -16,7 +17,9 @@ export default function LoginPage() {
   return (
     <div style={{ minHeight: '100%', display: 'grid', placeItems: 'center', padding: 16 }}>
       <Card style={{ width: '100%', maxWidth: 380 }}>
-        <Typography.Title level={3} style={{ textAlign: 'center', marginBottom: 4 }}>BRAVO LMS</Typography.Title>
+        <Typography.Title level={3} style={{ textAlign: 'center', marginBottom: 12 }}>
+          <img src={logo} alt="BRAVO LMS" width={236} height={88} style={{ display: 'block', margin: '0 auto' }} />
+        </Typography.Title>
         <Typography.Paragraph type="secondary" style={{ textAlign: 'center' }}>
           Hệ thống đào tạo nội bộ
         </Typography.Paragraph>

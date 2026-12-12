@@ -28,6 +28,7 @@
 | `BRAVO-LMS-Ke-Hoach-Trien-Khai.md` | Đề xuất công nghệ + kế hoạch 13 sprint cho **một người** | Bản 1.1 |
 | `backend/` | ASP.NET Core 8: `BravoLms.Api` (entity, migration, SQL thuần, seed, API) + `BravoLms.Tests` | Hướng dẫn chạy, tài khoản mẫu: `README.md` |
 | `frontend/` | React + TS + Vite + Ant Design; menu theo vai trò ở `src/menu.tsx` | `npm run gen:api` sinh kiểu từ Swagger |
+| `design.md` | Hệ thống thiết kế giao diện (navy/teal): token, thành phần, mẫu trang, trình tự áp dụng | Đọc trước khi sửa giao diện; mã **chưa** áp dụng |
 | `frontend/e2e/` | E2E Playwright AD01–AD05: `npm run e2e` (tự build, API cổng 5090, CSDL `BravoLms27_E2E`) | Kết quả ở `e2e/ket-qua/`, không commit |
 | `README.md` | Cách chạy dự án, tài khoản và kịch bản dữ liệu mẫu | |
 | `docs/nhat-ky-sprint.md` | Chi tiết từng sprint (API, quy tắc, test, dữ liệu chạy thử) + nhật ký quyết định đầy đủ | Đọc khi làm tiếp phần liên quan |

@@ -1,0 +1,1139 @@
+# BRAVO LMS — Hệ thống thiết kế giao diện
+
+> Nguồn chuẩn về giao diện của BRAVO LMS: màu, chữ, khoảng cách, thành phần, bố cục, tương tác. Bản 1.0, 12/12/2026.
+>
+> - **Trạng thái:** tài liệu mô tả đích đến. Mã nguồn **chưa** áp dụng (đang dùng màu đỏ `#c8102e`); trình tự áp dụng ở mục 15.
+> - **Phạm vi:** chỉ giao diện. Không đổi nghiệp vụ, CSDL, API, phân quyền. Khi mâu thuẫn, tài liệu nghiệp vụ và đặc tả yêu cầu được ưu tiên.
+> - **Lưu ý:** bảng màu navy/teal là lựa chọn của đề tài, không phải bộ nhận diện chính thức đã được BRAVO xác nhận.
+
+**Cách đọc:** "phải" là bắt buộc; "nên" được phép khác nếu có lý do ghi trong mã. Kích thước là px. Token viết dạng `--bravo-*`, giá trị ở mục 14.
+
+| Cần làm | Đọc |
+|---|---|
+| Trang mới | Mục 6, 8, 10, 16; thêm mục 9 nếu có biểu đồ |
+| Thành phần mới hoặc sửa thành phần | Mục 3, 8, 11, 12 |
+| Áp dụng giao diện mới vào mã | Mục 14, 15 |
+
+---
+
+## 1. Triết lý thiết kế
+
+Người dùng là nhân viên BRAVO dùng phần mềm nghiệp vụ cả ngày. Giao diện phải giúp họ tìm đúng việc, làm xong và quay lại công việc.
+
+Thứ tự ưu tiên khi phải chọn: **(1)** dễ dùng, **(2)** nhanh cho nghiệp vụ, **(3)** nhất quán, **(4)** tiếp cận được, **(5)** đẹp. Riêng các yêu cầu tiếp cận ghi "phải" ở mục 12 là mức sàn, không được đánh đổi.
+
+| Nguyên tắc | Nghĩa là |
+|---|---|
+| Việc cần làm đứng trước | Đầu trang là việc đang chờ người dùng, không phải lời chào hay số liệu trang trí |
+| Dày thông tin nhưng dễ quét | Bảng là dạng mặc định cho danh sách nghiệp vụ; phân cấp bằng cỡ chữ, độ đậm và khoảng cách trước, màu sau |
+| Một cách cho một việc | Cùng một trạng thái, thao tác, định dạng ngày thì giống nhau ở mọi vai trò |
+| Màu có nghĩa | Teal là thao tác chính, mục đang chọn, liên kết. Màu ngữ nghĩa là trạng thái. Còn lại là trung tính |
+| Không có phần tử vô ích | Không giải thích được phần tử giúp việc gì thì bỏ |
+
+### Hiện trạng đã khảo sát
+
+Nền tảng: React 18, Vite, Ant Design 5.29, `@ant-design/icons`, TanStack Query. Không có Tailwind hay thư viện CSS khác. Cấu hình giao diện chỉ gồm `colorPrimary` và `borderRadius` trong `src/main.tsx`; `src/index.css` chỉ có vài dòng.
+
+**Giữ lại:** Ant Design và bộ biểu tượng hiện có; khung menu trái theo vai trò (`src/menu.tsx`); các thành phần `StatusTag`/`LabelTag`, `ReasonModal`, `OrgSelects`, `ActivityIcon`, `NotificationBell`, `charts.tsx`, `ReportFilterBar`, `ExportButton`; hàm ngày giờ `src/lib/time.ts`.
+
+**Cần chuẩn hóa:**
+
+| # | Vấn đề | Ở đâu | Quy định mới |
+|---|---|---|---|
+| V1 | Khoảng 40 chỗ viết thẳng mã màu; cùng nghĩa "hoàn thành" mà có `#52c41a` và `#389e0d` | `LearnPage`, `TrackingTab`, `PathProgressCard`, `documents/shared`, `forum/*`… | Mục 3 |
+| V2 | Liên kết và thanh tiến độ màu xanh dương mặc định, không ăn với màu chính | Toàn hệ thống | Mục 3, 14 |
+| V3 | Nhãn màu dùng cho cả hình thức học, vai trò, tên giảng viên, danh mục; một dòng bảng có tới 4 nhãn | `CoursesPage`, `ExplorePage`, `UsersPage` | Mục 8.15 |
+| V4 | Cùng trạng thái nhưng khác chữ hoặc màu giữa `StatusTag.tsx` và `labels.ts` | Bảng ở mục 8.15 | Mục 8.15 |
+| V5 | Tên trang nằm trong tiêu đề thẻ, cỡ 16; trang không có `h1`; `Title` dùng lẫn cấp 3, 4, 5 | Hầu hết các trang | Mục 8.4 |
+| V6 | Lối quay lại đặt lúc bên phải, lúc bên trái; chỉ 1 trang có breadcrumb | `ClassDetailPage`, `PathDetailPage`, `TopicPage` | Mục 8.3 |
+| V7 | Menu trái cuộn theo trang, mất khỏi màn hình khi bảng dài | `AppLayout` | Mục 6 |
+| V8 | Phần trăm lúc `66.67%` lúc `66,7%` | `Progress` so với `fmtRate` | Mục 12 |
+| V9 | Nối mã và tên lúc `—` lúc `–` | `CourseDetailPage` so với `LearnPage` | Mục 12 |
+| V10 | Danh sách khóa của tôi là lưới thẻ, khó so hạn và tiến độ | `MyCoursesPage` | Mục 10.7 |
+| V11 | Trang chủ lặp lại menu, không có việc cần làm (trang tạm từ Sprint 0) | `HomePage` | Mục 10.2 |
+| V12 | Cột số ở một số bảng căn trái | `AssignPage`, `ClassesPage` | Mục 8.11 |
+
+---
+
+## 2. Nhận diện thương hiệu
+
+### Logo
+
+| Tệp (trong `frontend/`) | Nội dung | Dùng ở | Cỡ hiển thị |
+|---|---|---|---|
+| `src/assets/logo.webp` | Đầy đủ, có dòng chú thích | Trang đăng nhập | Cao 88, tối thiểu 72 |
+| `src/assets/logo-gon.webp` | Biểu tượng + "BRAVO LMS" | Đầu menu trái | Cao 40 |
+| `src/assets/logo-bieu-tuong.webp` | Chỉ biểu tượng | Menu thu gọn | 36 × 36 |
+| `public/favicon.png` | Biểu tượng 64 × 64 | Tab trình duyệt | — |
+
+- **Chỉ đặt logo trên nền trắng hoặc nền rất nhạt.** Trên navy, chữ "BRAVO" chỉ còn tương phản khoảng 1,2:1 và phần xanh đậm của biểu tượng khoảng 1,7:1, gần như không thấy. Muốn đặt thẳng lên navy thì phải có bản logo âm (chữ trắng); hiện **chưa có** bản này.
+- Vùng trống quanh logo tối thiểu bằng 1/4 chiều cao logo. Trong ô 56 ở đầu menu, khoảng trống trên dưới là 8. Không kéo méo, đổi màu, thêm bóng hay viền.
+- Màu cam và dải chuyển màu chỉ thuộc về logo, không đưa vào giao diện.
+- Ảnh logo phải có `alt="BRAVO LMS"`.
+
+### Tính cách
+
+Nghiêm túc, gọn, đáng tin. Giọng văn ngắn, trực tiếp, động từ đứng đầu ("Giao học", "Gửi duyệt"). Không khẩu hiệu, không chấm than, không biểu tượng cảm xúc.
+
+---
+
+## 3. Màu sắc và token ngữ nghĩa
+
+Thành phần chỉ dùng token ngữ nghĩa, **không viết mã màu trực tiếp**. Ngoại lệ duy nhất: `src/theme/theme.ts` và `src/theme/tokens.css`.
+
+### 3.1 Màu chính và màu nền
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--bravo-navy` | `#12213B` | Thanh trên cùng, nửa trái trang đăng nhập |
+| `--bravo-navy-hover` | `#1E3152` | Rê chuột trên nền navy |
+| `--bravo-on-navy` | `#FFFFFF` | Chữ chính trên navy |
+| `--bravo-on-navy-muted` | `#B8C4D6` | Chữ phụ trên navy |
+| `--bravo-primary` | `#00796B` | Nút chính, liên kết, vạch tab đang chọn, thanh tiến độ |
+| `--bravo-primary-hover` | `#00695C` | Rê chuột trên nút chính, liên kết |
+| `--bravo-primary-active` | `#005B50` | Nhấn; màu chữ trên nền teal nhạt |
+| `--bravo-primary-subtle` | `#E0F2EF` | Nền mục đang chọn (menu, dòng bảng, ngày) |
+| `--bravo-primary-subtle-hover` | `#CDE9E4` | Rê chuột trên mục đang chọn |
+| `--bravo-bg-app` | `#F1F3F6` | Nền ứng dụng |
+| `--bravo-bg-surface` | `#FFFFFF` | Thẻ, bảng, biểu mẫu, hộp thoại |
+| `--bravo-bg-subtle` | `#F8F9FB` | Đầu bảng, vùng phụ, rê chuột trên dòng |
+| `--bravo-bg-neutral` | `#EEF1F5` | Nhãn trung tính, rãnh `Segmented` |
+| `--bravo-border` | `#E0E4E9` | Viền thẻ, đường kẻ bảng |
+| `--bravo-border-strong` | `#CBD3DD` | Viền nút phụ |
+| `--bravo-border-control` | `#8592A3` | Viền ô nhập, ô chọn, checkbox, radio |
+
+### 3.2 Chữ
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `--bravo-text` | `#182230` | Nội dung chính |
+| `--bravo-text-secondary` | `#566479` | Chữ phụ, tiêu đề KPI, trục biểu đồ |
+| `--bravo-text-placeholder` | `#64748B` | Gợi ý trong ô nhập, **chỉ trên nền trắng** |
+| `--bravo-text-disabled` | `#94A3B8` | **Chỉ** cho thành phần bị khóa |
+
+### 3.3 Ngữ nghĩa
+
+| Nhóm | Đặc | Nền nhạt | Viền | Chữ trên nền nhạt | Nghĩa |
+|---|---|---|---|---|---|
+| Success | `#16835D` | `#E7F4EE` | `#A9D8C3` | `#12704F` | Hoàn thành, đạt, đã duyệt, đang hoạt động |
+| Warning | `#B7791F` | `#FDF4E3` | `#ECD09A` | `#8A5A12` | Chờ xử lý, sắp đến hạn, đi muộn |
+| Danger | `#C53D3D` | `#FCEBEB` | `#EFB8B8` | `#A93232` | Quá hạn, không đạt, vắng, thao tác hủy |
+| Info | `#2563A6` | `#E8F0F9` | `#B0CBE8` | `#1F5590` | Đang học, đã lập lịch, thông tin |
+| Neutral | — | `#EEF1F5` | `#CBD3DD` | `#475569` | Nháp, chưa bắt đầu, đã hủy, ngừng dùng |
+
+Cột "Đặc" dùng cho biểu tượng, chấm, thanh, nền nút. `#B7791F` chỉ đạt 3,64:1 trên nền trắng nên **không dùng làm màu chữ**; chữ cảnh báo dùng `--bravo-warning-text`.
+
+### 3.4 Điểm khác so với bảng màu đề xuất ban đầu
+
+| Đề xuất | Chốt | Lý do (tương phản đã tính) |
+|---|---|---|
+| Chữ phụ `#64748B` | `#566479` | Trên nền ứng dụng `#F1F3F6` chỉ 4,28:1, dưới mức 4,5. Màu mới đạt 5,41:1 |
+| Placeholder `#94A3B8` | `#64748B` | 2,56:1 trên trắng, khó đọc; màu mới 4,76:1 |
+| Viền ô nhập `#E0E4E9` | `#8592A3` | 1,28:1, khó thấy ranh giới ô; WCAG 1.4.11 yêu cầu 3:1, màu mới 3,16:1 |
+| Chữ trạng thái dùng màu đặc | Thêm màu chữ riêng | Trên nền nhạt cùng nhóm: success 4,18, warning 3,33, danger 4,43. Màu chữ riêng đều từ 5,3 trở lên |
+| Chữ mục menu đang chọn `#00796B` | `#005B50` | Tăng từ 4,59 lên 6,94:1 trên `#E0F2EF` |
+
+### 3.5 Quy tắc
+
+- Không dùng tím, hồng, cyan, màu chói, dải chuyển màu. Không dùng màu đặt sẵn của Ant Design (`blue`, `purple`, `cyan`, `gold`, `geekblue`, `magenta`…).
+- Một vùng nhìn chỉ nên có một nút nền teal.
+- Info (xanh dương) không dùng cho liên kết; liên kết là teal.
+- Chưa hỗ trợ giao diện tối. Không viết kiểu riêng cho chế độ tối khi chưa có bộ token tối được duyệt.
+
+---
+
+## 4. Chữ
+
+**Font:** giữ font hệ thống, `Segoe UI` đứng đầu. Lý do: có sẵn trên Windows, đủ dấu tiếng Việt, không phải tải font hay đổi CSP. Không cài Inter. Phải đặt `font-family` cho `body`: hiện `body` rơi về font mặc định của trình duyệt (Times New Roman), chỉ phần nằm trong Ant Design mới đúng.
+
+| Vai trò | Cỡ / dòng | Đậm | Màu | Ant Design |
+|---|---|---|---|---|
+| Tên trang (`h1`) | 24 / 32 | 600 | text | Trong `PageHeader` |
+| Tiêu đề khu vực (`h2`) | 18 / 26 | 600 | text | Tiêu đề hộp thoại, khu vực lớn |
+| Tiêu đề thẻ | 16 / 24; thẻ nhỏ 15 / 22 | 600 | text | `Card title` |
+| Nội dung | 14 / 22 | 400 | text | Mặc định |
+| Bảng | 14 / 22; bảng nhỏ 13 / 20 | 400, đầu bảng 600 | text | `Table` |
+| Nhãn ô nhập | 13 / 20 | 500 | text | `Form.Item label` |
+| Mục menu | 14 / 22 | 500 | text | `Menu` |
+| Nút | 14 / 22 | 500 | theo nút | `Button` |
+| Chữ phụ, chú thích | 12 / 18 hoặc 13 / 20 | 400 | text-secondary | `Text type="secondary"` |
+| Giá trị KPI | 28 / 36 | 600 | text | `Statistic` |
+
+- **`Segoe UI` không có độ đậm 500**; trình duyệt thường hiển thị thành 400. Vì vậy không dựa vào 500 để phân cấp; cần nổi bật thì dùng 600.
+- Cỡ nhỏ nhất là 12. Cỡ 11 chỉ cho nhãn trục biểu đồ.
+- Chữ đậm chỉ cho tiêu đề, mã định danh, giá trị KPI và dòng tổng.
+- Không viết hoa toàn bộ, không giãn chữ, không in nghiêng để nhấn mạnh.
+- Số trong bảng và KPI dùng chữ số đều cột: `font-variant-numeric: tabular-nums`.
+- Đoạn văn dài (mô tả khóa, bài diễn đàn) rộng tối đa khoảng 75 ký tự (`max-width: 72ch`).
+
+---
+
+## 5. Khoảng cách
+
+Lưới 4px: **4, 8, 12, 16, 20, 24, 32, 40, 48**. Mã hiện có các giá trị 2, 6, 10, 18 thì đổi về bậc gần nhất. Ngoại lệ: khoảng 2 giữa các cột biểu đồ, giữa mục menu và giữa sự kiện trong ô lịch.
+
+| Token | px | Dùng cho |
+|---|---|---|
+| `--bravo-space-1` | 4 | Nhãn với ô nhập, tên với dòng phụ |
+| `--bravo-space-2` | 8 | Biểu tượng với chữ, giữa các nút |
+| `--bravo-space-3` | 12 | Giữa các ô lọc, bộ lọc với bảng |
+| `--bravo-space-4` | 16 | Giữa các thẻ, lề trong thẻ nhỏ |
+| `--bravo-space-5` | 20 | Lề trong thẻ, giữa các trường biểu mẫu |
+| `--bravo-space-6` | 24 | Lề nội dung trang, giữa các khu vực |
+| `--bravo-space-8`, `-10`, `-12` | 32, 40, 48 | Lề trang đăng nhập, trạng thái rỗng |
+
+Khoảng cách giữa hai khối do khối cha quyết định (`Space`, `Flex`, `Row gutter`), không cộng dồn `marginTop` và `marginBottom`.
+
+---
+
+## 6. Bố cục và co giãn
+
+### Khung ứng dụng
+
+```
+┌──────────────┬──────────────────────────────────────────────┐
+│ Logo (trắng) │ [Thu gọn]         [Chuông]  Họ tên   (navy)  │ 56
+├──────────────┼──────────────────────────────────────────────┤
+│ Menu 240     │ Breadcrumb                                   │
+│ (trắng, tự   │ Tên trang                       [Nút chính]  │
+│  cuộn riêng) │ Bộ lọc                                       │
+│              │ Nội dung (lề 24)                             │
+└──────────────┴──────────────────────────────────────────────┘
+```
+
+| Phần | Quy định |
+|---|---|
+| Thanh trên | Cao 56, nền navy, dính đầu trang. Chỉ phủ phần bên phải menu để logo nằm trên nền trắng |
+| Menu trái | Rộng 240, thu gọn 64, nền trắng, viền phải `--bravo-border`. **Dính và cuộn riêng**: `position: sticky; top: 0; height: 100vh`, phần menu `overflow-y: auto`, khối logo đứng yên |
+| Nội dung | Lề 24 từ 992 trở lên, 16 dưới mức đó |
+| Độ rộng | Bảng, báo cáo, lịch: hết bề ngang. Biểu mẫu: tối đa 720. Trang đọc (tài liệu, chủ đề): tối đa 960 |
+| Lưới | `Row gutter={[16, 16]}`, 24 cột |
+
+### Điểm gãy (theo Ant Design)
+
+| Mức | Từ | Hành vi |
+|---|---|---|
+| xs, sm | 0 | Menu ẩn, mở bằng nút "Mở menu"; ô lọc và nút xếp dọc; bảng cuộn ngang; lịch chuyển sang danh sách |
+| md | 768 | Menu thu gọn 64; biểu mẫu 2 cột |
+| lg | 992 | Menu 240; lề 24; trang đăng nhập chia đôi |
+| xl | 1200 | Bố cục 2 khối cạnh nhau (biểu đồ + bảng, lịch + chi tiết ngày) |
+| xxl | 1600 | Hàng KPI 6 thẻ |
+
+- Hai cỡ chính phải kiểm: **1366 × 768** và **1920 × 1080**. Ở 1366, vùng nội dung còn khoảng 1078, trừ lề thẻ còn khoảng 1036; bảng nghiệp vụ nên vừa bề ngang này mà không cuộn.
+- **Trang của nhân viên phải dùng được từ 360** (NFR-U04): không che nút, không tràn nội dung chính. Trang quản lý ở cỡ nhỏ chỉ cần đọc và thao tác được, cho phép bảng cuộn ngang.
+- Không lồng thẻ trong thẻ để tạo khung. Nội dung trong một thẻ chia bằng tiêu đề và đường kẻ. Thẻ KPI và biểu đồ đặt thẳng trên nền ứng dụng.
+
+---
+
+## 7. Viền, bo góc, độ nổi
+
+| Đối tượng | Bo góc | Viền | Bóng |
+|---|---|---|---|
+| Nhãn, checkbox | 4 | 1px theo nhóm màu | Không |
+| Nút, ô nhập, mục menu | 6 | 1px; ô nhập `border-control`, nút phụ `border-strong` | Không |
+| Thẻ, bảng | 8 | 1px `--bravo-border` | Không |
+| Danh sách thả, popover, tooltip | 8; tooltip 6 | Không | `--bravo-shadow-popup` |
+| Hộp thoại, ngăn kéo | 8; ngăn kéo 0 | Không | `--bravo-shadow-modal` |
+
+- Bóng chỉ có nghĩa "nằm đè lên lớp khác". Thẻ không có bóng, kể cả khi rê chuột.
+- Không dùng hình viên thuốc. Ngoại lệ: chấm số thông báo, công tắc, thanh tiến độ.
+
+---
+
+## 8. Đặc tả thành phần
+
+### 8.0 Quy ước chung cho mọi thành phần
+
+Các mục sau chỉ ghi phần riêng; phần không ghi thì theo bảng này.
+
+| Trạng thái | Biểu hiện |
+|---|---|
+| Mặc định | Theo token của thành phần |
+| Rê chuột | Đổi nền hoặc màu trong 120–160ms. Không phóng to, không nổi lên |
+| Focus bàn phím | Vòng `2px solid --bravo-primary`, cách 2px; trên navy là vòng trắng. Không bao giờ bỏ `outline` mà không thay thế |
+| Nhấn | Màu `-active` |
+| Khóa | Chữ `--bravo-text-disabled`, nền `--bravo-bg-neutral`, con trỏ `not-allowed`. Nút bị khóa do nghiệp vụ phải nói lý do bằng chữ cạnh nút hoặc `Tooltip` (bọc nút trong `span`) |
+| Đang xử lý | Nút hiện vòng quay và **không nhận bấm lần hai** (NFR-U03) |
+| Lỗi | Viền `--bravo-danger`, dòng lỗi ngay dưới, nêu cách sửa |
+
+Chuẩn chung: cỡ chữ theo mục 4; vùng bấm tối thiểu 24 × 24 trên máy tính, 40 × 40 ở cỡ xs/sm. Nút chỉ có biểu tượng phải có `aria-label` tiếng Việt.
+
+### 8.1 Thanh trên cùng
+
+| | |
+|---|---|
+| Mục đích | Thu gọn menu, thông báo, tài khoản |
+| Hình thức | Cao 56, nền `--bravo-navy`, chữ và biểu tượng trắng, lề ngang 16–24. Dùng class `bravo-header` |
+| Nội dung | Trái: nút thu gọn. Phải: chuông, rồi ảnh đại diện 28, họ tên 14/600, vai trò 12 màu `--bravo-on-navy-muted`, nối bằng " · " |
+| Trạng thái | Rê chuột nền `--bravo-navy-hover`; focus vòng trắng. Số chưa đọc nền `--bravo-danger`, tối đa "99+" |
+| Cách dùng | Dưới 576 chỉ còn biểu tượng |
+| Tiếp cận | Thẻ `header`; giữ nhãn "Thu gọn menu", "Mở menu", "Thông báo"; menu tài khoản mở được bằng phím |
+| Tránh | Vai trò dạng nhãn có viền; ô tìm kiếm toàn cục khi chưa có API; logo đặt trên navy |
+
+### 8.2 Menu trái
+
+| | |
+|---|---|
+| Mục đích | Điều hướng theo vai trò; nguồn duy nhất là `src/menu.tsx` |
+| Hình thức | Nền trắng. Mục cao 36, cách nhau 2, bo 6, biểu tượng 16. Tiêu đề nhóm 12, `--bravo-text-secondary`, không viết hoa toàn bộ |
+| Đang chọn | Nền `--bravo-primary-subtle`, chữ và biểu tượng `--bravo-primary-active`, vạch trái 3px `--bravo-primary` (có vạch để không chỉ dựa vào màu) |
+| Rê chuột | Nền `--bravo-bg-app` |
+| Cách dùng | Tối đa 1 cấp. Thứ tự nhóm: Học tập, Giảng dạy, Quản lý đào tạo, Quản trị hệ thống. Thu gọn thì hiện tooltip tên mục |
+| Tiếp cận | Giữ `aside` và liên kết thật (`Link`) để mở được tab mới; mục đang chọn có `aria-current="page"` |
+| Tránh | Nhãn "Mới", số đếm ở mọi mục, menu nhiều cấp. Chỉ hiện số đếm khi là việc phải xử lý (chờ duyệt, chờ chấm) |
+
+### 8.3 Breadcrumb
+
+| | |
+|---|---|
+| Mục đích | Cho biết vị trí và là lối quay lại **duy nhất** ở trang con |
+| Hình thức | 13/20, chữ phụ; cấp cuối màu `--bravo-text`, không là liên kết. Nằm trên tên trang, cách 4 |
+| Cách dùng | Chỉ ở trang từ cấp 2. Ví dụ: `Lớp Blended / TK-201-2027-01`. Cấp đầu trùng tên mục menu và giữ bộ lọc cũ (NFR-U07) |
+| Trạng thái | Cấp trước rê chuột chuyển teal, có gạch chân |
+| Tiếp cận | `nav` có `aria-label="Đường dẫn"` |
+| Tránh | Breadcrumb ở trang cấp 1; thêm nút "Quay lại" hay liên kết "Danh sách…" ở góc phải |
+
+Ngoại lệ: trang học và trang làm quiz là chế độ tập trung, dùng nút mũi tên trái cạnh tên khóa.
+
+### 8.4 Tiêu đề trang (`PageHeader`)
+
+Thành phần dùng chung cần tạo, thay cho việc đặt tên trang trong `Card title`.
+
+| | |
+|---|---|
+| Mục đích | Cho biết đang ở đâu và việc chính của trang |
+| Hình thức | Breadcrumb (nếu có), rồi một hàng: `h1` 24/32/600 + nhãn trạng thái, bên phải là nút. Dòng phụ 13 tùy chọn. Cách nội dung 16 |
+| Cách dùng | Đúng 1 `h1` mỗi trang, trùng tên mục menu. Thực thể viết `MÃ – Tên`. Nhiều nhất 1 nút chính + 2 nút phụ, còn lại vào menu "Thao tác khác" |
+| Co giãn | Dưới 768 nút xuống hàng dưới, căn trái |
+| Tiếp cận | Tiêu đề hộp thoại, thẻ bắt đầu từ `h2` |
+| Tránh | Biểu tượng trước tên trang; đoạn mô tả trang; nền màu |
+
+### 8.5 Nút
+
+| Loại | Ant Design | Hình thức | Dùng khi |
+|---|---|---|---|
+| Chính | `type="primary"` | Nền teal, chữ trắng | Việc chính của trang hoặc hộp thoại; mỗi vùng 1 nút |
+| Phụ | mặc định | Nền trắng, viền `--bravo-border-strong` | Việc khác ngang cấp |
+| Bậc ba | `type="text"`, `type="link"` | Không viền | Thao tác trong dòng bảng, trong thẻ |
+| Hủy/xóa | `danger` | Viền và chữ `--bravo-danger`; nền đỏ chỉ ở nút xác nhận trong hộp thoại | Hủy lớp, rút học, ngừng công bố, xóa |
+
+- Cao 36; trong bảng 28; trang đăng nhập và nút chính trên điện thoại 40. Lề ngang khoảng 16. Hai nút cách nhau 8.
+- Chữ là động từ + đối tượng: "Mở lớp", "Giao học". Không dùng "OK", "Submit", "Thực hiện".
+- Biểu tượng chỉ cho thao tác quen: thêm, tải lên, xuất Excel, sửa.
+- Trong hộp thoại, nút chính ở ngoài cùng bên phải.
+- Không dùng `primary ghost` cho mọi dòng bảng; "Học tiếp" trong bảng là nút phụ cỡ nhỏ.
+
+### 8.6 Ô nhập và ô nhiều dòng
+
+| | |
+|---|---|
+| Hình thức | Cao 36, nền trắng, viền 1px `--bravo-border-control`, bo 6, lề ngang 12, chữ 14 |
+| Nhãn | Ở trên ô, 13, cách 4. Trường bắt buộc có dấu `*`; biểu mẫu ngắn mà mọi trường đều bắt buộc thì không cần |
+| Focus | Viền `--bravo-primary`, quầng teal nhạt 2px |
+| Gợi ý | Dòng phụ 12 dưới ô cho quy tắc nhập. Placeholder chỉ là ví dụ ("VD: ERP-102"), không thay nhãn |
+| Lỗi | "Nhập mã khóa học", "Mã tối đa 30 ký tự". Kiểm khi rời ô và khi gửi; lỗi máy chủ theo trường thì gắn vào đúng ô |
+| Nhiều dòng | 3 dòng, tự giãn tối đa 8, có đếm ký tự nếu giới hạn |
+| Bố cục | 1 cột; ghép 2 cột chỉ khi hai trường đi đôi (mã + tên, ngày bắt đầu + kết thúc) |
+| Tiếp cận | Nhãn gắn với ô qua `Form.Item name`. Ô tự viết **phải nhận và truyền `id`**, nếu không nhãn mất liên kết (đã từng lỗi ở `CategorySelect`) |
+| Tránh | Nhãn nằm trong ô; khóa nút gửi mà không nói thiếu gì |
+
+### 8.7 Ô chọn một và nhiều
+
+| | |
+|---|---|
+| Hình thức | Như ô nhập. Danh sách thả bo 8, mục cao 36, mục chọn nền `--bravo-primary-subtle`; chọn nhiều kèm dấu tích |
+| Cách dùng | Trên 7 mục phải có `showSearch`. Trên 200 mục phải tìm trên máy chủ. Với 2–4 lựa chọn loại trừ nhau cần thấy ngay, dùng `Segmented` hoặc radio |
+| Chọn nhiều | `maxTagCount="responsive"`; thẻ đã chọn nền trung tính |
+| Dùng lại | `DepartmentSelect`, `PositionSelect`, `CategorySelect`; không viết lại |
+| Nhãn trong ô | `MÃ – Tên` với khóa học, lớp, chương trình |
+| Tiếp cận | Trong bộ lọc không có nhãn nhìn thấy thì phải có `aria-label` |
+| Tránh | Cắt danh sách ở máy chủ mà giao diện không biết (người phía sau không chọn được) |
+
+### 8.8 Ô chọn ngày, giờ
+
+| | |
+|---|---|
+| Định dạng | `DD/MM/YYYY`, `DD/MM/YYYY HH:mm`, giờ 24. Tuần bắt đầu từ thứ Hai |
+| Hình thức | Như ô nhập. Rộng 140 (ngày), 180 (ngày giờ), 260 (khoảng). Cho gõ tay |
+| Khoảng thời gian | `RangePicker` với mốc sẵn: Tháng này, Tháng trước, Quý này, Năm nay (đã có ở `ReportFilterBar`) |
+| Cách dùng | Giờ buổi học ghi rõ trong nhãn "(giờ Việt Nam)". Ngày không hợp lệ thì khóa trong lịch, ví dụ ngày ngoài thời gian lớp |
+| Tiếp cận | Nhập được hoàn toàn bằng bàn phím, không bắt buộc mở lịch |
+| Tránh | Tự cộng trừ 7 giờ; luôn đổi múi giờ bằng `dayjs` từ `src/lib/time.ts` |
+
+### 8.9 Ô tìm kiếm
+
+| | |
+|---|---|
+| Hình thức | `Input.Search`, rộng 240–280, đứng đầu bộ lọc, có nút xóa |
+| Cách dùng | Placeholder nêu trường tìm được ("Mã hoặc tên khóa"). Tìm khi Enter hoặc bấm nút; chỉ tự tìm (trễ 300ms) khi lọc tại chỗ. Tìm mới thì về trang 1 |
+| Tiếp cận | Phải có `aria-label` |
+| Tránh | Nhiều ô tìm kiếm trên một trang |
+
+### 8.10 Checkbox, radio, công tắc
+
+| | |
+|---|---|
+| Hình thức | 16 × 16, viền `--bravo-border-control`; đã chọn nền teal. Nhãn bên phải bấm được, cách 8 |
+| Dùng gì | Checkbox: chọn nhiều hoặc đồng ý, có hiệu lực khi gửi. Radio: chọn một trong 2–5. Công tắc: bật/tắt có hiệu lực **ngay** |
+| Quiz | Radio cho một đáp án, checkbox cho nhiều đáp án; mỗi phương án là một hàng cao tối thiểu 40, bấm được cả hàng |
+| Tiếp cận | Nhóm có nhãn (`role="group"` hoặc `fieldset`); công tắc có chữ nói rõ đang bật cái gì |
+| Tránh | Công tắc trong biểu mẫu có nút Lưu |
+
+### 8.11 Bảng dữ liệu
+
+Thành phần quan trọng nhất của hệ thống.
+
+| | |
+|---|---|
+| Khung | Nằm thẳng trong một thẻ trắng viền 1px. Không kẻ dọc, chỉ kẻ ngang `--bravo-border` |
+| Đầu bảng | Nền `--bravo-bg-subtle`, chữ 13–14/600, cao 44–48; bảng dài trên 15 dòng thì dính đầu |
+| Dòng | `size="middle"`: cao 44–48. `size="small"`: khoảng 38, cho bảng trong thẻ và báo cáo. Dòng có chữ phụ ở cột định danh cao tối đa khoảng 64 |
+| Rê chuột, chọn | Nền `--bravo-bg-subtle`, `--bravo-primary-subtle` |
+| Căn lề | Chữ, ngày, trạng thái: trái. Số, phần trăm, điểm: **phải**, tiêu đề cột căn theo |
+| Ô trống | `—` màu phụ. Không để trắng, không ghi "null", "N/A" |
+| Tràn chữ | Tên tối đa 2 dòng rồi cắt, xem đủ ở trang chi tiết hoặc tooltip. Mã, ngày, trạng thái không xuống dòng |
+
+**Thứ tự cột:** định danh (mã + tên), thông tin chính, số liệu, hạn/ngày, trạng thái, thao tác. Nên từ 5 đến 8 cột; thông tin ít dùng đưa vào trang chi tiết hoặc dòng phụ.
+
+**Cột định danh:** tên là liên kết teal dẫn tới chi tiết; dòng phụ 12 ghi danh mục hoặc phiên bản. Nếu cả dòng bấm được (`onRow`) thì vẫn phải có liên kết thật trong ô này để dùng bàn phím.
+
+**Cột thao tác:** luôn ở cuối, căn phải, có tiêu đề "Thao tác". Một thao tác chính hiện thẳng; còn lại vào menu ba chấm có `aria-label` gồm tên đối tượng ("Thao tác với Phạm Minh An"). Bảng cuộn ngang thì ghim cột này.
+
+**Sắp xếp, lọc:** chỉ bật sắp xếp khi API sắp được toàn bộ dữ liệu; bảng phân trang ở máy chủ mà sắp tại chỗ là sai kết quả. Danh sách việc sắp mặc định theo mức gấp.
+
+**Tránh:** sọc xen kẽ; ảnh đại diện từng dòng; nhãn bọc mọi giá trị; đổi bảng nghiệp vụ thành lưới thẻ; bảng trong bảng quá 1 cấp.
+
+### 8.12 Phân trang
+
+| | |
+|---|---|
+| Hình thức | Góc phải dưới bảng, cách 16. Tổng số kèm đơn vị ở đầu cụm: "128 lớp". Trang hiện tại viền và chữ teal |
+| Cách dùng | Mặc định 20 dòng, chọn được 10/20/50/100. Ẩn khi dữ liệu cố định dưới 10 dòng |
+| Hành vi | Đổi bộ lọc thì về trang 1; sửa xong một dòng thì **giữ nguyên trang** |
+| Tránh | Cuộn vô hạn; tải toàn bộ rồi chia trang tại chỗ với danh sách lớn |
+
+### 8.13 Bộ lọc
+
+| | |
+|---|---|
+| Hình thức | Một hàng trên bảng, cách nhau 12, tự xuống dòng; cách bảng 12. Không có khung riêng |
+| Thứ tự | Tìm kiếm, kỳ thời gian, phòng ban, khóa học, các ô khác, nút "Xóa lọc" (chỉ hiện khi đang lọc) |
+| Cách dùng | Có hiệu lực ngay khi chọn, không có nút "Áp dụng". Tối đa 5 ô; thừa thì đưa vào "Lọc thêm" |
+| Giữ trạng thái | Nên lưu bộ lọc trên URL (`?status=…&page=2`) để quay lại đúng chỗ (NFR-U07). Không đưa dữ liệu cá nhân như tên, email vào URL |
+| Xuất Excel | Nút phụ ở cuối hàng lọc, xuất theo đúng bộ lọc đang xem |
+
+### 8.14 Tab và Segmented
+
+| | |
+|---|---|
+| Tab | Chia nội dung khác loại của cùng một đối tượng (lớp: Lịch buổi học, Điểm danh, Học viên…). Cao khoảng 44, chữ 14, tab chọn chữ `--bravo-primary-active` + vạch 2px teal. Tối đa 7 tab |
+| Segmented | Đổi cách xem hoặc lọc nhanh 2–4 giá trị trên cùng dữ liệu (Tháng/Danh sách, Chờ chấm/Đã chấm) |
+| Cách dùng | Số đếm viết trong tên: "Học viên (12)". Nên lưu tab trên URL |
+| Tránh | Tab trong tab; dùng tab cho các bước có thứ tự (dùng `Steps`) |
+
+### 8.15 Nhãn trạng thái
+
+| | |
+|---|---|
+| Mục đích | Chỉ cho **trạng thái thay đổi theo quy trình**. Mỗi dòng bảng nên có 1 nhãn, nhiều nhất 2 |
+| Hình thức | Cao 22, chữ 12/400, lề ngang 8, bo 4, nền nhạt + viền + chữ cùng nhóm ngữ nghĩa |
+| Cách gọi | Chỉ qua `StatusTag` hoặc `LabelTag`, với 5 giá trị: `default` (neutral), `processing` (info), `success`, `warning`, `error` (danger) |
+| Tiếp cận | Luôn có chữ, không chỉ chấm màu (NFR-U05) |
+
+**Không dùng nhãn màu cho:** hình thức học, vai trò, danh mục, phòng ban, tên giảng viên, mã lớp, nguồn ghi danh. Những thứ này là chữ thường ("Self-paced", "Nguyễn Thị Lan (chính)").
+
+**Bảng thống nhất.** Cột cuối là chỗ mã đang lệch, cần sửa:
+
+| Đối tượng | Mã | Chữ | Nhóm | Đang lệch |
+|---|---|---|---|---|
+| Ghi danh | NOT_STARTED | Chưa bắt đầu | neutral | |
+| Ghi danh | IN_PROGRESS | Đang học | info | |
+| Ghi danh | COMPLETED | Hoàn thành | success | |
+| Ghi danh | CLOSED | Không đạt | danger | "Đã chốt – chưa đạt", đỏ ở `StatusTag`; "Không đạt", vàng ở `labels.ts` |
+| Ghi danh | WITHDRAWN | Đã rút | neutral | |
+| Ghi danh | CANCELLED | Đã hủy | neutral | Xám ở `StatusTag`, đỏ ở `labels.ts` |
+| Phiên bản khóa, tài liệu | DRAFT | Nháp | neutral | |
+| Phiên bản khóa, tài liệu | PENDING | Chờ duyệt | warning | |
+| Phiên bản khóa | PUBLISHED | Đã xuất bản | success | |
+| Tài liệu | PUBLISHED | Đã công bố | success | Khác chữ với khóa học là có chủ ý |
+| Phiên bản tài liệu | APPROVED | Đã duyệt | success | |
+| Phiên bản tài liệu | REJECTED | Yêu cầu sửa | danger | |
+| Phiên bản khóa | ARCHIVED | Lưu trữ | neutral | `StatusTag` ghi "Ngừng công bố" |
+| Khóa, tài liệu | ARCHIVED, UNPUBLISHED | Ngừng công bố | neutral | |
+| Chương trình | ACTIVE, ARCHIVED | Đang áp dụng, Ngừng áp dụng | success, neutral | |
+| Lớp | DRAFT | Nháp – chưa đủ lịch | neutral | |
+| Lớp | SCHEDULED | Đã lập lịch | info | "Đã lên lịch" ở `StatusTag`; màu `blue` đặt sẵn |
+| Lớp | IN_PROGRESS | Đang diễn ra | info | |
+| Lớp | COMPLETED | Đã kết thúc | neutral | Đang xanh lá; kết thúc lớp chưa phải là kết quả tốt |
+| Lớp, buổi học | CANCELLED | Đã hủy | neutral | Đang đỏ |
+| Buổi học | PLANNED, DONE | Dự kiến, Đã diễn ra | neutral, success | |
+| Điểm danh | PRESENT | Có mặt | success | |
+| Điểm danh | LATE | Đi muộn | warning | `gold` ở `labels.ts` |
+| Điểm danh | ABSENT | Vắng | danger | |
+| Điểm danh | EXCUSED | Vắng có phép | neutral | |
+| Bài nộp | SUBMITTED | Chờ chấm | warning | Đang là info; đây là việc chờ xử lý |
+| Bài nộp | GRADED | Đã chấm | success | |
+| Lần làm quiz | IN_PROGRESS, SUBMITTED, EXPIRED | Đang làm, Đã nộp, Hết giờ | info, neutral, warning | |
+| Kết quả | PASSED, FAILED | Đạt, Không đạt | success, danger | "Chưa đạt" khi còn lượt làm lại thì dùng warning |
+| Tài khoản | ACTIVE, LOCKED | Đang hoạt động, Đã khóa | success, danger | |
+| Giao học T1–T4 | NEW | Tạo mới | info | `blue` |
+| Giao học T1–T4 | SHARED | Dùng chung | neutral | `gold` |
+| Giao học T1–T4 | RECOGNIZED | Công nhận | success | |
+| Giao học T1–T4 | RETAKE | Học lại | warning | `purple` |
+| Giao học T1–T4 | SKIPPED | Không ghi danh | neutral | |
+
+"Quá hạn" **không phải trạng thái lưu trong CSDL** mà là cờ tính toán: hiện bằng chữ `--bravo-danger-text` cạnh ngày hạn ("Hạn 05/12/2026 · quá hạn 7 ngày"), không thay nhãn trạng thái.
+
+### 8.16 Thẻ KPI
+
+| | |
+|---|---|
+| Mục đích | Trả lời một câu hỏi bằng một con số có ngữ cảnh |
+| Hình thức | Thẻ trắng viền 1px, lề 16, **cùng chiều cao** trong hàng (tối thiểu 104). Tên 13 chữ phụ; giá trị 28/600; dòng ngữ cảnh 12 |
+| Ngữ cảnh | Tỷ lệ luôn có tử số / mẫu số: "9,1%" kèm "1 / 11 lượt ghi danh". Mẫu số 0 thì `—` và "Chưa có dữ liệu trong kỳ" |
+| Định nghĩa | Biểu tượng thông tin 14 mở tooltip định nghĩa, focus được bằng bàn phím. Mã KPI-0x để trong tooltip, không để ở tên |
+| Nhấn mạnh | Chỉ khi có ngoại lệ: KPI-04 (quá hạn) lớn hơn 0 thì giá trị màu `--bravo-danger-text`. Không tô nền thẻ |
+| Bố cục | 6 thẻ/hàng từ 1600, 3 thẻ ở 1366, 2 ở sm, 1 ở xs |
+| Tránh | Biểu tượng lớn; mũi tên tăng giảm khi API không trả kỳ trước; số liệu không có thật |
+
+### 8.17 Biểu đồ
+
+| | |
+|---|---|
+| Khung | Thẻ có tiêu đề 15–16, biểu đồ cao 220–280 |
+| Đang tải | Khung xám cùng chiều cao |
+| Rỗng | Một dòng "Chưa có dữ liệu trong kỳ" |
+| Lỗi | `Alert` kèm "Thử lại" |
+| Chuẩn chi tiết | Mục 9 |
+
+### 8.18 Lịch
+
+| | |
+|---|---|
+| Hình thức | Lưới tháng viền `--bravo-border`, đủ 4 cạnh ô; ô cao tối thiểu 96; số ngày 13 ở góc phải trên; ngày ngoài tháng chữ `--bravo-text-disabled` |
+| Hôm nay | Số ngày trắng trên ô vuông teal 24 × 24, bo 4 |
+| Ngày đang chọn | Nền `--bravo-primary-subtle`. Phải phân biệt được với hôm nay |
+| Sự kiện | Cao 22, chữ 12, bo 4, vạch trái 3px. Viết `08:30 TK-201-2027-01`, cắt khi tràn. Tối đa 3, còn lại "+2 sự kiện" |
+| Màu | Buổi học: teal (nền `primary-subtle`). Buổi tôi dạy: info. Hạn hoàn thành: danger. Đã hủy: neutral, gạch ngang + chữ "Đã hủy". Không quá 4 loại, không tô màu theo từng lớp |
+| Chi tiết | Bấm sự kiện mở ngăn kéo 420 có địa điểm, link họp, chuẩn bị. Từ xl có cột danh sách của ngày đang chọn |
+| Cỡ nhỏ | Mặc định dạng danh sách theo ngày |
+| Tiếp cận | Sự kiện là nút thật, nhãn đọc đủ "08:30 đến 11:30, lớp TK-201-2027-01, Phòng họp tầng 3" |
+| Tránh | Dùng ký tự `⚑` thay biểu tượng (dùng `FlagOutlined`); hai bộ nút Tháng/Năm chồng chức năng |
+
+### 8.19 Hộp thoại và ngăn kéo
+
+| | |
+|---|---|
+| Dùng gì | Hộp thoại: tạo/sửa ngắn, xác nhận. Ngăn kéo: xem chi tiết mà không rời danh sách. Trang riêng: trên khoảng 8 trường hoặc nhiều bước |
+| Kích thước | Hộp thoại 420 (xác nhận), 520 (mặc định), 640 (biểu mẫu 2 cột), 800 (bảng). Ngăn kéo 420 hoặc 640. Cao quá 80% màn hình thì phần thân cuộn, nút đứng yên |
+| Tiêu đề | 18/600, trùng với chữ trên nút mở: "Mở lớp" mở hộp "Mở lớp" |
+| Xác nhận | Bắt buộc khi: hủy, rút, xóa, ngừng công bố, chốt kết quả, nộp bài. Nêu rõ đối tượng và hậu quả: "Hủy lớp TK-201-2027-01? 12 học viên sẽ bị hủy ghi danh." Nút ghi đúng hành động ("Hủy lớp"), nút kia là "Đóng" để không lẫn hai chữ "Hủy" |
+| Có lý do | Dùng `ReasonModal` (lý do được ghi AuditLogs) |
+| Hành vi | Esc để đóng; đã nhập dữ liệu thì hỏi trước khi bỏ. Đóng xong focus về nút đã mở. Gửi lỗi thì giữ nguyên dữ liệu |
+| Tiếp cận | Focus nằm trong hộp thoại; tiêu đề gắn với hộp thoại |
+| Tránh | Hộp thoại chồng hộp thoại; hộp thoại chỉ để báo thành công; `destroyOnClose` (đã lỗi thời, dùng `destroyOnHidden`) |
+
+### 8.20 Menu thả xuống
+
+| | |
+|---|---|
+| Hình thức | Rộng 160–280, mục cao 36, bo 8, bóng `--bravo-shadow-popup` |
+| Cách dùng | Tối đa 8 mục. Thao tác nguy hiểm nằm cuối, sau đường kẻ, chữ đỏ. Mục chưa dùng được thì khóa kèm lý do; mục ngoài quyền thì ẩn |
+| Tiếp cận | Mở bằng Enter, đi bằng phím mũi tên, đóng bằng Esc |
+| Tránh | Menu nhiều cấp; giấu việc chính của trang vào menu |
+
+### 8.21 Thông báo
+
+| Loại | Dùng khi | Quy định |
+|---|---|---|
+| Nổi (`message`) | Kết quả thao tác vừa làm | Trên, giữa; 3 giây, lỗi 5 giây. "Đã mở lớp TK-201-2027-02". Tối đa 3 |
+| Trong trang (`Alert`) | Tình trạng kéo dài, lỗi tải, cảnh báo trước thao tác | Ngay trên vùng liên quan; có nút xử lý nếu có |
+| Chuông | Việc từ hệ thống hoặc người khác | Popover 360, 8 tin mới nhất. Chưa đọc: chữ đậm + chấm teal + nền `--bravo-primary-subtle` |
+| Cạnh trường | Lỗi nhập liệu | Mục 8.6 |
+
+Lỗi từ API đã có trình báo chung trong `src/lib/queryClient.tsx`; màn hình tự hiện lỗi thì đặt `meta.silent` để không báo hai lần. Không báo thành công cho việc tự thấy được (lọc, chuyển trang, tự lưu quiz).
+
+### 8.22 Tooltip
+
+| | |
+|---|---|
+| Hình thức | Nền `--bravo-navy`, chữ trắng 12, rộng tối đa 280, trễ 300ms |
+| Dùng cho | Tên nút biểu tượng, lý do bị khóa, định nghĩa KPI, chữ bị cắt |
+| Tiếp cận | Hiện cả khi focus bằng bàn phím |
+| Tránh | Chứa thông tin bắt buộc phải biết (điện thoại không rê chuột được); chứa nút, liên kết |
+
+### 8.23 Trạng thái rỗng
+
+| Tình huống | Nội dung |
+|---|---|
+| Chưa có dữ liệu | Nói rõ và chỉ bước tiếp: "Chưa có lớp nào." + nút "Mở lớp" nếu có quyền |
+| Lọc không ra | "Không có lớp phù hợp bộ lọc." + "Xóa lọc" |
+| Không còn việc | "Không có bài chờ chấm." Không chúc mừng |
+
+Dùng `Empty.PRESENTED_IMAGE_SIMPLE` trong vùng lớn; trong thẻ nhỏ chỉ một dòng chữ phụ. Lề dọc 32–48. Không dùng hình minh họa riêng. Không để chữ mặc định "Trống".
+
+### 8.24 Trạng thái đang tải
+
+| Tình huống | Cách hiện |
+|---|---|
+| Dưới 300ms | Không hiện gì |
+| Lần đầu vào trang | `Skeleton` hoặc `Card loading` đúng hình nội dung, tránh giật bố cục |
+| Lọc, đổi trang | Giữ dữ liệu cũ, phủ vòng quay của `Table` |
+| Nút gửi | `loading` trên chính nút đó |
+| Tải tệp, xuất Excel | Thanh tiến độ nếu biết phần trăm, không thì `loading` trên nút |
+
+Không dùng màn hình chờ toàn trang sau khi đã đăng nhập.
+
+### 8.25 Trạng thái lỗi
+
+| Lỗi | Cách hiện |
+|---|---|
+| Nhập sai | Cạnh trường; khi gửi thì cuộn và focus tới lỗi đầu tiên |
+| Vi phạm nghiệp vụ (400, 409) | `Alert` trong hộp thoại hoặc thông báo nổi, dùng câu tiếng Việt của máy chủ |
+| Không tải được | `Alert type="error"` tại vùng đó + "Thử lại"; phần khác của trang vẫn dùng được |
+| 403, 404 | Trang kết quả (`ErrorPages.tsx`) + "Về trang chủ" |
+| Hết phiên | Về trang đăng nhập, đăng nhập xong quay lại trang cũ |
+| Tự lưu thất bại (quiz, video) | `Alert` cảnh báo đứng yên tới khi lưu được |
+
+Không hiện mã lỗi kỹ thuật hay vết lỗi cho người dùng.
+
+### 8.26 Tải tệp lên
+
+| | |
+|---|---|
+| Hình thức | `Upload.Dragger` cao 120–140, viền nét đứt `--bravo-border-control`, nền `--bravo-bg-subtle`. Diễn đàn dùng nút thường |
+| Bắt buộc ghi | Loại tệp và dung lượng tối đa **trước khi** chọn tệp; lấy từ API nếu API có trả |
+| Tiến trình | Tên, dung lượng, thanh phần trăm. Tải xong: tên tệp + "Thay tệp" |
+| Lỗi | Nêu nguyên nhân: "Tệp lớn hơn 20 MB", "Nội dung tệp không khớp đuôi .pdf" |
+| Rê tệp vào | Viền teal, nền `--bravo-primary-subtle` |
+| Tiếp cận | Dùng được bằng Enter/Space, không chỉ kéo thả |
+| Tránh | Báo xong khi tệp mới tải lên mà chưa lưu vào hoạt động hoặc bài nộp |
+
+### 8.27 Biểu tượng
+
+- Chỉ dùng `@ant-design/icons`, kiểu viền (`*Outlined`). Không cài Lucide hay bộ khác.
+- Cỡ 14 cạnh chữ nhỏ, 16 mặc định, 20 tối đa; riêng vùng kéo thả tệp được 32. Màu theo chữ bên cạnh.
+- Kiểu đặc (`*Filled`) chỉ cho trạng thái hoàn thành trong mục lục trang học.
+- Loại hoạt động dùng `ActivityIcon`. Loại tệp có biểu tượng riêng nhưng **một màu** `--bravo-text-secondary`.
+- Biểu tượng trang trí đứng cạnh chữ phải có `aria-hidden`.
+
+---
+
+## 9. Chuẩn trực quan hóa dữ liệu
+
+| Câu hỏi | Dạng |
+|---|---|
+| Một con số bây giờ là bao nhiêu | Thẻ KPI |
+| Thay đổi theo tháng | Cột nhóm; trên 12 mốc thì đường |
+| So sánh giữa phòng ban, khóa | Bảng có thanh tỷ lệ (`RateBar`), sắp giảm dần |
+| Cơ cấu trạng thái | Bảng có thanh tỷ lệ. Không dùng bánh, vành khuyên |
+
+**Màu chuỗi**, dùng đúng thứ tự, không xoay vòng:
+
+| Khe | Token | Giá trị | Trên nền trắng |
+|---|---|---|---|
+| 1 | `--bravo-chart-1` | `#00897B` | 4,32:1 |
+| 2 | `--bravo-chart-2` | `#D97706` | 3,19:1 |
+| 3 | `--bravo-chart-3` | `#2563A6` | 6,15:1 |
+| 4 | `--bravo-chart-4` | `#B84A62` | 5,01:1 |
+
+Bốn màu này đã qua kiểm tra mù màu tự động cho các cặp cạnh nhau (ΔE thấp nhất 11,3; mức cần 8). Khe 1 sáng hơn màu nút vì `#00796B` không đạt mức đậm màu tối thiểu, ở dạng mảng lớn dễ ngả xám. Cam chỉ để tách chuỗi thứ hai, không dùng làm màu giao diện. Trên 4 chuỗi thì gộp "Khác" hoặc tách biểu đồ.
+
+- Biểu đồ **theo trạng thái** dùng màu ngữ nghĩa ở mục 3.3, không dùng màu chuỗi.
+- Một biểu đồ một trục tung, bắt đầu từ 0 với cột. Không trục kép.
+- Đường lưới ngang 1px `--bravo-chart-grid`; không lưới dọc, không nền. Cột rộng tối đa 28, bo 4 ở đầu, cách nhau 2. Đường dày 2, điểm 8.
+- Trục có đơn vị: "lượt", "%". Nhãn trục 11–12 màu chữ phụ, không dùng màu chuỗi cho chữ.
+- Từ 2 chuỗi phải có chú giải phía trên. Rê chuột có tooltip đủ mọi chuỗi và đơn vị.
+- **Luôn có nút chuyển "Biểu đồ / Bảng"** (đã có trong `GroupedBarChart`): đây là đường tiếp cận cho trình đọc màn hình.
+- Không 3D, không dải chuyển màu, không bóng, không hiệu ứng vẽ dần.
+- Chỉ vẽ số liệu API trả về. Không nội suy, không điền số mẫu.
+
+---
+
+## 10. Mẫu cho từng trang
+
+### 10.1 Đăng nhập
+
+Hiện là một thẻ ở giữa trang. Đích đến: từ 992 chia hai nửa.
+
+| Vùng | Quy định |
+|---|---|
+| Trái 42% | Nền `--bravo-navy` phẳng. Giữa khối: logo đầy đủ cao 88 trên tấm nền trắng bo 8, lề 24 × 32 (do chưa có bản âm). Dưới, cách 24: "Hệ thống đào tạo nội bộ" 18/600 trắng |
+| Phải 58% | Nền `--bravo-bg-app`. Biểu mẫu rộng 360 ở giữa, thẻ trắng viền 1px, lề 32. Tiêu đề `h1` "Đăng nhập" 24/600 |
+| Trường | Tên đăng nhập, Mật khẩu: ô cao 40, cách nhau 20; tự focus ô đầu; có nút hiện mật khẩu |
+| Nút | "Đăng nhập" teal, cao 40, hết bề ngang; Enter để gửi |
+| Lỗi | `Alert` trên trường đầu, câu từ máy chủ, không tiết lộ tài khoản có tồn tại hay không |
+| Dưới 992 | Bỏ nửa trái; logo cao 72 đặt trên biểu mẫu, trên nền sáng |
+
+Không thêm "Quên mật khẩu", "Ghi nhớ" khi chưa có chức năng (QTH đặt lại mật khẩu). Không ảnh, khẩu hiệu hay hiệu ứng nền.
+
+### 10.2 Trang chủ theo vai trò
+
+Hiện là trang tạm (lời chào + danh sách liên kết trùng menu). Đích đến chỉ dùng API **đã có**:
+
+| Vai trò | Khối, theo thứ tự | Nguồn |
+|---|---|---|
+| NV | Việc cần làm (quá hạn, sắp đến hạn, đang học dở); Buổi học 7 ngày tới; Tiến độ chương trình | `useMyTasks`, `useMyCourses`, `useSchedule` |
+| GV | Bài chờ chấm; Buổi dạy 7 ngày tới; Lớp phụ trách | `useGrading`, `useSchedule`, `useClasses` |
+| QLĐT | Chờ duyệt (khóa, tài liệu); 6 KPI; Lịch tháng | `usePendingReviews`, `useManagedDocuments`, `useDashboard`, `useSchedule` |
+| QTH | Tài khoản bị khóa; Nhật ký mới nhất | `useUsers`, `useAuditLogs` |
+
+- `h1` là "Trang chủ"; không có dải chào mừng. Người nhiều vai trò thấy khối của từng vai trò, vai trò quản lý đứng trước.
+- **Khối việc:** mỗi dòng có tên việc (liên kết), bối cảnh 12 ("ERP-101 · hạn 25/01/2027"), một nút nhỏ. Sắp theo mức gấp, tối đa 5 dòng rồi "Xem tất cả". Nút nói đúng việc kế tiếp: "Học tiếp", "Chấm bài", "Xem để duyệt".
+- Bố cục từ 1200: việc cần làm 16 cột, lịch 8 cột. Một khối lỗi thì chỉ khối đó báo lỗi.
+
+### 10.3 Danh sách (khóa, lớp, tài khoản, tài liệu, nhật ký)
+
+`PageHeader` + nút tạo; bên dưới là **một** thẻ chứa bộ lọc, bảng, phân trang. Việc chờ xử lý (phiên bản chờ duyệt) đứng trên bảng chính, dạng khối có tiêu đề "Phiên bản chờ duyệt (3)", không viền vàng quanh thẻ.
+
+### 10.4 Chi tiết (khóa, lớp, chương trình, tài liệu)
+
+Breadcrumb, `h1` dạng `MÃ – Tên` + nhãn trạng thái + nút. Khối thông tin `Descriptions` 2–3 cột, nhãn chữ phụ; trường trống ghi `—`. Phần còn lại chia tab; tab đầu là việc hay làm nhất. Lịch sử thao tác luôn là tab hoặc khối cuối.
+
+### 10.5 Soạn khóa học
+
+Trái là cây chương/hoạt động, phải là nội dung đang soạn. Thanh trạng thái phiên bản + nút "Gửi duyệt" dính đầu. Danh sách lỗi cần sửa hiện trên cùng, mỗi lỗi bấm được để tới đúng hoạt động. Phiên bản đã xuất bản: `Alert` thông tin và ẩn mọi nút sửa.
+
+### 10.6 Giao học (nhiều bước)
+
+`Steps` 4 bước ngang; mỗi bước một quyết định; nút "Quay lại" và "Tiếp" cố định ở cuối. Bước xem trước dùng bảng nêu rõ T1–T4 bằng chữ và số người từng nhóm **trước** nút xác nhận. Quay lại không mất dữ liệu.
+
+### 10.7 Nhiệm vụ, Khóa học của tôi, Khám phá
+
+- **Nhiệm vụ:** nhóm theo chương trình, bảng nhỏ; sắp quá hạn lên đầu; tiến độ là thanh + `66,7%`.
+- **Khóa học của tôi:** bảng (khóa, nguồn, hạn, tiến độ, trạng thái, "Học tiếp"); dưới 768 thành danh sách dọc.
+- **Khám phá:** được giữ dạng thẻ vì người học đọc mô tả để chọn. Thẻ cùng chiều cao, 3 cột; gồm mã + tên, mô tả 2 dòng, một dòng thông tin chữ phụ ("Self-paced · 4 giờ · 3 hoạt động"), và **một** nhãn tình trạng (Mở đăng ký, Đang học, Đã hoàn thành).
+
+### 10.8 Trang học và quiz
+
+Trái là mục lục 300–320 (dưới 992 thu vào ngăn kéo), phải là nội dung. Hoạt động đang mở nền `--bravo-primary-subtle`; hoạt động bị khóa có biểu tượng ổ khóa và lý do bằng chữ. Nút "Trước", "Tiếp" ngay dưới nội dung.
+
+Quiz: đồng hồ luôn thấy, đổi warning khi còn 5 phút, danger khi còn 1 phút, kèm chữ. Tình trạng tự lưu hiện bằng chữ nhỏ. Nộp phải xác nhận, nêu số câu chưa trả lời.
+
+### 10.9 Điểm danh, chấm bài, chốt kết quả
+
+Ưu tiên nhập nhanh: bảng mỗi người một dòng, chọn bằng `Segmented` hoặc radio có chữ, có nút điền "Có mặt" cho tất cả. Nút lưu dính dưới. Rời trang khi chưa lưu thì hỏi. Chốt kết quả liệt kê người sẽ bị ghi "Không đạt" trước khi xác nhận.
+
+### 10.10 Báo cáo
+
+Bộ lọc chung, tab, 6 KPI, biểu đồ + bảng, mỗi bảng có "Xuất Excel". Ghi kỳ đang xem và cách đếm bằng một dòng chữ phụ. Dòng tổng đậm, nền `--bravo-bg-subtle`.
+
+### 10.11 Diễn đàn
+
+Danh sách chủ đề: tiêu đề, người đăng, số phản hồi, hoạt động cuối. Bài viết rộng tối đa 960. Câu trả lời được chọn: viền trái 3px success + chữ "Câu trả lời được chọn". Bài bị ẩn: nền neutral, ghi lý do, chỉ người điều hành thấy. Ghim dùng `PushpinOutlined` + chữ "Ghim".
+
+---
+
+## 11. Tương tác và phản hồi
+
+| | |
+|---|---|
+| Thời lượng | 120ms đổi màu, 160ms mở danh sách/popover, 180ms hộp thoại, ngăn kéo |
+| Đường cong | `cubic-bezier(0.2, 0, 0, 1)` |
+| Giảm chuyển động | Tôn trọng `prefers-reduced-motion` (có trong `tokens.css`, mục 14) |
+
+- Mọi thao tác ghi dữ liệu có phản hồi ngay (nút chuyển sang đang xử lý) và có kết quả rõ.
+- **Giữ ngữ cảnh:** sau khi lưu vẫn ở trang cũ, giữ bộ lọc, trang, tab, vị trí cuộn. Chỉ chuyển trang khi vừa tạo mới một đối tượng có trang chi tiết.
+- Việc lặp nhiều lần phải làm được bằng bàn phím: Enter để tìm và gửi, Tab theo thứ tự nhìn thấy, Esc để đóng.
+- Không hiện kết quả trước khi máy chủ trả lời với việc có quy tắc nghiệp vụ (ghi danh, giao học, chốt kết quả).
+- Cấm: nảy, rung, phóng to khi rê chuột, chuyển màu động, số chạy tăng dần, pháo giấy.
+
+---
+
+## 12. Tiếp cận và bản địa hóa
+
+**Mục tiêu WCAG 2.2 AA.** Đây là mục tiêu thiết kế; chưa có đánh giá độc lập.
+
+| Yêu cầu | Mức phải đạt |
+|---|---|
+| Tương phản chữ | ≥ 4,5:1; chữ từ 24, hoặc từ 18,7 và đậm, thì ≥ 3:1 |
+| Viền ô nhập, biểu tượng mang nghĩa, vòng focus | ≥ 3:1 |
+| Bàn phím | Làm được mọi việc, không bẫy focus, phần dính không che phần đang focus |
+| Không chỉ dựa vào màu | Trạng thái có chữ; lỗi có chữ; mục chọn có vạch hoặc dấu |
+| Cấu trúc | 1 `h1`, tiêu đề không nhảy cấp, `header`/`nav`/`main`; `<html lang="vi">` |
+| Cập nhật động | Thông báo và đồng hồ quiz dùng vùng `aria-live="polite"`; đồng hồ chỉ đọc ở mốc 5 phút và 1 phút |
+| Phóng to | Dùng được ở 200% |
+
+**Định dạng tiếng Việt**
+
+| Loại | Dạng | Hàm |
+|---|---|---|
+| Ngày | `12/12/2026` | `fmtDate` |
+| Ngày giờ | `12/12/2026 09:55` | `fmtDateTime` (UTC sang giờ Việt Nam) |
+| Khoảng | `11/01/2027 – 22/01/2027`, `08:30 – 11:30` | Gạch ngắn có khoảng trắng |
+| Số | `1.234` | `toLocaleString('vi-VN')` |
+| Phần trăm | `66,7%`, tối đa 1 số lẻ | `fmtRate`; `Progress` phải truyền `format` |
+| Điểm | `82,5` (thang 0–100), tối đa 2 số lẻ | `fmtScore` |
+| Tiền (nếu sau này có) | `1.234.000 ₫` | `Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })` |
+| Mã + tên | `ERP-101 – Tổng quan BRAVO ERP` | Gạch ngắn, không dùng `—` |
+| Trống | `—` | |
+
+**Từ dùng thống nhất**
+
+| Dùng | Không dùng |
+|---|---|
+| Khóa học, lớp, buổi học, chương trình đào tạo | Course, session |
+| Giao học, mở đăng ký, ghi danh | Assign, enroll |
+| Gửi duyệt, yêu cầu sửa, xuất bản (khóa), công bố (tài liệu) | Submit, reject, publish |
+| Hoàn thành (tiến độ), Đạt / Không đạt (kết quả) | Passed, fail, trượt |
+| Nhân viên (người), học viên (người trong một lớp/khóa) | User, học sinh |
+| Self-paced, Blended ở mọi chỗ; giải thích tiếng Việt một lần ở biểu mẫu tạo khóa (NFR-U01) | Chỗ "Tự học", chỗ "Self-paced" |
+| Hủy (hành động nghiệp vụ), Đóng (tắt hộp thoại) | "Hủy" cho cả hai |
+
+Chỉ viết hoa chữ cái đầu câu, không viết hoa từng từ. Câu lỗi nêu việc cần làm, không đổ lỗi.
+
+---
+
+## 13. Nên và không nên
+
+| Nên | Không nên |
+|---|---|
+| Bảng cho danh sách nghiệp vụ | Lưới thẻ lặp lại |
+| Một nút teal mỗi vùng | Nhiều nút nền màu cạnh nhau |
+| Nhãn cho trạng thái quy trình | Nhãn cho mọi giá trị |
+| Viền 1px tách khối | Bóng nặng, kính mờ, khối nổi |
+| Tiêu đề chữ thường, cỡ 24 | Tiêu đề quá khổ, dải chào mừng |
+| Biểu tượng khi giúp nhận ra nhanh | Biểu tượng trước mọi tiêu đề |
+| Số liệu từ API, có mẫu số | Số minh họa, mũi tên tăng giảm tự đặt |
+| Một câu hướng dẫn khi thật cần | Đoạn giải thích dài trong giao diện |
+| Bo góc 4–8 | Nút viên thuốc, thẻ bo 16 |
+| Token | Mã màu, cỡ chữ lẻ viết trong trang |
+
+Cấm hẳn: dải chuyển màu tím/xanh, màu chói, hình minh họa trang trí, biểu tượng cảm xúc, khu vực kiểu trang quảng cáo, hiệu ứng không phục vụ thao tác.
+
+**Câu hỏi kiểm tra:** "Bỏ phần tử này đi, người dùng có làm việc chậm hơn hay nhầm hơn không?" Nếu không thì bỏ.
+
+---
+
+## 14. Token CSS và cấu hình Ant Design
+
+Hai tệp dưới đây cần tạo khi áp dụng. Giá trị trùng nhau ở cả hai tệp nên **phải sửa cùng lúc**: Ant Design cần mã màu thật để tính màu, không nhận `var(--…)`.
+
+### 14.1 `frontend/src/theme/tokens.css`
+
+```css
+:root {
+  /* Thương hiệu và màu chính */
+  --bravo-navy: #12213b;
+  --bravo-navy-hover: #1e3152;
+  --bravo-on-navy: #ffffff;
+  --bravo-on-navy-muted: #b8c4d6;
+  --bravo-primary: #00796b;
+  --bravo-primary-hover: #00695c;
+  --bravo-primary-active: #005b50;
+  --bravo-primary-subtle: #e0f2ef;
+  --bravo-primary-subtle-hover: #cde9e4;
+
+  /* Nền và đường viền */
+  --bravo-bg-app: #f1f3f6;
+  --bravo-bg-surface: #ffffff;
+  --bravo-bg-subtle: #f8f9fb;
+  --bravo-bg-neutral: #eef1f5;
+  --bravo-border: #e0e4e9;
+  --bravo-border-strong: #cbd3dd;
+  --bravo-border-control: #8592a3;
+
+  /* Chữ */
+  --bravo-text: #182230;
+  --bravo-text-secondary: #566479;
+  --bravo-text-placeholder: #64748b;
+  --bravo-text-disabled: #94a3b8;
+
+  /* Ngữ nghĩa: màu đặc / nền nhạt / viền / chữ trên nền nhạt */
+  --bravo-success: #16835d;
+  --bravo-success-bg: #e7f4ee;
+  --bravo-success-border: #a9d8c3;
+  --bravo-success-text: #12704f;
+  --bravo-warning: #b7791f;
+  --bravo-warning-bg: #fdf4e3;
+  --bravo-warning-border: #ecd09a;
+  --bravo-warning-text: #8a5a12;
+  --bravo-danger: #c53d3d;
+  --bravo-danger-hover: #a93232;
+  --bravo-danger-active: #8e2929;
+  --bravo-danger-bg: #fcebeb;
+  --bravo-danger-border: #efb8b8;
+  --bravo-danger-text: #a93232;
+  --bravo-info: #2563a6;
+  --bravo-info-bg: #e8f0f9;
+  --bravo-info-border: #b0cbe8;
+  --bravo-info-text: #1f5590;
+  --bravo-neutral-text: #475569;
+
+  /* Biểu đồ: dùng đúng thứ tự, không xoay vòng */
+  --bravo-chart-1: #00897b;
+  --bravo-chart-2: #d97706;
+  --bravo-chart-3: #2563a6;
+  --bravo-chart-4: #b84a62;
+  --bravo-chart-grid: #e0e4e9;
+  --bravo-chart-track: #e0e4e9;
+
+  /* Khoảng cách */
+  --bravo-space-1: 4px;
+  --bravo-space-2: 8px;
+  --bravo-space-3: 12px;
+  --bravo-space-4: 16px;
+  --bravo-space-5: 20px;
+  --bravo-space-6: 24px;
+  --bravo-space-8: 32px;
+  --bravo-space-10: 40px;
+  --bravo-space-12: 48px;
+
+  /* Kích thước khung */
+  --bravo-header-height: 56px;
+  --bravo-sidebar-width: 240px;
+  --bravo-sidebar-collapsed: 64px;
+  --bravo-control-height: 36px;
+
+  /* Bo góc, đổ bóng */
+  --bravo-radius-sm: 4px;
+  --bravo-radius: 6px;
+  --bravo-radius-lg: 8px;
+  --bravo-shadow-popup: 0 4px 12px rgb(18 33 59 / 12%);
+  --bravo-shadow-modal: 0 8px 24px rgb(18 33 59 / 16%);
+
+  /* Chữ */
+  --bravo-font: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+
+  /* Chuyển động */
+  --bravo-motion-fast: 120ms;
+  --bravo-motion: 160ms;
+  --bravo-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+html, body, #root, .ant-app { height: 100%; margin: 0; }
+body { background: var(--bravo-bg-app); color: var(--bravo-text); font-family: var(--bravo-font); }
+
+/* Vòng focus bàn phím dùng chung, đủ 3:1 trên mọi nền sáng */
+a:focus-visible,
+[tabindex]:focus-visible,
+.ant-btn:focus-visible,
+.ant-menu-item:has(a:focus-visible) { outline: 2px solid var(--bravo-primary); outline-offset: 2px; }
+.bravo-header :focus-visible { outline-color: var(--bravo-on-navy); }
+.bravo-header .ant-btn-text { color: var(--bravo-on-navy); }
+.bravo-header .ant-btn-text:hover { color: var(--bravo-on-navy); background: var(--bravo-navy-hover); }
+
+/* Số trong bảng và KPI thẳng cột */
+.ant-table, .ant-statistic-content { font-variant-numeric: tabular-nums; }
+
+/* Dòng tổng của bảng báo cáo */
+.report-total-row > td { font-weight: 600; background: var(--bravo-bg-subtle); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+```
+
+### 14.2 `frontend/src/theme/theme.ts`
+
+```ts
+import type { ThemeConfig } from 'antd'
+
+const font = "'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif"
+
+// Ô nhập và ô chọn cần viền ≥ 3:1 (WCAG 1.4.11); nút, nhãn dùng viền nhạt chung
+const control = { colorBorder: '#8592a3' }
+
+/** Cấu hình Ant Design của BRAVO LMS. Giá trị phải khớp src/theme/tokens.css (design.md mục 14). */
+export const bravoTheme: ThemeConfig = {
+  token: {
+    colorPrimary: '#00796b',
+    colorPrimaryHover: '#00695c',
+    colorPrimaryActive: '#005b50',
+    colorPrimaryBg: '#e0f2ef',
+    colorPrimaryBgHover: '#cde9e4',
+    colorLink: '#00796b',
+    colorLinkHover: '#00695c',
+    colorLinkActive: '#005b50',
+
+    // Nền/viền/chữ trạng thái khai báo thẳng: màu Ant Design tự sinh từ các mã này bị xỉn
+    colorSuccess: '#16835d', colorSuccessBg: '#e7f4ee', colorSuccessBorder: '#a9d8c3', colorSuccessText: '#12704f',
+    colorWarning: '#b7791f', colorWarningBg: '#fdf4e3', colorWarningBorder: '#ecd09a', colorWarningText: '#8a5a12',
+    colorError: '#c53d3d', colorErrorBg: '#fcebeb', colorErrorBorder: '#efb8b8', colorErrorText: '#a93232',
+    colorErrorHover: '#a93232', colorErrorActive: '#8e2929',
+    colorInfo: '#2563a6', colorInfoBg: '#e8f0f9', colorInfoBorder: '#b0cbe8', colorInfoText: '#1f5590',
+
+    // Không đặt colorTextBase: Ant Design pha nó vào mọi màu nền nhạt
+    colorText: '#182230',
+    colorTextSecondary: '#566479',
+    colorTextDescription: '#566479',
+    colorTextPlaceholder: '#64748b',
+    colorTextDisabled: '#94a3b8',
+    colorBgLayout: '#f1f3f6',
+    colorBorder: '#cbd3dd',
+    colorBorderSecondary: '#e0e4e9',
+    colorSplit: '#e0e4e9',
+
+    fontFamily: font,
+    fontSize: 14,
+    controlHeight: 36,
+    controlHeightSM: 28,
+    controlHeightLG: 40,
+    borderRadius: 6,
+    borderRadiusSM: 4,
+    borderRadiusLG: 8,
+    boxShadowSecondary: '0 4px 12px rgb(18 33 59 / 12%)',
+    motionDurationFast: '0.12s',
+    motionDurationMid: '0.16s',
+    motionDurationSlow: '0.18s',
+  },
+  components: {
+    Input: control, InputNumber: control, Select: control, DatePicker: control, Checkbox: control, Radio: control, Upload: control,
+    Layout: { headerBg: '#12213b', headerColor: '#ffffff', headerHeight: 56, headerPadding: '0 24px', bodyBg: '#f1f3f6', lightSiderBg: '#ffffff' },
+    Menu: {
+      itemHeight: 36, itemMarginBlock: 2, itemBorderRadius: 6, iconSize: 16, groupTitleFontSize: 12,
+      itemColor: '#182230', itemHoverBg: '#f1f3f6', itemSelectedBg: '#e0f2ef', itemSelectedColor: '#005b50', groupTitleColor: '#566479',
+    },
+    Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none', dangerShadow: 'none' },
+    Card: { headerFontSize: 16, headerFontSizeSM: 15, headerHeight: 48, headerHeightSM: 40, bodyPadding: 20, bodyPaddingSM: 16 },
+    Table: {
+      headerBg: '#f8f9fb', headerColor: '#182230', headerSplitColor: 'transparent', borderColor: '#e0e4e9', rowHoverBg: '#f8f9fb',
+      rowSelectedBg: '#e0f2ef', rowSelectedHoverBg: '#cde9e4', cellFontSizeSM: 13, headerBorderRadius: 0,
+    },
+    Tabs: { itemColor: '#566479', itemSelectedColor: '#005b50', itemHoverColor: '#00695c', inkBarColor: '#00796b', horizontalItemGutter: 24 },
+    Statistic: { titleFontSize: 13, contentFontSize: 28 },
+    Form: { labelFontSize: 13, itemMarginBottom: 20, verticalLabelPadding: '0 0 4px' },
+    Tag: { defaultBg: '#eef1f5', defaultColor: '#475569' },
+    Progress: { defaultColor: '#00796b', remainingColor: '#e0e4e9' },
+    Segmented: { trackBg: '#eef1f5', itemSelectedColor: '#005b50' },
+    Modal: { titleFontSize: 18 },
+  },
+}
+```
+
+### 14.3 Nối vào ứng dụng
+
+```tsx
+// src/main.tsx — thay cho import './index.css' và theme={{ token: … }}
+import './theme/tokens.css'
+import { bravoTheme } from './theme/theme'
+
+<ConfigProvider locale={viVN} theme={bravoTheme}>
+```
+
+### 14.4 Lưu ý khi sửa
+
+- **Không đặt `colorTextBase`.** Với giá trị `#182230`, Ant Design pha nó vào nền nhạt tự sinh: nền teal nhạt thành `#a5b8b2`, xỉn và sai hẳn.
+- Nền và viền của success, warning, error, info phải khai báo thẳng. Nếu để tự sinh, nền success thành `#b6c2bc`.
+- Trong thành phần React, dùng `theme.useToken()` hoặc `var(--bravo-…)`; không nhập mã màu.
+- Màu đặt sẵn của `Tag` (`blue`, `cyan`…) không đi theo cấu hình này, nên phải bỏ ở từng chỗ dùng.
+
+Cấu hình trên đã qua kiểm tra kiểu TypeScript, build được và chạy thử trên **bản sao tạm** của giao diện ở 1366 × 768 (các trang Khóa học, Báo cáo, Lịch đào tạo, Giao học, Nhiệm vụ). Chưa áp dụng vào mã nguồn chính và chưa kiểm ở cỡ khác.
+
+---
+
+## 15. Hướng dẫn áp dụng
+
+### 15.1 Nguyên tắc
+
+- Không đổi nghiệp vụ, API, quyền, đường dẫn. Không bỏ chức năng vì lý do thẩm mỹ.
+- Không thêm thư viện giao diện, font hay biểu tượng.
+- Sửa thành phần dùng chung trước, trang sau. Không tạo bản riêng cho từng trang.
+- Thứ tự chọn cách làm: token, cấu hình `components` trong `theme.ts`, prop của Ant Design, `style` dùng token, cuối cùng mới là CSS riêng. Không ghi đè lớp `.ant-*` trong trang.
+
+### 15.2 Thành phần dùng chung cần tạo
+
+| Tệp | Việc |
+|---|---|
+| `components/PageHeader.tsx` | Breadcrumb, `h1`, trạng thái, nút (8.3, 8.4) |
+| `components/FilterBar.tsx` | Hàng lọc, "Xóa lọc", chỗ cho nút xuất (8.13) |
+| `components/ProgressCell.tsx` | Thanh tiến độ + `66,7%` đúng định dạng, thay các `Progress` viết rời |
+| `components/KpiCard.tsx` | Tách từ `ReportsPage` để trang chủ dùng lại (8.16) |
+| `components/TaskList.tsx` | Khối việc cần làm ở trang chủ (10.2) |
+
+### 15.3 Trình tự
+
+| Bước | Nội dung | Xong khi |
+|---|---|---|
+| 1 | `theme/`, `main.tsx`, khung `AppLayout` (navy, menu dính), đăng nhập | Không còn màu đỏ `#c8102e`; E2E đạt |
+| 2 | `StatusTag` + `labels.ts` theo bảng 8.15; bỏ nhãn cho hình thức, vai trò, giảng viên | Không còn màu `Tag` đặt sẵn |
+| 3 | `charts.tsx` sang màu mục 9; `ProgressCell` | Biểu đồ và phần trăm một kiểu |
+| 4 | `PageHeader`, `FilterBar` cho các trang danh sách và chi tiết | Mỗi trang đúng 1 `h1` |
+| 5 | Trang chủ theo vai trò | Đủ khối ở 10.2, không thêm API |
+| 6 | Khóa học của tôi, Khám phá, trang học, lịch, diễn đàn | Đạt danh sách mục 16 |
+
+Mỗi bước nên là một commit riêng, build và E2E đạt rồi mới sang bước sau.
+
+### 15.4 Giữ cho E2E không hỏng
+
+Bộ `frontend/e2e` tìm phần tử theo tên và vai trò. Khi đổi giao diện phải giữ, hoặc sửa kịch bản trong **cùng commit**:
+
+- Nhãn ô nhập, chữ trên nút, tiêu đề hộp thoại, câu thông báo thành công.
+- Menu trái nằm trong vùng `complementary`, mục có vai trò `menuitem`; nút "Thu gọn menu".
+- Xác nhận bằng `modal.confirm`, thông báo bằng `message` của Ant Design.
+- Những thay đổi trong tài liệu này có thể làm trượt kịch bản: nút đóng "Hủy" thành "Đóng", "Khóa học của tôi" từ thẻ sang bảng, chữ trạng thái ở 8.15.
+
+### 15.5 Tìm chỗ còn sót
+
+Chạy trong `frontend`. Kết quả ngoài `src/theme` là chỗ cần sửa; lệnh thứ hai có thể bắt nhầm vài chữ không phải màu.
+
+```powershell
+Get-ChildItem src -Recurse -Include *.tsx,*.css | Select-String -Pattern "#[0-9a-fA-F]{3,8}\b|rgba?\("
+```
+
+```powershell
+Get-ChildItem src -Recurse -Include *.tsx,*.ts | Select-String -Pattern "['`"](blue|purple|cyan|gold|geekblue|magenta|orange|green|red)['`"]"
+```
+
+### 15.6 Mẫu trang danh sách
+
+```tsx
+<>
+  <PageHeader title="Lớp Blended" actions={<Button type="primary" icon={<PlusOutlined />}>Mở lớp</Button>} />
+  <Card>
+    <FilterBar active={hasFilter} onClear={clear}>
+      <Input.Search aria-label="Tìm lớp" placeholder="Mã hoặc tên lớp" allowClear style={{ width: 260 }} onSearch={search} />
+      <Select aria-label="Trạng thái" placeholder="Trạng thái" allowClear style={{ width: 180 }} options={statusOptions} />
+    </FilterBar>
+    <Table size="middle" rowKey="classId" columns={columns} dataSource={data?.items} loading={isFetching}
+      locale={{ emptyText: hasFilter ? 'Không có lớp phù hợp bộ lọc.' : 'Chưa có lớp nào.' }}
+      pagination={{ current: page, pageSize: 20, total: data?.total, showTotal: (t) => `${t} lớp` }} />
+  </Card>
+</>
+```
+
+`PageHeader` và `FilterBar` là thành phần ở 15.2, **chưa có trong mã**.
+
+---
+
+## 16. Danh sách kiểm chất lượng
+
+Dùng cho mỗi trang mới hoặc trang vừa sửa.
+
+**Hình thức**
+- [ ] Không có mã màu viết thẳng; không có màu `Tag` đặt sẵn
+- [ ] Khoảng cách thuộc 4, 8, 12, 16, 20, 24, 32, 40, 48
+- [ ] Cỡ chữ thuộc bảng mục 4; không nhỏ hơn 12
+- [ ] Một nút chính mỗi vùng; không thẻ lồng thẻ; thẻ không có bóng
+- [ ] Logo nằm trên nền trắng hoặc nền rất nhạt
+
+**Nội dung**
+- [ ] Một `h1`, trùng tên mục menu; trang con có breadcrumb
+- [ ] Trạng thái đúng chữ và màu bảng 8.15
+- [ ] Ngày, giờ, số, phần trăm, mã – tên đúng mục 12
+- [ ] Không có số liệu giả; tỷ lệ có mẫu số
+
+**Bảng**
+- [ ] Số căn phải; ô trống là `—`; mỗi dòng tối đa 2 nhãn
+- [ ] Có tìm, lọc, phân trang, tổng số kèm đơn vị
+- [ ] Sửa xong một dòng vẫn giữ bộ lọc và trang
+
+**Trạng thái**
+- [ ] Đã xem: đang tải, rỗng, lọc không ra, lỗi tải, lỗi nhập, không đủ quyền
+- [ ] Nút gửi không bấm được hai lần; thao tác hủy có xác nhận nêu hậu quả
+- [ ] Nút bị khóa có nói lý do
+
+**Tiếp cận**
+- [ ] Làm hết việc chính chỉ bằng bàn phím, luôn thấy vòng focus
+- [ ] Nút biểu tượng có `aria-label`; nhãn gắn đúng ô
+- [ ] Chữ ≥ 4,5:1; ô nhập và biểu tượng ≥ 3:1
+- [ ] Phóng to 200% vẫn dùng được
+
+**Cỡ màn hình**
+- [ ] 1366 × 768 và 1920 × 1080: bảng không cuộn ngang ngoài ý muốn
+- [ ] Trang của nhân viên: 360 × 800, không tràn, không che nút
+
+**Kỹ thuật**
+- [ ] `npx tsc -b`, `npx eslint .`, `npm run build` đạt; console không có lỗi
+- [ ] `npm run e2e` đạt; kịch bản đã sửa nếu đổi chữ hoặc cấu trúc
+- [ ] Nếu đổi token: đã sửa cả `tokens.css`, `theme.ts` và mục 3, 14 của tài liệu này

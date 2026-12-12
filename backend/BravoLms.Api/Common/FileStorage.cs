@@ -79,10 +79,12 @@ public class FileStorage
     }
 
     /// <summary>Đường dẫn tuyệt đối của tệp; chặn đường dẫn thoát khỏi thư mục gốc.</summary>
+    /// <remarks>Đường dẫn lưu luôn dùng '/'. Chặn cả '\\' và ':' vì Linux coi <c>C:\\…</c> là tên tệp thường, không phải đường dẫn tuyệt đối.</remarks>
     public string Resolve(string relativePath)
     {
         var full = Path.GetFullPath(Path.Combine(root, relativePath));
-        if (!full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+        if (relativePath.AsSpan().ContainsAny('\\', ':')
+            || !full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
             throw new BusinessException("Đường dẫn tệp không hợp lệ.", StatusCodes.Status400BadRequest);
         return full;
     }

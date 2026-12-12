@@ -218,6 +218,8 @@ public class SecurityTests(DatabaseFixture db, ApiTestHost host) : IClassFixture
         var storage = host.Services.GetRequiredService<FileStorage>();
         storage.Invoking(s => s.Resolve("../appsettings.json")).Should().Throw<BusinessException>();
         storage.Invoking(s => s.Resolve(@"C:\Windows\win.ini")).Should().Throw<BusinessException>();
+        storage.Invoking(s => s.Resolve(@"courses\..\..\appsettings.json")).Should().Throw<BusinessException>();
+        storage.Invoking(s => s.Resolve("/etc/passwd")).Should().Throw<BusinessException>();
     }
 
     [Fact(DisplayName = "Đã đăng nhập nhưng thiếu token CSRF → 400 ANTIFORGERY, dữ liệu không đổi (NFR-S08)")]

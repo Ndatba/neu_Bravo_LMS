@@ -135,6 +135,7 @@
   - Lỗi sản phẩm tìm thấy và đã sửa: ghi tiến độ song song báo 409 `PROGRESS_CONFLICT`; nhịp video tới sai thứ tự làm mất đoạn vừa xem; danh sách GV phân công cắt ở 50 người (cũng nới danh sách quiz nguồn để sao chép câu hỏi từ 50 lên 500); ô nhiều lựa chọn của quiz hiện tích mà không ghi nhận; ô "Danh mục" không gắn nhãn. Chi tiết: `docs/ket-qua-kiem-thu.md` mục 6.
   - Test: backend 233 → **235** (`Parallel_progress_requests_of_one_learner_are_serialized` trượt trên code cũ, đạt sau khi sửa; `Instructor_candidates_are_not_truncated`); E2E 5 kịch bản, lặp 5 lần: 25/25.
   - CI thêm job `e2e` và nhánh `master`; **chưa chạy thật** vì chưa có remote.
+  - Lần CI đầu tiên trên GitHub (12/12/2026) dừng ở test backend: Linux coi `C:\Windows\win.ini` là tên tệp thường nên `FileStorage.Resolve` không chặn. Nay chặn mọi đường dẫn có `\` hoặc `:` trên cả hai hệ điều hành.
 - [ ] Chưa có: wireframe giao diện; repo chưa có remote
 
 - [x] **Áp dụng hệ thống thiết kế (`design.md`)**, 12/12/2026 — chỉ giao diện, không đổi API, quyền, nghiệp vụ:

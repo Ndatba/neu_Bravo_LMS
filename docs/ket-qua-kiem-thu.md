@@ -110,7 +110,7 @@ Cài mới cũng đã thử: CSDL trống → `migrate` → `create-admin` → c
 | Câu nhiều lựa chọn: bấm ngay khi câu vừa hiện thì ô có dấu tích nhưng hệ thống không ghi nhận | Có thể mất câu trả lời | Ô chọn lấy trạng thái trực tiếp từ câu trả lời đang lưu |
 | Ô "Danh mục" không gắn với nhãn | Trình đọc màn hình không đọc được tên ô | Gắn lại nhãn |
 
-**Giới hạn:** phủ 5 luồng chính, điều hướng và báo cáo của QLĐT; chưa có E2E cho thao tác trong diễn đàn, quản trị, màn hình điện thoại và các trình duyệt khác. Job E2E trong CI chưa chạy thật: lần CI đầu tiên (12/12/2026) dừng ở test backend nên job này bị bỏ qua.
+**Giới hạn:** phủ 5 luồng chính, điều hướng và báo cáo của QLĐT; chưa có E2E cho thao tác trong diễn đàn, quản trị, màn hình điện thoại và các trình duyệt khác. CI trên GitHub (Linux) đạt cả 3 job backend, frontend, E2E ngày 12/12/2026, commit `96b11f6`.
 
 ## 7. Chưa kiểm thử
 

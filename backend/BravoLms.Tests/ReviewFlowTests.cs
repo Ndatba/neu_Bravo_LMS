@@ -45,7 +45,7 @@ public class ReviewFlowTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
         var gv = await host.LoginAsync("gv.lan");
         var m = await Ok<ModuleDto>(await gv.PostAsJsonAsync($"/api/course-versions/{vid}/modules", new SaveModuleRequest("Chương 1")));
         var upload = new MultipartFormDataContent();
-        var bytes = new ByteArrayContent(new byte[1024]);
+        var bytes = new ByteArrayContent(TestFiles.Mp4(1024));
         bytes.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         upload.Add(bytes, "file", "bai-1.mp4");
         var file = await Ok<StoredFile>(await gv.PostAsync($"/api/course-versions/{vid}/files?kind=video", upload));

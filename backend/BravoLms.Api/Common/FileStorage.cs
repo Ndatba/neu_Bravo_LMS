@@ -52,6 +52,13 @@ public class FileStorage
             var list = onlyExtensions ?? allowed;
             throw new BusinessException($"Loại tệp không được phép. Chấp nhận: {string.Join(", ", list)}.");
         }
+        // Nội dung phải khớp đuôi tệp (chặn .exe đổi đuôi — S12)
+        var head = new byte[Domain.FileSignature.HeadLength];
+        int read;
+        using (var s = file.OpenReadStream())
+            read = s.ReadAtLeast(head, head.Length, throwOnEndOfStream: false);
+        if (Domain.FileSignature.Problem(ext, head.AsSpan(0, read)) is { } problem)
+            throw new BusinessException(problem, code: "FILE_CONTENT_INVALID");
         return ext;
     }
 

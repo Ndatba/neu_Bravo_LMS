@@ -290,7 +290,7 @@ public class ReportTests(DatabaseFixture db, ApiTestHost host) : IClassFixture<A
         {
             var me = await host.LoginAsync(u.Username);
             var form = new MultipartFormDataContent();
-            var file = new ByteArrayContent("bai lam"u8.ToArray());
+            var file = new ByteArrayContent(TestFiles.Pdf("bai lam"));
             file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
             form.Add(file, "file", "bai.pdf");
             await Ok<AssignmentOverview>(await me.PostAsync($"/api/learn/{eid}/activities/{assignId}/submissions", form));

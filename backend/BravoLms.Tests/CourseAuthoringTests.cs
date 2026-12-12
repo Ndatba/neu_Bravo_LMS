@@ -58,8 +58,8 @@ public class CourseAuthoringTests(DatabaseFixture db, ApiTestHost host) : IClass
         var m1 = await Ok<ModuleDto>(await gv.PostAsJsonAsync($"/api/course-versions/{vid}/modules", new SaveModuleRequest("Tổng quan")));
         var m2 = await Ok<ModuleDto>(await gv.PostAsJsonAsync($"/api/course-versions/{vid}/modules", new SaveModuleRequest("Thực hành")));
 
-        var video = await Ok<StoredFile>(await gv.PostAsync($"/api/course-versions/{vid}/files?kind=video", FileContent("gioi-thieu.mp4", new byte[2048])));
-        var pdf = await Ok<StoredFile>(await gv.PostAsync($"/api/course-versions/{vid}/files?kind=document", FileContent("tai-lieu.pdf", new byte[512])));
+        var video = await Ok<StoredFile>(await gv.PostAsync($"/api/course-versions/{vid}/files?kind=video", FileContent("gioi-thieu.mp4", TestFiles.Mp4(2048))));
+        var pdf = await Ok<StoredFile>(await gv.PostAsync($"/api/course-versions/{vid}/files?kind=document", FileContent("tai-lieu.pdf", TestFiles.Pdf())));
 
         var a1 = await Ok<ActivityDto>(await gv.PostAsJsonAsync($"/api/modules/{m1.ModuleId}/activities",
             new SaveActivityRequest("Video giới thiệu", null, "VIDEO", ContentPath: video.RelativePath, VideoDurationSec: 600)));

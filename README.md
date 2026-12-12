@@ -9,6 +9,8 @@ Hệ thống quản lý đào tạo nội bộ — khóa luận tốt nghiệp. 
 | `backend/BravoLms.Api` | ASP.NET Core 8 Web API (modular monolith). `Data/Entities` 27 bảng, `Data/Migrations` migration EF Core, `Data/Sql` SQL thuần (khóa ngoại kép, 4 view, full-text), `Data/Seed` dữ liệu mẫu, `Features/*` chức năng theo nhóm, `Common` hạ tầng dùng chung |
 | `backend/BravoLms.Tests` | Kiểm thử tích hợp chạy trên SQL Server thật (CSDL `BravoLms27_Test`, tạo lại mỗi lần chạy) |
 | `frontend` | React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query. Kiểu dữ liệu API sinh từ Swagger (`src/api/schema.d.ts`) |
+| `deploy/` | Script đóng gói, cấp quyền CSDL, sao lưu, khôi phục |
+| `docs/` | [Cài đặt và vận hành](docs/huong-dan-cai-dat.md), [hướng dẫn sử dụng](docs/huong-dan-su-dung.md), [kết quả kiểm thử](docs/ket-qua-kiem-thu.md), nhật ký sprint |
 | `.github/workflows/ci.yml` | CI: build + test backend (SQL Server trong container), lint + build frontend |
 
 ## Chạy trên máy phát triển

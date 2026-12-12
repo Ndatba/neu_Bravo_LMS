@@ -30,7 +30,9 @@
 | `frontend/` | React + TS + Vite + Ant Design; menu theo vai trò ở `src/menu.tsx` | `npm run gen:api` sinh kiểu từ Swagger |
 | `README.md` | Cách chạy dự án, tài khoản và kịch bản dữ liệu mẫu | |
 | `docs/nhat-ky-sprint.md` | Chi tiết từng sprint (API, quy tắc, test, dữ liệu chạy thử) + nhật ký quyết định đầy đủ | Đọc khi làm tiếp phần liên quan |
-| `tests/k6/` | Kịch bản tải k6 | Máy chưa cài k6 |
+| `docs/huong-dan-cai-dat.md`, `huong-dan-su-dung.md`, `ket-qua-kiem-thu.md` | Cài đặt/sao lưu/khôi phục; sử dụng 4 vai trò; kết quả AT, bảo mật, tải | Sprint 12 |
+| `deploy/` | Script publish, quyền CSDL, sao lưu, khôi phục | `.ps1` phải lưu UTF-8 có BOM |
+| `tests/k6/` | Kịch bản tải: k6 và `tai-100-nguoi.mjs` (Node) | Máy chưa cài k6 |
 | `.github/workflows/ci.yml` | CI build/test backend + build frontend | Chưa có remote GitHub |
 | `_backup-claude-md/` | CLAUDE.md đầy đủ trước khi rút gọn (sau Sprint 7) | Chỉ để tham chiếu |
 | `_backup-v1.0/` | Hai tài liệu gốc bản 1.0 | Chỉ để tham chiếu |
@@ -68,7 +70,7 @@
 
 SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api` + `Tests`) · cookie auth + antiforgery · `BackgroundService` · Serilog · ClosedXML · React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query + client sinh từ Swagger · xUnit, Playwright, k6. Chi tiết và lý do: `BRAVO-LMS-Ke-Hoach-Trien-Khai.md`.
 
-## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 11)
+## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 12 — đủ 13 sprint)
 
 Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi sprint: `docs/nhat-ky-sprint.md` mục 1.
 
@@ -86,9 +88,10 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | 9 | Điểm danh (BR-08) → hoàn thành buổi học, ma trận theo dõi lớp, chốt kết quả lớp (CLOSED/FAILED), lịch tháng NV/GV/QLĐT, tiến độ chương trình cho QLĐT, nhắc hạn/nhắc buổi → **AD05** (đủ 5 quy trình) | 163 |
 | 10 | Diễn đàn chung khóa + riêng lớp: chủ đề/phản hồi + 1 tệp, sửa bài mình, chọn câu trả lời, ghim/ẩn (AuditLogs), chỉ đọc/tắt, người đã rời chỉ xem, thông báo phản hồi, AT-12 | 183 |
 | 11 | Báo cáo đọc 4 view: dashboard KPI-01→06 (có tử/mẫu số), triển khai, kết quả (+ chi tiết khóa), phòng ban/chương trình, lớp (GV chỉ lớp mình), hồ sơ đào tạo `/my/profile`; xuất XLSX theo bộ lọc (ClosedXML, ghi AuditLogs); test so bộ dữ liệu kỳ vọng (AT-13) | 208 |
+| 12 | Kiểm tra chữ ký tệp, CSP + header, quét phân quyền mọi endpoint; `deploy/` (publish, quyền CSDL tối thiểu, sao lưu, khôi phục — đã thử thật); tài liệu cài đặt, sử dụng, kết quả AT-01→15; tải 100 người p95 366 ms (dữ liệu nhỏ) | 233 |
 
-- [ ] **Tiếp theo: Sprint 12** — hoàn thiện và triển khai: kiểm thử tổng (E2E, k6), tự kiểm tra bảo mật (sửa ID trên URL, chèn script, tệp `.exe` đổi đuôi, thiếu CSRF), hướng dẫn cài đặt/sao lưu/khôi phục, hướng dẫn sử dụng 4 vai trò, bảng kết quả kiểm thử theo AT-01 → AT-15.
-- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E Playwright AD04/AD05 và diễn đàn; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); k6 chưa chạy; chưa có wireframe; repo chưa có remote.
+- [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** E2E Playwright, cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
+- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E Playwright AD04/AD05 và diễn đàn; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe; repo chưa có remote.
 
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 
@@ -97,6 +100,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 - Sắp xếp (`OrderBy`) phải đặt **trước** khi `Select` sang record DTO, nếu không EF không dịch được.
 - Bản API cũ ở cổng 5080 (chạy code trước S4) đã dừng từ 12/12/2026 → build/test bình thường. Nếu có tiến trình khóa `bin/` thì build/test bằng `--artifacts-path <thư mục tạm>` và chạy thử ở cổng khác (cấu hình `api-build-tam`, `web-api-5081` trong `.claude/launch.json`, Vite đọc biến `API_TARGET`).
 - Mọi `DateTime` đọc từ CSDL mang `Kind = Utc` (bộ chuyển đổi trong `ConfigureConventions`) để JSON có `Z`; FE đọc giờ bằng `dayjs.utc`.
+- Endpoint công khai mới phải khai trong `SecurityTests.Anonymous`; tệp tải lên trong test phải có chữ ký đúng (dùng `TestFiles`).
 - Cấu hình chạy thử trong `.claude/launch.json`: `api` (cổng 5080) và `web` (Vite 5173).
 - thời điểm so với phiên đăng nhập (`PasswordChangedAt`) phải lưu bằng `Clock.UtcNowSeconds()` — cột `datetime2(0)` làm tròn lên giây sau, có thể tự đăng xuất người vừa đổi mật khẩu.
 

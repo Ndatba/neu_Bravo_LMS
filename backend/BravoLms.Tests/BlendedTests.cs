@@ -115,7 +115,7 @@ public class BlendedTests(DatabaseFixture db, ApiTestHost host) : IClassFixture<
     private static MultipartFormDataContent FileForm(string name, string body)
     {
         var content = new MultipartFormDataContent();
-        var file = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(body));
+        var file = new ByteArrayContent(TestFiles.For(name, body));
         file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         content.Add(file, "file", name);
         return content;

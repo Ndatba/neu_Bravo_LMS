@@ -8,16 +8,22 @@ using BravoLms.Api.Domain;
 using BravoLms.Api.Features.Auth;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+// Không lộ tên máy chủ web trong header (S12 — tự kiểm tra bảo mật)
+builder.WebHost.ConfigureKestrel(o => o.AddServerHeader = false);
 
 // ───── Log (NFR-M06): console + tệp theo ngày trong thư mục logs/ ─────
 builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configuration));
 
 // ───── CSDL ─────
+// Bản triển khai không có chuỗi kết nối mặc định: phải đặt biến môi trường ConnectionStrings__Default (NFR-M04)
+if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("Default")))
+    throw new InvalidOperationException("Thiếu chuỗi kết nối. Đặt biến môi trường ConnectionStrings__Default (xem docs/huong-dan-cai-dat.md).");
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<AuditingInterceptor>();
@@ -92,6 +98,13 @@ builder.Services.AddAntiforgery(o =>
     o.Cookie.SameSite = SameSiteMode.Strict;
 });
 
+// ───── Khóa mã hóa cookie: lưu ra thư mục cố định để phiên đăng nhập còn hiệu lực khi khởi động lại ứng dụng ─────
+if (builder.Configuration["Security:KeysPath"] is { Length: > 0 } keysPath)
+{
+    var dp = builder.Services.AddDataProtection().SetApplicationName("BravoLms").PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+    if (OperatingSystem.IsWindows()) dp.ProtectKeysWithDpapi(protectToLocalMachine: true);
+}
+
 // ───── Giới hạn thử đăng nhập (NFR-S09) ─────
 builder.Services.AddRateLimiter(o =>
 {
@@ -121,6 +134,10 @@ builder.Services.AddSwaggerGen(o =>
 
 var app = builder.Build();
 
+// ───── Lệnh quản trị chạy một lần khi triển khai: "migrate", "create-admin" (không mở cổng web) ─────
+if (DeployCommands.IsCommand(args))
+    return await DeployCommands.RunAsync(args, app.Services);
+
 // ───── Tạo/cập nhật CSDL và dữ liệu mẫu (chỉ khi bật cấu hình, mặc định ở Development) ─────
 if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
 {
@@ -136,6 +153,24 @@ if (app.Configuration.GetValue("Database:MigrateOnStartup", false))
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+
+// ───── Header bảo mật (S12, NFR-S06): chặn đoán kiểu nội dung, nhúng trang từ site khác; CSP cho trang SPA ─────
+// CSP chỉ gắn cho trang giao diện (không gắn cho /api — tệp PDF xem trong iframe dùng trình xem PDF của trình duyệt,
+// và /swagger dùng script nội tuyến). Ant Design chèn thẻ <style> lúc chạy nên cần 'unsafe-inline' cho style-src.
+const string Csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                   + "media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; "
+                   + "base-uri 'self'; form-action 'self'; frame-ancestors 'self'";
+app.Use(async (ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff";
+    h["X-Frame-Options"] = "SAMEORIGIN";
+    h["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    h["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
+    if (!ctx.Request.Path.StartsWithSegments("/api") && !ctx.Request.Path.StartsWithSegments("/swagger"))
+        h["Content-Security-Policy"] = Csp;
+    await next();
+});
 app.UseSerilogRequestLogging();
 
 if (app.Environment.IsDevelopment())
@@ -181,9 +216,12 @@ app.Use(async (ctx, next) =>
 });
 
 app.MapControllers();
+// Đường dẫn API không tồn tại → 404, không trả trang giao diện
+app.Map("/api/{**rest}", () => Results.Problem(statusCode: StatusCodes.Status404NotFound, title: "Không tìm thấy")).ExcludeFromDescription();
 app.MapFallbackToFile("index.html");
 
 app.Run();
+return 0;
 
 /// <summary>Cho phép project Tests dùng WebApplicationFactory nếu cần.</summary>
 public partial class Program;

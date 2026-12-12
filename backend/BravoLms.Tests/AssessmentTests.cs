@@ -92,7 +92,7 @@ public class AssessmentTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
     private static MultipartFormDataContent FileForm(string name, string body)
     {
         var content = new MultipartFormDataContent();
-        var file = new ByteArrayContent(System.Text.Encoding.UTF8.GetBytes(body));
+        var file = new ByteArrayContent(TestFiles.For(name, body));
         file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         content.Add(file, "file", name);
         return content;
@@ -264,7 +264,7 @@ public class AssessmentTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
         ov = await Ok<AssignmentOverview>(await me.PostAsync(url, FileForm("bai-tap.pdf", "lan 1")));
         ov.Submissions.Should().ContainSingle(s => s.SubmissionNo == 1 && s.Status == SubmissionStatus.Submitted && !s.IsLate);
         var sub1 = ov.Submissions[0].SubmissionId;
-        (await (await me.GetAsync($"/api/learn/submissions/{sub1}/file")).Content.ReadAsStringAsync()).Should().Be("lan 1");
+        (await (await me.GetAsync($"/api/learn/submissions/{sub1}/file")).Content.ReadAsStringAsync()).Should().Be("%PDF-1.4\nlan 1");
 
         // GV ngoài phạm vi (gv.lan phụ trách ERP/SQL) không thấy, không chấm được; GV lớp thì được
         var lan = await host.LoginAsync("gv.lan");

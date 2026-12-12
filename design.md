@@ -65,7 +65,7 @@ Nền tảng: React 18, Vite, Ant Design 5.29, `@ant-design/icons`, TanStack Que
 |---|---|---|---|
 | `src/assets/logo.webp` | Đầy đủ, có dòng chú thích | Trang đăng nhập, dưới 992 | Cao 72 |
 | `src/assets/logo-gon.webp` | Biểu tượng + "BRAVO LMS" | Không dùng trong ứng dụng (chữ đen, chỉ cho nền trắng) | Cao 40 |
-| `src/assets/logo-bieu-tuong.webp` | Chỉ biểu tượng | Đầu menu trái (ô trắng 40, kèm tên chữ trắng 18/700), nửa navy trang đăng nhập | 30 × 30; 52 × 52 |
+| `src/assets/logo-bieu-tuong.webp` | Chỉ biểu tượng | Đầu menu trái (ô trắng 40, kèm tên chữ trắng 18/700), nửa teal đậm trang đăng nhập | 30 × 30; 52 × 52 |
 | `public/favicon.png` | Biểu tượng 64 × 64 | Tab trình duyệt | — |
 
 - **Chỉ đặt logo trên nền trắng hoặc nền rất nhạt.** Trên navy, chữ "BRAVO" chỉ còn tương phản khoảng 1,2:1 và phần xanh đậm của biểu tượng khoảng 1,7:1, gần như không thấy. Trên navy thì đặt **biểu tượng** trong ô trắng 72 bo 10, tên "BRAVO LMS" viết bằng chữ trắng bên cạnh (xem 10.1), vì chưa có tệp logo âm chính thức.
@@ -87,19 +87,20 @@ Thành phần chỉ dùng token ngữ nghĩa, **không viết mã màu trực ti
 
 | Token | Giá trị | Dùng cho |
 |---|---|---|
-| `--bravo-navy` | `#12213B` | Menu trái, khối việc kế tiếp ở Tổng quan, nửa trái trang đăng nhập, tooltip |
-| `--bravo-navy-hover` | `#1E3152` | Rê chuột trên nền navy |
-| `--bravo-on-navy` | `#FFFFFF` | Chữ chính trên navy |
-| `--bravo-on-navy-muted` | `#B8C4D6` | Chữ phụ trên navy |
-| `--bravo-on-navy-accent` | `#4DB6A9` | Vạch mục đang chọn trên menu navy |
+| `--bravo-brand` | `#0B5C53` | Menu trái, ngăn kéo menu, nửa trái trang đăng nhập |
+| `--bravo-navy` | `#12213B` | Chỉ còn tooltip và nền trình phát video |
+| `--bravo-brand-hover`, `--bravo-brand-active` | `#0F6B61`, `#063F39` | Rê chuột; mục đang chọn trên nền teal đậm |
+| `--bravo-on-brand` | `#FFFFFF` | Chữ chính trên teal đậm |
+| `--bravo-on-brand-muted` | `#B7DDD7` | Chữ phụ trên teal đậm |
+| `--bravo-on-brand-accent` | `#F5B04C` | Vạch mục đang chọn trên menu |
 | `--bravo-primary` | `#00796B` | Nút chính, liên kết, vạch tab đang chọn, thanh tiến độ |
 | `--bravo-primary-hover` | `#00695C` | Rê chuột trên nút chính, liên kết |
 | `--bravo-primary-active` | `#005B50` | Nhấn; màu chữ trên nền teal nhạt |
 | `--bravo-primary-subtle` | `#E0F2EF` | Nền mục đang chọn (dòng bảng, ngày, ô chọn) |
 | `--bravo-primary-subtle-hover` | `#CDE9E4` | Rê chuột trên mục đang chọn |
-| `--bravo-bg-app` | `#F1F5FB` | Nền ứng dụng, hơi ngả xanh |
+| `--bravo-bg-app` | `#E6F0EF` | Nền ứng dụng, ngả teal để cân với menu |
 | `--bravo-bg-surface` | `#FFFFFF` | Thẻ, bảng, biểu mẫu, hộp thoại |
-| `--bravo-bg-subtle` | `#F4F7FC` | Đầu bảng, vùng phụ, rê chuột trên dòng |
+| `--bravo-bg-subtle` | `#F3F8F7` | Đầu bảng, vùng phụ, rê chuột trên dòng |
 | `--bravo-bg-neutral` | `#EEF1F5` | Nhãn trung tính, rãnh `Segmented` |
 | `--bravo-border` | `#E0E4E9` | Viền thẻ, đường kẻ bảng |
 | `--bravo-border-strong` | `#CBD3DD` | Viền nút phụ |
@@ -218,7 +219,7 @@ Khoảng cách giữa hai khối do khối cha quyết định (`Space`, `Flex`,
 | Phần | Quy định |
 |---|---|
 | Thanh trên | Cao 56, nền trắng, viền dưới `--bravo-border`, dính đầu trang |
-| Menu trái | Rộng 240, thu gọn 64, nền `--bravo-navy`, chữ `#D5DEEB`, tên nhóm `#94A6C0`. Trên điện thoại, ngăn kéo menu cũng nền navy. **Dính và cuộn riêng**: `position: sticky; top: 0; height: 100vh`, phần menu `overflow-y: auto`, khối logo đứng yên |
+| Menu trái | Rộng 240, thu gọn 64, nền `--bravo-brand`, chữ `#E0F2EF`, tên nhóm `#A9D6CF`. Trên điện thoại, ngăn kéo menu cùng nền. **Dính và cuộn riêng**: `position: sticky; top: 0; height: 100vh`, phần menu `overflow-y: auto`, khối logo đứng yên |
 | Nội dung | Lề 24 từ 992 trở lên, 16 dưới mức đó |
 | Độ rộng | Bảng, báo cáo, lịch: hết bề ngang. Biểu mẫu: tối đa 720. Trang đọc (tài liệu, chủ đề): tối đa 960 |
 | Lưới | `Row gutter={[16, 16]}`, 24 cột |
@@ -265,7 +266,7 @@ Các mục sau chỉ ghi phần riêng; phần không ghi thì theo bảng này.
 |---|---|
 | Mặc định | Theo token của thành phần |
 | Rê chuột | Đổi nền hoặc màu trong 120–160ms. Không phóng to, không nổi lên |
-| Focus bàn phím | Vòng `2px solid --bravo-primary`, cách 2px; trên navy là vòng trắng. Không bao giờ bỏ `outline` mà không thay thế |
+| Focus bàn phím | Vòng `2px solid --bravo-primary`, cách 2px; trên nền teal đậm là vòng trắng. Không bao giờ bỏ `outline` mà không thay thế |
 | Nhấn | Màu `-active` |
 | Khóa | Chữ `--bravo-text-disabled`, nền `--bravo-bg-neutral`, con trỏ `not-allowed`. Nút bị khóa do nghiệp vụ phải nói lý do bằng chữ cạnh nút hoặc `Tooltip` (bọc nút trong `span`) |
 | Đang xử lý | Nút hiện vòng quay và **không nhận bấm lần hai** (NFR-U03) |
@@ -291,7 +292,7 @@ Chuẩn chung: cỡ chữ theo mục 4; vùng bấm tối thiểu 24 × 24 trên
 |---|---|
 | Mục đích | Điều hướng của **vai trò đang dùng**; nguồn duy nhất là `src/menu.tsx`. Trang cùng mục dùng `RouteTabs`, không thêm mục menu |
 | Hình thức | Nền trắng. Mục cao 36, cách nhau 2, bo 6, biểu tượng 16. Tiêu đề nhóm 12, `--bravo-text-secondary`, không viết hoa toàn bộ |
-| Đang chọn | Nền `--bravo-primary`, chữ và biểu tượng trắng đậm, vạch trái 3px `--bravo-on-navy-accent` (có vạch để không chỉ dựa vào màu). Vòng focus màu trắng, nằm trong mục |
+| Đang chọn | Nền `--bravo-brand-active`, chữ và biểu tượng trắng đậm, vạch trái 3px `--bravo-on-brand-accent` (có vạch để không chỉ dựa vào màu). Vòng focus màu trắng, nằm trong mục |
 | Rê chuột | Nền `--bravo-bg-neutral` |
 | Cách dùng | Tối đa 1 cấp. Thứ tự nhóm: Học tập, Giảng dạy, Quản lý đào tạo, Quản trị hệ thống. Thu gọn thì hiện tooltip tên mục |
 | Tiếp cận | Giữ `aside` và liên kết thật (`Link`) để mở được tab mới; mục đang chọn có `aria-current="page"` |
@@ -675,7 +676,7 @@ Từ 992 chia hai nửa.
 
 | Vùng | Quy định |
 |---|---|
-| Trái 42% | Nền `--bravo-navy` phẳng. Giữa khối: biểu tượng trong ô trắng 72 + "BRAVO LMS" 32/700 trắng + "Hệ thống đào tạo nội bộ" 14. Dưới, cách 24: hình `LoginArt` (SVG, rộng tối đa 440) vẽ bốn chặng tài liệu, video, kiểm tra, hoàn thành; ẩn với trình đọc màn hình |
+| Trái 42% | Nền `--bravo-brand` phẳng. Giữa khối: biểu tượng trong ô trắng 72 + "BRAVO LMS" 32/700 trắng + "Hệ thống đào tạo nội bộ" 14. Dưới, cách 24: hình `LoginArt` (SVG, rộng tối đa 440) vẽ bốn chặng tài liệu, video, kiểm tra, hoàn thành; ẩn với trình đọc màn hình |
 | Phải 58% | Nền `--bravo-bg-app`. Biểu mẫu rộng 360 ở giữa, thẻ trắng viền 1px, lề 32. Tiêu đề `h1` "Đăng nhập" 24/600 |
 | Trường | Tên đăng nhập, Mật khẩu: ô cao 40, cách nhau 20; tự focus ô đầu; có nút hiện mật khẩu |
 | Nút | "Đăng nhập" teal, cao 40, hết bề ngang; Enter để gửi |
@@ -696,8 +697,8 @@ Chỉ dùng API **đã có**; hiện khối của vai trò đang chọn (chi ti�
 | QTH | Ô số liệu (có lượt đăng nhập hôm nay); Tài khoản theo vai trò; Nhân sự theo phòng ban; Tài khoản bị khóa (chỉ khi có); Thao tác mới nhất, không kể đăng nhập | `useUsers`, `useDepartments`, `useAuditLogs` |
 
 - `h1` của NV, GV là lời chào kèm số việc ("Chào Minh An, bạn có 2 khóa đang học"); QTH: "Tổng quan", QLĐT: "Tổng quan đào tạo".
-- **Khối rỗng thì ẩn**, không để thẻ chỉ có câu "chưa có": "Bài chờ chấm" khi hết bài, "Tài khoản bị khóa" khi không có ai. Việc đã nằm ở khối navy không lặp lại trong danh sách bên dưới.
-- **Khối navy** (`Hero`, và đầu trang học ở 10.8) mỗi trang tối đa một, chỉ cho đúng một việc kế tiếp, nút nói rõ việc ("Vào bài kiểm tra", "Mở lớp"). GV không có buổi dạy thì khối này lấy lớp sắp tới, rồi phiên bản đang soạn; không có việc nào thì không dựng khối. Khóa mà chương trình ghi "học sau" khóa khác không được đưa lên đầu, trừ khi đã quá hạn.
+- **Khối rỗng thì ẩn**, không để thẻ chỉ có câu "chưa có": "Bài chờ chấm" khi hết bài, "Tài khoản bị khóa" khi không có ai. Việc đã nằm ở khối nổi không lặp lại trong danh sách bên dưới.
+- **Khối nổi** (`Hero`, và đầu trang học ở 10.8): nền trắng, viền `--bravo-focus-border`, vạch trái 5px teal; mỗi trang tối đa một, chỉ cho đúng một việc kế tiếp, nút nói rõ việc ("Vào bài kiểm tra", "Mở lớp"). GV không có buổi dạy thì khối này lấy lớp sắp tới, rồi phiên bản đang soạn; không có việc nào thì không dựng khối. Khóa mà chương trình ghi "học sau" khóa khác không được đưa lên đầu, trừ khi đã quá hạn.
 - Không đặt hàng số đếm ở trang NV, GV. Lịch không có trang riêng; `/schedule` và liên kết cũ đưa tới `/#lich`.
 - **Khối việc:** mỗi dòng có tên việc (liên kết), bối cảnh 12 ("ERP-101 · hạn 25/01/2027"), một nút nhỏ. Sắp theo mức gấp, tối đa 5 dòng rồi "Xem tất cả". Nút nói đúng việc kế tiếp: "Học tiếp", "Chấm bài", "Xem để duyệt".
 - **Lưới trang QLĐT** (`.bravo-board`): từ 1200 mọi hàng chia cùng tỷ lệ 7/5, cách nhau 16, hai thẻ cùng hàng cao bằng nhau. Lịch quyết định chiều cao hàng đầu; danh sách việc và danh sách buổi học cuộn bên trong thẻ. Không thêm thẻ lệch khỏi lưới này.
@@ -722,13 +723,15 @@ Trái là cây chương/hoạt động, phải là nội dung đang soạn. Than
 
 ### 10.7 Nhiệm vụ, Khóa đào tạo của tôi, Khám phá
 
-- **Nhiệm vụ:** nhóm theo chương trình, bảng nhỏ; sắp quá hạn lên đầu; tiến độ là thanh + `66,7%`.
+- **Nhiệm vụ, Chương trình đào tạo:** mỗi chương trình một thẻ chặng đường (`PathCard`), sắp quá hạn lên đầu. Mỗi khóa một mốc tròn 44 theo thứ tự học, cột chẵn thấp hơn 36 để đường uốn, hết hàng thì đường vòng ngược lại, đích ở cuối.
+  - Số chặng mỗi hàng theo bề rộng thẻ: dưới 520 một cột dọc, dưới 760 hai, còn lại ba hoặc bốn.
+  - Đã đạt: mốc xanh có dấu tích, đường liền. Đang ở đây: mốc teal có quầng, nhãn "Bạn đang ở đây", nút nền teal duy nhất trong thẻ. Bị khóa: hình ổ khóa. Chỉ khuyên học sau: giữ số thứ tự, thẻ viền đứt.
 - **Khóa đào tạo của tôi:** thẻ có bìa như Khám phá: tên, mã, lớp, nguồn, tiến độ, hạn, nút "Học tiếp". Chỉ gắn nhãn trạng thái khi khác "Đang học", "Hoàn thành".
 - **Khám phá:** thẻ có bìa (`CourseCover`, cao 112): nền đậm, chữ trắng, màu theo danh mục: ERP xanh dương, kỹ thuật teal, kỹ năng mềm cam, an toàn thông tin xanh ô liu (`--bravo-cover-0…3`); danh mục khác lấy theo `CategoryId % 5`. Thanh tiến độ trên thẻ cùng màu với bìa, khi hoàn thành vẫn là xanh success, biểu tượng, tên danh mục, hình thức và số giờ. Họa tiết SVG bên phải theo chủ đề danh mục (khối ERP, dòng mã, nhóm người, vòng bảo vệ), sắp xếp theo mã khóa nên mỗi khóa một hình và không đổi giữa các lần mở; trang trí nên ẩn với trình đọc màn hình. Dưới là tên khóa, mô tả 2 dòng, một dòng thông tin chữ phụ và **một** nhãn tình trạng (Mở đăng ký, Đang học, Đã hoàn thành, Chưa mở đăng ký). Thẻ cùng chiều cao, 3 cột; cả thẻ bấm được, chỉ một liên kết thật. Hai danh mục có thể trùng màu nên bìa luôn ghi tên danh mục.
 
 ### 10.8 Trang học và quiz
 
-**Chế độ tập trung:** vào `/learn/…` thì menu trái tự thu gọn (mở lại được, rời trang thì về như cũ). Đầu trang là khối navy: tên khóa, trạng thái, hạn, phần trăm, thanh tiến độ, số hoạt động bắt buộc đã xong.
+**Chế độ tập trung:** vào `/learn/…` thì menu trái tự thu gọn (mở lại được, rời trang thì về như cũ). Đầu trang là khối nổi (nền trắng, vạch teal): tên khóa, trạng thái, hạn, phần trăm, thanh tiến độ, số hoạt động bắt buộc đã xong.
 
 Trái là mục lục 320 bám theo khi cuộn, có số bài đã xong từng chương (dưới 992 thu vào ngăn kéo), phải là nội dung. Hoạt động đang mở nền `--bravo-primary-subtle`; hoạt động bị khóa có biểu tượng ổ khóa và lý do bằng chữ. Dưới nội dung là hai nút ghi rõ tên bài: "Bài trước", "Bài tiếp theo" (bài cuối: "Xem kết quả khóa đào tạo"); nút tiếp chỉ là nút chính khi bài đang mở đã xong. Thông số quiz, bài tập nằm trong các ô nền nhạt (`bravo-facts`).
 
@@ -839,11 +842,13 @@ Nội dung dưới đây chép từ mã đang chạy. Giá trị trùng nhau ở
 ```css
 :root {
   /* Thương hiệu và màu chính */
+  --bravo-brand: #0b5c53;
+  --bravo-brand-hover: #0f6b61;
+  --bravo-brand-active: #063f39;
+  --bravo-on-brand: #ffffff;
+  --bravo-on-brand-muted: #b7ddd7;
+  --bravo-on-brand-accent: #f5b04c;
   --bravo-navy: #12213b;
-  --bravo-navy-hover: #1e3152;
-  --bravo-on-navy: #ffffff;
-  --bravo-on-navy-muted: #b8c4d6;
-  --bravo-on-navy-accent: #4db6a9;
   --bravo-primary: #00796b;
   --bravo-primary-hover: #00695c;
   --bravo-primary-active: #005b50;
@@ -851,13 +856,14 @@ Nội dung dưới đây chép từ mã đang chạy. Giá trị trùng nhau ở
   --bravo-primary-subtle-hover: #cde9e4;
 
   /* Nền và đường viền */
-  --bravo-bg-app: #f1f5fb;
+  --bravo-bg-app: #e6f0ef;
   --bravo-bg-surface: #ffffff;
-  --bravo-bg-subtle: #f4f7fc;
+  --bravo-bg-subtle: #f3f8f7;
   --bravo-bg-neutral: #eef1f5;
   --bravo-border: #e0e4e9;
   --bravo-border-strong: #cbd3dd;
   --bravo-border-control: #8592a3;
+  --bravo-focus-border: #b5ddd6;
 
   /* Chữ */
   --bravo-text: #182230;
@@ -956,22 +962,22 @@ a:focus-visible,
 .ant-menu-item:has(a:focus-visible) { outline: 2px solid var(--bravo-primary); outline-offset: 2px; }
 
 /* Khung: menu trái dính và cuộn riêng, logo đứng yên; mục đang chọn có vạch để không chỉ dựa vào màu */
-.bravo-sider.ant-layout-sider { background: var(--bravo-navy); }
+.bravo-sider.ant-layout-sider { background: var(--bravo-brand); }
 .bravo-sider.ant-layout-sider { position: sticky; top: 0; height: 100vh; }
 .bravo-sider > .ant-layout-sider-children { display: flex; flex-direction: column; }
 .bravo-logo { flex: none; height: var(--bravo-header-height); display: flex; align-items: center; justify-content: center; }
-.bravo-brand { display: flex; align-items: center; gap: var(--bravo-space-3); color: var(--bravo-on-navy); font-size: 18px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
-.bravo-brand:hover { color: var(--bravo-on-navy); }
+.bravo-brand { display: flex; align-items: center; gap: var(--bravo-space-3); color: var(--bravo-on-brand); font-size: 18px; font-weight: 700; letter-spacing: 0.5px; white-space: nowrap; }
+.bravo-brand:hover { color: var(--bravo-on-brand); }
 .bravo-brand > span:first-child { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--bravo-radius); background: var(--bravo-bg-surface); }
-.bravo-sider a:focus-visible, .bravo-nav .ant-menu-item:has(a:focus-visible), .bravo-nav .ant-menu.ant-menu-root.ant-menu-light:focus-visible, .bravo-nav-drawer .ant-drawer-close:focus-visible { outline: 2px solid var(--bravo-on-navy); outline-offset: -2px; }
-.bravo-nav-drawer.ant-drawer-content { background: var(--bravo-navy); }
-.bravo-nav-drawer .ant-drawer-header { border-bottom-color: var(--bravo-navy-hover); }
-.bravo-nav-drawer .ant-drawer-close { color: var(--bravo-on-navy-muted); }
+.bravo-sider a:focus-visible, .bravo-nav .ant-menu-item:has(a:focus-visible), .bravo-nav .ant-menu.ant-menu-root.ant-menu-light:focus-visible, .bravo-nav-drawer .ant-drawer-close:focus-visible { outline: 2px solid var(--bravo-on-brand); outline-offset: -2px; }
+.bravo-nav-drawer.ant-drawer-content { background: var(--bravo-brand); }
+.bravo-nav-drawer .ant-drawer-header { border-bottom-color: var(--bravo-brand-hover); }
+.bravo-nav-drawer .ant-drawer-close { color: var(--bravo-on-brand-muted); }
 .bravo-nav { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 30%) transparent; }
 .bravo-nav .ant-menu.ant-menu-root.ant-menu-light:not(.ant-menu-horizontal) { border-inline-end: 0; }
 .bravo-nav .ant-menu-inline-collapsed .ant-menu-item-group-title { height: 0; margin: var(--bravo-space-2) var(--bravo-space-4); padding: 0; border-top: 1px solid rgb(255 255 255 / 20%); font-size: 0; }
 .bravo-nav .ant-menu-inline-collapsed .ant-menu-item-group:first-child > .ant-menu-item-group-title { display: none; }
-.bravo-nav .ant-menu-item-selected { box-shadow: inset 3px 0 0 var(--bravo-on-navy-accent); font-weight: 600; }
+.bravo-nav .ant-menu-item-selected { box-shadow: inset 3px 0 0 var(--bravo-on-brand-accent); font-weight: 600; }
 .bravo-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--bravo-space-2); border-bottom: 1px solid var(--bravo-border); }
 .bravo-header-fill { flex: 1; min-width: 0; display: flex; }
 .bravo-header .bravo-header-search { width: 100%; max-width: 360px; }
@@ -1070,25 +1076,20 @@ h2.ant-typography.bravo-card-title, h3.ant-typography.bravo-card-title { margin:
 .bravo-quiz-numbers .ant-btn { width: 32px; height: 32px; padding: 0; }
 .bravo-quiz-numbers .ant-btn.is-answered:not(.ant-btn-primary) { background: var(--bravo-primary-subtle); border-color: var(--bravo-primary); }
 
-/* Tổng quan: khối navy cho đúng một việc kế tiếp, lộ trình, buổi học, lịch */
-.bravo-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-4) var(--bravo-space-8); padding: var(--bravo-space-6); border-radius: var(--bravo-radius-lg); background: var(--bravo-navy); color: var(--bravo-on-navy); }
-.bravo-hero :focus-visible { outline-color: var(--bravo-on-navy); }
+/* Tổng quan: khối nổi (nền trắng, vạch teal) cho đúng một việc kế tiếp, lộ trình, buổi học, lịch */
+.bravo-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-4) var(--bravo-space-8); padding: var(--bravo-space-6); border: 1px solid var(--bravo-focus-border); border-radius: var(--bravo-radius-lg); background: var(--bravo-bg-surface); box-shadow: inset 5px 0 0 var(--bravo-primary), var(--bravo-shadow-card); }
 .bravo-hero-main { flex: 1; min-width: min(280px, 100%); }
-.bravo-hero-label { color: var(--bravo-on-navy-muted); font-size: 13px; line-height: 20px; }
-.bravo-hero h2.ant-typography { margin: 2px 0 var(--bravo-space-1); color: var(--bravo-on-navy); font-size: 22px; line-height: 30px; font-weight: 600; overflow-wrap: anywhere; }
+.bravo-hero-label { color: var(--bravo-text-secondary); font-size: 13px; line-height: 20px; }
+.bravo-hero h2.ant-typography { margin: 2px 0 var(--bravo-space-1); color: var(--bravo-text); font-size: 22px; line-height: 30px; font-weight: 600; overflow-wrap: anywhere; }
 .bravo-hero-bar { display: flex; align-items: center; gap: var(--bravo-space-3); max-width: 420px; margin-top: var(--bravo-space-3); font-size: 13px; }
-.bravo-hero-bar > div { flex: 1; height: 6px; border-radius: 3px; background: rgb(255 255 255 / 20%); overflow: hidden; }
-.bravo-hero-bar > div > div { height: 100%; border-radius: 3px; background: #4db6a9; }
+.bravo-hero-bar > div { flex: 1; height: 6px; border-radius: 3px; background: var(--bravo-chart-track); overflow: hidden; }
+.bravo-hero-bar > div > div { height: 100%; border-radius: 3px; background: var(--bravo-primary); }
 .bravo-hero-side { display: flex; flex-direction: column; align-items: flex-start; gap: var(--bravo-space-2); }
-.bravo-hero-late, .bravo-learn-head .bravo-danger { color: #ffb4b4; font-weight: 600; }
+.bravo-hero-late, .bravo-learn-head .bravo-danger { color: var(--bravo-danger-text); font-weight: 600; }
 
-/* Trang học, chế độ tập trung: đầu trang navy có tiến độ, mục lục bám theo khi cuộn, nội dung chiếm phần còn lại */
-.bravo-learn-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-3) var(--bravo-space-8); padding: var(--bravo-space-4) var(--bravo-space-6); border-radius: var(--bravo-radius-lg); background: var(--bravo-navy); color: var(--bravo-on-navy); }
+/* Trang học, chế độ tập trung: đầu trang có tiến độ, mục lục bám theo khi cuộn, nội dung chiếm phần còn lại */
+.bravo-learn-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-3) var(--bravo-space-8); padding: var(--bravo-space-4) var(--bravo-space-6); border: 1px solid var(--bravo-focus-border); border-radius: var(--bravo-radius-lg); background: var(--bravo-bg-surface); box-shadow: inset 5px 0 0 var(--bravo-primary), var(--bravo-shadow-card); }
 .bravo-learn-head .bravo-page-header { flex: 1; min-width: min(320px, 100%); margin: 0; }
-.bravo-learn-head h1.ant-typography, .bravo-learn-head .ant-btn-text { color: var(--bravo-on-navy); }
-.bravo-learn-head .ant-btn-text:not(:disabled):hover { color: var(--bravo-on-navy); background: var(--bravo-navy-hover); }
-.bravo-learn-head .bravo-sub { color: var(--bravo-on-navy-muted); }
-.bravo-learn-head :focus-visible { outline-color: var(--bravo-on-navy); }
 .bravo-learn-progress { flex: none; width: min(300px, 100%); }
 .bravo-learn-progress .bravo-hero-bar { margin-block: var(--bravo-space-1); max-width: none; }
 .bravo-learn-rate strong { font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -1110,6 +1111,40 @@ h2.ant-typography.bravo-card-title, h3.ant-typography.bravo-card-title { margin:
 .bravo-facts > div { padding: var(--bravo-space-3) var(--bravo-space-4); border-radius: var(--bravo-radius); background: var(--bravo-bg-subtle); }
 .bravo-facts dt { color: var(--bravo-text-secondary); font-size: 12px; line-height: 18px; }
 .bravo-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--bravo-space-2); margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* Chương trình đào tạo dạng chặng đường: --trail-cols chặng mỗi hàng, hàng chẵn vòng ngược, đường đi qua tâm mốc 44px */
+.bravo-trail-summary { display: flex; align-items: center; gap: var(--bravo-space-4); margin-bottom: var(--bravo-space-6); }
+.bravo-trail-summary .ant-progress-text { font-size: 13px; font-weight: 600; }
+.bravo-trail { --trail-gap: var(--bravo-space-6); --trail-dip: 36px; display: grid; grid-template-columns: repeat(var(--trail-cols), minmax(0, 1fr)); gap: var(--trail-gap) var(--bravo-space-6); margin: 0; padding: 0 var(--bravo-space-8); list-style: none; }
+.bravo-trail > li { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--bravo-space-3); min-width: 0; padding-bottom: var(--trail-dip); }
+.bravo-trail > .is-low { padding-block: var(--trail-dip) 0; }
+.bravo-trail > .is-low > .bravo-road { top: calc(19px + var(--trail-dip)); }
+.bravo-trail-stop { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid var(--bravo-border-control); border-radius: 50%; background: var(--bravo-bg-surface); color: var(--bravo-neutral-text); font-size: 16px; font-weight: 700; }
+.is-done > .bravo-trail-stop { border-color: var(--bravo-success); background: var(--bravo-success); color: #fff; }
+.is-current > .bravo-trail-stop { border-color: var(--bravo-primary); background: var(--bravo-primary); color: #fff; box-shadow: 0 0 0 6px var(--bravo-primary-subtle-hover); }
+.is-waiting > .bravo-trail-stop { background: var(--bravo-bg-neutral); }
+.bravo-trail-end > .bravo-trail-stop { border-radius: var(--bravo-radius-lg); }
+.bravo-trail-end:not(.is-done) > .bravo-trail-stop { border-color: var(--bravo-amber-line); background: var(--bravo-amber-tile); color: var(--bravo-amber-ink); }
+.bravo-trail-end > div { text-align: center; }
+.bravo-road { position: absolute; top: 19px; border: 0 dashed var(--bravo-border-control); pointer-events: none; }
+.is-done > .bravo-road { border-style: solid; border-color: var(--bravo-success); }
+.bravo-road-curve { position: absolute; top: 22px; width: calc(100% + var(--bravo-space-6)); height: var(--trail-dip); overflow: visible; fill: none; stroke: var(--bravo-border-control); stroke-width: 6px; stroke-dasharray: 12 7; pointer-events: none; }
+.bravo-road-curve > path { vector-effect: non-scaling-stroke; }
+.is-done > .bravo-road-curve { stroke: var(--bravo-success); stroke-dasharray: none; }
+.bravo-road-curve.is-right { left: 50%; }
+.bravo-road-curve.is-left { right: 50%; }
+.bravo-road.is-turn-right, .bravo-road.is-turn-left { height: calc(100% + var(--trail-gap) + 6px); border-block-width: 6px; }
+.bravo-road.is-turn-right { left: 50%; right: -24px; border-right-width: 6px; border-radius: 0 36px 36px 0; }
+.bravo-road.is-turn-left { right: 50%; left: -24px; border-left-width: 6px; border-radius: 36px 0 0 36px; }
+.bravo-trail-card { position: relative; flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: var(--bravo-space-2); min-width: 0; padding: var(--bravo-space-4); border: 1px solid var(--bravo-border); border-radius: var(--bravo-radius-lg); background: var(--bravo-bg-surface); box-shadow: var(--bravo-shadow-card); }
+.is-current > .bravo-trail-card { border-color: var(--bravo-primary); box-shadow: inset 0 3px 0 var(--bravo-primary), var(--bravo-shadow-card); }
+.is-waiting > .bravo-trail-card { border-style: dashed; border-color: var(--bravo-border-strong); background: var(--bravo-bg-subtle); box-shadow: none; }
+.bravo-trail-here { align-self: flex-start; padding: 0 var(--bravo-space-2); border-radius: var(--bravo-radius-sm); background: var(--bravo-primary-subtle); color: var(--bravo-primary-active); font-size: 12px; line-height: 20px; font-weight: 600; }
+.bravo-trail-name { font-weight: 600; overflow-wrap: anywhere; }
+.bravo-trail-action { margin-top: auto; align-self: flex-start; }
+.bravo-trail.is-single { --trail-gap: var(--bravo-space-4); --trail-dip: 0px; padding: 0; }
+.bravo-trail.is-single > li { flex-direction: row; align-items: flex-start; }
+.bravo-trail.is-single .bravo-trail-end > div { text-align: start; }
+.bravo-road.is-down { top: 22px; left: 19px; height: calc(100% + var(--trail-gap)); border-left-width: 6px; }
 .bravo-step { display: flex; align-items: flex-start; gap: var(--bravo-space-3); padding-block: 6px; }
 .bravo-step > .anticon { font-size: 18px; margin-top: 2px; color: var(--bravo-border-control); }
 .bravo-step.is-done > .anticon { color: var(--bravo-success); }
@@ -1189,9 +1224,9 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 .bravo-row-link { position: relative; }
 .bravo-row-link a.bravo-stretch::after { content: ''; position: absolute; inset: 0; }
 
-/* Trang đăng nhập: nửa navy từ 992px */
+/* Trang đăng nhập: nửa teal đậm từ 992px */
 .bravo-login { min-height: 100%; display: grid; }
-.bravo-login-brand { display: none; background: var(--bravo-navy); color: var(--bravo-on-navy); }
+.bravo-login-brand { display: none; background: var(--bravo-brand); color: var(--bravo-on-brand); }
 .bravo-login-form { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--bravo-space-6); padding: var(--bravo-space-4); }
 @media (min-width: 992px) {
   .bravo-login { grid-template-columns: 42% 58%; }
@@ -1202,7 +1237,7 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 .bravo-login-logo { display: flex; align-items: center; gap: var(--bravo-space-4); }
 .bravo-login-logo > span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--bravo-radius-lg); background: var(--bravo-bg-surface); }
 .bravo-login-logo strong { display: block; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: 1px; }
-.bravo-login-logo small { display: block; color: var(--bravo-on-navy-muted); font-size: 14px; line-height: 20px; }
+.bravo-login-logo small { display: block; color: var(--bravo-on-brand-muted); font-size: 14px; line-height: 20px; }
 .bravo-login-art { width: min(440px, 84%); height: auto; }
 
 /* Trạng thái rỗng có hình */
@@ -1364,7 +1399,7 @@ export const bravoTheme: ThemeConfig = {
     colorTextDescription: '#566479',
     colorTextPlaceholder: '#64748b',
     colorTextDisabled: '#94a3b8',
-    colorBgLayout: '#f1f5fb',
+    colorBgLayout: '#e6f0ef',
     colorBorder: '#cbd3dd',
     colorBorderSecondary: '#e0e4e9',
     colorSplit: '#e0e4e9',
@@ -1386,17 +1421,17 @@ export const bravoTheme: ThemeConfig = {
   },
   components: {
     Input: control, InputNumber: control, Select: control, DatePicker: control, Checkbox: control, Radio: control, Upload: control,
-    Layout: { headerBg: '#ffffff', headerColor: '#182230', headerHeight: 56, headerPadding: '0 24px', bodyBg: '#f1f5fb', lightSiderBg: '#12213b' },
-    // Chỉ menu trái dùng Menu: nền navy
+    Layout: { headerBg: '#ffffff', headerColor: '#182230', headerHeight: 56, headerPadding: '0 24px', bodyBg: '#e6f0ef', lightSiderBg: '#0b5c53' },
+    // Chỉ menu trái dùng Menu: nền teal đậm
     Menu: {
       itemHeight: 36, itemMarginBlock: 2, itemBorderRadius: 6, iconSize: 16, groupTitleFontSize: 12,
-      itemBg: 'transparent', itemColor: '#d5deeb', itemHoverBg: '#1e3152', itemHoverColor: '#ffffff', itemActiveBg: '#1e3152',
-      itemSelectedBg: '#00796b', itemSelectedColor: '#ffffff', groupTitleColor: '#94a6c0',
+      itemBg: 'transparent', itemColor: '#e0f2ef', itemHoverBg: '#0f6b61', itemHoverColor: '#ffffff', itemActiveBg: '#0f6b61',
+      itemSelectedBg: '#063f39', itemSelectedColor: '#ffffff', groupTitleColor: '#a9d6cf',
     },
     Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none', dangerShadow: 'none', contentFontSizeLG: 14 },
     Card: { headerFontSize: 16, headerFontSizeSM: 15, headerHeight: 48, headerHeightSM: 40, bodyPadding: 20, bodyPaddingSM: 16 },
     Table: {
-      headerBg: '#f4f7fc', headerColor: '#182230', headerSplitColor: 'transparent', borderColor: '#e0e4e9', rowHoverBg: '#f4f7fc',
+      headerBg: '#f3f8f7', headerColor: '#182230', headerSplitColor: 'transparent', borderColor: '#e0e4e9', rowHoverBg: '#f3f8f7',
       rowSelectedBg: '#e0f2ef', rowSelectedHoverBg: '#cde9e4', cellFontSizeSM: 13, headerBorderRadius: 0,
     },
     Tabs: { itemColor: '#566479', itemSelectedColor: '#005b50', itemHoverColor: '#00695c', inkBarColor: '#00796b', horizontalItemGutter: 24 },

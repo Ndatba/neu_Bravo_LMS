@@ -196,6 +196,10 @@
   - Ô biểu tượng có màu cho chỉ số, thẻ số của GV và QTH; lịch màu cam; biểu đồ: ghi danh xanh dương, hoàn thành teal; thanh trạng thái học theo màu trạng thái.
   - Tương phản đã tính: chữ trên ô màu từ 5,06:1, chữ trắng trên bìa từ 5,84:1, chữ menu 11,85:1. Hai màu cột biểu đồ vẫn tách được khi mù màu (ΔE thấp nhất 15).
   - Không đổi API, quyền, nghiệp vụ. Test: 250, E2E 7/7. Chụp 13 màn ở 375 và 1440: không tràn ngang.
+- [x] **Đổi tông teal và màn chương trình dạng chặng đường**, 12/12/2026:
+  - Menu navy quá nặng so với nền gần trắng: menu, ngăn kéo menu, trang đăng nhập đổi sang teal đậm `#0B5C53`, nền trang `#E6F0EF`; khối việc kế tiếp và đầu trang học thành nền trắng có vạch teal.
+  - Chương trình đào tạo của NV (và Nhiệm vụ) bỏ bảng, vẽ thành chặng đường uốn lượn theo thứ tự học, có mốc "Bạn đang ở đây" và đích; trên điện thoại là đường dọc.
+  - Không đổi API, quyền, nghiệp vụ. E2E: lượt đầy đủ 6/7, ca báo cáo QLĐT trượt một lần rồi đạt khi chạy riêng; backend không sửa nên không chạy lại bộ 250 test.
 
 ## 2. Nhật ký quyết định (đầy đủ)
 

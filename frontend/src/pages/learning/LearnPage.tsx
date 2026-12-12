@@ -30,7 +30,7 @@ const isPdf = (name?: string | null) => !!name && name.toLowerCase().endsWith('.
 /**
  * Trang học (AD04, FR04-02 → FR04-05, FR04-07), 6 tab theo docs/dac-ta-dieu-huong.md NV-03. Tab nằm ở địa chỉ (?tab=);
  * mặc định là Nội dung học để "Tiếp tục" vào thẳng bài: mục lục có trạng thái/khóa bên trái, nội dung bên phải.
- * Chế độ tập trung (design.md 10.8): menu chính thu gọn, đầu trang navy có tiến độ, mục lục bám theo khi cuộn.
+ * Chế độ tập trung (design.md 10.8): menu chính thu gọn, đầu trang có tiến độ, mục lục bám theo khi cuộn.
  * Màn hình hẹp (< 992 px) mục lục nằm trong ngăn kéo. Tiến độ ghi theo từng hoạt động; mở lại trang tiếp tục đúng chỗ.
  */
 export default function LearnPage() {

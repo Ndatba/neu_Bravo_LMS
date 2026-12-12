@@ -4,7 +4,7 @@ import { Button } from 'antd'
 import { EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
 import dayjs, { APP_TZ } from '../lib/time'
 
-/** Khối navy đầu trang Tổng quan: đúng một việc kế tiếp và nút vào thẳng việc đó (design.md 10.2). */
+/** Khối nổi đầu trang Tổng quan: đúng một việc kế tiếp và nút vào thẳng việc đó (design.md 10.2). */
 export function Hero({ label, title, children, progress, side }: {
   label: string
   title: string

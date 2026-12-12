@@ -195,7 +195,7 @@ function TeacherHome({ fullName }: { fullName: string }) {
   const next = sessions?.[0]
   const nextClass = running && [...running].sort((a, b) => a.startDate.localeCompare(b.startDate))[0]
   const otherDrafts = !next && !nextClass ? drafts?.slice(1) : drafts
-  // Lớp đã nằm ở khối navy thì không lặp lại bên dưới
+  // Lớp đã nằm ở khối nổi thì không lặp lại bên dưới
   const otherClasses = next ? running : running?.filter((c) => c !== nextClass)
   useHashScroll(!grading.isLoading && !classes.isLoading && !courses.isLoading && !schedule.isLoading)
   const waiting = grading.data?.total

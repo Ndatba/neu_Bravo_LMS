@@ -130,7 +130,7 @@ export default function AppLayout() {
   )
 }
 
-/** Logo trên nền navy: biểu tượng giữ màu gốc trong ô trắng, tên viết chữ trắng (logo gốc chữ đen sẽ chìm). */
+/** Logo trên nền teal đậm: biểu tượng giữ màu gốc trong ô trắng, tên viết chữ trắng (logo gốc chữ đen sẽ chìm). */
 function Brand({ iconOnly }: { iconOnly?: boolean }) {
   return (
     <span className="bravo-brand">

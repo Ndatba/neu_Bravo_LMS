@@ -1,6 +1,6 @@
 /** Hình ở trang đăng nhập: lộ trình học qua bốn chặng của hệ thống (tài liệu, video, bài kiểm tra, hoàn thành). Trang trí nên ẩn với trình đọc màn hình. */
 export default function LoginArt() {
-  const card = { fill: 'var(--bravo-navy-hover)', stroke: 'rgb(255 255 255 / 14%)' }
+  const card = { fill: 'var(--bravo-brand-hover)', stroke: 'rgb(255 255 255 / 14%)' }
   const ink = { fill: 'none', stroke: '#7fd1c6', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
   const bar = 'rgb(255 255 255 / 26%)'
   const faint = 'rgb(255 255 255 / 14%)'

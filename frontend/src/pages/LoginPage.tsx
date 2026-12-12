@@ -6,7 +6,7 @@ import logo from '../assets/logo.webp'
 import LoginArt from '../components/LoginArt'
 import { useLogin, useMe, type LoginRequest } from '../api/auth'
 
-/** Đăng nhập (design.md mục 10.1). Trên nửa navy: biểu tượng giữ màu gốc trên ô trắng, tên viết bằng chữ trắng. */
+/** Đăng nhập (design.md mục 10.1). Trên nửa teal đậm: biểu tượng giữ màu gốc trên ô trắng, tên viết bằng chữ trắng. */
 export default function LoginPage() {
   const { data: me } = useMe()
   const login = useLogin()

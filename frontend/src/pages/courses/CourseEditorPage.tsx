@@ -1,15 +1,20 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Dropdown, Empty, Form, Input, InputNumber, Modal, Row, Space, Spin, Tag, Tooltip, Typography,
+  Alert, App, Button, Card, Col, Dropdown, Empty, Form, Input, InputNumber, Modal, Row, Spin, Tooltip, Typography,
 } from 'antd'
 import {
-  ArrowDownOutlined, ArrowLeftOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined, PlusOutlined,
+  ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined, PlusOutlined,
 } from '@ant-design/icons'
 import { useOutline, useOutlineMutations } from '../../api/courses'
 import type { ActivityDto, ModuleDto, UpdateVersionRequest, VersionOutline } from '../../api/types'
+import { useMe } from '../../api/auth'
 import ActivityIcon from '../../components/ActivityIcon'
-import { ACTIVITY_TYPES, VERSION_STATUS } from '../../lib/labels'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { hasAnyRole } from '../../auth/roles'
+import { menuParent } from '../../menu'
+import { ACTIVITY_TYPES, VERSION_STATUS, deliveryMode } from '../../lib/labels'
 import ActivityForm from './ActivityForm'
 import ReviewActions from './ReviewActions'
 
@@ -30,6 +35,7 @@ export default function CourseEditorPage() {
   const ops = useOutlineMutations(vid)
   const [selected, setSelected] = useState<Selection>(null)
   const [renaming, setRenaming] = useState<ModuleDto | 'new' | null>(null)
+  const { data: me } = useMe()
   const { modal, message } = App.useApp()
 
   const activityById = useMemo(() => {
@@ -45,13 +51,12 @@ export default function CourseEditorPage() {
   const typeOptions = Object.entries(ACTIVITY_TYPES)
     .filter(([t]) => t !== 'SESSION' || outline.deliveryMode === 'BLENDED')
     .map(([key, label]) => ({ key, label, icon: <ActivityIcon type={key} /> }))
-  const [statusLabel, statusColor] = VERSION_STATUS[outline.status] ?? [outline.status, 'default']
 
   const confirmDeleteModule = (m: ModuleDto) =>
     modal.confirm({
       title: `Xóa chương "${m.title}"?`,
       content: m.activities.length ? `Chương có ${m.activities.length} hoạt động; tất cả sẽ bị xóa.` : undefined,
-      okText: 'Xóa', okButtonProps: { danger: true }, cancelText: 'Hủy',
+      okText: 'Xóa', okButtonProps: { danger: true },
       onOk: () => ops.deleteModule.mutateAsync(m.moduleId).then(() => {
         if (selected?.kind === 'activity' && m.activities.some((a) => a.activityId === selected.id)) setSelected(null)
       }),
@@ -61,35 +66,38 @@ export default function CourseEditorPage() {
     modal.confirm({
       title: `Xóa hoạt động "${a.title}"?`,
       content: 'Hoạt động nhận nó làm tiên quyết sẽ không còn điều kiện tiên quyết.',
-      okText: 'Xóa', okButtonProps: { danger: true }, cancelText: 'Hủy',
+      okText: 'Xóa', okButtonProps: { danger: true },
       onOk: () => ops.deleteActivity.mutateAsync(a.activityId).then(() => setSelected(null)),
     })
 
   const selectedActivity = selected?.kind === 'activity' ? activityById.get(selected.id) : undefined
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card size="small">
-        <Space wrap style={{ width: '100%', justifyContent: 'space-between' }}>
-          <Space wrap>
-            <Link to={`/courses/${courseId}`}><Button type="text" icon={<ArrowLeftOutlined />} aria-label="Về khóa học" /></Link>
-            <Typography.Title level={4} style={{ margin: 0 }}>{outline.courseCode} — {outline.courseName}</Typography.Title>
-            <Tag>v{outline.versionNo}</Tag>
-            <Tag color={statusColor}>{statusLabel}</Tag>
-            <Tag>{outline.deliveryMode === 'BLENDED' ? 'Blended' : 'Self-paced'}</Tag>
-          </Space>
-          <ReviewActions outline={outline} onSelectActivity={(id) => setSelected({ kind: 'activity', id })} />
-        </Space>
+    <div className="bravo-stack">
+      <ReviewActions outline={outline} onSelectActivity={(id) => setSelected({ kind: 'activity', id })}>
+        {(buttons) => (
+          <div className="bravo-sticky-head">
+            <PageHeader title={`${outline.courseCode} – ${outline.courseName}`}
+              parents={[menuParent(me?.roles, '/manage/courses', '/teach/courses'), [outline.courseCode, `/courses/${courseId}`]]}
+              current={`Phiên bản ${outline.versionNo}`}
+              status={<><span className="bravo-sub">Bản {outline.versionNo} · {deliveryMode(outline.deliveryMode)}</span><LabelTag map={VERSION_STATUS} code={outline.status} /></>}
+              actions={buttons} />
+          </div>
+        )}
+      </ReviewActions>
         {!edit && (
-          <Alert style={{ marginTop: 12 }} type="info" showIcon
-            message={outline.status === 'PENDING'
-              ? 'Phiên bản đang chờ duyệt nên chỉ xem được. QLĐT xem nội dung, câu hỏi rồi quyết định xuất bản hoặc yêu cầu chỉnh sửa.'
-              : 'Phiên bản đã xuất bản hoặc lưu trữ nên chỉ xem được. Muốn thay đổi, hãy tạo phiên bản mới ở trang khóa học.'} />
+          <Alert type="info" showIcon
+            message={outline.status !== 'PENDING'
+              ? 'Phiên bản đã xuất bản hoặc lưu trữ nên chỉ xem được. Muốn thay đổi, hãy tạo phiên bản mới ở trang khóa học.'
+              : hasAnyRole(me?.roles, ['TM'])
+                ? 'Phiên bản chờ duyệt: xem nội dung và câu hỏi rồi xuất bản hoặc yêu cầu chỉnh sửa.'
+                : 'Đang chờ Quản lý đào tạo duyệt nên nội dung chỉ xem được.'} />
         )}
         {outline.reviewNote && (
-          <Alert style={{ marginTop: 12 }} type={outline.status === 'DRAFT' ? 'warning' : 'success'} showIcon
+          <Alert type={outline.status === 'DRAFT' ? 'warning' : 'success'} showIcon
             message={outline.status === 'DRAFT' ? 'QLĐT yêu cầu chỉnh sửa' : 'Ghi chú duyệt'} description={outline.reviewNote} />
         )}
+      <Card size="small">
         <VersionSettings outline={outline} readOnly={!edit}
           onSave={(v) => ops.updateVersion.mutate(v, { onSuccess: () => message.success('Đã lưu thông tin phiên bản') })}
           saving={ops.updateVersion.isPending} />
@@ -99,11 +107,11 @@ export default function CourseEditorPage() {
         <Col xs={24} xl={9}>
           <Card title="Cấu trúc khóa học" size="small"
             extra={edit && <Button size="small" icon={<PlusOutlined />} onClick={() => setRenaming('new')}>Thêm chương</Button>}>
-            {outline.modules.length === 0 && <Empty description="Chưa có chương nào" />}
+            {outline.modules.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có chương nào." />}
             {outline.modules.map((m, mi) => (
               <div key={m.moduleId} style={{ marginBottom: 16 }}>
-                <div style={{ background: '#fafafa', padding: '6px 8px', borderRadius: 6 }}>
-                  <Typography.Text strong style={{ display: 'block' }}>Chương {mi + 1}. {m.title}</Typography.Text>
+                <div className="bravo-outline-head">
+                  <div>Chương {mi + 1}. {m.title}</div>
                   {edit && (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 2, flexWrap: 'wrap', marginTop: 4 }}>
                       <MoveButtons first={mi === 0} last={mi === outline.modules.length - 1} label={m.title}
@@ -116,30 +124,26 @@ export default function CourseEditorPage() {
                     </div>
                   )}
                 </div>
-                {m.activities.length === 0 && <Typography.Text type="secondary" style={{ display: 'block', padding: '6px 12px' }}>Chưa có hoạt động</Typography.Text>}
+                {m.activities.length === 0 && <Typography.Text type="secondary" style={{ display: 'block', padding: '6px 8px' }}>Chưa có hoạt động</Typography.Text>}
                 {m.activities.map((a, ai) => {
                   const active = selected?.kind === 'activity' && selected.id === a.activityId
                   return (
-                    <div key={a.activityId}
-                      style={{
-                        display: 'flex', alignItems: 'center', gap: 6, padding: '6px 8px 6px 16px', cursor: 'pointer', borderRadius: 6,
-                        background: active ? '#fff1f0' : undefined,
-                      }}
-                      onClick={() => setSelected({ kind: 'activity', id: a.activityId })}
-                      role="button" tabIndex={0}
-                      onKeyDown={(e) => { if (e.key === 'Enter') setSelected({ kind: 'activity', id: a.activityId }) }}>
+                    <div key={a.activityId} className={`bravo-outline-item${active ? ' is-active' : ''}`}>
+                      <button type="button" className="bravo-outline-button" aria-current={active || undefined}
+                        onClick={() => setSelected({ kind: 'activity', id: a.activityId })}>
                       <ActivityIcon type={a.activityType} />
-                      <span style={{ flex: 1 }}>
+                      <span>
                         {a.title}
                         {!a.isRequired && <Typography.Text type="secondary"> (tùy chọn)</Typography.Text>}
                         {a.prerequisiteActivityId && (
-                          <Typography.Text type="secondary" style={{ fontSize: 12, display: 'block' }}>
+                          <span className="bravo-sub" style={{ display: 'block' }}>
                             Sau: {activityById.get(a.prerequisiteActivityId)?.title}
-                          </Typography.Text>
+                          </span>
                         )}
                       </span>
+                      </button>
                       {edit && (
-                        <span onClick={(e) => e.stopPropagation()}>
+                        <span className="bravo-nowrap">
                           <MoveButtons first={ai === 0} last={ai === m.activities.length - 1} label={a.title}
                             onMove={(direction) => ops.moveActivity.mutate({ id: a.activityId, direction })} />
                           <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={`Xóa ${a.title}`} onClick={() => confirmDeleteActivity(a)} />
@@ -163,7 +167,7 @@ export default function CourseEditorPage() {
               onSaved={() => undefined} onCancel={() => setSelected(null)} />
           )}
           {!selected && (
-            <Card><Empty description={edit ? 'Chọn một hoạt động để sửa, hoặc thêm hoạt động mới vào chương' : 'Chọn một hoạt động để xem'} /></Card>
+            <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={edit ? 'Chọn một hoạt động để sửa, hoặc thêm hoạt động mới vào chương.' : 'Chọn một hoạt động để xem.'} /></Card>
           )}
         </Col>
       </Row>
@@ -174,7 +178,7 @@ export default function CourseEditorPage() {
             ? ops.createModule.mutateAsync(title)
             : ops.renameModule.mutateAsync({ id: renaming.moduleId, title }))} />
       )}
-    </Space>
+    </div>
   )
 }
 
@@ -191,7 +195,7 @@ function ModuleTitleModal({ module, onClose, onSubmit }: { module?: ModuleDto; o
   const [form] = Form.useForm<{ title: string }>()
   const [saving, setSaving] = useState(false)
   return (
-    <Modal open title={module ? 'Đổi tên chương' : 'Thêm chương'} okText="Lưu" onOk={form.submit} confirmLoading={saving} onCancel={onClose} destroyOnClose>
+    <Modal open title={module ? 'Đổi tên chương' : 'Thêm chương'} okText="Lưu" onOk={form.submit} confirmLoading={saving} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={{ title: module?.title }}
         onFinish={(v) => {
           setSaving(true)
@@ -207,7 +211,7 @@ function VersionSettings({ outline, readOnly, onSave, saving }: {
   outline: VersionOutline; readOnly: boolean; onSave: (v: UpdateVersionRequest) => void; saving: boolean
 }) {
   return (
-    <Form layout="inline" style={{ marginTop: 12, rowGap: 8 }} disabled={readOnly}
+    <Form layout="inline" style={{ rowGap: 8 }} disabled={readOnly}
       initialValues={{ estimatedHours: outline.estimatedHours, defaultCompletionDays: outline.defaultCompletionDays, changeNote: outline.changeNote }}
       onFinish={(v: UpdateVersionRequest) => onSave({ ...v, estimatedHours: v.estimatedHours ?? null, defaultCompletionDays: v.defaultCompletionDays ?? null })}>
       <Form.Item name="estimatedHours" label="Thời lượng (giờ)"><InputNumber min={0.1} max={9999} step={0.5} /></Form.Item>

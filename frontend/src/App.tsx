@@ -78,7 +78,7 @@ export default function App() {
           {/* Mỗi mục menu: trang thật nếu đã làm, ngược lại trang chờ ghi sprint dự kiến */}
           {ALL_ENTRIES.filter((e) => e.path !== '/').map((e) => (
             <Route key={e.path} element={<RequireAuth roles={e.allowed} />}>
-              <Route path={e.path} element={PAGES[e.path] ?? <PlaceholderPage title={e.label} sprint={e.sprint} />} />
+              <Route path={e.path} element={PAGES[e.path] ?? <PlaceholderPage title={e.label} />} />
             </Route>
           ))}
           <Route path="/account" element={<AccountPage />} />

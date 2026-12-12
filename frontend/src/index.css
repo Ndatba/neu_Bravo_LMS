@@ -1,5 +1,0 @@
-html, body, #root, .ant-app { height: 100%; margin: 0; }
-body { background: #f5f6f8; }
-
-/* Dòng tổng của bảng báo cáo (S11) */
-.report-total-row > td { font-weight: 600; background: #fafafa; }

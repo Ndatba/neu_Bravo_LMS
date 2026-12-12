@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  App, Button, Card, Checkbox, Dropdown, Form, Input, Modal, Select, Space, Table, Tag, Tooltip, Typography,
+  App, Button, Card, Checkbox, Dropdown, Form, Input, Modal, Select, Space, Table, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { MoreOutlined, PlusOutlined } from '@ant-design/icons'
@@ -9,10 +9,14 @@ import {
 } from '../../api/admin'
 import type { CreateUserRequest, UserListItem } from '../../api/types'
 import { useMe } from '../../api/auth'
-import { DepartmentSelect, PositionSelect, ROLE_OPTIONS, RoleTags } from '../../components/OrgSelects'
-import StatusTag from '../../components/StatusTag'
+import { DepartmentSelect, PositionSelect, ROLE_OPTIONS } from '../../components/OrgSelects'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import StatusTag, { LabelTag } from '../../components/StatusTag'
+import { roleNames } from '../../auth/roles'
 import { fmtDateTime } from '../../lib/time'
-import { PASSWORD_HINT } from '../../lib/labels'
+import { ACCOUNT_STATUS, PASSWORD_HINT } from '../../lib/labels'
+import { pager, useListFilter } from '../../lib/listFilter'
 
 type Dialog =
   | { kind: 'create' }
@@ -21,14 +25,13 @@ type Dialog =
 
 /** FR01-06, FR01-08: quản lý tài khoản và vai trò (QTH). */
 export default function UsersPage() {
-  const [filter, setFilter] = useState<UserFilter>({ page: 1, pageSize: 20 })
+  const { filter, patch, clear, active, setPage } = useListFilter<UserFilter>({ page: 1, pageSize: 20 })
+  const [q, setQ] = useState<string>() // tên, email là dữ liệu cá nhân nên không đưa lên URL
   const [dialog, setDialog] = useState<Dialog>(null)
-  const { data, isFetching } = useUsers(filter)
+  const { data, isFetching } = useUsers({ ...filter, q })
   const { data: me } = useMe()
   const unlock = useUnlockUser()
   const { message } = App.useApp()
-
-  const patch = (p: Partial<UserFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   const columns: ColumnsType<UserListItem> = [
     { title: 'Mã NV', dataIndex: 'employeeCode', width: 100 },
@@ -37,29 +40,27 @@ export default function UsersPage() {
       render: (_, u) => (
         <>
           <div>{u.fullName}</div>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>{u.username} · {u.email}</Typography.Text>
+          <div className="bravo-sub">{u.username} · {u.email}</div>
         </>
       ),
     },
     { title: 'Phòng ban', dataIndex: 'departmentName', responsive: ['md'] },
     { title: 'Chức danh', dataIndex: 'positionName', responsive: ['lg'] },
-    { title: 'Vai trò', render: (_, u) => <RoleTags roles={u.roles} /> },
+    { title: 'Vai trò', render: (_, u) => roleNames(u.roles) },
     {
       title: 'Trạng thái',
       width: 150,
       render: (_, u) => (
-        <>
-          <StatusTag code={u.status} />
-          {u.isTemporarilyLocked && (
-            <Tooltip title="Đăng nhập sai nhiều lần"><Tag color="warning">Tạm khóa</Tag></Tooltip>
-          )}
-        </>
+        u.isTemporarilyLocked && u.status === 'ACTIVE'
+          ? <Tooltip title="Đăng nhập sai nhiều lần"><span tabIndex={0}><StatusTag tone="warning">Tạm khóa</StatusTag></span></Tooltip>
+          : <LabelTag map={ACCOUNT_STATUS} code={u.status} />
       ),
     },
-    { title: 'Đăng nhập gần nhất', dataIndex: 'lastLoginAt', render: fmtDateTime, responsive: ['xl'], width: 150 },
+    { title: 'Đăng nhập gần nhất', dataIndex: 'lastLoginAt', render: (v) => fmtDateTime(v) || '—', responsive: ['xl'], width: 170 },
     {
-      title: '',
-      width: 48,
+      title: 'Thao tác',
+      width: 88,
+      align: 'right',
       render: (_, u) => {
         const self = u.userId === me?.userId
         const locked = u.status === 'LOCKED' || u.isTemporarilyLocked
@@ -81,7 +82,7 @@ export default function UsersPage() {
               ],
             }}
           >
-            <Button type="text" icon={<MoreOutlined />} aria-label={`Thao tác với ${u.username}`} />
+            <Button type="text" size="small" icon={<MoreOutlined />} aria-label={`Thao tác với ${u.username}`} />
           </Dropdown>
         )
       },
@@ -89,57 +90,51 @@ export default function UsersPage() {
   ]
 
   return (
-    <Card
-      title="Tài khoản và vai trò"
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setDialog({ kind: 'create' })}>Thêm tài khoản</Button>}
-    >
-      <Space wrap style={{ marginBottom: 16 }}>
-        <Input.Search
-          placeholder="Mã NV, tên, email…"
-          allowClear
-          style={{ width: 240 }}
-          onSearch={(q) => patch({ q: q || undefined })}
-        />
-        <DepartmentSelect style={{ width: 220 }} includeInactive onChange={(v) => patch({ departmentId: v as number | undefined })} />
+    <>
+      <PageHeader title="Tài khoản và vai trò"
+        actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setDialog({ kind: 'create' })}>Thêm tài khoản</Button>} />
+      <Card>
+      <FilterBar active={active || !!q} onClear={() => { setQ(undefined); clear() }}>
+        <SearchBox label="Tìm tài khoản" placeholder="Mã nhân viên, tên, email" value={q} onSearch={(v) => { setQ(v); patch({}) }} />
+        <DepartmentSelect style={{ width: 220 }} includeInactive placeholder="Phòng ban" aria-label="Phòng ban" value={filter.departmentId} onChange={(v) => patch({ departmentId: v as number | undefined })} />
         <Select
           placeholder="Vai trò"
+          aria-label="Vai trò"
           allowClear
-          style={{ width: 170 }}
+          value={filter.role}
+          style={{ width: 180 }}
           options={ROLE_OPTIONS}
           onChange={(v) => patch({ role: v })}
         />
         <Select
           placeholder="Trạng thái"
+          aria-label="Trạng thái"
           allowClear
-          style={{ width: 150 }}
-          options={[{ value: 'ACTIVE', label: 'Đang hoạt động' }, { value: 'LOCKED', label: 'Đã khóa' }]}
+          value={filter.status}
+          style={{ width: 160 }}
+          options={Object.entries(ACCOUNT_STATUS).map(([value, [label]]) => ({ value, label }))}
           onChange={(v) => patch({ status: v })}
         />
-      </Space>
+      </FilterBar>
       <Table
         rowKey="userId"
         size="middle"
         loading={isFetching}
         columns={columns}
         dataSource={data?.items}
-        scroll={{ x: 'max-content' }}
-        pagination={{
-          current: filter.page,
-          pageSize: filter.pageSize,
-          total: data?.total,
-          showSizeChanger: true,
-          showTotal: (t) => `${t} tài khoản`,
-          onChange: (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })),
-        }}
+        scroll={{ x: 900 }}
+        locale={{ emptyText: 'Không có tài khoản phù hợp bộ lọc.' }}
+        pagination={pager(filter, data?.total, 'tài khoản', setPage)}
       />
 
+      </Card>
       {(dialog?.kind === 'create' || dialog?.kind === 'edit') && (
         <UserFormModal user={dialog.kind === 'edit' ? dialog.user : undefined} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'roles' && <RolesModal user={dialog.user} isSelf={dialog.user.userId === me?.userId} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'reset' && <ResetPasswordModal user={dialog.user} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'lock' && <LockModal user={dialog.user} onClose={() => setDialog(null)} />}
-    </Card>
+    </>
   )
 }
 
@@ -167,7 +162,7 @@ function UserFormModal({ user, onClose }: { user?: UserListItem; onClose: () => 
       onOk={form.submit}
       confirmLoading={saving}
       onCancel={onClose}
-      destroyOnClose
+      destroyOnHidden
     >
       <Form
         form={form}
@@ -252,8 +247,8 @@ function ResetPasswordModal({ user, onClose }: { user: UserListItem; onClose: ()
   const reset = useResetPassword()
   const { message } = App.useApp()
   return (
-    <Modal open title={`Đặt lại mật khẩu cho ${user.username}`} okText="Đặt lại" onOk={form.submit}
-      confirmLoading={reset.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title={`Đặt lại mật khẩu cho ${user.username}`} okText="Đặt lại mật khẩu" onOk={form.submit}
+      confirmLoading={reset.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical"
         onFinish={(v) => reset.mutate({ id: user.userId, newPassword: v.newPassword }, {
           onSuccess: () => {
@@ -274,8 +269,8 @@ function LockModal({ user, onClose }: { user: UserListItem; onClose: () => void 
   const lock = useLockUser()
   const { message } = App.useApp()
   return (
-    <Modal open title={`Khóa tài khoản ${user.username}?`} okText="Khóa" okButtonProps={{ danger: true }}
-      onOk={form.submit} confirmLoading={lock.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title={`Khóa tài khoản ${user.username}?`} okText="Khóa tài khoản" okButtonProps={{ danger: true }}
+      onOk={form.submit} confirmLoading={lock.isPending} onCancel={onClose} destroyOnHidden>
       <Typography.Paragraph>
         {user.fullName} sẽ bị đăng xuất ngay và không đăng nhập được. Lịch sử học tập vẫn được giữ nguyên.
       </Typography.Paragraph>

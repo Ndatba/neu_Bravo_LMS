@@ -75,6 +75,6 @@ test('AD05 – học Blended, điểm danh, chấm bài và chốt kết quả',
     const other = await dangNhap(binh)
     await menu(other, 'Khóa học của tôi')
     await other.getByText('Đã kết thúc', { exact: true }).click()
-    await expect(other.locator('.ant-card').filter({ hasText: khoa.code }).last()).toContainText('Không đạt')
+    await expect(other.getByRole('row').filter({ hasText: khoa.code })).toContainText('Không đạt')
   })
 })

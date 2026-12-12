@@ -2,14 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
-  Alert, App, Button, Card, Checkbox, Col, Grid, List, Radio, Result, Row, Space, Spin, Statistic, Tag, Typography,
+  Alert, App, Button, Card, Checkbox, Col, Grid, List, Radio, Result, Row, Space, Spin, Statistic, Typography,
 } from 'antd'
-import { ArrowLeftOutlined, CheckCircleFilled, ClockCircleOutlined, CloseCircleFilled, LeftOutlined, RightOutlined } from '@ant-design/icons'
+import { CheckCircleFilled, ClockCircleOutlined, CloseCircleFilled, LeftOutlined, RightOutlined } from '@ant-design/icons'
 import { quizApi, useAttempt } from '../../api/learning'
 import type { ApiError } from '../../api/http'
 import type { AnswerInput, AttemptQuestion, AttemptView } from '../../api/types'
-import { LabelTag } from '../../components/StatusTag'
+import PageHeader from '../../components/PageHeader'
+import StatusTag, { LabelTag } from '../../components/StatusTag'
 import { ATTEMPT_STATUS, QUESTION_TYPES } from '../../lib/labels'
+import { fmtScore } from '../../lib/format'
 import dayjs from 'dayjs'
 import { fmtDateTime } from '../../lib/time'
 
@@ -43,6 +45,7 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
   const [answers, setAnswers] = useState<Record<number, string[]>>(() => toMap(attempt.questions))
   const [index, setIndex] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string>()
   const [submitting, setSubmitting] = useState(false)
   const dirty = useRef(new Set<number>())
   const timer = useRef<number>()
@@ -69,6 +72,7 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
     setSaving(true)
     try {
       await quizApi.save(attempt.attemptId, items)
+      setSaveError(undefined)
     } catch (e) {
       const err = e as ApiError
       items.forEach((i) => dirty.current.add(i.questionId))
@@ -76,7 +80,7 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
         message.warning(err.message)
         qc.invalidateQueries({ queryKey: ['attempt', attempt.attemptId] })
         qc.invalidateQueries({ queryKey: ['learn', attempt.enrollmentId] })
-      } else message.error(err.message)
+      } else setSaveError(err.message)
     } finally {
       setSaving(false)
     }
@@ -116,42 +120,38 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
   const q = attempt.questions[index]
   const total = attempt.questions.length
   const palette = (
-    <Space wrap size={6}>
+    <div className="bravo-quiz-numbers">
       {attempt.questions.map((x, i) => (
-        <Button key={x.questionId} size="small" shape="circle" onClick={() => setIndex(i)}
-          type={i === index ? 'primary' : (answers[x.questionId] ?? []).length > 0 ? 'dashed' : 'default'}
+        <Button key={x.questionId} onClick={() => setIndex(i)} type={i === index ? 'primary' : 'default'} aria-current={i === index || undefined}
+          className={(answers[x.questionId] ?? []).length > 0 ? 'is-answered' : undefined}
           aria-label={`Câu ${i + 1}${(answers[x.questionId] ?? []).length > 0 ? ' (đã trả lời)' : ''}`}>{i + 1}</Button>
       ))}
-    </Space>
+    </div>
   )
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%', maxWidth: 960, margin: '0 auto', display: 'flex' }}>
-      <Card size="small">
-        <Row gutter={[12, 12]} align="middle" justify="space-between">
-          <Col flex="auto">
-            <Space direction="vertical" size={0}>
-              <Typography.Text strong>{attempt.title}</Typography.Text>
-              <Typography.Text type="secondary">Lần làm thứ {attempt.attemptNo} · điểm đạt {attempt.passScore ?? 0}/100 ·
-                {saving ? ' đang lưu…' : ' đã lưu'}</Typography.Text>
-            </Space>
-          </Col>
-          <Col>
-            <Space>
-              {deadline && <Countdown deadline={deadline} offset={offset} onEnd={submit} />}
-              <Button type="primary" loading={submitting} onClick={confirmSubmit}>Nộp bài</Button>
-            </Space>
-          </Col>
-        </Row>
-      </Card>
+    <div className="bravo-stack bravo-narrow" style={{ margin: '0 auto' }}>
+      <div className="bravo-sticky-head bravo-quiz-head">
+        <PageHeader title={attempt.title}
+          back={{ label: 'Về trang học (bài vẫn tính giờ)', onClick: () => { void flush(); onBack() } }}
+          sub={<>Lần làm thứ {attempt.attemptNo} · điểm đạt {attempt.passScore ?? 0}/100 · {saving ? 'đang lưu' : saveError ? 'chưa lưu được' : 'đã lưu'}</>}
+          actions={<>
+            {deadline && <Countdown deadline={deadline} offset={offset} onEnd={submit} />}
+            <Button type="primary" loading={submitting} onClick={confirmSubmit}>Nộp bài</Button>
+          </>} />
+      </div>
+      {saveError && (
+        <Alert type="warning" showIcon message={`Chưa lưu được câu trả lời: ${saveError}`}
+          action={<Button size="small" loading={saving} onClick={() => void flush()}>Thử lại</Button>} />
+      )}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} md={17}>
-          <Card title={`Câu ${index + 1}/${total}`} extra={<Tag>{QUESTION_TYPES[q.questionType] ?? q.questionType}</Tag>}>
+          <Card title={`Câu ${index + 1}/${total}`} extra={<span className="bravo-sub">{QUESTION_TYPES[q.questionType] ?? q.questionType}</span>}>
             <Typography.Paragraph style={{ whiteSpace: 'pre-line', fontSize: 16 }}>{q.content}</Typography.Paragraph>
             {q.questionType === 'MULTIPLE' ? (
               // Không dùng Checkbox.Group: bấm ngay khi câu vừa hiện thì nhóm bỏ qua lựa chọn nhưng ô vẫn hiện dấu tích
-              <div role="group" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div role="group" aria-label={`Phương án câu ${index + 1}`} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {q.options.map((o, i) => {
                   const selected = answers[q.questionId] ?? []
                   return (
@@ -163,7 +163,7 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
                 })}
               </div>
             ) : (
-              <Radio.Group value={(answers[q.questionId] ?? [])[0]} onChange={(e) => choose(q.questionId, [e.target.value])}
+              <Radio.Group aria-label={`Phương án câu ${index + 1}`} value={(answers[q.questionId] ?? [])[0]} onChange={(e) => choose(q.questionId, [e.target.value])}
                 style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {q.options.map((o, i) => <Radio key={o.key} value={o.key}>{String.fromCharCode(97 + i)}. {o.text}</Radio>)}
               </Radio.Group>
@@ -174,7 +174,7 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
               <Button icon={<LeftOutlined />} disabled={index === 0} onClick={() => setIndex(index - 1)}>Câu trước</Button>
               {index < total - 1
                 ? <Button onClick={() => setIndex(index + 1)}>Câu sau <RightOutlined /></Button>
-                : <Button type="primary" onClick={confirmSubmit}>Nộp bài</Button>}
+                : <Button onClick={confirmSubmit}>Nộp bài</Button>}
             </Row>
           </Card>
         </Col>
@@ -184,11 +184,9 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
             {!screens.md ? null : <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
               Câu trả lời được lưu tự động; tải lại trang vẫn làm tiếp được.</Typography.Paragraph>}
           </Card>
-          <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingLeft: 0, marginTop: 8 }}
-            onClick={() => { void flush(); onBack() }}>Về trang học (bài vẫn tính giờ)</Button>
         </Col>
       </Row>
-    </Space>
+    </div>
   )
 }
 
@@ -208,44 +206,39 @@ function Countdown({ deadline, offset, onEnd }: { deadline: number; offset: numb
   const mm = String(Math.floor(sec / 60)).padStart(2, '0')
   const ss = String(sec % 60).padStart(2, '0')
   return (
-    <Tag icon={<ClockCircleOutlined />} color={sec <= 60 ? 'error' : sec <= 300 ? 'warning' : 'blue'}
-      style={{ fontSize: 16, padding: '4px 10px', fontVariantNumeric: 'tabular-nums' }} role="timer" aria-label="Thời gian còn lại">
-      {mm}:{ss}
-    </Tag>
+    <span className={`bravo-timer${sec <= 60 ? ' is-danger' : sec <= 300 ? ' is-warning' : ''}`} role="timer" aria-label="Thời gian còn lại">
+      <ClockCircleOutlined aria-hidden /> {mm}:{ss}{sec <= 300 && <span style={{ fontSize: 12, fontWeight: 400 }}>{sec <= 60 ? 'dưới 1 phút' : 'sắp hết giờ'}</span>}
+    </span>
   )
 }
 
 function QuizResult({ attempt, onBack }: { attempt: AttemptView; onBack: () => void }) {
   const total = attempt.questions.length
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%', maxWidth: 960, margin: '0 auto', display: 'flex' }}>
+    <div className="bravo-stack bravo-narrow" style={{ margin: '0 auto' }}>
+      <PageHeader title={attempt.title} back={{ label: 'Quay lại hoạt động', onClick: onBack }} status={<LabelTag map={ATTEMPT_STATUS} code={attempt.status} />}
+        sub={`Lần làm thứ ${attempt.attemptNo}${attempt.submittedAt ? ` · nộp lúc ${fmtDateTime(attempt.submittedAt)}` : ''}`}
+        actions={<Button type="primary" onClick={onBack}>Về trang học</Button>} />
+      <Alert type={attempt.passed ? 'success' : 'warning'} showIcon message={attempt.passed ? 'Bạn đã đạt bài kiểm tra' : 'Chưa đạt điểm yêu cầu'}
+        description={[
+          attempt.status === 'EXPIRED' && 'Hết thời gian làm bài: bài được chấm theo các câu đã lưu.',
+          !attempt.showCorrectAnswers && 'Đáp án đúng sẽ hiện khi bạn đạt bài kiểm tra hoặc đã dùng hết số lần làm.',
+        ].filter(Boolean).join(' ') || undefined} />
       <Card>
-        <Result
-          status={attempt.passed ? 'success' : 'warning'}
-          title={attempt.passed ? 'Bạn đã đạt bài kiểm tra' : 'Chưa đạt điểm yêu cầu'}
-          subTitle={<Space wrap><span>{attempt.title} · lần {attempt.attemptNo}</span><LabelTag map={ATTEMPT_STATUS} code={attempt.status} />
-            {attempt.submittedAt && <span>nộp lúc {fmtDateTime(attempt.submittedAt)}</span>}</Space>}
-          extra={<Button type="primary" icon={<ArrowLeftOutlined />} onClick={onBack}>Về trang học</Button>}
-        >
-          <Row gutter={24} justify="center">
-            <Col><Statistic title="Điểm" value={attempt.score ?? 0} suffix="/ 100" precision={2} /></Col>
-            <Col><Statistic title="Số câu đúng" value={attempt.correctCount ?? 0} suffix={`/ ${total}`} /></Col>
-            <Col><Statistic title="Điểm đạt" value={attempt.passScore ?? 0} /></Col>
-          </Row>
-        </Result>
-        {attempt.status === 'EXPIRED' && <Alert type="warning" showIcon message="Hết thời gian làm bài: bài được chấm theo các câu đã lưu." />}
-        {!attempt.showCorrectAnswers && <Alert type="info" showIcon style={{ marginTop: 12 }}
-          message="Đáp án đúng sẽ hiện khi bạn đạt bài kiểm tra hoặc đã dùng hết số lần làm." />}
+        <Row gutter={[48, 16]}>
+          <Col><Statistic title="Điểm" value={fmtScore(attempt.score ?? 0)} suffix="/ 100" /></Col>
+          <Col><Statistic title="Số câu đúng" value={attempt.correctCount ?? 0} suffix={`/ ${total}`} /></Col>
+          <Col><Statistic title="Điểm đạt" value={attempt.passScore ?? 0} /></Col>
+        </Row>
       </Card>
+      <Card title="Chi tiết từng câu">
       <List
-        header={<strong>Chi tiết từng câu</strong>}
-        bordered
         dataSource={attempt.questions}
         renderItem={(q, i) => (
           <List.Item>
             <Space direction="vertical" style={{ width: '100%' }}>
               <Space align="start">
-                {q.isCorrect ? <CheckCircleFilled style={{ color: '#52c41a' }} aria-label="Đúng" /> : <CloseCircleFilled style={{ color: '#ff4d4f' }} aria-label="Sai" />}
+                {q.isCorrect ? <CheckCircleFilled style={{ color: 'var(--bravo-success)' }} aria-label="Đúng" /> : <CloseCircleFilled style={{ color: 'var(--bravo-danger)' }} aria-label="Sai" />}
                 <Typography.Text strong>Câu {i + 1}. {q.content}</Typography.Text>
               </Space>
               {q.options.map((o, k) => {
@@ -256,8 +249,8 @@ function QuizResult({ attempt, onBack }: { attempt: AttemptView; onBack: () => v
                     <Typography.Text strong={chosen} type={right ? 'success' : undefined}>
                       {String.fromCharCode(97 + k)}. {o.text}
                     </Typography.Text>
-                    {chosen && <Tag style={{ marginLeft: 8 }}>Bạn chọn</Tag>}
-                    {right && <Tag color="success">Đáp án đúng</Tag>}
+                    {chosen && <span className="bravo-sub" style={{ margin: '0 8px' }}>Bạn chọn</span>}
+                    {right && <StatusTag tone="success">Đáp án đúng</StatusTag>}
                   </div>
                 )
               })}
@@ -265,6 +258,7 @@ function QuizResult({ attempt, onBack }: { attempt: AttemptView; onBack: () => v
           </List.Item>
         )}
       />
-    </Space>
+      </Card>
+    </div>
   )
 }

@@ -4,7 +4,10 @@ import type { ColumnsType } from 'antd/es/table'
 import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { useCategories, useSaveCategory } from '../../api/courses'
 import type { CategoryDto } from '../../api/types'
-import StatusTag from '../../components/StatusTag'
+import FilterBar from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { USAGE_STATUS } from '../../lib/labels'
 
 interface Node {
   key: number
@@ -33,7 +36,7 @@ export function CategorySelect(props: { id?: string; value?: number; onChange?: 
   const { data = [] } = useCategories(props.type ?? 'COURSE')
   const tree = useMemo(() => buildCategoryTree(data, props.exclude), [data, props.exclude])
   return (
-    <TreeSelect id={props.id} treeData={tree} allowClear showSearch treeNodeFilterProp="title" treeDefaultExpandAll
+    <TreeSelect id={props.id} treeData={tree} allowClear showSearch aria-label={props.id ? undefined : props.placeholder} treeNodeFilterProp="title" treeDefaultExpandAll
       placeholder={props.placeholder ?? 'Chọn danh mục'} value={props.value} onChange={props.onChange} style={props.style} />
   )
 }
@@ -49,20 +52,26 @@ export default function CategoriesPage({ type = 'COURSE' }: { type?: CategoryTyp
   const columns: ColumnsType<Node> = [
     { title: 'Tên danh mục', render: (_, n) => n.cat.name },
     { title: isCourse ? 'Số khóa học' : 'Số tài liệu', width: 130, align: 'right', render: (_, n) => n.cat.usageCount },
-    { title: 'Trạng thái', width: 150, render: (_, n) => <StatusTag code={n.cat.isActive ? 'ACTIVE' : 'ARCHIVED'} /> },
-    { title: '', width: 48, render: (_, n) => <Button type="text" icon={<EditOutlined />} aria-label={`Sửa ${n.cat.name}`} onClick={() => setEditing(n.cat)} /> },
+    { title: 'Trạng thái', width: 150, render: (_, n) => <LabelTag map={USAGE_STATUS} code={String(n.cat.isActive)} /> },
+    { title: 'Thao tác', width: 88, align: 'right', render: (_, n) => <Button type="text" size="small" icon={<EditOutlined />} aria-label={`Sửa ${n.cat.name}`} onClick={() => setEditing(n.cat)} /> },
   ]
 
   return (
-    <Card title={isCourse ? 'Danh mục khóa học' : 'Danh mục tài liệu'} extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm danh mục</Button>}>
-      <Space style={{ marginBottom: 16 }}>
+    <>
+      <PageHeader title={isCourse ? 'Danh mục khóa học' : 'Danh mục tài liệu'}
+        actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm danh mục</Button>} />
+      <Card>
+      <FilterBar>
+        <Space size={8}>
         <Switch checked={showInactive} onChange={setShowInactive} id="cat-inactive" />
         <label htmlFor="cat-inactive">Hiện cả danh mục đã ngừng sử dụng</label>
-      </Space>
-      <Table rowKey="key" size="middle" loading={isLoading} columns={columns} dataSource={tree} pagination={false}
+        </Space>
+      </FilterBar>
+      <Table rowKey="key" size="middle" loading={isLoading} columns={columns} dataSource={tree} scroll={{ x: 600 }} pagination={false}
         expandable={{ defaultExpandAllRows: true }} />
+      </Card>
       {editing && <CategoryModal type={type} cat={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
-    </Card>
+    </>
   )
 }
 
@@ -72,7 +81,7 @@ function CategoryModal({ type, cat, onClose }: { type: CategoryType; cat?: Categ
   const { message } = App.useApp()
   return (
     <Modal open title={cat ? `Sửa danh mục ${cat.name}` : 'Thêm danh mục'} okText="Lưu" onOk={form.submit}
-      confirmLoading={save.isPending} onCancel={onClose} destroyOnClose>
+      confirmLoading={save.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={cat ? { ...cat, parentId: cat.parentId ?? undefined } : { isActive: true }}
         onFinish={(v) => save.mutate({ id: cat?.categoryId, categoryType: type, name: v.name, parentId: v.parentId ?? null, isActive: v.isActive ?? true }, {
           onSuccess: () => {

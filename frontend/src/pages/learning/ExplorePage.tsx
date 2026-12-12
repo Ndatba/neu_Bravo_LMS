@@ -1,65 +1,66 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Card, Col, Empty, Input, Pagination, Row, Select, Space, Spin, Switch, Tag, Typography } from 'antd'
-import { ClockCircleOutlined, TeamOutlined } from '@ant-design/icons'
+import { Link } from 'react-router-dom'
+import { Card, Col, Empty, Pagination, Row, Select, Space, Spin, Switch, Typography } from 'antd'
 import { useCatalog, type CatalogFilter } from '../../api/learning'
 import type { CatalogItem } from '../../api/types'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
 import StatusTag from '../../components/StatusTag'
 import { CategorySelect } from '../courses/CategoriesPage'
-import { DELIVERY_OPTIONS } from '../../lib/labels'
+import { DELIVERY_OPTIONS, deliveryMode } from '../../lib/labels'
+import { useListFilter } from '../../lib/listFilter'
 import { fmtDateTime } from '../../lib/time'
 
-/** Nhãn tình trạng đăng ký của khóa đối với tôi. */
+/** Một nhãn tình trạng của khóa đối với tôi: đang học, đã hoàn thành, mở đăng ký hay chưa mở. */
 export function RegisterStateTag({ c }: { c: CatalogItem }) {
-  if (c.mine.activeEnrollmentId) return <Tag color="processing">Đang học{c.mine.activeClassCode ? ` · ${c.mine.activeClassCode}` : ''}</Tag>
-  if (c.openForMe) return <Tag color="success">Mở đăng ký</Tag>
-  if (c.openClassCount > 0) return <Tag color="success">{c.openClassCount} lớp mở đăng ký</Tag>
-  return <Tag>Chưa mở đăng ký cho bạn</Tag>
+  if (c.mine.activeEnrollmentId) return <StatusTag tone="processing">Đang học</StatusTag>
+  if (c.mine.passedAt) return <StatusTag tone="success">Đã hoàn thành</StatusTag>
+  if (c.openForMe) return <StatusTag tone="success">Mở đăng ký</StatusTag>
+  if (c.openClassCount > 0) return <StatusTag tone="success">{c.openClassCount} lớp mở đăng ký</StatusTag>
+  return <StatusTag>Chưa mở đăng ký</StatusTag>
 }
+
+const infoOf = (c: CatalogItem) => [
+  deliveryMode(c.deliveryMode), c.estimatedHours != null && `${c.estimatedHours.toLocaleString('vi-VN')} giờ`, `${c.activityCount} hoạt động`,
+  c.defaultCompletionDays != null && `học trong ${c.defaultCompletionDays} ngày`,
+].filter(Boolean).join(' · ')
 
 /** FR03-06: khám phá khóa học đang công bố; lọc theo danh mục, hình thức, chỉ khóa đang mở cho tôi. */
 export default function ExplorePage() {
-  const [filter, setFilter] = useState<CatalogFilter>({ page: 1, pageSize: 12, openOnly: false })
+  const { filter, patch, clear, active, setPage } = useListFilter<CatalogFilter>({ page: 1, pageSize: 12, openOnly: false })
   const { data, isFetching } = useCatalog(filter)
-  const navigate = useNavigate()
-  const patch = (p: Partial<CatalogFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Card size="small">
-        <Space wrap>
-          <Input.Search allowClear placeholder="Tìm theo mã, tên, mô tả" style={{ width: 260 }} onSearch={(q) => patch({ q })} />
-          <CategorySelect style={{ width: 220 }} placeholder="Danh mục" value={filter.categoryId} onChange={(categoryId) => patch({ categoryId })} />
-          <Select allowClear placeholder="Hình thức" style={{ width: 200 }} options={DELIVERY_OPTIONS} value={filter.mode}
-            onChange={(mode) => patch({ mode })} />
-          <Space>
-            <Switch checked={filter.openOnly} onChange={(openOnly) => patch({ openOnly })} />
-            <span>Chỉ khóa đang mở đăng ký cho tôi</span>
-          </Space>
+    <>
+      <PageHeader title="Khám phá khóa học" />
+      <FilterBar active={active} onClear={clear}>
+        <SearchBox label="Tìm khóa học" placeholder="Tìm theo mã, tên, mô tả" value={filter.q} onSearch={(q) => patch({ q })} />
+        <CategorySelect style={{ width: 220 }} placeholder="Danh mục" value={filter.categoryId} onChange={(categoryId) => patch({ categoryId })} />
+        <Select allowClear placeholder="Hình thức" aria-label="Hình thức" style={{ width: 150 }} options={DELIVERY_OPTIONS} value={filter.mode}
+          onChange={(mode) => patch({ mode })} />
+        <Space size={8}>
+          <Switch id="open-only" checked={filter.openOnly} onChange={(openOnly) => patch({ openOnly })} />
+          <label htmlFor="open-only">Chỉ khóa đang mở đăng ký cho tôi</label>
         </Space>
-      </Card>
+      </FilterBar>
 
       <Spin spinning={isFetching}>
-        {data && data.items.length === 0 && <Empty description="Không có khóa học phù hợp" />}
+        {data && data.items.length === 0 && (
+          <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào được công bố.'} /></Card>
+        )}
         <Row gutter={[16, 16]}>
           {data?.items.map((c) => (
             <Col key={c.courseId} xs={24} sm={12} xl={8}>
-              <Card hoverable style={{ height: '100%' }} onClick={() => navigate(`/explore/${c.courseId}`)}
-                title={<Typography.Text strong>{c.code}</Typography.Text>} extra={<StatusTag code={c.deliveryMode} />}>
-                <Typography.Title level={5} style={{ marginTop: 0 }}>{c.name}</Typography.Title>
-                <Typography.Paragraph type="secondary" ellipsis={{ rows: 2 }}>{c.description || 'Chưa có mô tả.'}</Typography.Paragraph>
-                <Space wrap size={[8, 4]}>
-                  <Tag>{c.categoryName}</Tag>
-                  {c.estimatedHours != null && <span><ClockCircleOutlined /> {c.estimatedHours} giờ</span>}
-                  <span>{c.activityCount} hoạt động</span>
-                  {c.defaultCompletionDays != null && <span>· học trong {c.defaultCompletionDays} ngày</span>}
-                </Space>
-                <div style={{ marginTop: 12 }}>
-                  <Space wrap>
-                    <RegisterStateTag c={c} />
-                    {c.mine.passedAt && <Tag color="success">Đã hoàn thành {fmtDateTime(c.mine.passedAt).slice(0, 10)}</Tag>}
-                    {c.openForMe && c.openUntil && <Typography.Text type="secondary"><TeamOutlined /> hạn đăng ký {fmtDateTime(c.openUntil)}</Typography.Text>}
-                  </Space>
+              <Card className="bravo-row-link bravo-course-card" size="small">
+                <div className="bravo-list-line">
+                  <span className="bravo-sub">{c.code} · {c.categoryName}</span>
+                  <RegisterStateTag c={c} />
+                </div>
+                <Typography.Title level={2} className="bravo-card-title">
+                  <Link className="bravo-stretch" to={`/explore/${c.courseId}`}>{c.name}</Link>
+                </Typography.Title>
+                <div className="bravo-clamp-2">{c.description || 'Chưa có mô tả.'}</div>
+                <div className="bravo-sub">
+                  {infoOf(c)}{c.openForMe && c.openUntil && ` · đăng ký đến ${fmtDateTime(c.openUntil).slice(0, 10)}`}
                 </div>
               </Card>
             </Col>
@@ -67,9 +68,9 @@ export default function ExplorePage() {
         </Row>
       </Spin>
       {data && data.total > data.pageSize && (
-        <Pagination align="end" current={data.page} pageSize={data.pageSize} total={data.total}
-          onChange={(page) => setFilter((f) => ({ ...f, page }))} />
+        <Pagination align="end" style={{ marginTop: 16 }} current={data.page} pageSize={data.pageSize} total={data.total} showSizeChanger={false}
+          showTotal={(t) => `${t} khóa học`} onChange={setPage} />
       )}
-    </Space>
+    </>
   )
 }

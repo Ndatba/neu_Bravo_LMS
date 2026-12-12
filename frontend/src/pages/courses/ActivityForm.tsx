@@ -109,7 +109,7 @@ export default function ActivityForm({ outline, moduleId, type, activity, readOn
       size="small"
       title={<Space><ActivityIcon type={type} />{activity ? activity.title : `Thêm ${ACTIVITY_TYPES[type]?.toLowerCase()}`}</Space>}
       extra={activity && hasMaterial && (activity.contentPath || activity.documentVersionId) && (
-        <a href={`/api/activities/${activity.activityId}/content`} target="_blank" rel="noreferrer"><LinkOutlined /> Xem học liệu</a>
+        <a href={`/api/activities/${activity.activityId}/content`} target="_blank" rel="noreferrer"><LinkOutlined aria-hidden /> Xem học liệu</a>
       )}
     >
       <Form form={form} layout="vertical" initialValues={initial} onFinish={submit} disabled={readOnly}>
@@ -154,7 +154,7 @@ export default function ActivityForm({ outline, moduleId, type, activity, readOn
                     }}
                   >
                     <p className="ant-upload-drag-icon"><InboxOutlined /></p>
-                    <p>Kéo thả hoặc bấm để chọn tệp ({ACCEPT[type]})</p>
+                    <p>Kéo thả hoặc bấm để chọn tệp ({ACCEPT[type].split(',').join(', ')})</p>
                   </Upload.Dragger>
                 )}
                 {progress !== undefined && <Progress percent={progress} size="small" />}
@@ -193,8 +193,8 @@ export default function ActivityForm({ outline, moduleId, type, activity, readOn
           <>
             <Space wrap>
               <Form.Item name="passScore" label="Điểm đạt (0–100)" rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
-              <Form.Item name="timeLimitMinutes" label="Thời gian làm bài (phút)" extra="Để trống: không giới hạn"><InputNumber min={1} max={600} /></Form.Item>
-              <Form.Item name="maxAttempts" label="Số lượt làm tối đa" extra="Để trống: không giới hạn"><InputNumber min={1} max={100} /></Form.Item>
+              <Form.Item name="timeLimitMinutes" label="Thời gian làm bài (phút)" extra="Bỏ trống nếu không giới hạn"><InputNumber min={1} max={600} /></Form.Item>
+              <Form.Item name="maxAttempts" label="Số lượt làm tối đa" extra="Bỏ trống nếu không giới hạn"><InputNumber min={1} max={100} /></Form.Item>
             </Space>
             {!activity && (
               <Alert type="info" showIcon style={{ marginBottom: 16 }} message="Lưu bài kiểm tra trước, sau đó soạn câu hỏi bên dưới." />
@@ -214,7 +214,7 @@ export default function ActivityForm({ outline, moduleId, type, activity, readOn
         {type === 'SESSION' && (
           <>
             <Form.Item name="requireAttendance" valuePropName="checked"><Checkbox>Bắt buộc điểm danh có mặt để hoàn thành</Checkbox></Form.Item>
-            <Typography.Paragraph type="secondary">Thời gian, địa điểm của buổi học được QLĐT xếp khi mở lớp (sprint 5).</Typography.Paragraph>
+            <Typography.Paragraph type="secondary">Thời gian, địa điểm của buổi học được Quản lý đào tạo xếp khi mở lớp.</Typography.Paragraph>
           </>
         )}
 

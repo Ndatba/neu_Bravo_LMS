@@ -1,16 +1,19 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Select, Space, Spin, Switch, Table, Tag, Typography,
+  Alert, App, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Select, Space, Spin, Switch, Table, Typography,
 } from 'antd'
-import { BranchesOutlined, EditOutlined, StopOutlined, TeamOutlined, UndoOutlined } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+import { BranchesOutlined, EditOutlined, TeamOutlined } from '@ant-design/icons'
 import {
   useCourse, useCourseHistory, useInstructorCandidates, useSetInstructors, useUpdateCourse, useWorkflow,
 } from '../../api/courses'
 import type { CourseDetail, UpdateCourseRequest, VersionSummary } from '../../api/types'
-import StatusTag from '../../components/StatusTag'
-import { AUDIT_ACTIONS, DELIVERY_OPTIONS, VERSION_STATUS } from '../../lib/labels'
+import { useMe } from '../../api/auth'
+import HeaderActions from '../../components/HeaderActions'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { AUDIT_ACTIONS, COURSE_STATUS, DELIVERY_HINT, DELIVERY_OPTIONS, VERSION_STATUS, deliveryMode } from '../../lib/labels'
+import { menuParent } from '../../menu'
 import { fmtDateTime } from '../../lib/time'
 import { CategorySelect } from './CategoriesPage'
 
@@ -20,6 +23,8 @@ export default function CourseDetailPage() {
   const { data: c, isLoading, error } = useCourse(id)
   const [dialog, setDialog] = useState<'info' | 'instructors' | 'version' | 'archive' | null>(null)
   const flow = useWorkflow(id)
+  const navigate = useNavigate()
+  const { data: me } = useMe()
   const { modal, message } = App.useApp()
 
   if (isLoading) return <Spin />
@@ -30,95 +35,92 @@ export default function CourseDetailPage() {
   const archived = c.status === 'ARCHIVED'
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <div className="bravo-stack">
+      <PageHeader
+        title={`${c.code} – ${c.name}`}
+        parents={[menuParent(me?.roles, '/manage/courses', '/teach/courses')]}
+        status={<LabelTag map={COURSE_STATUS} code={c.status} />}
+        actions={<HeaderActions actions={[
+          draft && { label: `Soạn nội dung v${draft.versionNo}`, primary: true, onClick: () => navigate(`/courses/${c.courseId}/versions/${draft.courseVersionId}`) },
+          !working && !archived && { label: 'Tạo phiên bản mới', icon: <BranchesOutlined />, primary: true, onClick: () => setDialog('version') },
+          c.canEditInfo && { label: 'Sửa thông tin', icon: <EditOutlined />, onClick: () => setDialog('info') },
+          c.canAssignInstructors && !archived && { label: 'Ngừng công bố', danger: true, onClick: () => setDialog('archive') },
+          c.canAssignInstructors && archived && {
+            label: 'Khôi phục công bố', loading: flow.restore.isPending,
+            onClick: () => modal.confirm({
+              title: 'Khôi phục công bố khóa học?', okText: 'Khôi phục',
+              onOk: () => flow.restore.mutateAsync().then(() => message.success('Đã khôi phục khóa học')),
+            }),
+          },
+        ]} />}
+      />
       {archived && (
         <Alert type="warning" showIcon message="Khóa học đã ngừng công bố"
           description="Không đưa vào giao học hoặc mở đăng ký mới; kết quả học tập đã có vẫn được giữ và tra cứu được." />
       )}
-      <Card
-        title={<>{c.code} — {c.name}</>}
-        extra={
-          <Space>
-            {draft && <Link to={`/courses/${c.courseId}/versions/${draft.courseVersionId}`}><Button type="primary">Soạn nội dung v{draft.versionNo}</Button></Link>}
-            {!working && !archived && (
-              <Button icon={<BranchesOutlined />} onClick={() => setDialog('version')}>Tạo phiên bản mới</Button>
-            )}
-            {c.canEditInfo && <Button icon={<EditOutlined />} onClick={() => setDialog('info')}>Sửa thông tin</Button>}
-            {c.canAssignInstructors && !archived && (
-              <Button danger icon={<StopOutlined />} onClick={() => setDialog('archive')}>Ngừng công bố</Button>
-            )}
-            {c.canAssignInstructors && archived && (
-              <Button icon={<UndoOutlined />} loading={flow.restore.isPending}
-                onClick={() => modal.confirm({
-                  title: 'Khôi phục công bố khóa học?', okText: 'Khôi phục', cancelText: 'Hủy',
-                  onOk: () => flow.restore.mutateAsync().then(() => message.success('Đã khôi phục khóa học')),
-                })}>Khôi phục</Button>
-            )}
-          </Space>
-        }
-      >
+      <Card>
         <Descriptions column={{ xs: 1, md: 2 }} size="small">
           <Descriptions.Item label="Danh mục">{c.categoryName}</Descriptions.Item>
-          <Descriptions.Item label="Hình thức"><StatusTag code={c.deliveryMode} /></Descriptions.Item>
-          <Descriptions.Item label="Trạng thái"><StatusTag code={c.status} /></Descriptions.Item>
+          <Descriptions.Item label="Hình thức">{deliveryMode(c.deliveryMode)}</Descriptions.Item>
           <Descriptions.Item label="Diễn đàn">
             {c.forumEnabled ? 'Bật' : 'Tắt'}{' · '}<Link to={`/forum/courses/${c.courseId}`}>Mở diễn đàn</Link>
           </Descriptions.Item>
-          <Descriptions.Item label="Đối tượng" span={2}>{c.targetAudience ?? '—'}</Descriptions.Item>
+          <Descriptions.Item label="Đối tượng">{c.targetAudience ?? '—'}</Descriptions.Item>
           <Descriptions.Item label="Mô tả" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.description ?? '—'}</Typography.Paragraph></Descriptions.Item>
           <Descriptions.Item label="Mục tiêu" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.objectives ?? '—'}</Typography.Paragraph></Descriptions.Item>
         </Descriptions>
       </Card>
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} xl={9}>
-          <Card title="Giảng viên phụ trách nội dung"
+        <Col xs={24} xl={7}>
+          <Card title="Giảng viên"
             extra={c.canAssignInstructors && <Button icon={<TeamOutlined />} onClick={() => setDialog('instructors')}>Phân công</Button>}>
             {c.instructors.length === 0
               ? <Typography.Text type="secondary">Chưa phân công giảng viên.</Typography.Text>
               : c.instructors.map((i) => (
                 <div key={i.userId} style={{ padding: '4px 0' }}>
-                  {i.fullName} <Typography.Text type="secondary">({i.username})</Typography.Text>
-                  {i.isPrimary && <Tag color="blue" style={{ marginLeft: 8 }}>Phụ trách chính</Tag>}
+                  {i.fullName}{i.isPrimary && ' (chính)'}
+                  <div className="bravo-sub">{i.username}</div>
                 </div>
               ))}
           </Card>
         </Col>
-        <Col xs={24} xl={15}>
+        <Col xs={24} xl={17}>
           <Card title="Phiên bản">
             <Table<VersionSummary>
               rowKey="courseVersionId"
               size="small"
               pagination={false}
               dataSource={c.versions}
+              scroll={{ x: 640 }}
               columns={[
                 { title: 'Bản', dataIndex: 'versionNo', width: 60, render: (v) => `v${v}` },
                 {
                   title: 'Trạng thái', dataIndex: 'status', width: 130,
-                  render: (s: string) => { const [l, col] = VERSION_STATUS[s] ?? [s, 'default']; return <Tag color={col}>{l}</Tag> },
+                  render: (s: string) => <LabelTag map={VERSION_STATUS} code={s} />,
                 },
-                { title: 'Thời lượng', dataIndex: 'estimatedHours', render: (h) => (h ? `${h} giờ` : '—') },
-                { title: 'Xuất bản lúc', dataIndex: 'publishedAt', render: fmtDateTime },
+                { title: 'Thời lượng', dataIndex: 'estimatedHours', width: 100, align: 'right', render: (h) => (h ? `${h} giờ` : '—') },
+                { title: 'Xuất bản lúc', dataIndex: 'publishedAt', width: 150, render: (v) => fmtDateTime(v) || '—' },
                 {
                   title: 'Ghi chú', key: 'note', ellipsis: true,
-                  render: (_, v) => v.changeNote ?? (v.status === 'DRAFT' && v.reviewNote ? <Typography.Text type="warning">Cần sửa: {v.reviewNote}</Typography.Text> : null),
+                  render: (_, v) => v.changeNote ?? (v.status === 'DRAFT' && v.reviewNote ? `Cần sửa: ${v.reviewNote}` : '—'),
                 },
                 {
-                  title: '', width: 110,
+                  title: 'Thao tác', width: 120, align: 'right',
                   render: (_, v) => <Link to={`/courses/${c.courseId}/versions/${v.courseVersionId}`}>{v.status === 'DRAFT' ? 'Soạn' : 'Xem nội dung'}</Link>,
                 },
               ]}
             />
           </Card>
-          <HistoryCard courseId={c.courseId} />
         </Col>
       </Row>
+      <HistoryCard courseId={c.courseId} />
 
       {dialog === 'version' && <NewVersionModal courseId={c.courseId} onClose={() => setDialog(null)} />}
       {dialog === 'archive' && <ArchiveModal courseId={c.courseId} onClose={() => setDialog(null)} />}
       {dialog === 'info' && <EditCourseModal course={c} onClose={() => setDialog(null)} />}
       {dialog === 'instructors' && <InstructorsModal course={c} onClose={() => setDialog(null)} />}
-    </Space>
+    </div>
   )
 }
 
@@ -128,7 +130,7 @@ function EditCourseModal({ course, onClose }: { course: CourseDetail; onClose: (
   const { message } = App.useApp()
   return (
     <Modal open title="Sửa thông tin khóa học" okText="Lưu" onOk={form.submit} confirmLoading={update.isPending}
-      onCancel={onClose} destroyOnClose width={640}>
+      onCancel={onClose} destroyOnHidden width={640}>
       <Form form={form} layout="vertical" initialValues={course}
         onFinish={(v) => update.mutate(v, {
           onSuccess: () => {
@@ -142,7 +144,7 @@ function EditCourseModal({ course, onClose }: { course: CourseDetail; onClose: (
             <CategorySelect />
           </Form.Item>
           <Form.Item name="deliveryMode" label="Hình thức" style={{ flex: 1 }}
-            extra={course.deliveryModeLocked ? 'Khóa đã xuất bản không đổi được hình thức' : undefined}>
+            extra={course.deliveryModeLocked ? 'Khóa đã xuất bản không đổi được hình thức.' : DELIVERY_HINT}>
             <Select options={DELIVERY_OPTIONS} disabled={course.deliveryModeLocked} />
           </Form.Item>
         </Space.Compact>
@@ -182,6 +184,7 @@ function InstructorsModal({ course, onClose }: { course: CourseDetail; onClose: 
         value={ids}
         optionFilterProp="label"
         placeholder="Chọn giảng viên"
+        aria-label="Giảng viên"
         options={candidates.map((c) => ({ value: c.userId, label: `${c.fullName} (${c.username})` }))}
         onChange={(v: number[]) => {
           setIds(v)
@@ -190,8 +193,8 @@ function InstructorsModal({ course, onClose }: { course: CourseDetail; onClose: 
       />
       {ids.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <Typography.Text strong>Phụ trách chính</Typography.Text>
-          <Radio.Group value={primary} onChange={(e) => setPrimary(e.target.value)} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+          <Typography.Text strong id="primary-label">Phụ trách chính</Typography.Text>
+          <Radio.Group aria-labelledby="primary-label" value={primary} onChange={(e) => setPrimary(e.target.value)} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
             {ids.map((id) => <Radio key={id} value={id}>{nameOf(id)}</Radio>)}
           </Radio.Group>
         </div>
@@ -204,20 +207,21 @@ function InstructorsModal({ course, onClose }: { course: CourseDetail; onClose: 
 function HistoryCard({ courseId }: { courseId: number }) {
   const { data, isLoading } = useCourseHistory(courseId)
   return (
-    <Card title="Lịch sử kiểm duyệt" style={{ marginTop: 16 }} size="small">
+    <Card title="Lịch sử kiểm duyệt">
       <Table
         rowKey={(_, i) => String(i)}
         size="small"
         loading={isLoading}
         dataSource={data}
         pagination={data && data.length > 10 ? { pageSize: 10, size: 'small' } : false}
-        locale={{ emptyText: 'Chưa có thao tác' }}
+        scroll={{ x: 640 }}
+        locale={{ emptyText: 'Chưa có thao tác nào.' }}
         columns={[
           { title: 'Thời điểm', dataIndex: 'at', width: 140, render: fmtDateTime },
-          { title: 'Bản', dataIndex: 'versionNo', width: 60, render: (v) => (v ? `v${v}` : '') },
+          { title: 'Bản', dataIndex: 'versionNo', width: 60, render: (v) => (v ? `v${v}` : '—') },
           { title: 'Thao tác', dataIndex: 'action', width: 150, render: (a: string) => AUDIT_ACTIONS[a] ?? a },
-          { title: 'Người thực hiện', dataIndex: 'userName', width: 150 },
-          { title: 'Ghi chú', dataIndex: 'note', render: (n) => <Typography.Text style={{ whiteSpace: 'pre-wrap' }}>{n}</Typography.Text> },
+          { title: 'Người thực hiện', dataIndex: 'userName', width: 170, render: (v) => v || '—' },
+          { title: 'Ghi chú', dataIndex: 'note', render: (n) => <span style={{ whiteSpace: 'pre-wrap' }}>{n || '—'}</span> },
         ]}
       />
     </Card>
@@ -229,8 +233,8 @@ function NewVersionModal({ courseId, onClose }: { courseId: number; onClose: () 
   const flow = useWorkflow(courseId)
   const navigate = useNavigate()
   return (
-    <Modal open title="Tạo phiên bản mới" okText="Tạo phiên bản" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={flow.newVersion.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title="Tạo phiên bản mới" okText="Tạo phiên bản" onOk={form.submit}
+      confirmLoading={flow.newVersion.isPending} onCancel={onClose} destroyOnHidden>
       <Typography.Paragraph type="secondary">
         Phiên bản mới sao chép toàn bộ chương, hoạt động, câu hỏi từ bản đang xuất bản và ở trạng thái Nháp.
         Người đang học bản cũ không bị ảnh hưởng.
@@ -250,8 +254,8 @@ function ArchiveModal({ courseId, onClose }: { courseId: number; onClose: () => 
   const flow = useWorkflow(courseId)
   const { message } = App.useApp()
   return (
-    <Modal open title="Ngừng công bố khóa học" okText="Ngừng công bố" okButtonProps={{ danger: true }} cancelText="Hủy"
-      onOk={form.submit} confirmLoading={flow.archive.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title="Ngừng công bố khóa học" okText="Ngừng công bố" okButtonProps={{ danger: true }}
+      onOk={form.submit} confirmLoading={flow.archive.isPending} onCancel={onClose} destroyOnHidden>
       <Typography.Paragraph type="secondary">
         Khóa sẽ không được giao học hoặc mở đăng ký mới. Ghi danh và kết quả đã có vẫn giữ nguyên. Có thể khôi phục sau.
       </Typography.Paragraph>

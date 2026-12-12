@@ -1,13 +1,16 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Card, Col, DatePicker, Drawer, Row, Select, Space, Statistic, Table, Typography } from 'antd'
+import { Link } from 'react-router-dom'
+import { Button, Card, Col, DatePicker, Drawer, Row, Select, Skeleton, Space, Statistic, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
 import { useClassReport, useClassReports, type ClassReportFilter } from '../../api/reports'
 import type { ClassLearnerRow, ClassReportRow } from '../../api/types'
-import StatusTag, { LabelTag } from '../../components/StatusTag'
-import { RateBar, fmtRate, fmtScore } from '../../components/charts'
-import { CLASS_STATUS } from '../../lib/labels'
+import FilterBar from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { RateBar } from '../../components/charts'
+import { fmtRate, fmtScore } from '../../lib/format'
+import { CLASS_STATUS, ENROLLMENT_STATUS } from '../../lib/labels'
 import { ExportButton } from './shared'
 
 /**
@@ -23,8 +26,8 @@ export default function ClassReports({ title }: { title?: string }) {
       title: 'Lớp',
       render: (_, c) => (
         <>
-          <Typography.Link strong onClick={() => setClassId(c.classId)}>{c.classCode}</Typography.Link> – {c.className}
-          <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.courseCode} {c.courseName}</Typography.Text></div>
+          <Button type="link" className="bravo-inline-link" onClick={() => setClassId(c.classId)}>{c.classCode} – {c.className}</Button>
+          <div className="bravo-sub">{c.courseCode} – {c.courseName}</div>
         </>
       ),
     },
@@ -32,45 +35,44 @@ export default function ClassReports({ title }: { title?: string }) {
     { title: 'Thời gian', width: 190, render: (_, c) => `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}` },
     { title: 'Học viên', align: 'right', render: (_, c) => (c.capacity ? `${c.learners}/${c.capacity}` : c.learners) },
     { title: 'Hoàn thành', dataIndex: 'completed', align: 'right' },
-    { title: 'Chưa đạt', dataIndex: 'closed', align: 'right' },
+    { title: 'Không đạt', dataIndex: 'closed', align: 'right' },
     { title: 'Tham dự', width: 170, render: (_, c) => <RateBar value={c.attendanceRate} width={60} /> },
     { title: 'Điểm TB', dataIndex: 'averageScore', align: 'right', render: fmtScore },
-    { title: 'Chờ chấm', dataIndex: 'pendingGrading', align: 'right', render: (v: number) => (v ? <Typography.Text type="warning">{v}</Typography.Text> : 0) },
-    { title: 'Hoàn thành', width: 170, render: (_, c) => <RateBar value={c.completionRate} width={60} /> },
+    { title: 'Chờ chấm', dataIndex: 'pendingGrading', align: 'right' },
+    { title: 'Tỷ lệ hoàn thành', width: 170, render: (_, c) => <RateBar value={c.completionRate} width={60} /> },
   ]
+  const active = Object.values(filter).some((v) => v != null)
   const body = (
-    <>
-      <Space wrap style={{ marginBottom: 12 }}>
+    <Card>
+      <FilterBar active={active} onClear={() => setFilter({})} extra={<ExportButton path="/api/reports/classes/export" params={filter} />}>
         <DatePicker.RangePicker format="DD/MM/YYYY" placeholder={['Lớp diễn ra từ', 'đến']}
           value={filter.from && filter.to ? [dayjs(filter.from), dayjs(filter.to)] : null}
           onChange={(r) => setFilter({ ...filter, from: r?.[0]?.format('YYYY-MM-DD'), to: r?.[1]?.format('YYYY-MM-DD') })} />
-        <Select allowClear style={{ width: 180 }} placeholder="Mọi trạng thái" value={filter.status}
+        <Select allowClear style={{ width: 180 }} placeholder="Mọi trạng thái" aria-label="Trạng thái" value={filter.status}
           onChange={(v) => setFilter({ ...filter, status: v })}
           options={Object.entries(CLASS_STATUS).map(([value, [label]]) => ({ value, label }))} />
-        <ExportButton path="/api/reports/classes/export" params={filter} />
-      </Space>
+      </FilterBar>
       <Table size="small" rowKey="classId" loading={isFetching} dataSource={data} columns={columns} scroll={{ x: 1150 }}
-        pagination={{ pageSize: 20, hideOnSinglePage: true }} locale={{ emptyText: 'Không có lớp nào' }} />
+        pagination={{ pageSize: 20, hideOnSinglePage: true }} locale={{ emptyText: active ? 'Không có lớp phù hợp bộ lọc.' : 'Chưa có lớp nào.' }} />
       <ClassReportDrawer classId={classId} onClose={() => setClassId(undefined)} />
-    </>
+    </Card>
   )
-  return title ? <Card title={title}>{body}</Card> : body
+  return title ? <><PageHeader title={title} />{body}</> : body
 }
 
 function ClassReportDrawer({ classId, onClose }: { classId?: number; onClose: () => void }) {
-  const navigate = useNavigate()
   const { data, isLoading } = useClassReport(classId)
   const columns: ColumnsType<ClassLearnerRow> = [
-    { title: 'Học viên', fixed: 'left', render: (_, l) => <>{l.fullName}<div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.employeeCode} · {l.departmentName}</Typography.Text></div></> },
-    { title: 'Trạng thái', render: (_, l) => <StatusTag code={l.status} /> },
-    { title: 'Tiến độ', dataIndex: 'progressPercent', align: 'right', render: (v: number) => `${v}%` },
+    { title: 'Học viên', fixed: 'left', render: (_, l) => <>{l.fullName}<div className="bravo-sub">{[l.employeeCode, l.departmentName].filter(Boolean).join(' · ')}</div></> },
+    { title: 'Trạng thái', render: (_, l) => <LabelTag map={ENROLLMENT_STATUS} code={l.status} /> },
+    { title: 'Tiến độ', dataIndex: 'progressPercent', align: 'right', render: fmtRate },
     { title: 'Tham dự', align: 'right', render: (_, l) => (l.sessionsRequired ? `${l.sessionsAttended}/${l.sessionsRequired}` : '—') },
     { title: 'Vắng', dataIndex: 'sessionsAbsent', align: 'right' },
     { title: 'Tỷ lệ tham dự', align: 'right', render: (_, l) => fmtRate(l.attendanceRate) },
-    { title: 'Điểm TB quiz/bài tập', dataIndex: 'assessmentAverage', align: 'right', render: fmtScore },
+    { title: 'Điểm TB các bài', dataIndex: 'assessmentAverage', align: 'right', render: fmtScore },
     { title: 'Chờ chấm', dataIndex: 'pendingGrading', align: 'right' },
     { title: 'Điểm tổng kết', dataIndex: 'finalScore', align: 'right', render: fmtScore },
-    { title: 'Hoàn thành lúc', dataIndex: 'completedAt', render: fmtDateTime },
+    { title: 'Hoàn thành lúc', dataIndex: 'completedAt', render: (v?: string) => fmtDateTime(v) || '—' },
   ]
   const s = data?.summary
   return (
@@ -78,21 +80,20 @@ function ClassReportDrawer({ classId, onClose }: { classId?: number; onClose: ()
       title={s ? `Báo cáo lớp ${s.classCode} – ${s.courseCode}` : 'Báo cáo lớp'}
       extra={classId && (
         <Space>
-          <Typography.Link onClick={() => navigate(`/classes/${classId}`)}>Mở trang lớp</Typography.Link>
+          <Link to={`/classes/${classId}`}>Mở trang lớp</Link>
           <ExportButton path={`/api/reports/classes/${classId}/export`} />
         </Space>
       )}>
-      {isLoading || !data || !s ? <Card loading variant="borderless" /> : (
-        <Space direction="vertical" size={16} style={{ width: '100%' }}>
-          <Row gutter={16}>
+      {isLoading || !data || !s ? <Skeleton active /> : (
+        <div className="bravo-stack">
+          <Row gutter={[16, 16]}>
             <Col xs={12} md={6}><Statistic title="Học viên" value={s.learners} /></Col>
-            <Col xs={12} md={6}><Statistic title="Hoàn thành" value={`${s.completed} (${fmtRate(s.completionRate)})`} /></Col>
-            <Col xs={12} md={6}><Statistic title="Tham dự" value={fmtRate(s.attendanceRate)}
-              suffix={<Typography.Text type="secondary" style={{ fontSize: 12 }}>{s.attendanceAttended}/{s.attendanceRequired}</Typography.Text>} /></Col>
+            <Col xs={12} md={6}><Statistic title="Hoàn thành" value={s.completed} /><span className="bravo-sub">{fmtRate(s.completionRate)} học viên</span></Col>
+            <Col xs={12} md={6}><Statistic title="Tham dự" value={fmtRate(s.attendanceRate)} /><span className="bravo-sub">{s.attendanceAttended} / {s.attendanceRequired} lượt</span></Col>
             <Col xs={12} md={6}><Statistic title="Bài chờ chấm" value={s.pendingGrading} /></Col>
           </Row>
           <Table size="small" rowKey="enrollmentId" dataSource={data.learners} columns={columns} pagination={false} scroll={{ x: 1000 }} />
-        </Space>
+        </div>
       )}
     </Drawer>
   )

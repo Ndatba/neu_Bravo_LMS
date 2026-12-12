@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Space, Table, Typography, Upload } from 'antd'
+import { Link, useNavigate } from 'react-router-dom'
+import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Space, Table, Upload } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { InboxOutlined, PlusOutlined } from '@ant-design/icons'
 import { useCreateDocument, useManagedDocuments, type CreateDocumentValues, type DocumentFilter } from '../../api/documents'
@@ -8,9 +8,13 @@ import { useMe } from '../../api/auth'
 import type { DocumentListItem } from '../../api/types'
 import { hasAnyRole } from '../../auth/roles'
 import { fmtDateTime } from '../../lib/time'
-import { DOCUMENT_STATUS } from '../../lib/labels'
+import { DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS } from '../../lib/labels'
+import { pager, useListFilter } from '../../lib/listFilter'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
 import { CategorySelect } from '../courses/CategoriesPage'
-import { AccessFields, DOCUMENT_ACCEPT, DocStatusTag, FileIcon, VersionStatusTag } from './shared'
+import { AccessFields, DOCUMENT_ACCEPT, FileIcon } from './shared'
 
 /**
  * Quản lý tài liệu (FR02-11, FR02-12): QLĐT thấy mọi tài liệu, có bộ lọc "Chờ duyệt"; GV thấy tài liệu mình đăng.
@@ -19,12 +23,11 @@ import { AccessFields, DOCUMENT_ACCEPT, DocStatusTag, FileIcon, VersionStatusTag
 export default function ManageDocumentsPage() {
   const { data: me } = useMe()
   const isTm = hasAnyRole(me?.roles, ['TM'])
-  const [filter, setFilter] = useState<DocumentFilter>({ page: 1, pageSize: 20 })
+  const { filter, patch, clear, active, setPage } = useListFilter<DocumentFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = useManagedDocuments(filter)
   const pendingCount = useManagedDocuments({ page: 1, pageSize: 1, pendingReview: true }, isTm).data?.total ?? 0
   const navigate = useNavigate()
-  const patch = (p: Partial<DocumentFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   const columns: ColumnsType<DocumentListItem> = [
     {
@@ -33,28 +36,28 @@ export default function ManageDocumentsPage() {
         <Space align="start">
           <FileIcon mime={d.mimeType} name={d.fileName} />
           <div>
-            <Typography.Link strong onClick={() => navigate(`/documents/${d.documentId}`)}>{d.title}</Typography.Link>
-            <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{d.categoryName}</Typography.Text></div>
+            <Link to={`/documents/${d.documentId}`}>{d.title}</Link>
+            <div className="bravo-sub">{d.categoryName}</div>
           </div>
         </Space>
       ),
     },
-    { title: 'Trạng thái', width: 140, render: (_, d) => <DocStatusTag code={d.status} /> },
     { title: 'Bản hiện hành', width: 120, render: (_, d) => (d.currentVersionNo ? `Bản ${d.currentVersionNo}` : '—') },
     {
       title: 'Bản đang xử lý', width: 190,
-      render: (_, d) => (d.openVersionNo ? <>Bản {d.openVersionNo} <VersionStatusTag code={d.openVersionStatus} /></> : '—'),
+      render: (_, d) => (d.openVersionNo ? <Space size={8}>Bản {d.openVersionNo}<LabelTag map={DOCUMENT_VERSION_STATUS} code={d.openVersionStatus} /></Space> : '—'),
     },
     ...(isTm ? [{ title: 'Người đăng', dataIndex: 'ownerName', width: 170, responsive: ['lg' as const] }] : []),
     { title: 'Cập nhật bản hiện hành', width: 170, responsive: ['xl'], render: (_, d) => fmtDateTime(d.currentUploadedAt) || '—' },
+    { title: 'Trạng thái', width: 140, render: (_, d) => <LabelTag map={DOCUMENT_STATUS} code={d.status} /> },
   ]
 
   return (
-    <Card
-      title={isTm ? 'Tài liệu và duyệt' : 'Tài liệu của tôi'}
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Đăng tài liệu</Button>}
-    >
-      <Space wrap style={{ marginBottom: 16 }}>
+    <>
+      <PageHeader title={isTm ? 'Tài liệu và duyệt' : 'Tài liệu của tôi'}
+        actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Đăng tài liệu</Button>} />
+      <Card>
+      <FilterBar active={active} onClear={clear}>
         {isTm && (
           <Segmented
             value={filter.pendingReview ? 'pending' : 'all'}
@@ -62,24 +65,22 @@ export default function ManageDocumentsPage() {
             options={[{ value: 'all', label: 'Tất cả' }, { value: 'pending', label: `Chờ duyệt (${pendingCount})` }]}
           />
         )}
-        <Input.Search allowClear placeholder="Tìm tài liệu" style={{ width: 280 }} aria-label="Tìm tài liệu"
-          onSearch={(q) => patch({ q: q.trim() || undefined })} />
-        <Select allowClear placeholder="Trạng thái" style={{ width: 170 }} value={filter.status}
+        <SearchBox label="Tìm tài liệu" placeholder="Tiêu đề, từ khóa, mô tả" value={filter.q} onSearch={(q) => patch({ q })} />
+        <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 170 }} value={filter.status}
           onChange={(v) => patch({ status: v })}
           options={Object.entries(DOCUMENT_STATUS).map(([value, [label]]) => ({ value, label }))} />
         <CategorySelect type="DOCUMENT" placeholder="Danh mục" style={{ width: 220 }}
           value={filter.categoryId} onChange={(v) => patch({ categoryId: v ?? undefined })} />
-      </Space>
+      </FilterBar>
       <Table
         rowKey="documentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        pagination={{
-          current: filter.page, pageSize: filter.pageSize, total: data?.total, showSizeChanger: true,
-          showTotal: (t) => `${t} tài liệu`,
-          onChange: (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })),
-        }}
+        scroll={{ x: 800 }}
+        locale={{ emptyText: active ? 'Không có tài liệu phù hợp bộ lọc.' : 'Chưa có tài liệu nào.' }}
+        pagination={pager(filter, data?.total, 'tài liệu', setPage)}
       />
+      </Card>
       {creating && <CreateDocumentModal onClose={() => setCreating(false)} onCreated={(id) => navigate(`/documents/${id}`)} />}
-    </Card>
+    </>
   )
 }
 
@@ -108,8 +109,8 @@ function CreateDocumentModal({ onClose, onCreated }: { onClose: () => void; onCr
   }
 
   return (
-    <Modal open width={640} title="Đăng tài liệu" okText="Lưu nháp" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={create.isPending} onCancel={onClose} destroyOnClose maskClosable={false}>
+    <Modal open width={640} title="Đăng tài liệu" okText="Lưu nháp" onOk={form.submit}
+      confirmLoading={create.isPending} onCancel={onClose} destroyOnHidden maskClosable={false}>
       <Form form={form} layout="vertical" initialValues={{ visibility: 'ALL' }} onFinish={submit}>
         <Form.Item label="Tệp tài liệu" required extra="PDF xem trước được trên trình duyệt; Word, Excel, PowerPoint chỉ tải về.">
           <Upload.Dragger

@@ -1,14 +1,15 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, DatePicker, Form, Radio, Select, Space, Steps, Table, Tag, Tooltip, Typography,
+  Alert, App, Button, Card, DatePicker, Form, Radio, Select, Space, Steps, Table, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { Dayjs } from 'dayjs'
 import { useDepartments, usePositions } from '../../api/admin'
 import { useAssign, useAssignOptions, useLearners, usePreviewAssign } from '../../api/training'
 import type { AssignPreview, AssignRequest, PlanUserDto } from '../../api/types'
-import { LabelTag } from '../../components/StatusTag'
+import PageHeader from '../../components/PageHeader'
+import StatusTag, { LabelTag } from '../../components/StatusTag'
 import { ASSIGN_SITUATION } from '../../lib/labels'
 import dayjs, { fmtDate } from '../../lib/time'
 
@@ -90,7 +91,9 @@ export default function AssignWizard() {
   const show = (i: number) => ({ display: step === i ? undefined : 'none' })
 
   return (
-    <Card title="Giao học" extra={<Button onClick={() => navigate('/manage/assign')}>Danh sách đợt giao</Button>}>
+    <>
+    <PageHeader title="Giao học" parents={[['Giao học / mở đăng ký', '/manage/assign']]} />
+    <Card>
       <Steps current={step} style={{ marginBottom: 24 }} items={[
         { title: 'Nội dung' }, { title: 'Đối tượng' }, { title: 'Hạn và lớp' }, { title: 'Xem trước và xác nhận' },
       ]} />
@@ -115,13 +118,12 @@ export default function AssignWizard() {
                   options={options?.paths.map((p) => ({ value: p.learningPathId, label: `${p.code} – ${p.name}` }))} />
               </Form.Item>
               {path && (
-                <Space wrap style={{ marginBottom: 16 }}>
-                  {path.courses.map((c) => (
-                    <Tag key={c.courseId} color={c.deliveryMode === 'BLENDED' ? 'purple' : undefined}>
-                      {c.code}{c.deliveryMode === 'BLENDED' && ' · Blended'}{!c.isRequired && ' · tự chọn'}
-                    </Tag>
-                  ))}
-                </Space>
+                <Typography.Paragraph type="secondary">
+                  {path.courses.length} khóa: {path.courses.map((c) => {
+                    const note = [c.deliveryMode === 'BLENDED' && 'Blended', !c.isRequired && 'tự chọn'].filter(Boolean).join(', ')
+                    return c.code + (note && ` (${note})`)
+                  }).join(' · ')}
+                </Typography.Paragraph>
               )}
             </>
           )}
@@ -171,7 +173,7 @@ export default function AssignWizard() {
         {/* Bước 3 — hạn và lớp */}
         <div style={show(2)}>
           <Form.Item name="dueDate" label="Hạn hoàn thành"
-            extra={kind === 'CLASS' && cls ? `Bỏ trống thì hạn = ngày kết thúc lớp (${fmtDate(cls.endDate)}).`
+            extra={kind === 'CLASS' && cls ? `Bỏ trống thì lấy ngày kết thúc lớp (${fmtDate(cls.endDate)}).`
               : kind === 'PATH' ? 'Mặc định theo thời lượng chương trình. Ghi danh dùng chung giữ nguyên hạn cũ.' : 'Bỏ trống nếu không đặt hạn.'}>
             <DatePicker format="DD/MM/YYYY" disabledDate={(d) => d.isBefore(dayjs(), 'day')} style={{ width: 200 }} />
           </Form.Item>
@@ -179,7 +181,7 @@ export default function AssignWizard() {
             <Form.Item key={c.courseId} name={['classes', String(c.courseId)]}
               label={`Lớp cho khóa Blended ${c.code} – ${c.name}${c.isRequired ? '' : ' (tự chọn, có thể bỏ trống)'}`}
               rules={c.isRequired ? [{ required: true, message: 'Chọn lớp cho khóa bắt buộc' }] : []}>
-              <Select allowClear placeholder="Chọn lớp" notFoundContent="Khóa chưa có lớp nào đang nhận học viên — mở lớp trước"
+              <Select allowClear placeholder="Chọn lớp" notFoundContent="Khóa chưa có lớp nào đang nhận học viên, hãy mở lớp trước"
                 options={options?.classes.filter((k) => k.courseId === c.courseId).map((k) => ({ value: k.classId, label: classLabel(k) }))} />
             </Form.Item>
           ))}
@@ -201,6 +203,7 @@ export default function AssignWizard() {
         )}
       </Space>
     </Card>
+    </>
   )
 }
 
@@ -216,16 +219,16 @@ function PreviewView({ preview }: { preview: AssignPreview }) {
       title: 'Nhân viên', fixed: 'left', width: 220,
       render: (_, u) => (
         <>
-          <Typography.Text strong delete={!!u.skipReason}>{u.fullName}</Typography.Text>
-          <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{u.username}{u.departmentName && ` · ${u.departmentName}`}</Typography.Text></div>
-          {u.skipReason && <Tag style={{ marginTop: 4 }}>Bỏ qua: {u.skipReason}</Tag>}
+          <Typography.Text delete={!!u.skipReason}>{u.fullName}</Typography.Text>
+          <div className="bravo-sub">{u.username}{u.departmentName && ` · ${u.departmentName}`}</div>
+          {u.skipReason && <div className="bravo-sub">Bỏ qua: {u.skipReason}</div>}
         </>
       ),
     },
     ...preview.courses.map((c) => ({
       title: (
         <Tooltip title={`${c.name}${c.classCode ? ` · lớp ${c.classCode}` : ''}${c.isRequired ? '' : ' · tự chọn'}`}>
-          {c.code}{!c.isRequired && <Typography.Text type="secondary"> (tự chọn)</Typography.Text>}
+          <span tabIndex={0}>{c.code}{!c.isRequired && <Typography.Text type="secondary"> (tự chọn)</Typography.Text>}</span>
         </Tooltip>
       ),
       key: c.courseId,
@@ -234,7 +237,7 @@ function PreviewView({ preview }: { preview: AssignPreview }) {
         if (!item) return <Typography.Text type="secondary">—</Typography.Text>
         return (
           <Tooltip title={item.note}>
-            <span><LabelTag map={ASSIGN_SITUATION} code={item.situation} /></span>
+            <span tabIndex={0}><LabelTag map={ASSIGN_SITUATION} code={item.situation} /></span>
           </Tooltip>
         )
       },
@@ -247,28 +250,28 @@ function PreviewView({ preview }: { preview: AssignPreview }) {
         {preview.dueDate ? <> · hạn <b>{fmtDate(preview.dueDate)}</b></> : ' · không đặt hạn'}
       </Typography.Paragraph>
       {preview.issues.length > 0 && (
-        <Alert type="error" showIcon style={{ marginBottom: 12 }} message="Chưa giao được"
+        <Alert type="error" showIcon style={{ marginBottom: 16 }} message="Chưa giao được"
           description={<ul style={{ margin: 0, paddingLeft: 18 }}>{preview.issues.map((i) => <li key={i}>{i}</li>)}</ul>} />
       )}
-      {preview.warnings.map((w) => <Alert key={w} type="warning" showIcon style={{ marginBottom: 12 }} message={w} />)}
-      <Space wrap style={{ marginBottom: 12 }}>
-        <Tag>{s.USERS} nhân viên</Tag>
+      {preview.warnings.map((w) => <Alert key={w} type="warning" showIcon style={{ marginBottom: 16 }} message={w} />)}
+      <Space wrap size={8} style={{ marginBottom: 12 }}>
+        <span>{s.USERS} nhân viên</span>
         {(['NEW', 'SHARED', 'RECOGNIZED', 'RETAKE', 'SKIPPED'] as const).filter((k) => s[k] > 0).map((k) => (
-          <Tag key={k} color={ASSIGN_SITUATION[k][1]}>{ASSIGN_SITUATION[k][0]}: {s[k]}</Tag>
+          <StatusTag key={k} tone={ASSIGN_SITUATION[k][1]}>{ASSIGN_SITUATION[k][0]}: {s[k]}</StatusTag>
         ))}
       </Space>
-      <Typography.Paragraph type="secondary" style={{ fontSize: 13 }}>
-        <b>Tạo mới</b>: chưa từng học · <b>Dùng chung</b>: đang học khóa này từ nguồn khác, không tạo ghi danh thứ hai (BR-15) ·
+      <Typography.Paragraph type="secondary">
+        <b>Tạo mới</b>: chưa từng học · <b>Dùng chung</b>: đang học khóa này từ nguồn khác, không tạo ghi danh thứ hai ·
         <b> Công nhận</b>: đã Đạt trước đó · <b>Học lại</b>: lần trước không đạt hoặc đã hủy/rút. Di chuột lên nhãn để xem chi tiết.
       </Typography.Paragraph>
       {preview.courses.some((c) => c.classId) && (
-        <Space wrap style={{ marginBottom: 12 }}>
+        <div style={{ marginBottom: 12 }}>
           {preview.courses.filter((c) => c.classId).map((c) => (
-            <Tag key={c.courseId} color={c.seatsLeft != null && c.newCount > c.seatsLeft ? 'error' : 'default'}>
+            <div key={c.courseId} className={c.seatsLeft != null && c.newCount > c.seatsLeft ? 'bravo-danger' : undefined}>
               Lớp {c.classCode}: cần {c.newCount} chỗ{c.seatsLeft != null ? `, còn ${c.seatsLeft}` : ''}
-            </Tag>
+            </div>
           ))}
-        </Space>
+        </div>
       )}
       <Table rowKey="userId" size="small" columns={columns} dataSource={preview.users} scroll={{ x: 'max-content' }}
         pagination={{ pageSize: 50, hideOnSinglePage: true }} />

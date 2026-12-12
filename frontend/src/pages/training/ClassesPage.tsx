@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
-  App, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Switch, Table, Typography,
+  App, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Switch, Table,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
@@ -10,8 +10,12 @@ import { useClasses, useClassSources, useCreateClass, type ClassFilter } from '.
 import { useMe } from '../../api/auth'
 import type { ClassListItem } from '../../api/types'
 import { hasAnyRole } from '../../auth/roles'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
+import { instructorNames } from '../../lib/format'
 import { CLASS_STATUS } from '../../lib/labels'
+import { pager, useListFilter } from '../../lib/listFilter'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
 
 /**
@@ -21,58 +25,56 @@ import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
 export default function ClassesPage() {
   const { data: me } = useMe()
   const isTm = hasAnyRole(me?.roles, ['TM'])
-  const [filter, setFilter] = useState<ClassFilter>({ page: 1, pageSize: 20 })
+  const { filter, patch, clear, active, setPage } = useListFilter<ClassFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = useClasses(filter)
   const navigate = useNavigate()
-  const patch = (p: Partial<ClassFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   const columns: ColumnsType<ClassListItem> = [
     {
       title: 'Lớp',
       render: (_, c) => (
         <>
-          <Typography.Link strong onClick={() => navigate(`/classes/${c.classId}`)}>{c.code}</Typography.Link> – {c.name}
-          <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.courseCode} {c.courseName} · bản {c.versionNo}</Typography.Text></div>
+          <Link to={`/classes/${c.classId}`}>{c.code}</Link> – {c.name}
+          <div className="bravo-sub">{c.courseCode} – {c.courseName} · bản {c.versionNo}</div>
         </>
       ),
     },
     { title: 'Thời gian', width: 200, render: (_, c) => `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}` },
-    { title: 'Trạng thái', width: 170, render: (_, c) => <LabelTag map={CLASS_STATUS} code={c.status} /> },
-    { title: 'Học viên', width: 110, render: (_, c) => (c.capacity ? `${c.enrolledCount}/${c.capacity}` : `${c.enrolledCount}`) },
+    { title: 'Học viên', width: 100, align: 'right', render: (_, c) => (c.capacity ? `${c.enrolledCount}/${c.capacity}` : `${c.enrolledCount}`) },
     {
       title: 'Buổi học', width: 190, responsive: ['lg'],
       render: (_, c) => (
         <>
           {c.sessionCount} buổi
-          {c.nextSessionAt && <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>Tiếp theo: {fmtDateTime(c.nextSessionAt)}</Typography.Text></div>}
+          {c.nextSessionAt && <div className="bravo-sub">Tiếp theo {fmtDateTime(c.nextSessionAt)}</div>}
         </>
       ),
     },
     {
       title: 'Giảng viên', width: 200, responsive: ['xl'],
-      render: (_, c) => c.instructors.map((i) => i.fullName + (i.isPrimary ? ' (chính)' : '')).join(', ') || '—',
+      render: (_, c) => instructorNames(c.instructors),
     },
+    { title: 'Trạng thái', width: 170, render: (_, c) => <LabelTag map={CLASS_STATUS} code={c.status} /> },
   ]
 
   return (
-    <Card title={isTm ? 'Lớp Blended' : 'Lớp và lịch dạy'}
-      extra={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Mở lớp</Button>}>
-      <Space wrap style={{ marginBottom: 16 }}>
-        <Input.Search allowClear placeholder="Tìm mã, tên lớp" style={{ width: 280 }} aria-label="Tìm lớp"
-          onSearch={(q) => patch({ q: q.trim() || undefined })} />
-        <Select allowClear placeholder="Trạng thái" style={{ width: 200 }} value={filter.status} onChange={(v) => patch({ status: v })}
+    <>
+      <PageHeader title={isTm ? 'Lớp Blended' : 'Lớp phụ trách'}
+        actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Mở lớp</Button>} />
+      <Card>
+      <FilterBar active={active} onClear={clear}>
+        <SearchBox label="Tìm lớp" placeholder="Mã hoặc tên lớp" value={filter.q} onSearch={(q) => patch({ q })} />
+        <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 200 }} value={filter.status} onChange={(v) => patch({ status: v })}
           options={Object.entries(CLASS_STATUS).map(([value, [label]]) => ({ value, label }))} />
-      </Space>
+      </FilterBar>
       <Table rowKey="classId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        locale={{ emptyText: isTm ? 'Chưa có lớp nào' : 'Bạn chưa được phân công lớp nào' }}
-        pagination={{
-          current: filter.page, pageSize: filter.pageSize, total: data?.total, showSizeChanger: true,
-          showTotal: (t) => `${t} lớp`,
-          onChange: (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })),
-        }} />
+        scroll={{ x: 800 }}
+        locale={{ emptyText: active ? 'Không có lớp phù hợp bộ lọc.' : isTm ? 'Chưa có lớp nào.' : 'Bạn chưa được phân công lớp nào.' }}
+        pagination={pager(filter, data?.total, 'lớp', setPage)} />
+      </Card>
       {creating && <CreateClassModal onClose={() => setCreating(false)} onCreated={(id) => navigate(`/classes/${id}`)} />}
-    </Card>
+    </>
   )
 }
 
@@ -94,8 +96,8 @@ function CreateClassModal({ onClose, onCreated }: { onClose: () => void; onCreat
   const today = dayjs().tz(APP_TZ).startOf('day')
 
   return (
-    <Modal open width={600} title="Mở lớp Blended" okText="Mở lớp" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={create.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open width={600} title="Mở lớp Blended" okText="Mở lớp" onOk={form.submit}
+      confirmLoading={create.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={{ forumEnabled: true }}
         onFinish={(v) => create.mutate({
           courseVersionId: v.courseVersionId, code: v.code, name: v.name,
@@ -131,7 +133,7 @@ function CreateClassModal({ onClose, onCreated }: { onClose: () => void; onCreat
           <DatePicker.RangePicker format="DD/MM/YYYY" disabledDate={(d) => d.isBefore(today, 'day')} />
         </Form.Item>
         <Space size={24} wrap>
-          <Form.Item name="capacity" label="Sức chứa" extra="Bỏ trống = không giới hạn">
+          <Form.Item name="capacity" label="Sức chứa" extra="Bỏ trống nếu không giới hạn">
             <InputNumber min={1} max={10000} style={{ width: 160 }} />
           </Form.Item>
           <Form.Item name="forumEnabled" label="Diễn đàn riêng của lớp" valuePropName="checked"><Switch /></Form.Item>

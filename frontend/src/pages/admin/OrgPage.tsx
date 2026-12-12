@@ -5,22 +5,28 @@ import { EditOutlined, PlusOutlined } from '@ant-design/icons'
 import { useDepartments, usePositions, useSaveDepartment, useSavePosition } from '../../api/admin'
 import type { DepartmentDto, PositionDto, SaveDepartmentRequest, SavePositionRequest } from '../../api/types'
 import { buildDeptTree, DepartmentSelect, type DeptNode } from '../../components/OrgSelects'
-import StatusTag from '../../components/StatusTag'
+import FilterBar from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { USAGE_STATUS } from '../../lib/labels'
 
 /** FR01-07: cơ cấu tổ chức — cây phòng ban và chức danh. Không xóa, chỉ ngừng sử dụng. */
 export default function OrgPage() {
   return (
-    <Card title="Phòng ban, chức danh">
+    <>
+    <PageHeader title="Phòng ban, chức danh" />
+    <Card>
       <Tabs items={[
         { key: 'dept', label: 'Phòng ban', children: <DepartmentsTab /> },
         { key: 'pos', label: 'Chức danh', children: <PositionsTab /> },
       ]} />
     </Card>
+    </>
   )
 }
 
 const activeColumn = { title: 'Trạng thái', width: 150, render: (_: unknown, r: { isActive: boolean }) =>
-  <StatusTag code={r.isActive ? 'ACTIVE' : 'ARCHIVED'} /> }
+  <LabelTag map={USAGE_STATUS} code={String(r.isActive)} /> }
 
 function DepartmentsTab() {
   const [showInactive, setShowInactive] = useState(false)
@@ -34,22 +40,21 @@ function DepartmentsTab() {
     { title: 'Nhân viên đang làm', width: 160, align: 'right', render: (_, n) => n.dept.userCount },
     { ...activeColumn, render: (_, n) => activeColumn.render(_, n.dept) },
     {
-      title: '', width: 48,
-      render: (_, n) => <Button type="text" icon={<EditOutlined />} aria-label={`Sửa ${n.dept.name}`} onClick={() => setEditing(n.dept)} />,
+      title: 'Thao tác', width: 88, align: 'right',
+      render: (_, n) => <Button type="text" size="small" icon={<EditOutlined />} aria-label={`Sửa ${n.dept.name}`} onClick={() => setEditing(n.dept)} />,
     },
   ]
 
   return (
     <>
-      <Space style={{ marginBottom: 16, width: '100%', justifyContent: 'space-between' }}>
-        <Space>
+      <FilterBar extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm phòng ban</Button>}>
+        <Space size={8}>
           <Switch checked={showInactive} onChange={setShowInactive} id="dept-inactive" />
           <label htmlFor="dept-inactive">Hiện cả phòng ban đã ngừng sử dụng</label>
         </Space>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm phòng ban</Button>
-      </Space>
+      </FilterBar>
       <Table rowKey="key" size="middle" loading={isLoading} columns={columns} dataSource={tree}
-        pagination={false} expandable={{ defaultExpandAllRows: true }} />
+        scroll={{ x: 600 }} pagination={false} expandable={{ defaultExpandAllRows: true }} />
       {editing && <DepartmentModal dept={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
   )
@@ -61,7 +66,7 @@ function DepartmentModal({ dept, onClose }: { dept?: DepartmentDto; onClose: () 
   const { message } = App.useApp()
   return (
     <Modal open title={dept ? `Sửa phòng ban ${dept.name}` : 'Thêm phòng ban'} okText="Lưu" onOk={form.submit}
-      confirmLoading={save.isPending} onCancel={onClose} destroyOnClose>
+      confirmLoading={save.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={dept ?? { isActive: true }}
         onFinish={(v) => save.mutate({ ...v, parentId: v.parentId ?? null, id: dept?.departmentId }, {
           onSuccess: () => {
@@ -94,16 +99,14 @@ function PositionsTab() {
     { title: 'Nhân viên đang giữ', dataIndex: 'userCount', width: 160, align: 'right' },
     activeColumn,
     {
-      title: '', width: 48,
-      render: (_, p) => <Button type="text" icon={<EditOutlined />} aria-label={`Sửa ${p.name}`} onClick={() => setEditing(p)} />,
+      title: 'Thao tác', width: 88, align: 'right',
+      render: (_, p) => <Button type="text" size="small" icon={<EditOutlined />} aria-label={`Sửa ${p.name}`} onClick={() => setEditing(p)} />,
     },
   ]
   return (
     <>
-      <Space style={{ marginBottom: 16, width: '100%', justifyContent: 'flex-end' }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm chức danh</Button>
-      </Space>
-      <Table rowKey="positionId" size="middle" loading={isLoading} columns={columns} dataSource={data} pagination={false} />
+      <FilterBar extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm chức danh</Button>}>{null}</FilterBar>
+      <Table rowKey="positionId" size="middle" loading={isLoading} columns={columns} dataSource={data} scroll={{ x: 600 }} pagination={false} />
       {editing && <PositionModal pos={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </>
   )
@@ -115,7 +118,7 @@ function PositionModal({ pos, onClose }: { pos?: PositionDto; onClose: () => voi
   const { message } = App.useApp()
   return (
     <Modal open title={pos ? `Sửa chức danh ${pos.name}` : 'Thêm chức danh'} okText="Lưu" onOk={form.submit}
-      confirmLoading={save.isPending} onCancel={onClose} destroyOnClose>
+      confirmLoading={save.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={pos ?? { isActive: true }}
         onFinish={(v) => save.mutate({ ...v, id: pos?.positionId }, {
           onSuccess: () => {

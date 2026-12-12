@@ -1,3 +1,7 @@
+/** Năm sắc thái của nhãn trạng thái (design.md 8.15): trung tính, thông tin, đạt, cần xử lý, không đạt. */
+export type Tone = 'default' | 'processing' | 'success' | 'warning' | 'error'
+export type StatusMap = Record<string, [label: string, tone: Tone]>
+
 // Nhãn tiếng Việt cho mã thao tác trong AuditLogs. Mã chưa có nhãn hiển thị nguyên mã.
 export const AUDIT_ACTIONS: Record<string, string> = {
   SEED: 'Khởi tạo dữ liệu mẫu',
@@ -39,7 +43,7 @@ export const ACTIVITY_TYPES: Record<string, string> = {
   SESSION: 'Buổi học (Blended)',
 }
 
-export const VERSION_STATUS: Record<string, [string, string]> = {
+export const VERSION_STATUS: StatusMap = {
   DRAFT: ['Nháp', 'default'],
   PENDING: ['Chờ duyệt', 'warning'],
   PUBLISHED: ['Đã xuất bản', 'success'],
@@ -47,9 +51,36 @@ export const VERSION_STATUS: Record<string, [string, string]> = {
 }
 
 export const DELIVERY_OPTIONS = [
-  { value: 'SELF_PACED', label: 'Tự học (Self-paced)' },
-  { value: 'BLENDED', label: 'Kết hợp (Blended)' },
+  { value: 'SELF_PACED', label: 'Self-paced' },
+  { value: 'BLENDED', label: 'Blended' },
 ]
+export const DELIVERY_HINT = 'Self-paced: tự học theo tiến độ riêng. Blended: học theo lớp, có buổi học.'
+/** Hình thức học viết bằng chữ thường, không dùng nhãn màu. */
+export const deliveryMode = (code?: string | null) => DELIVERY_OPTIONS.find((o) => o.value === code)?.label ?? code ?? '—'
+
+/** Courses.Status */
+export const COURSE_STATUS: StatusMap = {
+  ACTIVE: ['Đang công bố', 'success'],
+  ARCHIVED: ['Ngừng công bố', 'default'],
+}
+
+/** Users.Status */
+export const ACCOUNT_STATUS: StatusMap = {
+  ACTIVE: ['Đang hoạt động', 'success'],
+  LOCKED: ['Đã khóa', 'error'],
+}
+
+/** Cờ IsActive của phòng ban, chức danh, danh mục. */
+export const USAGE_STATUS: StatusMap = {
+  true: ['Đang sử dụng', 'success'],
+  false: ['Ngừng sử dụng', 'default'],
+}
+
+/** Kết quả cuối cùng của ghi danh, lần làm quiz, bài tập. */
+export const RESULT_STATUS: StatusMap = {
+  PASSED: ['Đạt', 'success'],
+  FAILED: ['Không đạt', 'error'],
+}
 
 Object.assign(AUDIT_ACTIONS, {
   CATEGORY_CREATE: 'Tạo danh mục',
@@ -81,7 +112,7 @@ export const QUESTION_TYPES: Record<string, string> = {
 // ───── Kho tài liệu (Sprint 4) ─────
 
 /** Trạng thái tài liệu (Documents.Status) — dùng chữ "công bố" thay cho "xuất bản" của khóa học. */
-export const DOCUMENT_STATUS: Record<string, [string, string]> = {
+export const DOCUMENT_STATUS: StatusMap = {
   DRAFT: ['Nháp', 'default'],
   PENDING: ['Chờ duyệt', 'warning'],
   PUBLISHED: ['Đã công bố', 'success'],
@@ -89,7 +120,7 @@ export const DOCUMENT_STATUS: Record<string, [string, string]> = {
 }
 
 /** Trạng thái phiên bản tài liệu (DocumentVersions.Status). */
-export const DOCUMENT_VERSION_STATUS: Record<string, [string, string]> = {
+export const DOCUMENT_VERSION_STATUS: StatusMap = {
   DRAFT: ['Nháp', 'default'],
   PENDING: ['Chờ duyệt', 'warning'],
   APPROVED: ['Đã duyệt', 'success'],
@@ -125,24 +156,24 @@ Object.assign(ENTITY_TYPES, { Document: 'Tài liệu' })
 
 // ───── Chương trình và lớp (Sprint 5) ─────
 
-export const PATH_STATUS: Record<string, [string, string]> = {
+export const PATH_STATUS: StatusMap = {
   DRAFT: ['Nháp', 'default'],
   ACTIVE: ['Đang áp dụng', 'success'],
   ARCHIVED: ['Ngừng áp dụng', 'default'],
 }
 
-export const CLASS_STATUS: Record<string, [string, string]> = {
+export const CLASS_STATUS: StatusMap = {
   DRAFT: ['Nháp – chưa đủ lịch', 'default'],
-  SCHEDULED: ['Đã lập lịch', 'blue'],
+  SCHEDULED: ['Đã lập lịch', 'processing'],
   IN_PROGRESS: ['Đang diễn ra', 'processing'],
-  COMPLETED: ['Đã kết thúc', 'success'],
-  CANCELLED: ['Đã hủy', 'error'],
+  COMPLETED: ['Đã kết thúc', 'default'],
+  CANCELLED: ['Đã hủy', 'default'],
 }
 
-export const SESSION_STATUS: Record<string, [string, string]> = {
+export const SESSION_STATUS: StatusMap = {
   PLANNED: ['Dự kiến', 'default'],
   DONE: ['Đã diễn ra', 'success'],
-  CANCELLED: ['Đã hủy', 'error'],
+  CANCELLED: ['Đã hủy', 'default'],
 }
 
 Object.assign(AUDIT_ACTIONS, {
@@ -168,21 +199,21 @@ Object.assign(ENTITY_TYPES, { LearningPath: 'Chương trình', Class: 'Lớp' })
 
 // ───── Giao học và ghi danh (Sprint 6) ─────
 
-export const ENROLLMENT_STATUS: Record<string, [string, string]> = {
+export const ENROLLMENT_STATUS: StatusMap = {
   NOT_STARTED: ['Chưa bắt đầu', 'default'],
   IN_PROGRESS: ['Đang học', 'processing'],
   COMPLETED: ['Hoàn thành', 'success'],
-  CLOSED: ['Không đạt', 'warning'],
+  CLOSED: ['Không đạt', 'error'],
   WITHDRAWN: ['Đã rút', 'default'],
-  CANCELLED: ['Đã hủy', 'error'],
+  CANCELLED: ['Đã hủy', 'default'],
 }
 
 /** Tình huống T1–T4 khi giao học (BR-15, BR-16). */
-export const ASSIGN_SITUATION: Record<string, [string, string]> = {
-  NEW: ['Tạo mới', 'blue'],
-  SHARED: ['Dùng chung', 'gold'],
+export const ASSIGN_SITUATION: StatusMap = {
+  NEW: ['Tạo mới', 'processing'],
+  SHARED: ['Dùng chung', 'default'],
   RECOGNIZED: ['Công nhận', 'success'],
-  RETAKE: ['Học lại', 'purple'],
+  RETAKE: ['Học lại', 'warning'],
   SKIPPED: ['Không ghi danh', 'default'],
 }
 
@@ -215,14 +246,14 @@ Object.assign(AUDIT_ACTIONS, {
 })
 
 // Sprint 8 — đánh giá
-export const ATTEMPT_STATUS: Record<string, [string, string]> = {
+export const ATTEMPT_STATUS: StatusMap = {
   IN_PROGRESS: ['Đang làm', 'processing'],
   SUBMITTED: ['Đã nộp', 'default'],
   EXPIRED: ['Hết giờ', 'warning'],
 }
 
-export const SUBMISSION_STATUS: Record<string, [string, string]> = {
-  SUBMITTED: ['Chờ chấm', 'processing'],
+export const SUBMISSION_STATUS: StatusMap = {
+  SUBMITTED: ['Chờ chấm', 'warning'],
   GRADED: ['Đã chấm', 'success'],
 }
 
@@ -232,14 +263,14 @@ Object.assign(AUDIT_ACTIONS, {
 })
 
 // Sprint 9 — học Blended
-export const ATTENDANCE_STATUS: Record<string, [string, string]> = {
+export const ATTENDANCE_STATUS: StatusMap = {
   PRESENT: ['Có mặt', 'success'],
-  LATE: ['Đi muộn', 'gold'],
+  LATE: ['Đi muộn', 'warning'],
   ABSENT: ['Vắng', 'error'],
   EXCUSED: ['Vắng có phép', 'default'],
 }
 
-export const PROGRESS_STATUS: Record<string, [string, string]> = {
+export const PROGRESS_STATUS: StatusMap = {
   NOT_STARTED: ['Chưa bắt đầu', 'default'],
   IN_PROGRESS: ['Đang học', 'processing'],
   COMPLETED: ['Hoàn thành', 'success'],

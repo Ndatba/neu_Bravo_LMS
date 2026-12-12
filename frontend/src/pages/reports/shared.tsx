@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { App, Button, DatePicker, Select, Space } from 'antd'
+import { App, Button, DatePicker, Select } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import dayjs from '../../lib/time'
 import { useCourses } from '../../api/courses'
 import { downloadReport, type ReportFilter } from '../../api/reports'
+import FilterBar from '../../components/FilterBar'
 import { DepartmentSelect } from '../../components/OrgSelects'
+import { DELIVERY_OPTIONS } from '../../lib/labels'
 
 /** Nút xuất XLSX theo đúng bộ lọc đang hiển thị (FR06-06). */
 export function ExportButton({ path, params, label = 'Xuất Excel' }: { path: string; params?: object; label?: string }) {
@@ -46,7 +48,7 @@ export function ReportFilterBar({ value, onChange, course = true, mode = true }:
   const { data: courses } = useCourses({ page: 1, pageSize: 200 })
   const set = (p: Partial<ReportFilter>) => onChange({ ...value, ...p })
   return (
-    <Space wrap style={{ marginBottom: 16 }}>
+    <FilterBar active={Object.values(value).some((v) => v != null)} onClear={() => onChange({})}>
       <DatePicker.RangePicker
         format="DD/MM/YYYY"
         presets={PRESETS}
@@ -54,20 +56,19 @@ export function ReportFilterBar({ value, onChange, course = true, mode = true }:
         value={value.from && value.to ? [dayjs(value.from), dayjs(value.to)] : null}
         onChange={(r) => set({ from: r?.[0]?.format('YYYY-MM-DD'), to: r?.[1]?.format('YYYY-MM-DD') })}
       />
-      <DepartmentSelect style={{ width: 240 }} placeholder="Mọi phòng ban" value={value.departmentId}
+      <DepartmentSelect style={{ width: 240 }} placeholder="Mọi phòng ban" aria-label="Phòng ban" value={value.departmentId}
         onChange={(v) => set({ departmentId: v as number | undefined })} />
       {course && (
-        <Select allowClear showSearch optionFilterProp="label" style={{ width: 260 }} placeholder="Mọi khóa học" value={value.courseId}
+        <Select allowClear showSearch optionFilterProp="label" style={{ width: 260 }} placeholder="Mọi khóa học" aria-label="Khóa học" value={value.courseId}
           onChange={(v) => set({ courseId: v })}
           options={(courses?.items ?? []).map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name}` }))} />
       )}
       {mode && (
-        <Select allowClear style={{ width: 170 }} placeholder="Mọi hình thức" value={value.deliveryMode}
+        <Select allowClear style={{ width: 170 }} placeholder="Mọi hình thức" aria-label="Hình thức" value={value.deliveryMode}
           onChange={(v) => set({ deliveryMode: v })}
-          options={[{ value: 'SELF_PACED', label: 'Self-paced' }, { value: 'BLENDED', label: 'Blended' }]} />
+          options={DELIVERY_OPTIONS} />
       )}
-      <Button onClick={() => onChange({})}>Xóa lọc</Button>
-    </Space>
+    </FilterBar>
   )
 }
 

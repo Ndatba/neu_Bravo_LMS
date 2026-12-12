@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, App, Button, Descriptions, Empty, Input, Radio, Select, Space, Spin, Table, Tag, Typography } from 'antd'
+import { Alert, App, Button, Descriptions, Empty, Input, Radio, Select, Spin, Table, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { CheckOutlined, SaveOutlined } from '@ant-design/icons'
 import { useAttendance, useSaveAttendance } from '../../api/blended'
 import type { AttendanceLearner, ClassDetail } from '../../api/types'
 import { LabelTag } from '../../components/StatusTag'
@@ -25,16 +24,16 @@ export default function AttendanceTab({ cls }: { cls: ClassDetail }) {
   const [sessionId, setSessionId] = useState<number | undefined>(defaultId)
   useEffect(() => { if (!sessionId && defaultId) setSessionId(defaultId) }, [defaultId, sessionId])
 
-  if (sessions.length === 0) return <Empty description="Lớp chưa có buổi học" />
+  if (sessions.length === 0) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Lớp chưa có buổi học." />
   return (
-    <Space direction="vertical" size={12} style={{ width: '100%' }}>
-      <Select style={{ width: '100%', maxWidth: 560 }} value={sessionId} onChange={setSessionId}
+    <div className="bravo-stack">
+      <Select aria-label="Buổi học" style={{ width: '100%', maxWidth: 560 }} value={sessionId} onChange={setSessionId}
         options={sessions.map((s) => ({
           value: s.sessionId,
           label: `${local(s.startTime).format('dd DD/MM/YYYY HH:mm')} – ${s.activityTitle}${s.attendanceCount ? ` · đã điểm danh ${s.attendanceCount}` : ''}`,
         }))} />
       {sessionId && <Sheet key={sessionId} classId={cls.classId} sessionId={sessionId} />}
-    </Space>
+    </div>
   )
 }
 
@@ -49,6 +48,14 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
   useEffect(() => {
     if (data) setMarks(Object.fromEntries(data.learners.map((l) => [l.enrollmentId, { status: l.status ?? undefined, note: l.note ?? undefined }])))
   }, [data])
+
+  const dirty = !!data?.learners.some((l) => marks[l.enrollmentId]?.status && marks[l.enrollmentId].status !== l.status)
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
 
   if (isLoading) return <Spin />
   if (error || !data) return <Alert type="error" showIcon message={error?.message ?? 'Không tải được danh sách điểm danh'} />
@@ -67,20 +74,20 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
   const present = data.learners.filter((l) => l.status === 'PRESENT' || l.status === 'LATE').length
 
   const columns: ColumnsType<AttendanceLearner> = [
-    { title: '#', width: 48, render: (_, __, i) => i + 1 },
+    { title: 'STT', width: 56, align: 'right', render: (_, __, i) => i + 1 },
     {
       title: 'Học viên',
       render: (_, l) => (
         <>
-          <div><strong>{l.fullName}</strong> {l.enrollmentStatus !== 'IN_PROGRESS' && l.enrollmentStatus !== 'NOT_STARTED' && <LabelTag map={ENROLLMENT_STATUS} code={l.enrollmentStatus} />}</div>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.employeeCode}{l.departmentName ? ` · ${l.departmentName}` : ''}</Typography.Text>
+          <div>{l.fullName} {l.enrollmentStatus !== 'IN_PROGRESS' && l.enrollmentStatus !== 'NOT_STARTED' && <LabelTag map={ENROLLMENT_STATUS} code={l.enrollmentStatus} />}</div>
+          <div className="bravo-sub">{l.employeeCode}{l.departmentName ? ` · ${l.departmentName}` : ''}</div>
         </>
       ),
     },
     {
       title: 'Tham dự', width: 380,
       render: (_, l) => (
-        <Radio.Group size="small" optionType="button" buttonStyle="solid" disabled={!data.canRecord}
+        <Radio.Group size="small" optionType="button" buttonStyle="solid" disabled={!data.canRecord} aria-label={`Tham dự của ${l.fullName}`}
           value={marks[l.enrollmentId]?.status} onChange={(e) => set(l.enrollmentId, { status: e.target.value })}
           options={Object.entries(ATTENDANCE_STATUS).map(([value, [label]]) => ({ value, label }))} />
       ),
@@ -88,42 +95,40 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
     {
       title: 'Ghi chú', width: 220,
       render: (_, l) => (
-        <Input size="small" maxLength={500} disabled={!data.canRecord} placeholder="Lý do vắng…" value={marks[l.enrollmentId]?.note}
+        <Input size="small" maxLength={500} disabled={!data.canRecord} placeholder="Lý do vắng" aria-label={`Ghi chú cho ${l.fullName}`} value={marks[l.enrollmentId]?.note}
           onChange={(e) => set(l.enrollmentId, { note: e.target.value })} />
       ),
     },
     {
       title: 'Đã ghi', width: 160,
-      render: (_, l) => l.recordedAt && (
-        <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.recordedByName}<br />{fmtDateTime(l.recordedAt)}</Typography.Text>
-      ),
+      render: (_, l) => l.recordedAt ? <div className="bravo-sub">{l.recordedByName}<br />{fmtDateTime(l.recordedAt)}</div> : '—',
     },
   ]
 
   return (
-    <Space direction="vertical" size={12} style={{ width: '100%' }}>
-      <Descriptions size="small" column={{ xs: 1, md: 3 }} bordered>
+    <>
+      <Descriptions size="small" column={{ xs: 1, md: 3 }}>
         <Descriptions.Item label="Buổi">{local(data.startTime).format('dd DD/MM/YYYY HH:mm')} – {local(data.endTime).format('HH:mm')}</Descriptions.Item>
         <Descriptions.Item label="Hoạt động">
-          {data.activityTitle} {data.requireAttendance ? <Tag color="blue">Bắt buộc điểm danh</Tag> : <Tag>Không bắt buộc điểm danh</Tag>}
+          {data.activityTitle} ({data.requireAttendance ? 'bắt buộc điểm danh' : 'không bắt buộc điểm danh'})
         </Descriptions.Item>
-        <Descriptions.Item label="Giảng viên">{data.instructorName} <LabelTag map={SESSION_STATUS} code={data.sessionStatus} /></Descriptions.Item>
+        <Descriptions.Item label="Giảng viên"><span style={{ marginInlineEnd: 8 }}>{data.instructorName}</span><LabelTag map={SESSION_STATUS} code={data.sessionStatus} /></Descriptions.Item>
       </Descriptions>
       {!data.canRecord && data.block && <Alert type="info" showIcon message={data.block} />}
-      {data.learners.length === 0 ? <Empty description="Lớp chưa có học viên" /> : (
-        <>
-          <Space wrap>
-            <Button icon={<CheckOutlined />} disabled={!data.canRecord || unmarked === 0} onClick={allPresent}>
+      {data.learners.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Lớp chưa có học viên." /> : (
+        <div>
+          <Table rowKey="enrollmentId" size="small" pagination={false} columns={columns} dataSource={data.learners} scroll={{ x: 900 }} />
+          <div className="bravo-save-bar">
+            <Button disabled={!data.canRecord || unmarked === 0} onClick={allPresent}>
               Đánh dấu có mặt cho {unmarked} người chưa điểm danh
             </Button>
-            <Button type="primary" icon={<SaveOutlined />} disabled={!data.canRecord || changed.length === 0} loading={save.isPending} onClick={submit}>
+            <Button type="primary" disabled={!data.canRecord || changed.length === 0} loading={save.isPending} onClick={submit}>
               Lưu điểm danh{changed.length ? ` (${changed.length})` : ''}
             </Button>
             <Typography.Text type="secondary">Tham dự: {present}/{data.learners.length}</Typography.Text>
-          </Space>
-          <Table rowKey="enrollmentId" size="small" pagination={false} columns={columns} dataSource={data.learners} scroll={{ x: 900 }} />
-        </>
+          </div>
+        </div>
       )}
-    </Space>
+    </>
   )
 }

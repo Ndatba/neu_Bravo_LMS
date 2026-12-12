@@ -1,10 +1,14 @@
 import { useState } from 'react'
-import { App, Button, Card, Form, Input, InputNumber, Modal, Segmented, Space, Table, Tag, Typography } from 'antd'
+import { App, Button, Card, Form, Input, InputNumber, Modal, Segmented, Space, Table, Typography } from 'antd'
 import { DownloadOutlined } from '@ant-design/icons'
 import { gradingFileUrl, useGrade, useGrading, type GradingFilter } from '../../api/learning'
 import type { ApiError } from '../../api/http'
 import type { GradingRow } from '../../api/types'
-import { LabelTag } from '../../components/StatusTag'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import StatusTag, { LabelTag } from '../../components/StatusTag'
+import { fmtScore } from '../../lib/format'
+import { pager } from '../../lib/listFilter'
 import { SUBMISSION_STATUS } from '../../lib/labels'
 import { fmtDateTime } from '../../lib/time'
 
@@ -18,39 +22,41 @@ export default function GradingPage() {
   const [editing, setEditing] = useState<GradingRow>()
 
   return (
-    <Card title="Chấm bài tập">
-      <Space wrap style={{ marginBottom: 16 }}>
+    <>
+      <PageHeader title="Chấm bài" />
+      <Card>
+      <FilterBar active={!!f.keyword} onClear={() => setF({ ...f, page: 1, keyword: undefined })}>
         <Segmented value={f.status ?? ''} onChange={(v) => setF({ ...f, page: 1, status: (v as string) || undefined })}
           options={[{ label: 'Chờ chấm', value: 'SUBMITTED' }, { label: 'Đã chấm', value: 'GRADED' }, { label: 'Tất cả', value: '' }]} />
-        <Input.Search allowClear placeholder="Tên hoặc mã nhân viên" style={{ width: 240 }}
-          onSearch={(v) => setF({ ...f, page: 1, keyword: v || undefined })} />
-      </Space>
+        <SearchBox label="Tìm học viên" placeholder="Tên hoặc mã nhân viên" value={f.keyword} onSearch={(keyword) => setF({ ...f, page: 1, keyword })} />
+      </FilterBar>
       <Table<GradingRow>
         rowKey="submissionId"
+        size="middle"
+        locale={{ emptyText: f.keyword ? 'Không có bài nộp phù hợp bộ lọc.' : f.status === 'SUBMITTED' ? 'Không có bài chờ chấm.' : 'Chưa có bài nộp nào.' }}
         loading={isFetching}
         dataSource={data?.items}
         scroll={{ x: 900 }}
-        pagination={{ current: f.page, pageSize: f.pageSize, total: data?.total, showSizeChanger: true,
-          onChange: (page, pageSize) => setF({ ...f, page, pageSize }) }}
+        pagination={pager(f, data?.total, 'bài nộp', (page, pageSize) => setF({ ...f, page, pageSize }))}
         columns={[
-          { title: 'Học viên', render: (_, r) => <Space direction="vertical" size={0}><strong>{r.fullName}</strong>
-            <Typography.Text type="secondary">{r.employeeCode}{r.departmentName ? ` · ${r.departmentName}` : ''}</Typography.Text></Space> },
-          { title: 'Khóa / lớp', render: (_, r) => <Space direction="vertical" size={0}><span>{r.courseCode} – {r.courseName}</span>
-            {r.classCode && <Typography.Text type="secondary">Lớp {r.classCode}</Typography.Text>}</Space> },
+          { title: 'Học viên', render: (_, r) => <>{r.fullName}
+            <div className="bravo-sub">{r.employeeCode}{r.departmentName ? ` · ${r.departmentName}` : ''}</div></> },
+          { title: 'Khóa / lớp', render: (_, r) => <>{r.courseCode} – {r.courseName}
+            {r.classCode && <div className="bravo-sub">Lớp {r.classCode}</div>}</> },
           { title: 'Bài tập', render: (_, r) => <Space direction="vertical" size={0}><span>{r.activityTitle}</span>
-            <a href={gradingFileUrl(r.submissionId)} target="_blank" rel="noreferrer"><DownloadOutlined /> {r.fileName}</a></Space> },
-          { title: 'Nộp', width: 170, render: (_, r) => <Space direction="vertical" size={0}><span>Lần {r.submissionNo} · {fmtDateTime(r.submittedAt)}</span>
-            {r.isLate && <Tag color="orange">Nộp muộn</Tag>}</Space> },
-          { title: 'Trạng thái', width: 110, render: (_, r) => <LabelTag map={SUBMISSION_STATUS} code={r.status} /> },
-          { title: 'Điểm', width: 90, render: (_, r) => r.score == null ? '—'
-            : <Typography.Text type={r.score >= (r.passScore ?? 0) ? 'success' : 'warning'} strong>{r.score}</Typography.Text> },
-          { title: '', width: 90, fixed: 'right', render: (_, r) =>
-            <Button size="small" type={r.status === 'SUBMITTED' ? 'primary' : 'default'} onClick={() => setEditing(r)}>
+            <a href={gradingFileUrl(r.submissionId)} target="_blank" rel="noreferrer"><DownloadOutlined aria-hidden /> {r.fileName}</a></Space> },
+          { title: 'Nộp', width: 170, render: (_, r) => <>{fmtDateTime(r.submittedAt)}<div className="bravo-sub">Lần {r.submissionNo}</div></> },
+          { title: 'Điểm', width: 80, align: 'right', render: (_, r) => fmtScore(r.score) },
+          { title: 'Trạng thái', width: 190, render: (_, r) => <Space size={4}><LabelTag map={SUBMISSION_STATUS} code={r.status} />
+            {r.isLate && <StatusTag tone="warning">Nộp muộn</StatusTag>}</Space> },
+          { title: 'Thao tác', width: 100, align: 'right', fixed: 'right', render: (_, r) =>
+            <Button size="small" onClick={() => setEditing(r)}>
               {r.status === 'SUBMITTED' ? 'Chấm' : 'Chấm lại'}</Button> },
         ]}
       />
+      </Card>
       {editing && <GradeModal row={editing} onClose={() => setEditing(undefined)} />}
-    </Card>
+    </>
   )
 }
 
@@ -64,11 +70,11 @@ function GradeModal({ row, onClose }: { row: GradingRow; onClose: () => void }) 
       onError: (e) => message.error((e as ApiError).message),
     })
   return (
-    <Modal open title={`${row.status === 'GRADED' ? 'Chấm lại' : 'Chấm'} bài của ${row.fullName}`} okText="Lưu điểm" cancelText="Hủy"
-      onCancel={onClose} onOk={() => form.submit()} confirmLoading={grade.isPending} destroyOnClose>
-      <Space direction="vertical" style={{ width: '100%', marginBottom: 12 }}>
+    <Modal open title={`${row.status === 'GRADED' ? 'Chấm lại' : 'Chấm'} bài của ${row.fullName}`} okText="Lưu điểm"
+      onCancel={onClose} onOk={() => form.submit()} confirmLoading={grade.isPending} destroyOnHidden>
+      <Space direction="vertical" style={{ width: '100%', marginBottom: 16 }}>
         <span>{row.activityTitle} · lần nộp {row.submissionNo}</span>
-        <a href={gradingFileUrl(row.submissionId)} target="_blank" rel="noreferrer"><DownloadOutlined /> Mở bài làm: {row.fileName}</a>
+        <a href={gradingFileUrl(row.submissionId)} target="_blank" rel="noreferrer"><DownloadOutlined aria-hidden /> Mở bài làm: {row.fileName}</a>
         <Typography.Text type="secondary">Điểm đạt {row.passScore ?? 0}/100.
           {row.status === 'GRADED' && ' Chấm lại sẽ được ghi vào nhật ký thao tác.'}</Typography.Text>
       </Space>

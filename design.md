@@ -2,7 +2,7 @@
 
 > Nguồn chuẩn về giao diện của BRAVO LMS: màu, chữ, khoảng cách, thành phần, bố cục, tương tác. Bản 1.0, 12/12/2026.
 >
-> - **Trạng thái:** tài liệu mô tả đích đến. Mã nguồn **chưa** áp dụng (đang dùng màu đỏ `#c8102e`); trình tự áp dụng ở mục 15.
+> - **Trạng thái:** đã áp dụng vào `frontend/src` từ 12/12/2026. Mã mới phải theo tài liệu này; đổi token thì sửa cả mục 14.
 > - **Phạm vi:** chỉ giao diện. Không đổi nghiệp vụ, CSDL, API, phân quyền. Khi mâu thuẫn, tài liệu nghiệp vụ và đặc tả yêu cầu được ưu tiên.
 > - **Lưu ý:** bảng màu navy/teal là lựa chọn của đề tài, không phải bộ nhận diện chính thức đã được BRAVO xác nhận.
 
@@ -30,7 +30,9 @@ Thứ tự ưu tiên khi phải chọn: **(1)** dễ dùng, **(2)** nhanh cho ng
 | Màu có nghĩa | Teal là thao tác chính, mục đang chọn, liên kết. Màu ngữ nghĩa là trạng thái. Còn lại là trung tính |
 | Không có phần tử vô ích | Không giải thích được phần tử giúp việc gì thì bỏ |
 
-### Hiện trạng đã khảo sát
+### Hiện trạng trước khi áp dụng
+
+Ghi lại để biết lý do của các quy định; V1 đến V12 đã xử lý ngày 12/12/2026.
 
 Nền tảng: React 18, Vite, Ant Design 5.29, `@ant-design/icons`, TanStack Query. Không có Tailwind hay thư viện CSS khác. Cấu hình giao diện chỉ gồm `colorPrimary` và `borderRadius` trong `src/main.tsx`; `src/index.css` chỉ có vài dòng.
 
@@ -807,7 +809,7 @@ Cấm hẳn: dải chuyển màu tím/xanh, màu chói, hình minh họa trang t
 
 ## 14. Token CSS và cấu hình Ant Design
 
-Hai tệp dưới đây cần tạo khi áp dụng. Giá trị trùng nhau ở cả hai tệp nên **phải sửa cùng lúc**: Ant Design cần mã màu thật để tính màu, không nhận `var(--…)`.
+Nội dung dưới đây chép từ mã đang chạy. Giá trị trùng nhau ở cả hai tệp nên **phải sửa cùng lúc**: Ant Design cần mã màu thật để tính màu, không nhận `var(--…)`.
 
 ### 14.1 `frontend/src/theme/tokens.css`
 
@@ -913,8 +915,165 @@ a:focus-visible,
 .bravo-header .ant-btn-text { color: var(--bravo-on-navy); }
 .bravo-header .ant-btn-text:hover { color: var(--bravo-on-navy); background: var(--bravo-navy-hover); }
 
+/* Khung: menu trái dính và cuộn riêng, logo đứng yên; mục đang chọn có vạch để không chỉ dựa vào màu */
+.bravo-sider { border-inline-end: 1px solid var(--bravo-border); }
+.bravo-sider.ant-layout-sider { position: sticky; top: 0; height: 100vh; }
+.bravo-sider > .ant-layout-sider-children { display: flex; flex-direction: column; }
+.bravo-logo { flex: none; height: var(--bravo-header-height); display: flex; align-items: center; justify-content: center; }
+.bravo-nav { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; }
+.bravo-nav .ant-menu { border-inline-end: 0; }
+.bravo-nav .ant-menu-item-selected { box-shadow: inset 3px 0 0 var(--bravo-primary); }
+.bravo-header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: var(--bravo-space-2); }
+.bravo-header-muted { color: var(--bravo-on-navy-muted); font-size: 12px; font-weight: 400; }
+.bravo-content { padding: var(--bravo-space-4); min-width: 0; outline: none; }
+@media (min-width: 992px) { .bravo-content { padding: var(--bravo-space-6); } }
+
+/* Lối tắt bỏ qua menu: chỉ hiện khi dùng phím Tab */
+.bravo-skip { position: absolute; left: -9999px; z-index: 1100; padding: 8px 16px; background: var(--bravo-bg-surface); }
+.bravo-skip:focus { left: 8px; top: 8px; }
+
+/* Tiêu đề trang và bộ lọc */
+.bravo-page-header { margin-bottom: var(--bravo-space-4); }
+.bravo-page-header nav { margin-bottom: var(--bravo-space-1); }
+.bravo-page-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-2) var(--bravo-space-4); min-height: 36px; }
+.bravo-page-header-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bravo-space-1) var(--bravo-space-3); min-width: 0; }
+.bravo-page-header-title h1.ant-typography { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; overflow-wrap: anywhere; }
+.bravo-page-header-actions { display: flex; flex-wrap: wrap; gap: var(--bravo-space-2); }
+.bravo-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bravo-space-3); margin-bottom: var(--bravo-space-3); }
+.bravo-filter-bar .ant-segmented { max-width: 100%; overflow-x: auto; }
+@media (max-width: 575px) {
+  .bravo-filter-bar > .ant-select, .bravo-filter-bar > .ant-picker, .bravo-filter-bar > .bravo-search { width: 100% !important; }
+}
+
+/* Chữ phụ và tiện ích nhỏ dùng trong ô bảng */
+.bravo-sub { color: var(--bravo-text-secondary); font-size: 12px; line-height: 18px; }
+.bravo-danger { color: var(--bravo-danger-text); }
+/* Nút mở ngăn kéo nằm trong dòng chữ: trông như liên kết nhưng vẫn là nút để dùng bàn phím */
+.ant-btn.bravo-inline-link { height: auto; padding: 0; font-weight: 400; white-space: normal; text-align: start; }
+.bravo-nowrap { white-space: nowrap; }
+.bravo-clamp-2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.bravo-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.bravo-dot { flex: none; width: 8px; height: 8px; border-radius: 4px; margin-top: 7px; background: var(--bravo-primary); }
+.ant-list .ant-list-item.bravo-notification { align-items: flex-start; justify-content: flex-start; gap: var(--bravo-space-3); padding: var(--bravo-space-2) var(--bravo-space-3); }
+.bravo-notification:hover { background: var(--bravo-bg-subtle); }
+.bravo-stack { display: flex; flex-direction: column; gap: var(--bravo-space-4); }
+.bravo-stack > * { min-width: 0; }
+.bravo-stack > .bravo-page-header { margin-bottom: 0; }
+
+/* Cây chương – hoạt động: trình soạn khóa và trang học */
+.bravo-outline-head { padding: 6px var(--bravo-space-2); border-radius: var(--bravo-radius); background: var(--bravo-bg-subtle); font-weight: 600; }
+.bravo-outline-item { display: flex; align-items: center; gap: var(--bravo-space-1); padding: 6px var(--bravo-space-2); border-radius: var(--bravo-radius); }
+.bravo-outline-item:hover { background: var(--bravo-bg-subtle); }
+.bravo-outline-item.is-active { background: var(--bravo-primary-subtle); }
+.bravo-outline-button { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: var(--bravo-space-2); padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.bravo-outline-button > .anticon, .bravo-outline-button > .ant-progress { margin-top: 4px; line-height: 1; }
+.bravo-outline-list { list-style: none; margin: 0 0 var(--bravo-space-2); padding: 0; }
+
+/* Danh sách dọc thay bảng ở màn hình hẹp */
+.bravo-plain-list { list-style: none; margin: 0; padding: 0; }
+.bravo-plain-list > li { display: flex; flex-direction: column; align-items: stretch; gap: var(--bravo-space-1); padding-block: var(--bravo-space-3); border-top: 1px solid var(--bravo-border); }
+.bravo-plain-list > li:first-child { border-top: 0; padding-top: 0; }
+.bravo-plain-list > li:last-child { padding-bottom: 0; }
+.bravo-list-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-1) var(--bravo-space-2); }
+
+/* Thẻ khóa học ở trang Khám phá */
+.bravo-course-card { height: 100%; }
+.bravo-course-card:hover { border-color: var(--bravo-primary); }
+.bravo-course-card > .ant-card-body { display: flex; flex-direction: column; gap: var(--bravo-space-2); height: 100%; }
+.bravo-course-card > .ant-card-body > :last-child { margin-top: auto; }
+h2.ant-typography.bravo-card-title, h3.ant-typography.bravo-card-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+
+/* Lựa chọn có viền: chọn lớp khi đăng ký */
+.bravo-choice { font-size: 14px; line-height: 22px; padding: var(--bravo-space-3) var(--bravo-space-4); border: 1px solid var(--bravo-border); border-radius: var(--bravo-radius); }
+.bravo-choice.is-selected { border-color: var(--bravo-primary); background: var(--bravo-primary-subtle); }
+
+/* Trang làm quiz */
+.bravo-timer { display: inline-flex; align-items: center; gap: var(--bravo-space-2); padding: 4px 12px; border: 1px solid var(--bravo-border-strong); border-radius: var(--bravo-radius); background: var(--bravo-bg-surface); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bravo-timer.is-warning { border-color: var(--bravo-warning-border); background: var(--bravo-warning-bg); color: var(--bravo-warning-text); }
+.bravo-timer.is-danger { border-color: var(--bravo-danger-border); background: var(--bravo-danger-bg); color: var(--bravo-danger-text); }
+.bravo-quiz-numbers { display: flex; flex-wrap: wrap; gap: var(--bravo-space-2); }
+.bravo-quiz-numbers .ant-btn { width: 32px; height: 32px; padding: 0; }
+.bravo-quiz-numbers .ant-btn.is-answered:not(.ant-btn-primary) { background: var(--bravo-primary-subtle); border-color: var(--bravo-primary); }
+
+/* Trang chủ và thẻ KPI */
+h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-size: 18px; line-height: 26px; font-weight: 600; }
+.bravo-kpi { height: 100%; min-height: 104px; }
+.bravo-kpi .ant-statistic-title { margin-bottom: 0; }
+.bravo-plain-list > li.bravo-work-item { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--bravo-space-3); padding-block: var(--bravo-space-2); }
+.bravo-work-item > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bravo-work-item > :not(:first-child) { flex: none; }
+
+/* Lịch: màu theo loại sự kiện, không tô theo lớp */
+.is-learn { --event-bg: var(--bravo-primary-subtle); --event-line: var(--bravo-primary); --event-text: var(--bravo-primary-active); }
+.is-teach { --event-bg: var(--bravo-info-bg); --event-line: var(--bravo-info); --event-text: var(--bravo-info-text); }
+.is-due { --event-bg: var(--bravo-danger-bg); --event-line: var(--bravo-danger); --event-text: var(--bravo-danger-text); }
+.is-cancelled { --event-bg: var(--bravo-bg-neutral); --event-line: var(--bravo-text-disabled); --event-text: var(--bravo-neutral-text); }
+.bravo-legend { display: flex; flex-wrap: wrap; gap: var(--bravo-space-1) var(--bravo-space-4); margin-bottom: var(--bravo-space-3); color: var(--bravo-text-secondary); font-size: 12px; }
+.bravo-legend > span::before { content: ''; display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; vertical-align: -2px; border-radius: 2px; background: var(--event-bg); border-inline-start: 3px solid var(--event-line); }
+.bravo-event { display: block; width: 100%; height: 22px; padding: 0 var(--bravo-space-1); border: 0; border-inline-start: 3px solid var(--event-line); border-radius: var(--bravo-radius-sm); background: var(--event-bg); color: var(--event-text); font: inherit; font-size: 12px; line-height: 22px; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.bravo-event.is-cancelled { text-decoration: line-through; }
+.bravo-event:focus-visible, .bravo-outline-button:focus-visible { outline: 2px solid var(--bravo-primary); outline-offset: 1px; }
+.bravo-plain-list > li.bravo-event-row { gap: 0; padding: 2px 0 2px var(--bravo-space-3); margin-block: var(--bravo-space-3); border-top: 0; box-shadow: inset 3px 0 0 var(--event-line); }
+.bravo-calendar.ant-picker-calendar .ant-picker-content { table-layout: fixed; }
+.bravo-calendar.ant-picker-calendar .ant-picker-panel { border-top: 0; }
+.bravo-calendar.ant-picker-calendar .ant-picker-body { padding: 0; }
+.bravo-calendar.ant-picker-calendar .ant-picker-content th { height: 32px; padding: 0 var(--bravo-space-2); line-height: 32px; text-align: end; color: var(--bravo-text-secondary); font-size: 12px; font-weight: 600; }
+.bravo-calendar.ant-picker-calendar td.ant-picker-cell { padding: 0; border: 1px solid var(--bravo-border); vertical-align: top; }
+.bravo-calendar.ant-picker-calendar td.ant-picker-cell::before { display: none; }
+.bravo-cal-cell { display: flex; flex-direction: column; gap: 2px; min-height: 104px; padding: var(--bravo-space-1); text-align: start; }
+.bravo-cal-cell:hover { background: var(--bravo-bg-subtle); }
+.bravo-cal-cell.is-selected { background: var(--bravo-primary-subtle); }
+.bravo-cal-cell.is-selected .bravo-event.is-learn { background: var(--bravo-bg-surface); }
+.bravo-cal-day { align-self: flex-end; min-width: 24px; height: 24px; border-radius: var(--bravo-radius-sm); color: var(--bravo-text); font-size: 13px; line-height: 24px; text-align: center; }
+.bravo-cal-cell.is-outside .bravo-cal-day { color: var(--bravo-text-disabled); }
+.bravo-cal-cell.is-today .bravo-cal-day { background: var(--bravo-primary); color: #fff; font-weight: 600; }
+.bravo-calendar.is-compact .bravo-cal-cell { min-height: 44px; align-items: center; padding: 2px; gap: 0; }
+.bravo-calendar.is-compact .bravo-cal-day { align-self: center; }
+.bravo-calendar.is-compact.ant-picker-calendar .ant-picker-content th { text-align: center; padding: 0; }
+.bravo-cal-count { min-width: 16px; padding-inline: 4px; border-radius: var(--bravo-radius-sm); background: var(--bravo-primary-subtle); color: var(--bravo-primary-active); font-size: 11px; line-height: 14px; font-weight: 600; text-align: center; }
+.is-selected > .bravo-cal-count { background: var(--bravo-bg-surface); }
+
+/* Bài viết diễn đàn */
+.bravo-narrow { max-width: 960px; }
+.bravo-post { padding: var(--bravo-space-3) var(--bravo-space-4); border-top: 1px solid var(--bravo-border); }
+.bravo-post:first-child { border-top: 0; }
+.bravo-post.is-accepted { box-shadow: inset 3px 0 0 var(--bravo-success); }
+.bravo-post.is-hidden { background: var(--bravo-bg-neutral); }
+
+/* Thanh lưu của bảng nhập liệu dài (điểm danh) */
+.bravo-save-bar { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--bravo-space-2) var(--bravo-space-3); padding-block: var(--bravo-space-3); background: var(--bravo-bg-surface); border-top: 1px solid var(--bravo-border); }
+/* Đầu trang soạn khóa: trạng thái phiên bản và nút gửi duyệt luôn thấy khi cuộn */
+@media (min-width: 992px) {
+  .bravo-sticky-head { position: sticky; top: var(--bravo-header-height); z-index: 5; margin-block: calc(-1 * var(--bravo-space-2)); padding-block: var(--bravo-space-2); background: var(--bravo-bg-app); }
+}
+.bravo-row-link { position: relative; }
+.bravo-row-link a.bravo-stretch::after { content: ''; position: absolute; inset: 0; }
+
+/* Trang đăng nhập: nửa navy từ 992px */
+.bravo-login { min-height: 100%; display: grid; }
+.bravo-login-brand { display: none; background: var(--bravo-navy); color: var(--bravo-on-navy); }
+.bravo-login-form { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--bravo-space-6); padding: var(--bravo-space-4); }
+@media (min-width: 992px) {
+  .bravo-login { grid-template-columns: 42% 58%; }
+  .bravo-login-brand { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--bravo-space-6); }
+  .bravo-login-logo-sm { display: none; }
+}
+
 /* Số trong bảng và KPI thẳng cột */
 .ant-table, .ant-statistic-content { font-variant-numeric: tabular-nums; }
+.ant-statistic .ant-statistic-content { font-weight: 600; }
+
+/* Tiêu đề thẻ dài thì xuống dòng, không cắt */
+.ant-card .ant-card-head-title { white-space: normal; padding-block: var(--bravo-space-2); }
+
+/* Giá trị của khối mô tả là dòng chữ thường (mặc định là flex nên mất khoảng trắng quanh liên kết) */
+.ant-descriptions .ant-descriptions-item-container .ant-descriptions-item-content { display: block; min-width: 0; }
+/* Phân trang nằm cuối thẻ: lề dưới đã có của thẻ */
+.ant-table-wrapper .ant-table-pagination.ant-pagination { margin-bottom: 0; }
+
+/* Hàng trên bảng báo cáo: cách đếm và nút xuất */
+.bravo-report-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-2) var(--bravo-space-4); margin-bottom: var(--bravo-space-3); }
+.bravo-report-head > :first-child { flex: 1; min-width: 240px; }
 
 /* Dòng tổng của bảng báo cáo */
 .report-total-row > td { font-weight: 600; background: var(--bravo-bg-subtle); }
@@ -972,7 +1131,9 @@ export const bravoTheme: ThemeConfig = {
     borderRadius: 6,
     borderRadiusSM: 4,
     borderRadiusLG: 8,
+    boxShadow: '0 8px 24px rgb(18 33 59 / 16%)',
     boxShadowSecondary: '0 4px 12px rgb(18 33 59 / 12%)',
+    colorBgSpotlight: '#12213b',
     motionDurationFast: '0.12s',
     motionDurationMid: '0.16s',
     motionDurationSlow: '0.18s',
@@ -984,7 +1145,7 @@ export const bravoTheme: ThemeConfig = {
       itemHeight: 36, itemMarginBlock: 2, itemBorderRadius: 6, iconSize: 16, groupTitleFontSize: 12,
       itemColor: '#182230', itemHoverBg: '#f1f3f6', itemSelectedBg: '#e0f2ef', itemSelectedColor: '#005b50', groupTitleColor: '#566479',
     },
-    Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none', dangerShadow: 'none' },
+    Button: { fontWeight: 500, primaryShadow: 'none', defaultShadow: 'none', dangerShadow: 'none', contentFontSizeLG: 14 },
     Card: { headerFontSize: 16, headerFontSizeSM: 15, headerHeight: 48, headerHeightSM: 40, bodyPadding: 20, bodyPaddingSM: 16 },
     Table: {
       headerBg: '#f8f9fb', headerColor: '#182230', headerSplitColor: 'transparent', borderColor: '#e0e4e9', rowHoverBg: '#f8f9fb',
@@ -997,6 +1158,9 @@ export const bravoTheme: ThemeConfig = {
     Progress: { defaultColor: '#00796b', remainingColor: '#e0e4e9' },
     Segmented: { trackBg: '#eef1f5', itemSelectedColor: '#005b50' },
     Modal: { titleFontSize: 18 },
+    Dropdown: { paddingBlock: 7 },
+    Breadcrumb: { fontSize: 13, itemColor: '#566479', linkColor: '#566479', linkHoverColor: '#00695c', lastItemColor: '#182230', separatorColor: '#566479' },
+    Descriptions: { itemPaddingBottom: 12, labelColor: '#566479' },
   },
 }
 ```
@@ -1018,7 +1182,7 @@ import { bravoTheme } from './theme/theme'
 - Trong thành phần React, dùng `theme.useToken()` hoặc `var(--bravo-…)`; không nhập mã màu.
 - Màu đặt sẵn của `Tag` (`blue`, `cyan`…) không đi theo cấu hình này, nên phải bỏ ở từng chỗ dùng.
 
-Cấu hình trên đã qua kiểm tra kiểu TypeScript, build được và chạy thử trên **bản sao tạm** của giao diện ở 1366 × 768 (các trang Khóa học, Báo cáo, Lịch đào tạo, Giao học, Nhiệm vụ). Chưa áp dụng vào mã nguồn chính và chưa kiểm ở cỡ khác.
+Đã kiểm trên ứng dụng thật ở 1366 × 768, 1920 × 1080 và 360 × 800: không trang nào tràn ngang, mỗi trang đúng một `h1`.
 
 ---
 
@@ -1031,12 +1195,16 @@ Cấu hình trên đã qua kiểm tra kiểu TypeScript, build được và ch�
 - Sửa thành phần dùng chung trước, trang sau. Không tạo bản riêng cho từng trang.
 - Thứ tự chọn cách làm: token, cấu hình `components` trong `theme.ts`, prop của Ant Design, `style` dùng token, cuối cùng mới là CSS riêng. Không ghi đè lớp `.ant-*` trong trang.
 
-### 15.2 Thành phần dùng chung cần tạo
+### 15.2 Thành phần dùng chung
 
 | Tệp | Việc |
 |---|---|
 | `components/PageHeader.tsx` | Breadcrumb, `h1`, trạng thái, nút (8.3, 8.4) |
 | `components/FilterBar.tsx` | Hàng lọc, "Xóa lọc", chỗ cho nút xuất (8.13) |
+| `components/HeaderActions.tsx` | Nút của trang chi tiết: 1 nút chính, 2 nút phụ, còn lại vào "Thao tác khác" (8.4) |
+| `components/DueDate.tsx` | Hạn và chữ "quá hạn n ngày" (8.15) |
+| `lib/listFilter.ts` | Bộ lọc, phân trang lưu trên URL (8.12, 8.13) |
+| `pages/learning/scheduleEvents.tsx` | Lưới tháng, danh sách sự kiện, ngăn kéo chi tiết (8.18) |
 | `components/ProgressCell.tsx` | Thanh tiến độ + `66,7%` đúng định dạng, thay các `Progress` viết rời |
 | `components/KpiCard.tsx` | Tách từ `ReportsPage` để trang chủ dùng lại (8.16) |
 | `components/TaskList.tsx` | Khối việc cần làm ở trang chủ (10.2) |

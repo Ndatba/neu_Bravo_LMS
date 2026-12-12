@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tag, Tooltip, Typography, Upload,
+  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Typography, Upload,
 } from 'antd'
 import {
-  ArrowLeftOutlined, CheckCircleFilled, CommentOutlined, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
+  CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
   MenuOutlined, RightOutlined,
 } from '@ant-design/icons'
 import {
@@ -14,8 +14,12 @@ import type { ApiError } from '../../api/http'
 import { boardPath } from '../../api/forum'
 import type { ActivityState, LearnActivity, LearnView } from '../../api/types'
 import ActivityIcon from '../../components/ActivityIcon'
+import DueDate from '../../components/DueDate'
+import PageHeader from '../../components/PageHeader'
+import ProgressCell from '../../components/ProgressCell'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
-import { ACTIVITY_TYPES, ATTEMPT_STATUS, ATTENDANCE_STATUS, ENROLLMENT_STATUS, SESSION_STATUS, SUBMISSION_STATUS } from '../../lib/labels'
+import { fmtRate, fmtScore } from '../../lib/format'
+import { ACTIVITY_TYPES, ATTEMPT_STATUS, ATTENDANCE_STATUS, ENROLLMENT_STATUS, SESSION_STATUS, SUBMISSION_STATUS, deliveryMode } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
 
 const contentUrl = (activityId: number) => `/api/activities/${activityId}/content`
@@ -46,7 +50,7 @@ export default function LearnPage() {
 
   if (isLoading) return <Spin />
   if (error || !data)
-    return <Result status="403" title="Không mở được nội dung học" subTitle={(error as Error)?.message}
+    return <Result status="warning" title="Không mở được nội dung học" subTitle={(error as Error)?.message}
       extra={<Button onClick={() => navigate('/my/courses')}>Về Khóa học của tôi</Button>} />
 
   const index = all.findIndex((a) => a.activityId === selectedId)
@@ -54,25 +58,25 @@ export default function LearnPage() {
   const wide = screens.lg
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+    <div className="bravo-stack">
       <Header view={data} onOutline={wide ? undefined : () => setOutlineOpen(true)} />
-      <Row gutter={[16, 16]}>
-        {wide && <Col lg={8} xl={7}><Card size="small" title="Nội dung khóa học" styles={{ body: { padding: 0 } }}>{outline}</Card></Col>}
-        <Col xs={24} lg={16} xl={17}>
+      <Row gutter={[16, 16]} wrap={!wide}>
+        {wide && <Col flex="320px"><Card size="small" title="Nội dung khóa học" styles={{ body: { padding: 8 } }}>{outline}</Card></Col>}
+        <Col flex={wide ? 'auto' : '100%'} style={{ minWidth: 0 }}>
           {selected
             ? <ActivityPanel key={selected.activityId} view={data} activity={selected} />
-            : <Empty description="Khóa học chưa có hoạt động" />}
+            : <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Khóa học chưa có hoạt động nào." /></Card>}
           <Space style={{ marginTop: 12, width: '100%', justifyContent: 'space-between' }}>
             <Button icon={<LeftOutlined />} disabled={index <= 0} onClick={() => select(all[index - 1].activityId)}>Trước</Button>
             <Button disabled={index < 0 || index >= all.length - 1} onClick={() => select(all[index + 1].activityId)}>Tiếp <RightOutlined /></Button>
           </Space>
         </Col>
       </Row>
-      <Drawer title="Nội dung khóa học" placement="left" open={outlineOpen} onClose={() => setOutlineOpen(false)} width={340}
-        styles={{ body: { padding: 0 } }}>
+      <Drawer title="Nội dung khóa học" placement="left" open={outlineOpen} onClose={() => setOutlineOpen(false)} width={320}
+        styles={{ body: { padding: 8 } }}>
         {outline}
       </Drawer>
-    </Space>
+    </div>
   )
 }
 
@@ -80,41 +84,36 @@ function Header({ view, onOutline }: { view: LearnView; onOutline?: () => void }
   const e = view.enrollment
   const navigate = useNavigate()
   return (
-    <Card size="small">
-      <Space direction="vertical" size={4} style={{ width: '100%' }}>
-        <Space wrap>
-          <Button type="link" icon={<ArrowLeftOutlined />} style={{ padding: 0 }} onClick={() => navigate('/my/courses')}>Khóa học của tôi</Button>
+    <>
+      <PageHeader
+        title={`${e.courseCode} – ${e.courseName}`}
+        back={{ label: 'Về Khóa học của tôi', path: '/my/courses' }}
+        status={<LabelTag map={ENROLLMENT_STATUS} code={e.status} />}
+        sub={<>
+          {deliveryMode(e.deliveryMode)} · Phiên bản {e.versionNo}{e.classCode && ` · Lớp ${e.classCode} – ${e.className}`}
+          {' · '}{e.completedAt ? `Hoàn thành ${fmtDateTime(e.completedAt)}` : e.dueDate ? <>Hạn <DueDate date={e.dueDate} overdue={e.isOverdue} /></> : 'Không giới hạn thời gian'}
+        </>}
+        actions={<>
           {onOutline && <Button icon={<MenuOutlined />} onClick={onOutline}>Mục lục</Button>}
-          <Button icon={<CommentOutlined />} onClick={() => navigate(boardPath({ courseId: e.courseId }))}>Diễn đàn khóa</Button>
-          {e.classId && <Button icon={<CommentOutlined />} onClick={() => navigate(boardPath({ courseId: e.courseId, classId: e.classId }))}>Diễn đàn lớp</Button>}
-        </Space>
+          <Button onClick={() => navigate(boardPath({ courseId: e.courseId }))}>Diễn đàn khóa</Button>
+          {e.classId && <Button onClick={() => navigate(boardPath({ courseId: e.courseId, classId: e.classId }))}>Diễn đàn lớp</Button>}
+        </>}
+      />
         <Space wrap>
-          <Typography.Title level={4} style={{ margin: 0 }}>{e.courseCode} – {e.courseName}</Typography.Title>
-          <StatusTag code={e.deliveryMode} />
-          <LabelTag map={ENROLLMENT_STATUS} code={e.status} />
-          {e.result && <StatusTag code={e.result} />}
-        </Space>
-        <Typography.Text type="secondary">
-          Phiên bản {e.versionNo}{e.classCode && ` · Lớp ${e.classCode} – ${e.className}`}
-          {' · '}{e.completedAt ? `Hoàn thành ${fmtDateTime(e.completedAt)}` : e.dueDate ? `Hạn ${fmtDate(e.dueDate)}` : 'Không giới hạn thời gian'}
-          {e.isOverdue && <Typography.Text type="danger"> – quá hạn</Typography.Text>}
-        </Typography.Text>
-        <Space wrap style={{ width: '100%' }}>
-          <Progress percent={Number(e.progressPercent)} style={{ width: 260, margin: 0 }} status={e.status === 'COMPLETED' ? 'success' : 'active'} />
+          <ProgressCell value={e.progressPercent} done={e.status === 'COMPLETED'} width={260} />
           <Typography.Text type="secondary">{e.completedRequiredCount}/{e.requiredCount} hoạt động bắt buộc đã hoàn thành</Typography.Text>
         </Space>
         {e.status === 'COMPLETED' && <Alert type="success" showIcon message="Bạn đã hoàn thành khóa học. Bạn vẫn có thể xem lại nội dung." />}
         {!e.canRecord && <Alert type="warning" showIcon message="Lượt học đã được chốt; nội dung chỉ để xem lại, tiến độ không được ghi thêm." />}
-      </Space>
-    </Card>
+    </>
   )
 }
 
 function StateIcon({ a }: { a: LearnActivity }) {
-  if (a.lockReason) return <Tooltip title={a.lockReason}><LockOutlined style={{ color: '#8c8c8c' }} /></Tooltip>
-  if (a.progress.status === 'COMPLETED') return <CheckCircleFilled style={{ color: '#52c41a' }} />
-  if (a.progress.status === 'IN_PROGRESS') return <Progress type="circle" size={16} percent={a.activityType === 'VIDEO' ? Number(a.progress.watchPercent) : 50} showInfo={false} />
-  return <span style={{ display: 'inline-block', width: 14, height: 14, borderRadius: 7, border: '1px solid #bfbfbf' }} />
+  if (a.lockReason) return <LockOutlined aria-label="Đang khóa" style={{ color: 'var(--bravo-text-secondary)' }} />
+  if (a.progress.status === 'COMPLETED') return <CheckCircleFilled aria-label="Đã hoàn thành" style={{ color: 'var(--bravo-success)' }} />
+  if (a.progress.status === 'IN_PROGRESS') return <Progress type="circle" aria-label="Đang học" size={14} percent={a.activityType === 'VIDEO' ? Number(a.progress.watchPercent) : 50} showInfo={false} />
+  return <span role="img" aria-label="Chưa học" style={{ flex: 'none', width: 14, height: 14, marginTop: 4, borderRadius: 7, border: '1px solid var(--bravo-border-control)' }} />
 }
 
 function Outline({ view, selectedId, onSelect }: { view: LearnView; selectedId?: number; onSelect: (id: number) => void }) {
@@ -122,23 +121,25 @@ function Outline({ view, selectedId, onSelect }: { view: LearnView; selectedId?:
     <div>
       {view.modules.map((m, i) => (
         <div key={m.moduleId}>
-          <div style={{ padding: '8px 12px', background: '#fafafa', fontWeight: 600 }}>Chương {i + 1}. {m.title}</div>
-          <List size="small" dataSource={m.activities} renderItem={(a) => (
-            <List.Item onClick={() => onSelect(a.activityId)}
-              style={{ cursor: 'pointer', paddingLeft: 12, background: a.activityId === selectedId ? '#e6f4ff' : undefined }}>
-              <Space align="start">
-                <StateIcon a={a} />
-                <div>
-                  <Typography.Text type={a.lockReason ? 'secondary' : undefined}><ActivityIcon type={a.activityType} /> {a.title}</Typography.Text>
-                  <div style={{ fontSize: 12, color: '#8c8c8c' }}>
-                    {ACTIVITY_TYPES[a.activityType] ?? a.activityType}
-                    {a.estimatedMinutes != null && ` · ${a.estimatedMinutes} phút`}
-                    {!a.isRequired && ' · tự chọn'}
-                  </div>
-                </div>
-              </Space>
-            </List.Item>
-          )} />
+          <div className="bravo-outline-head">Chương {i + 1}. {m.title}</div>
+          <ul className="bravo-outline-list">
+            {m.activities.map((a) => (
+              <li key={a.activityId} className={`bravo-outline-item${a.activityId === selectedId ? ' is-active' : ''}`}>
+                <button type="button" className="bravo-outline-button" aria-current={a.activityId === selectedId || undefined} onClick={() => onSelect(a.activityId)}>
+                  <StateIcon a={a} />
+                  <span>
+                    {a.title}
+                    <span className="bravo-sub" style={{ display: 'block' }}>
+                      {ACTIVITY_TYPES[a.activityType] ?? a.activityType}
+                      {a.estimatedMinutes != null && ` · ${a.estimatedMinutes} phút`}
+                      {!a.isRequired && ' · tự chọn'}
+                      {a.lockReason && <><br />{a.lockReason}</>}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </div>
@@ -156,7 +157,7 @@ function ActivityPanel({ view, activity: a }: { view: LearnView; activity: Learn
   const onState = useCallback((s: ActivityState) => {
     apply(s)
     if (s.courseCompleted)
-      modal.success({ title: 'Chúc mừng!', content: `Bạn đã hoàn thành khóa ${view.enrollment.courseCode} – ${view.enrollment.courseName}.` })
+      modal.success({ title: 'Hoàn thành khóa học', content: `Bạn đã hoàn thành khóa ${view.enrollment.courseCode} – ${view.enrollment.courseName}.` })
   }, [apply, modal, view.enrollment.courseCode, view.enrollment.courseName])
 
   useEffect(() => {
@@ -170,8 +171,8 @@ function ActivityPanel({ view, activity: a }: { view: LearnView; activity: Learn
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const title = <Space wrap><ActivityIcon type={a.activityType} />{a.title}{!a.isRequired && <Tag>Tự chọn</Tag>}
-    {a.progress.status === 'COMPLETED' && <Tag color="success">Đã hoàn thành</Tag>}</Space>
+  const title = <Space wrap><ActivityIcon type={a.activityType} />{a.title}{!a.isRequired && ' (tự chọn)'}
+    {a.progress.status === 'COMPLETED' && <StatusTag tone="success">Đã hoàn thành</StatusTag>}</Space>
 
   if (a.lockReason)
     return <Card title={title}><Result icon={<LockOutlined />} title="Hoạt động đang bị khóa" subTitle={a.lockReason} /></Card>
@@ -245,7 +246,7 @@ function VideoActivity({ enrollmentId, a, canRecord, onState }: {
         ? <Alert type="error" showIcon message="Không tải được video" description="Tệp video không còn trên máy chủ hoặc trình duyệt không phát được. Báo Quản lý đào tạo nếu lỗi lặp lại." />
         : (
           <video ref={ref} src={contentUrl(a.activityId)} controls preload="metadata" playsInline
-            style={{ width: '100%', maxHeight: '65vh', background: '#000', borderRadius: 6 }}
+            style={{ width: '100%', maxHeight: '65vh', background: 'var(--bravo-navy)', borderRadius: 'var(--bravo-radius)' }}
             onLoadedMetadata={(e) => {
               const v = e.currentTarget
               if (p.lastPositionSec && p.lastPositionSec < v.duration - 2) v.currentTime = p.lastPositionSec
@@ -267,14 +268,13 @@ function VideoActivity({ enrollmentId, a, canRecord, onState }: {
             onError={() => setFailed(true)} />
         )}
       <Space wrap>
-        <Progress percent={Number(p.watchPercent)} style={{ width: 220, margin: 0 }}
-          status={p.status === 'COMPLETED' ? 'success' : 'normal'} />
+        <ProgressCell value={p.watchPercent} done={p.status === 'COMPLETED'} width={220} />
         <Typography.Text type="secondary">
-          Đã xem liên tục {Number(p.watchPercent)}% · cần ≥ {min}% để hoàn thành
+          Đã xem liên tục {fmtRate(Number(p.watchPercent))} · cần từ {min}% để hoàn thành
           {p.lastPositionSec ? ` · dừng lần trước ở ${fmtSec(p.lastPositionSec)}` : ''}
         </Typography.Text>
       </Space>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+      <Typography.Text type="secondary">
         Phần tua qua chưa được tính là đã xem; tiến độ được lưu tự động mỗi 10 giây và khi bạn tạm dừng.
       </Typography.Text>
       {saveError && <Alert type="warning" showIcon message={`Chưa lưu được tiến độ: ${saveError}`} />}
@@ -303,20 +303,20 @@ function DocumentActivity({ enrollmentId, a, canRecord, onState }: {
         <Button icon={<DownloadOutlined />} href={url} download={a.fileName ?? undefined}>Tải về {a.fileName}</Button>
       </Space>
       {isPdf(a.fileName)
-        ? <iframe title={a.title} src={url} style={{ width: '100%', height: '65vh', border: '1px solid #f0f0f0', borderRadius: 6 }} />
+        ? <iframe title={a.title} src={url} style={{ width: '100%', height: '65vh', border: '1px solid var(--bravo-border)', borderRadius: 'var(--bravo-radius)' }} />
         : <Alert type="info" showIcon message="Định dạng này không xem trực tiếp được; tải về để đọc." />}
       {error && <Alert type="error" showIcon message={error} />}
       {a.requireReadConfirm && (confirmed
         ? <Alert type="success" showIcon message={`Bạn đã xác nhận đọc lúc ${fmtDateTime(a.progress.readConfirmedAt)}`} />
-        : <Card size="small">
-            <Space wrap>
-              <Typography.Text>Đọc xong tài liệu, bấm xác nhận để hoàn thành hoạt động.</Typography.Text>
-              <Button type="primary" loading={busy} disabled={!canRecord} onClick={confirm}>Tôi đã đọc xong</Button>
-            </Space>
-          </Card>)}
+        : <Space wrap>
+            <Button type="primary" loading={busy} disabled={!canRecord} onClick={confirm}>Tôi đã đọc xong</Button>
+            <Typography.Text type="secondary">Đọc xong tài liệu, bấm xác nhận để hoàn thành hoạt động.</Typography.Text>
+          </Space>)}
     </Space>
   )
 }
+
+const PassTag = ({ passed }: { passed: boolean }) => <StatusTag tone={passed ? 'success' : 'warning'}>{passed ? 'Đạt' : 'Chưa đạt'}</StatusTag>
 
 /** Bài kiểm tra (FR04-10, FR04-11): thông tin, các lần làm, bắt đầu/tiếp tục lần làm. */
 function QuizActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActivity }) {
@@ -334,13 +334,13 @@ function QuizActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActiv
   const left = data.maxAttempts != null ? Math.max(0, data.maxAttempts - data.attemptsUsed) : null
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
-      <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
+      <Descriptions size="small" column={{ xs: 1, sm: 2 }}>
         <Descriptions.Item label="Số câu">{data.questionCount}</Descriptions.Item>
         <Descriptions.Item label="Điểm đạt">{data.passScore ?? 0}/100</Descriptions.Item>
         <Descriptions.Item label="Thời gian">{data.timeLimitMinutes ? `${data.timeLimitMinutes} phút` : 'Không giới hạn'}</Descriptions.Item>
         <Descriptions.Item label="Số lần làm">{data.maxAttempts == null ? 'Không giới hạn' : `${data.attemptsUsed}/${data.maxAttempts}`}</Descriptions.Item>
         <Descriptions.Item label="Điểm cao nhất">{data.bestScore == null ? 'Chưa có'
-          : <Space>{data.bestScore}{data.passed ? <Tag color="success">Đạt</Tag> : <Tag color="warning">Chưa đạt</Tag>}</Space>}</Descriptions.Item>
+          : <Space>{fmtScore(data.bestScore)}<PassTag passed={data.passed} /></Space>}</Descriptions.Item>
       </Descriptions>
       <Typography.Text type="secondary">Câu hỏi và phương án được xáo mỗi lần làm; điểm ghi nhận là điểm cao nhất.
         Câu nhiều đáp án phải chọn đủ và đúng.</Typography.Text>
@@ -351,13 +351,13 @@ function QuizActivity({ enrollmentId, a }: { enrollmentId: number; a: LearnActiv
           : <Button type="primary" loading={busy} onClick={start}>
             {data.attemptsUsed === 0 ? 'Bắt đầu làm bài' : `Làm lại${left != null ? ` (còn ${left} lần)` : ''}`}</Button>}
       {data.attempts.length > 0 && (
-        <List size="small" bordered header={<strong>Các lần làm</strong>} dataSource={[...data.attempts].reverse()} renderItem={(t) => (
+        <List size="small" header={<strong>Các lần làm</strong>} dataSource={[...data.attempts].reverse()} renderItem={(t) => (
           <List.Item actions={t.status === 'IN_PROGRESS' ? [] : [<Button key="v" size="small" type="link" onClick={() => go(t.attemptId)}>Xem kết quả</Button>]}>
             <Space wrap>
               <span>Lần {t.attemptNo}</span>
               <LabelTag map={ATTEMPT_STATUS} code={t.status} />
-              {t.score != null && <strong>{t.score} điểm</strong>}
-              {t.status !== 'IN_PROGRESS' && (t.passed ? <Tag color="success">Đạt</Tag> : <Tag>Chưa đạt</Tag>)}
+              {t.score != null && <strong>{fmtScore(t.score)} điểm</strong>}
+              {t.status !== 'IN_PROGRESS' && <PassTag passed={t.passed} />}
               <Typography.Text type="secondary">{fmtDateTime(t.submittedAt ?? t.startedAt)}</Typography.Text>
             </Space>
           </List.Item>
@@ -383,35 +383,35 @@ function AssignmentActivity({ enrollmentId, a }: { enrollmentId: number; a: Lear
   return (
     <Space direction="vertical" style={{ width: '100%' }}>
       {data.instructions && <Card size="small" title="Yêu cầu"><Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{data.instructions}</Typography.Paragraph></Card>}
-      <Descriptions size="small" column={{ xs: 1, sm: 2 }} bordered>
+      <Descriptions size="small" column={{ xs: 1, sm: 2 }}>
         <Descriptions.Item label="Hạn nộp">{data.dueDate ? fmtDate(data.dueDate) : 'Không có'}</Descriptions.Item>
         <Descriptions.Item label="Điểm đạt">{data.passScore ?? 0}/100</Descriptions.Item>
         <Descriptions.Item label="Nộp lại">{data.allowResubmit ? 'Được phép' : 'Không'}</Descriptions.Item>
         <Descriptions.Item label="Điểm cao nhất">{data.bestScore == null ? 'Chưa chấm'
-          : <Space>{data.bestScore}{data.passed ? <Tag color="success">Đạt</Tag> : <Tag color="warning">Chưa đạt</Tag>}</Space>}</Descriptions.Item>
+          : <Space>{fmtScore(data.bestScore)}<PassTag passed={data.passed} /></Space>}</Descriptions.Item>
       </Descriptions>
       {data.submitBlock
         ? <Alert type="info" showIcon message={data.submitBlock} />
         : <Upload.Dragger accept={data.allowedExtensions.join(',')} maxCount={1} showUploadList={false} beforeUpload={upload}
             disabled={submit.isPending}>
           <p className="ant-upload-drag-icon"><InboxOutlined /></p>
-          <p>{submit.isPending ? 'Đang nộp…' : data.submissions.length > 0 ? 'Kéo thả hoặc bấm để nộp lại' : 'Kéo thả hoặc bấm để chọn tệp bài làm'}</p>
+          <p>{submit.isPending ? 'Đang nộp' : data.submissions.length > 0 ? 'Kéo thả hoặc bấm để nộp lại' : 'Kéo thả hoặc bấm để chọn tệp bài làm'}</p>
           <p className="ant-upload-hint">Loại tệp: {data.allowedExtensions.join(', ')}</p>
         </Upload.Dragger>}
       {data.submissions.length > 0 && (
-        <List size="small" bordered header={<strong>Bài đã nộp</strong>} dataSource={data.submissions} renderItem={(s) => (
+        <List size="small" header={<strong>Bài đã nộp</strong>} dataSource={data.submissions} renderItem={(s) => (
           <List.Item>
             <Space direction="vertical" size={2} style={{ width: '100%' }}>
               <Space wrap>
                 <span>Lần {s.submissionNo}</span>
                 <a href={submissionFileUrl(s.submissionId)} target="_blank" rel="noreferrer"><DownloadOutlined /> {s.fileName}</a>
                 <LabelTag map={SUBMISSION_STATUS} code={s.status} />
-                {s.isLate && <Tag color="orange">Nộp muộn</Tag>}
+                {s.isLate && <StatusTag tone="warning">Nộp muộn</StatusTag>}
                 <Typography.Text type="secondary">{fmtDateTime(s.submittedAt)}</Typography.Text>
               </Space>
               {s.status === 'GRADED' && <Space wrap>
-                <strong>{s.score} điểm</strong>
-                {(s.score ?? 0) >= (data.passScore ?? 0) ? <Tag color="success">Đạt</Tag> : <Tag color="warning">Chưa đạt</Tag>}
+                <strong>{fmtScore(s.score)} điểm</strong>
+                <PassTag passed={(s.score ?? 0) >= (data.passScore ?? 0)} />
                 {s.gradedByName && <Typography.Text type="secondary">chấm bởi {s.gradedByName}</Typography.Text>}
               </Space>}
               {s.feedback && <Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>Nhận xét: {s.feedback}</Typography.Paragraph>}
@@ -432,7 +432,7 @@ function SessionActivity({ a }: { a: LearnActivity }) {
           ? 'Hoàn thành khi giảng viên ghi nhận bạn có mặt hoặc đi muộn ở một buổi của hoạt động này.'
           : 'Buổi học không yêu cầu điểm danh; hoàn thành khi buổi đã diễn ra.'}
       </Typography.Text>
-    <List size="small" bordered dataSource={a.sessions} renderItem={(s) => (
+    <List size="small" dataSource={a.sessions} renderItem={(s) => (
       <List.Item>
         <Space direction="vertical" size={2}>
           <Space wrap>

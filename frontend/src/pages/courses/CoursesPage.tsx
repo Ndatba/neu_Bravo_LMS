@@ -1,14 +1,18 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Table, Tag, Typography } from 'antd'
+import { Link, useNavigate } from 'react-router-dom'
+import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Table, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import { useCourses, useCreateCourse, usePendingReviews, type CourseFilter } from '../../api/courses'
 import { fmtDateTime } from '../../lib/time'
 import type { CourseListItem, CreateCourseRequest } from '../../api/types'
 import { useMe } from '../../api/auth'
-import StatusTag from '../../components/StatusTag'
-import { DELIVERY_OPTIONS, VERSION_STATUS } from '../../lib/labels'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { instructorNames } from '../../lib/format'
+import { COURSE_STATUS, DELIVERY_HINT, DELIVERY_OPTIONS, VERSION_STATUS, deliveryMode } from '../../lib/labels'
+import { pager, useListFilter } from '../../lib/listFilter'
 import { CategorySelect } from './CategoriesPage'
 
 /**
@@ -16,13 +20,12 @@ import { CategorySelect } from './CategoriesPage'
  * Dùng cho cả /manage/courses và /teach/courses.
  */
 export default function CoursesPage() {
-  const [filter, setFilter] = useState<CourseFilter>({ page: 1, pageSize: 20 })
+  const { filter, patch, clear, active, setPage } = useListFilter<CourseFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = useCourses(filter)
   const { data: me } = useMe()
   const navigate = useNavigate()
   const isTm = me?.roles.includes('TM')
-  const patch = (p: Partial<CourseFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   const columns: ColumnsType<CourseListItem> = [
     { title: 'Mã', dataIndex: 'code', width: 110 },
@@ -30,58 +33,52 @@ export default function CoursesPage() {
       title: 'Tên khóa học',
       render: (_, c) => (
         <>
-          <Typography.Link onClick={() => navigate(`/courses/${c.courseId}`)}>{c.name}</Typography.Link>
-          <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.categoryName}</Typography.Text></div>
+          <Link to={`/courses/${c.courseId}`}>{c.name}</Link>
+          <div className="bravo-sub">{c.categoryName}</div>
         </>
       ),
     },
-    { title: 'Hình thức', dataIndex: 'deliveryMode', width: 170, render: (v) => <StatusTag code={v} /> },
+    { title: 'Hình thức', dataIndex: 'deliveryMode', width: 110, render: deliveryMode },
     {
       title: 'Phiên bản mới nhất',
       width: 170,
-      render: (_, c) => {
-        const [label, color] = VERSION_STATUS[c.latestVersionStatus] ?? [c.latestVersionStatus, 'default']
-        return <>v{c.latestVersionNo} <Tag color={color}>{label}</Tag></>
-      },
+      render: (_, c) => <Space size={8}>{`v${c.latestVersionNo}`}<LabelTag map={VERSION_STATUS} code={c.latestVersionStatus} /></Space>,
     },
     { title: 'Đang xuất bản', width: 120, render: (_, c) => (c.publishedVersionNo ? `v${c.publishedVersionNo}` : '—') },
     {
       title: 'Giảng viên',
       responsive: ['lg'],
-      render: (_, c) => c.instructors.map((i) => (
-        <Tag key={i.userId} color={i.isPrimary ? 'blue' : undefined}>{i.fullName}{i.isPrimary ? ' (chính)' : ''}</Tag>
-      )),
+      render: (_, c) => instructorNames(c.instructors),
     },
-    { title: 'Trạng thái', dataIndex: 'status', width: 140, render: (v) => <StatusTag code={v} />, responsive: ['xl'] },
+    { title: 'Trạng thái', dataIndex: 'status', width: 140, render: (v) => <LabelTag map={COURSE_STATUS} code={v} />, responsive: ['xl'] },
   ]
 
   return (
-    <Card
-      title={isTm ? 'Khóa học' : 'Khóa học phụ trách'}
-      extra={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo khóa học</Button>}
-    >
+    <>
+      <PageHeader title={isTm ? 'Khóa học và duyệt' : 'Khóa học phụ trách'}
+        actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo khóa học</Button>} />
       {isTm && <PendingReviews />}
-      <Space wrap style={{ marginBottom: 16 }}>
-        <Input.Search placeholder="Mã hoặc tên khóa" allowClear style={{ width: 240 }} onSearch={(q) => patch({ q: q || undefined })} />
-        <CategorySelect style={{ width: 220 }} placeholder="Danh mục" onChange={(v) => patch({ categoryId: v })} />
-        <Select placeholder="Hình thức" allowClear style={{ width: 190 }} options={DELIVERY_OPTIONS} onChange={(v) => patch({ deliveryMode: v })} />
-      </Space>
+      <Card>
+      <FilterBar active={active} onClear={clear}>
+        <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" value={filter.q} onSearch={(q) => patch({ q })} />
+        <CategorySelect style={{ width: 220 }} placeholder="Danh mục" value={filter.categoryId} onChange={(v) => patch({ categoryId: v })} />
+        <Select placeholder="Hình thức" aria-label="Hình thức" allowClear style={{ width: 150 }} options={DELIVERY_OPTIONS} value={filter.deliveryMode}
+          onChange={(v) => patch({ deliveryMode: v })} />
+      </FilterBar>
       <Table
         rowKey="courseId"
         size="middle"
         loading={isFetching}
         columns={columns}
         dataSource={data?.items}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: 900 }}
+        locale={{ emptyText: active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào.' }}
         onRow={(c) => ({ onDoubleClick: () => navigate(`/courses/${c.courseId}`) })}
-        pagination={{
-          current: filter.page, pageSize: filter.pageSize, total: data?.total, showSizeChanger: true,
-          showTotal: (t) => `${t} khóa học`,
-          onChange: (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })),
-        }}
+        pagination={pager(filter, data?.total, 'khóa học', setPage)}
       />
+      </Card>
       {creating && <CreateCourseModal onClose={() => setCreating(false)} />}
-    </Card>
+    </>
   )
 }
 
@@ -92,7 +89,7 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
   const { message } = App.useApp()
   return (
     <Modal open title="Tạo khóa học" okText="Tạo khóa học" onOk={form.submit} confirmLoading={create.isPending}
-      onCancel={onClose} destroyOnClose width={640}>
+      onCancel={onClose} destroyOnHidden width={640}>
       <Typography.Paragraph type="secondary">
         Khóa mới có phiên bản 1 ở trạng thái Nháp; chỉ ghi danh được sau khi xuất bản.
       </Typography.Paragraph>
@@ -115,7 +112,7 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
           <Form.Item name="categoryId" label="Danh mục" rules={[{ required: true, message: 'Chọn danh mục' }]} style={{ flex: 1, marginRight: 8 }}>
             <CategorySelect />
           </Form.Item>
-          <Form.Item name="deliveryMode" label="Hình thức" rules={[{ required: true }]} style={{ flex: 1 }}>
+          <Form.Item name="deliveryMode" label="Hình thức" rules={[{ required: true }]} style={{ flex: 1 }} extra={DELIVERY_HINT}>
             <Select options={DELIVERY_OPTIONS} />
           </Form.Item>
         </Space.Compact>
@@ -138,21 +135,18 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
 /** Phiên bản chờ QLĐT duyệt (AD01 bước 11), cũ nhất trước. */
 function PendingReviews() {
   const { data } = usePendingReviews()
-  const navigate = useNavigate()
   if (!data?.length) return null
   return (
-    <Card size="small" type="inner" style={{ marginBottom: 16, borderColor: '#faad14' }}
-      title={<Space><Tag color="warning">{data.length}</Tag>Phiên bản chờ duyệt</Space>}>
+    <Card size="small" style={{ marginBottom: 16 }} title={`Phiên bản chờ duyệt (${data.length})`}>
       <Table
         rowKey="courseVersionId"
         size="small"
         pagination={false}
         dataSource={data}
-        onRow={(r) => ({ onClick: () => navigate(`/courses/${r.courseId}/versions/${r.courseVersionId}`), style: { cursor: 'pointer' } })}
         columns={[
-          { title: 'Khóa', render: (_, r) => <Typography.Link>{r.courseCode} — {r.courseName}</Typography.Link> },
+          { title: 'Khóa', render: (_, r) => <Link to={`/courses/${r.courseId}/versions/${r.courseVersionId}`}>{r.courseCode} – {r.courseName}</Link> },
           { title: 'Bản', dataIndex: 'versionNo', width: 60, render: (v) => `v${v}` },
-          { title: 'Hình thức', dataIndex: 'deliveryMode', width: 170, render: (v) => <StatusTag code={v} />, responsive: ['md'] },
+          { title: 'Hình thức', dataIndex: 'deliveryMode', width: 110, render: deliveryMode, responsive: ['md'] },
           { title: 'Người gửi', dataIndex: 'submittedBy', width: 160 },
           { title: 'Gửi lúc', dataIndex: 'submittedAt', width: 140, render: fmtDateTime },
         ]}

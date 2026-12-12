@@ -1,11 +1,16 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Alert, App, Button, Card, Empty, Input, List, Segmented, Space, Spin, Switch, Tag, Tooltip, Typography } from 'antd'
-import { ArrowLeftOutlined, CheckCircleOutlined, MessageOutlined, PaperClipOutlined, PlusOutlined, PushpinFilled } from '@ant-design/icons'
+import { Alert, App, Button, Card, Segmented, Space, Spin, Switch, Table } from 'antd'
+import type { ColumnsType } from 'antd/es/table'
+import { PaperClipOutlined, PlusOutlined, PushpinOutlined } from '@ant-design/icons'
 import { useBoardSettings, useCreateTopic, useForumBoard, useTopics, type TopicFilter } from '../../api/forum'
-import type { ForumBoard } from '../../api/types'
+import type { ForumBoard, TopicListItem } from '../../api/types'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import StatusTag from '../../components/StatusTag'
+import { pager, useListFilter } from '../../lib/listFilter'
 import { fmtDateTime } from '../../lib/time'
-import { AuthorBadge, BoardTags, ForumError, PostEditorModal, boardTitle } from './shared'
+import { AuthorBadge, BoardStatus, ForumError, PostEditorModal, boardKind, boardTitle } from './shared'
 
 const FILTERS = [
   { label: 'Tất cả', value: '' },
@@ -21,7 +26,7 @@ export default function ForumBoardPage() {
   const params = useParams()
   const key = { courseId: Number(params.courseId), classId: params.classId ? Number(params.classId) : null }
   const board = useForumBoard(key)
-  const [filter, setFilter] = useState<TopicFilter>({ page: 1, pageSize: 20 })
+  const { filter, patch, clear, active, setPage } = useListFilter<TopicFilter>({ page: 1, pageSize: 20 })
   const topics = useTopics(key, filter, board.isSuccess)
   const [creating, setCreating] = useState(false)
   const create = useCreateTopic(key)
@@ -31,72 +36,48 @@ export default function ForumBoardPage() {
   if (board.isLoading) return <Spin style={{ display: 'block', margin: 48 }} />
   if (board.isError || !board.data) return <ForumError error={board.error} />
   const b = board.data
-  const patch = (p: Partial<TopicFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
+
+  const columns: ColumnsType<TopicListItem> = [
+    {
+      title: 'Chủ đề',
+      render: (_, t) => (
+        <>
+          <Space size={8} wrap>
+            <Link to={`/forum/topics/${t.topicId}`}>{t.title}</Link>
+            {t.isPinned && <span className="bravo-sub"><PushpinOutlined aria-hidden /> Ghim</span>}
+            {t.hasAttachment && <PaperClipOutlined aria-label="Có tệp đính kèm" />}
+          </Space>
+          <div className="bravo-sub bravo-clamp-2">{t.excerpt}</div>
+        </>
+      ),
+    },
+    { title: 'Người đăng', width: 190, responsive: ['md'], render: (_, t) => <>{t.authorName}<AuthorBadge badge={t.authorBadge} /><div className="bravo-sub">{fmtDateTime(t.createdAt)}</div></> },
+    { title: 'Phản hồi', width: 90, align: 'right', render: (_, t) => t.replyCount },
+    { title: 'Hoạt động cuối', width: 150, responsive: ['lg'], render: (_, t) => fmtDateTime(t.lastActivityAt) },
+    {
+      title: 'Trạng thái', width: 130,
+      render: (_, t) => (t.isHidden ? <StatusTag>Đã ẩn</StatusTag> : t.isResolved ? <StatusTag tone="success">Đã giải đáp</StatusTag> : '—'),
+    },
+  ]
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card size="small">
-        <Space direction="vertical" size={6} style={{ width: '100%' }}>
-          <Link to="/forum"><ArrowLeftOutlined /> Tất cả diễn đàn</Link>
-          <Space wrap>
-            <Typography.Title level={4} style={{ margin: 0 }}>{boardTitle(b)}</Typography.Title>
-            <BoardTags board={b} />
-          </Space>
-          {b.kind === 'CLASS' && <Typography.Text type="secondary">Khóa {b.courseCode} – {b.courseName}</Typography.Text>}
-          {!b.canPost && b.postBlock && <Alert type="info" showIcon message={b.postBlock} />}
-          {b.canConfigure && <BoardSettings board={b} />}
-        </Space>
-      </Card>
+    <div className="bravo-stack">
+      <PageHeader title={boardTitle(b)} parents={[['Diễn đàn', '/forum']]} status={<BoardStatus board={b} />}
+        sub={boardKind(b) + (b.kind === 'CLASS' ? ` · Khóa ${b.courseCode} – ${b.courseName}` : '')}
+        actions={<Button type="primary" icon={<PlusOutlined />} disabled={!b.canPost} onClick={() => setCreating(true)}>Tạo chủ đề</Button>} />
+      {!b.canPost && b.postBlock && <Alert type="info" showIcon message={b.postBlock} />}
+      {b.canConfigure && <Card size="small"><BoardSettings board={b} /></Card>}
 
-      <Card title="Chủ đề thảo luận" extra={
-        <Tooltip title={b.canPost ? undefined : b.postBlock}>
-          <Button type="primary" icon={<PlusOutlined />} disabled={!b.canPost} onClick={() => setCreating(true)}>Tạo chủ đề</Button>
-        </Tooltip>
-      }>
-        <Space wrap style={{ marginBottom: 12 }}>
-          <Input.Search allowClear placeholder="Tìm trong tiêu đề và nội dung" style={{ width: 320 }} enterButton
-            aria-label="Tìm chủ đề" onSearch={(v) => patch({ keyword: v.trim() || undefined })} />
-          <Segmented options={FILTERS} value={filter.filter ?? ''} onChange={(v) => patch({ filter: (v as string) || undefined })} />
-        </Space>
-        <List
-          loading={topics.isFetching}
-          dataSource={topics.data?.items}
-          locale={{ emptyText: <Empty description={filter.keyword || filter.filter ? 'Không có chủ đề phù hợp' : 'Chưa có chủ đề nào'} /> }}
-          pagination={{
-            current: filter.page, pageSize: filter.pageSize, total: topics.data?.total, hideOnSinglePage: true,
-            onChange: (page) => setFilter((f) => ({ ...f, page })),
-          }}
-          renderItem={(t) => (
-            <List.Item key={t.topicId} style={{ cursor: 'pointer', opacity: t.isHidden ? 0.6 : 1 }}
-              onClick={() => navigate(`/forum/topics/${t.topicId}`)}
-              extra={
-                <Space direction="vertical" size={0} align="end" style={{ minWidth: 110 }}>
-                  <span><MessageOutlined /> {t.replyCount}</span>
-                  <Typography.Text type="secondary" style={{ fontSize: 12 }}>{fmtDateTime(t.lastActivityAt)}</Typography.Text>
-                </Space>
-              }>
-              <List.Item.Meta
-                title={
-                  <Space wrap size={4}>
-                    {t.isPinned && <Tooltip title="Đã ghim"><PushpinFilled style={{ color: '#fa8c16' }} /></Tooltip>}
-                    <Typography.Link onClick={() => navigate(`/forum/topics/${t.topicId}`)}>{t.title}</Typography.Link>
-                    {t.isResolved && <Tag color="success" icon={<CheckCircleOutlined />}>Đã giải đáp</Tag>}
-                    {t.isHidden && <Tag color="red">Đã ẩn</Tag>}
-                    {t.hasAttachment && <PaperClipOutlined />}
-                  </Space>
-                }
-                description={
-                  <>
-                    <Typography.Paragraph type="secondary" ellipsis={{ rows: 1 }} style={{ margin: 0 }}>{t.excerpt}</Typography.Paragraph>
-                    <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-                      {t.authorName}<AuthorBadge badge={t.authorBadge} /> · {fmtDateTime(t.createdAt)}
-                    </Typography.Text>
-                  </>
-                }
-              />
-            </List.Item>
-          )}
-        />
+      <Card>
+        <FilterBar active={active} onClear={clear}>
+          <SearchBox label="Tìm chủ đề" placeholder="Tiêu đề hoặc nội dung" value={filter.keyword} onSearch={(keyword) => patch({ keyword })} />
+          <div style={{ maxWidth: '100%', overflowX: 'auto' }}>
+            <Segmented options={FILTERS} value={filter.filter ?? ''} aria-label="Lọc chủ đề" onChange={(v) => patch({ filter: v || undefined })} />
+          </div>
+        </FilterBar>
+        <Table rowKey="topicId" size="middle" loading={topics.isFetching} columns={columns} dataSource={topics.data?.items} scroll={{ x: 520 }}
+          locale={{ emptyText: active ? 'Không có chủ đề phù hợp bộ lọc.' : 'Chưa có chủ đề nào.' }}
+          pagination={pager(filter, topics.data?.total, 'chủ đề', setPage)} />
       </Card>
 
       {creating && (
@@ -107,7 +88,7 @@ export default function ForumBoardPage() {
             onError: (e) => message.error(e.message),
           })} />
       )}
-    </Space>
+    </div>
   )
 }
 
@@ -121,19 +102,19 @@ function BoardSettings({ board }: { board: ForumBoard }) {
       onError: (e) => message.error(e.message),
     })
   return (
-    <Space wrap size={24} style={{ paddingTop: 4 }}>
-      <Space>
-        <Switch checked={board.enabled} loading={save.isPending} onChange={(v) => apply(v, board.readOnly)} aria-label="Bật diễn đàn" />
-        <span>Bật diễn đàn</span>
+    <Space wrap size={[24, 8]}>
+      <Space size={8}>
+        <Switch checked={board.enabled} loading={save.isPending} onChange={(v) => apply(v, board.readOnly)} id="board-enabled" />
+        <label htmlFor="board-enabled">Bật diễn đàn</label>
       </Space>
-      <Space>
+      <Space size={8}>
         <Switch checked={board.readOnly} loading={save.isPending} disabled={!board.enabled}
-          onChange={(v) => apply(board.enabled, v)} aria-label="Chỉ đọc" />
-        <span>Chỉ đọc</span>
+          onChange={(v) => apply(board.enabled, v)} id="board-readonly" />
+        <label htmlFor="board-readonly">Chỉ đọc</label>
       </Space>
-      <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+      <span className="bravo-sub">
         Tắt: học viên không còn thấy diễn đàn, bài viết vẫn được giữ. Chỉ đọc: xem được, không đăng bài mới.
-      </Typography.Text>
+      </span>
     </Space>
   )
 }

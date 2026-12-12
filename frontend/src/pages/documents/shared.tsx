@@ -1,53 +1,38 @@
-import { Form, Radio, Select, Tag } from 'antd'
+import { Form, Radio, Select } from 'antd'
 import type { FormInstance } from 'antd'
 import {
   FileExcelOutlined, FileOutlined, FilePdfOutlined, FilePptOutlined, FileWordOutlined,
 } from '@ant-design/icons'
 import { DepartmentSelect, ROLE_OPTIONS } from '../../components/OrgSelects'
-import { DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS, VISIBILITY_LABELS } from '../../lib/labels'
+import { VISIBILITY_LABELS } from '../../lib/labels'
 import type { AccessEntry, DocumentVersionDto } from '../../api/types'
-import { ROLES, type RoleCode } from '../../auth/roles'
+import { roleNames } from '../../auth/roles'
 
 export const DOCUMENT_ACCEPT = '.pdf,.docx,.xlsx,.pptx'
 
 /** Biểu tượng theo loại tệp (kèm nhãn cho trình đọc màn hình). */
 export function FileIcon({ mime, name }: { mime?: string | null; name?: string | null }) {
   const ext = (name ?? '').split('.').pop()?.toLowerCase()
-  const style = { fontSize: 18 }
-  if (mime === 'application/pdf' || ext === 'pdf') return <FilePdfOutlined style={{ ...style, color: '#d4380d' }} aria-label="PDF" />
-  if (ext === 'docx') return <FileWordOutlined style={{ ...style, color: '#1d39c4' }} aria-label="Word" />
-  if (ext === 'xlsx') return <FileExcelOutlined style={{ ...style, color: '#389e0d' }} aria-label="Excel" />
-  if (ext === 'pptx') return <FilePptOutlined style={{ ...style, color: '#d46b08' }} aria-label="PowerPoint" />
+  const style = { fontSize: 16, color: 'var(--bravo-text-secondary)' }
+  if (mime === 'application/pdf' || ext === 'pdf') return <FilePdfOutlined style={style} aria-label="PDF" />
+  if (ext === 'docx') return <FileWordOutlined style={style} aria-label="Word" />
+  if (ext === 'xlsx') return <FileExcelOutlined style={style} aria-label="Excel" />
+  if (ext === 'pptx') return <FilePptOutlined style={style} aria-label="PowerPoint" />
   return <FileOutlined style={style} aria-label="Tệp" />
 }
 
 export const isPdf = (name?: string | null) => !!name && name.toLowerCase().endsWith('.pdf')
 
-export function DocStatusTag({ code }: { code?: string | null }) {
-  if (!code) return null
-  const [label, color] = DOCUMENT_STATUS[code] ?? [code, 'default']
-  return <Tag color={color}>{label}</Tag>
-}
-
-export function VersionStatusTag({ code }: { code?: string | null }) {
-  if (!code) return null
-  const [label, color] = DOCUMENT_VERSION_STATUS[code] ?? [code, 'default']
-  return <Tag color={color}>{label}</Tag>
-}
-
 /** Phiên bản đang mở (chưa kết thúc duyệt) — tối đa một. */
 export const openVersionOf = (versions: DocumentVersionDto[]) =>
   versions.find((v) => v.status === 'DRAFT' || v.status === 'PENDING' || v.status === 'REJECTED')
 
-/** Hiển thị phạm vi truy cập dạng nhãn. */
+/** Phạm vi truy cập viết bằng chữ: "Phòng Triển khai, Phòng Kinh doanh; vai trò Giảng viên". */
 export function AccessSummary({ visibility, access }: { visibility: string; access: AccessEntry[] }) {
-  if (visibility === 'ALL') return <Tag color="green">{VISIBILITY_LABELS.ALL}</Tag>
-  return (
-    <>
-      {access.filter((a) => a.departmentId).map((a) => <Tag key={`d${a.departmentId}`} color="blue">{a.departmentName}</Tag>)}
-      {access.filter((a) => a.roleCode).map((a) => <Tag key={`r${a.roleCode}`} color="purple">Vai trò: {ROLES[a.roleCode as RoleCode] ?? a.roleCode}</Tag>)}
-    </>
-  )
+  if (visibility === 'ALL') return <>{VISIBILITY_LABELS.ALL}</>
+  const departments = access.filter((a) => a.departmentId).map((a) => a.departmentName).join(', ')
+  const roles = roleNames(access.flatMap((a) => (a.roleCode ? [a.roleCode] : [])))
+  return <>{[departments, roles && `vai trò ${roles}`].filter(Boolean).join('; ')}</>
 }
 
 export interface AccessValues {

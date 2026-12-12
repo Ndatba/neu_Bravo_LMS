@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  App, Button, Card, DatePicker, Descriptions, Drawer, Form, Input, Modal, Radio, Select, Space, Table, Tabs, Tag, Typography,
+  App, Button, Card, DatePicker, Descriptions, Drawer, Form, Modal, Radio, Select, Space, Table, Tabs, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined, UnlockOutlined } from '@ant-design/icons'
@@ -10,7 +10,10 @@ import { useDepartments, usePositions } from '../../api/admin'
 import { useAssignOptions, useBatch, useBatches, useCancelBatch, useOpenRegistration, type BatchFilter } from '../../api/training'
 import type { BatchListItem } from '../../api/types'
 import ReasonModal from '../../components/ReasonModal'
-import { LabelTag } from '../../components/StatusTag'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
+import StatusTag, { LabelTag } from '../../components/StatusTag'
+import { pager, useListFilter } from '../../lib/listFilter'
 import { CONTENT_TYPES, ENROLLMENT_STATUS } from '../../lib/labels'
 import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
 import EnrollmentTable from './EnrollmentTable'
@@ -25,25 +28,26 @@ export default function AssignPage() {
   const navigate = useNavigate()
   const [opening, setOpening] = useState(false)
   return (
-    <Card title="Giao học / mở đăng ký"
-      extra={
-        <Space>
-          <Button icon={<UnlockOutlined />} onClick={() => setOpening(true)}>Mở đăng ký</Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
-        </Space>
-      }>
-      <Tabs activeKey={tab} onChange={(k) => setParams({ tab: k }, { replace: true })} destroyInactiveTabPane items={[
+    <>
+      <PageHeader title="Giao học / mở đăng ký" actions={<>
+        <Button icon={<UnlockOutlined />} onClick={() => setOpening(true)}>Mở đăng ký</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
+      </>} />
+      <Card>
+      <Tabs activeKey={tab} onChange={(k) => setParams({ tab: k }, { replace: true })} destroyOnHidden items={[
         { key: 'assign', label: 'Đợt giao học', children: <Batches mode="ASSIGN" /> },
         { key: 'open', label: 'Mở tự đăng ký', children: <Batches mode="OPEN" /> },
         { key: 'enrollments', label: 'Danh sách ghi danh', children: <EnrollmentTable canManage /> },
       ]} />
+      </Card>
       {opening && <OpenModal onClose={() => setOpening(false)} onDone={() => setParams({ tab: 'open' }, { replace: true })} />}
-    </Card>
+    </>
   )
 }
 
 function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
-  const [filter, setFilter] = useState<BatchFilter>({ page: 1, pageSize: 20, mode })
+  const { filter: f, patch, clear, active, setPage } = useListFilter<BatchFilter>({ page: 1, pageSize: 20 })
+  const filter = { ...f, mode }
   const { data, isFetching } = useBatches(filter)
   const [viewing, setViewing] = useState<string>()
   const isOpen = mode === 'OPEN'
@@ -53,8 +57,8 @@ function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
       title: 'Nội dung',
       render: (_, b) => (
         <>
-          <Typography.Link strong onClick={() => setViewing(b.batchId)}>{b.contentCode}</Typography.Link> – {b.contentName}
-          <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{CONTENT_TYPES[b.contentType]}</Typography.Text></div>
+          <Button type="link" className="bravo-inline-link" onClick={() => setViewing(b.batchId)}>{b.contentCode}</Button> – {b.contentName}
+          <div className="bravo-sub">{CONTENT_TYPES[b.contentType]}</div>
         </>
       ),
     },
@@ -65,36 +69,34 @@ function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
         render: (_: unknown, b: BatchListItem) => `${fmtDateTime(b.openFrom)} – ${b.openUntil ? fmtDateTime(b.openUntil) : 'không hạn'}`,
       }]
       : [
-        { title: 'Số người', width: 100, render: (_: unknown, b: BatchListItem) => b.rowCount },
+        { title: 'Số người', width: 100, align: 'right' as const, render: (_: unknown, b: BatchListItem) => b.rowCount },
         { title: 'Hạn', width: 120, render: (_: unknown, b: BatchListItem) => (b.dueDate ? fmtDate(b.dueDate) : '—') },
       ]),
-    {
-      title: 'Trạng thái', width: 130,
-      render: (_, b) => b.activeCount === 0 ? <Tag>Đã hủy</Tag>
-        : isOpen ? (b.isOpenNow ? <Tag color="success">Đang mở</Tag> : <Tag>Ngoài thời gian mở</Tag>)
-          : <Tag color="blue">Hiệu lực</Tag>,
-    },
     {
       title: 'Người tạo', width: 190, responsive: ['lg'],
       render: (_, b) => (
         <>
           {b.createdByName}
-          <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{fmtDateTime(b.createdAt)}</Typography.Text></div>
+          <div className="bravo-sub">{fmtDateTime(b.createdAt)}</div>
         </>
       ),
+    },
+    {
+      title: 'Trạng thái', width: 160,
+      render: (_, b) => b.activeCount === 0 ? <StatusTag>Đã hủy</StatusTag>
+        : isOpen ? (b.isOpenNow ? <StatusTag tone="success">Đang mở</StatusTag> : <StatusTag>Ngoài thời gian mở</StatusTag>)
+          : <StatusTag tone="success">Hiệu lực</StatusTag>,
     },
   ]
   return (
     <>
-      <Input.Search allowClear placeholder="Tìm mã, tên nội dung hoặc đối tượng" style={{ width: 320, marginBottom: 16 }}
-        aria-label="Tìm đợt" onSearch={(q) => setFilter((f) => ({ ...f, q: q.trim() || undefined, page: 1 }))} />
+      <FilterBar active={active} onClear={clear}>
+        <SearchBox label="Tìm đợt" placeholder="Nội dung hoặc đối tượng" width={280} value={filter.q} onSearch={(q) => patch({ q })} />
+      </FilterBar>
       <Table rowKey="batchId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        locale={{ emptyText: isOpen ? 'Chưa mở đăng ký nội dung nào' : 'Chưa có đợt giao học nào' }}
-        pagination={{
-          current: filter.page, pageSize: filter.pageSize, total: data?.total, showSizeChanger: true,
-          showTotal: (t) => `${t} đợt`,
-          onChange: (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })),
-        }} />
+        scroll={{ x: 900 }}
+        locale={{ emptyText: active ? 'Không có đợt phù hợp bộ lọc.' : isOpen ? 'Chưa mở đăng ký nội dung nào.' : 'Chưa có đợt giao học nào.' }}
+        pagination={pager(filter, data?.total, 'đợt', setPage)} />
       {viewing && <BatchDrawer batchId={viewing} onClose={() => setViewing(undefined)} />}
     </>
   )
@@ -108,13 +110,13 @@ function BatchDrawer({ batchId, onClose }: { batchId: string; onClose: () => voi
   const b = data?.batch
   const isOpen = b?.mode === 'OPEN'
   return (
-    <Drawer open width={720} onClose={onClose} title={b ? `${b.contentCode} – ${b.contentName}` : 'Đợt giao'}
+    <Drawer open width="min(720px, 100vw)" onClose={onClose} title={b ? `${b.contentCode} – ${b.contentName}` : 'Đợt giao'}
       extra={b && b.activeCount > 0 && (
         <Button danger onClick={() => setConfirming(true)}>{isOpen ? 'Đóng đăng ký' : 'Hủy đợt giao'}</Button>
       )}>
       {b && (
         <>
-          <Descriptions size="small" column={2} style={{ marginBottom: 16 }} items={[
+          <Descriptions size="small" column={{ xs: 1, sm: 2 }} style={{ marginBottom: 16 }} items={[
             { label: 'Loại', children: `${isOpen ? 'Mở tự đăng ký' : 'Giao học'} · ${CONTENT_TYPES[b.contentType]}` },
             { label: 'Đối tượng', children: b.targetLabel },
             isOpen
@@ -129,7 +131,7 @@ function BatchDrawer({ batchId, onClose }: { batchId: string; onClose: () => voi
                 render: (_, r) => (
                   <>
                     {r.targetName}
-                    {r.departmentName && <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{r.departmentName}</Typography.Text></div>}
+                    {r.departmentName && <div className="bravo-sub">{r.departmentName}</div>}
                   </>
                 ),
               },
@@ -143,12 +145,12 @@ function BatchDrawer({ batchId, onClose }: { batchId: string; onClose: () => voi
                     </span>
                   ))}</Space>,
               }]),
-              { title: 'Dòng giao', width: 110, render: (_, r) => (r.status === 'ACTIVE' ? <Tag color="blue">Hiệu lực</Tag> : <Tag>Đã hủy</Tag>) },
+              { title: 'Dòng giao', width: 110, render: (_, r) => (r.status === 'ACTIVE' ? 'Hiệu lực' : 'Đã hủy') },
             ]} />
         </>
       )}
       {confirming && b && (
-        <ReasonModal title={isOpen ? 'Đóng đăng ký' : 'Hủy đợt giao học'} okText="Xác nhận" danger loading={cancel.isPending}
+        <ReasonModal title={isOpen ? 'Đóng đăng ký' : 'Hủy đợt giao học'} okText={isOpen ? 'Đóng đăng ký' : 'Hủy đợt giao'} danger loading={cancel.isPending}
           warning={isOpen ? 'Nhân viên không đăng ký mới được nữa; ghi danh đã có giữ nguyên.'
             : 'Ghi danh chưa bắt đầu do đợt này tạo sẽ bị hủy (trả chỗ lớp). Ghi danh đã bắt đầu học giữ nguyên.'}
           onClose={() => setConfirming(false)}
@@ -188,8 +190,8 @@ function OpenModal({ onClose, onDone }: { onClose: () => void; onDone: () => voi
   }, { onSuccess: () => { message.success('Đã mở đăng ký'); onDone(); onClose() } })
 
   return (
-    <Modal open title="Mở tự đăng ký" okText="Mở đăng ký" cancelText="Đóng" onOk={form.submit} confirmLoading={open.isPending}
-      onCancel={onClose} destroyOnClose width={600}>
+    <Modal open title="Mở tự đăng ký" okText="Mở đăng ký" onOk={form.submit} confirmLoading={open.isPending}
+      onCancel={onClose} destroyOnHidden width={600}>
       <Form form={form} layout="vertical" initialValues={{ kind: 'COURSE', targetType: 'ALL' }} onFinish={submit}>
         <Form.Item name="kind" label="Nội dung">
           <Radio.Group options={[{ value: 'COURSE', label: 'Khóa Self-paced' }, { value: 'CLASS', label: 'Lớp Blended' }]} />
@@ -223,7 +225,7 @@ function OpenModal({ onClose, onDone }: { onClose: () => void; onDone: () => voi
                 : positions?.filter((p) => p.isActive).map((p) => ({ value: p.positionId, label: p.name }))} />
           </Form.Item>
         )}
-        <Form.Item name="range" label="Thời gian mở đăng ký" extra="Bỏ trống ngày bắt đầu = mở ngay; bỏ trống ngày kết thúc = không giới hạn.">
+        <Form.Item name="range" label="Thời gian mở đăng ký" extra="Bỏ trống ngày bắt đầu để mở ngay, bỏ trống ngày kết thúc để không giới hạn.">
           <DatePicker.RangePicker showTime={{ format: 'HH:mm' }} format="DD/MM/YYYY HH:mm" allowEmpty={[true, true]} style={{ width: '100%' }}
             disabledDate={(d) => d.isBefore(dayjs(), 'day')} />
         </Form.Item>

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Alert, Button, Checkbox, Form, Input, Modal, Result, Space, Tag, Typography, Upload } from 'antd'
+import { Alert, Button, Checkbox, Form, Input, Modal, Result, Space, Typography, Upload } from 'antd'
 import { PaperClipOutlined, UploadOutlined } from '@ant-design/icons'
 import { ApiError } from '../../api/http'
 import { attachmentUrl, type PostInput } from '../../api/forum'
 import type { ForumBoard, ForumPostDto } from '../../api/types'
+import StatusTag from '../../components/StatusTag'
 import { fmtDateTime } from '../../lib/time'
 
 export const TITLE_MAX = 250
@@ -16,21 +17,18 @@ export function boardTitle(b: Pick<ForumBoard, 'courseCode' | 'courseName' | 'cl
   return b.classCode ? `Lớp ${b.classCode} – ${b.className}` : `${b.courseCode} – ${b.courseName}`
 }
 
-/** Nhãn trạng thái diễn đàn: loại, chỉ đọc, đã tắt, quyền điều hành. */
-export function BoardTags({ board }: { board: ForumBoard }) {
-  return (
-    <Space size={4} wrap>
-      <Tag color={board.kind === 'CLASS' ? 'purple' : 'cyan'}>{board.kind === 'CLASS' ? 'Diễn đàn lớp' : 'Diễn đàn chung khóa'}</Tag>
-      {!board.enabled && <Tag color="red">Đã tắt</Tag>}
-      {board.enabled && board.readOnly && <Tag color="orange">Chỉ đọc</Tag>}
-      {board.canModerate && <Tag color="blue">Bạn điều hành</Tag>}
-    </Space>
-  )
+/** Loại diễn đàn và quyền của tôi, viết bằng chữ thường. */
+export const boardKind = (b: ForumBoard) => (b.kind === 'CLASS' ? 'Diễn đàn lớp' : 'Diễn đàn chung của khóa') + (b.canModerate ? ' · bạn điều hành' : '')
+
+/** Trạng thái diễn đàn: đang mở, chỉ đọc, đã tắt. */
+export function BoardStatus({ board }: { board: ForumBoard }) {
+  if (!board.enabled) return <StatusTag>Đã tắt</StatusTag>
+  return board.readOnly ? <StatusTag tone="warning">Chỉ đọc</StatusTag> : <StatusTag tone="success">Đang mở</StatusTag>
 }
 
 export function AuthorBadge({ badge }: { badge?: string | null }) {
   if (!badge) return null
-  return <Tag color={badge === 'GV' ? 'geekblue' : 'magenta'} style={{ marginInlineStart: 4 }}>{badge}</Tag>
+  return <> ({badge === 'GV' ? 'giảng viên' : badge})</>
 }
 
 /** Lỗi tải diễn đàn/chủ đề: 403 (ngoài khóa/lớp, diễn đàn tắt) hoặc 404. */
@@ -38,7 +36,7 @@ export function ForumError({ error }: { error: unknown }) {
   const status = error instanceof ApiError ? error.status : 500
   const message = error instanceof Error ? error.message : 'Không tải được diễn đàn.'
   return (
-    <Result status={status === 403 ? '403' : status === 404 ? '404' : 'error'}
+    <Result status={status === 403 || status === 404 ? 'warning' : 'error'}
       title={status === 403 ? 'Không có quyền truy cập' : status === 404 ? 'Không tìm thấy' : 'Có lỗi xảy ra'}
       subTitle={message} extra={<Link to="/forum">Về danh sách diễn đàn</Link>} />
   )
@@ -56,11 +54,11 @@ export function PostContent({ post }: { post: ForumPostDto }) {
           message={`Bài viết đang bị ẩn${post.hiddenReason ? ` – lý do: ${post.hiddenReason}` : ''}`}
           description="Chỉ người điều hành thấy nội dung này." />
       )}
-      <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', marginBottom: post.attachmentName ? 8 : 0, opacity: post.isHidden ? 0.6 : 1 }}>
+      <Typography.Paragraph style={{ whiteSpace: 'pre-wrap', marginBottom: post.attachmentName ? 8 : 0 }}>
         {post.content}
       </Typography.Paragraph>
       {post.attachmentName && (
-        <a href={attachmentUrl(post.postId)} target="_blank" rel="noreferrer"><PaperClipOutlined /> {post.attachmentName}</a>
+        <a href={attachmentUrl(post.postId)} target="_blank" rel="noreferrer"><PaperClipOutlined aria-hidden /> {post.attachmentName}</a>
       )}
     </>
   )
@@ -68,7 +66,7 @@ export function PostContent({ post }: { post: ForumPostDto }) {
 
 export function PostMeta({ post }: { post: ForumPostDto }) {
   return (
-    <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+    <Typography.Text type="secondary">
       <Typography.Text strong>{post.authorName}</Typography.Text>
       <AuthorBadge badge={post.authorBadge} />
       {' · '}{fmtDateTime(post.createdAt)}
@@ -100,8 +98,8 @@ export function PostEditorModal({ title, okText, isTopic, initial, loading, onCl
   const [file, setFile] = useState<File | null>(null)
   const removeAttachment = Form.useWatch('removeAttachment', form)
   return (
-    <Modal open title={title} okText={okText} cancelText="Đóng" onOk={form.submit} confirmLoading={loading}
-      onCancel={onClose} destroyOnHidden width={680}>
+    <Modal open title={title} okText={okText} onOk={form.submit} confirmLoading={loading}
+      onCancel={onClose} destroyOnHidden width={640}>
       <Form form={form} layout="vertical" initialValues={{ title: initial?.title ?? '', content: initial?.content ?? '' }}
         onFinish={(v) => onSubmit({ title: v.title?.trim(), content: v.content, file, removeAttachment: v.removeAttachment })}>
         {isTopic && (

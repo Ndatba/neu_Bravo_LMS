@@ -1,48 +1,70 @@
-import { useNavigate } from 'react-router-dom'
-import { Alert, Button, Card, Empty, List, Progress, Space, Spin, Table, Tag, Typography } from 'antd'
+import { Link, useNavigate } from 'react-router-dom'
+import { Alert, Button, Card, Empty, Skeleton, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import { CheckCircleTwoTone, EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
+import { EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
 import { useMyTasks } from '../../api/learning'
 import type { TaskItem, TaskPath, TaskPathCourse, UpcomingSession } from '../../api/types'
+import DueDate from '../../components/DueDate'
+import PageHeader from '../../components/PageHeader'
+import ProgressCell from '../../components/ProgressCell'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
-import { ENROLLMENT_STATUS } from '../../lib/labels'
+import { ENROLLMENT_STATUS, deliveryMode } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
 
 /**
  * FR03-12: nhiệm vụ được giao — chương trình (tiến độ theo khóa, công nhận kết quả cũ — BR-16), khóa/lớp giao riêng,
- * buổi học sắp tới. Chỉ dữ liệu của chính mình.
+ * buổi học sắp tới. Chỉ dữ liệu của chính mình. Chương trình quá hạn, sắp tới hạn đứng trước.
  */
 export default function MyTasksPage() {
-  const { data, isLoading } = useMyTasks()
-  if (isLoading) return <Spin />
-  if (!data) return null
-  const empty = data.paths.length === 0 && data.items.length === 0
+  const { data, isLoading, error, refetch } = useMyTasks()
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      {data.sessions.length > 0 && <Sessions sessions={data.sessions} />}
-      {empty && <Empty description="Bạn chưa được giao chương trình hay khóa học nào" />}
-      {data.paths.map((p) => <PathCard key={p.trainingAssignmentId} p={p} />)}
-      {data.items.length > 0 && <AssignedItems items={data.items} />}
-    </Space>
+    <div className="bravo-stack">
+      <PageHeader title="Nhiệm vụ được giao" />
+      {isLoading && <Card><Skeleton active /></Card>}
+      {error && <Alert type="error" showIcon message={error.message} action={<Button size="small" onClick={() => refetch()}>Thử lại</Button>} />}
+      {data && (
+        <>
+          {data.paths.length === 0 && data.items.length === 0 && (
+            <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Bạn chưa được giao chương trình hay khóa học nào." /></Card>
+          )}
+          {[...data.paths].sort(byUrgency).map((p) => <PathCard key={p.trainingAssignmentId} p={p} />)}
+          {data.items.length > 0 && <AssignedItems items={data.items} />}
+          {data.sessions.length > 0 && <Sessions sessions={data.sessions} />}
+        </>
+      )}
+    </div>
   )
 }
 
+/** Chưa hoàn thành trước, trong đó hạn gần nhất (kể cả đã qua) trước; không hạn sau cùng. */
+const byUrgency = (a: TaskPath, b: TaskPath) =>
+  Number(a.isCompleted) - Number(b.isCompleted) || (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999')
+
 function Sessions({ sessions }: { sessions: UpcomingSession[] }) {
-  const navigate = useNavigate()
+  const columns: ColumnsType<UpcomingSession> = [
+    { title: 'Thời gian', width: 190, render: (_, s) => <span className="bravo-nowrap">{fmtDateTime(s.startTime)} – {fmtDateTime(s.endTime).slice(11)}</span> },
+    {
+      title: 'Buổi học',
+      render: (_, s) => (
+        <>
+          <Link to={`/learn/${s.enrollmentId}`}>{s.activityTitle}</Link>
+          <div className="bravo-sub">Lớp {s.classCode} · {s.courseName}{s.preparation && ` · Chuẩn bị: ${s.preparation}`}</div>
+        </>
+      ),
+    },
+    {
+      title: 'Địa điểm', width: 260,
+      render: (_, s) => (
+        <>
+          {s.location && <div><EnvironmentOutlined aria-hidden /> {s.location}</div>}
+          {s.meetingUrl && <a href={s.meetingUrl} target="_blank" rel="noreferrer"><LinkOutlined aria-hidden /> Link học trực tuyến</a>}
+        </>
+      ),
+    },
+  ]
   return (
-    <Card size="small" title="Buổi học sắp tới (30 ngày)">
-      <List size="small" dataSource={sessions} renderItem={(s) => (
-        <List.Item actions={[<Button key="go" type="link" onClick={() => navigate(`/learn/${s.enrollmentId}`)}>Chi tiết</Button>]}>
-          <List.Item.Meta
-            title={<span>{fmtDateTime(s.startTime)}–{fmtDateTime(s.endTime).slice(11)} · {s.activityTitle}</span>}
-            description={<Space wrap size={[12, 0]}>
-              <span>Lớp {s.classCode} – {s.courseName}</span>
-              {s.location && <span><EnvironmentOutlined /> {s.location}</span>}
-              {s.meetingUrl && <a href={s.meetingUrl} target="_blank" rel="noreferrer"><LinkOutlined /> Link học trực tuyến</a>}
-              {s.preparation && <span>Chuẩn bị: {s.preparation}</span>}
-            </Space>} />
-        </List.Item>
-      )} />
+    <Card title="Buổi học 30 ngày tới">
+      <Table rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={sessions} scroll={{ x: 650 }} />
     </Card>
   )
 }
@@ -50,98 +72,84 @@ function Sessions({ sessions }: { sessions: UpcomingSession[] }) {
 function PathCard({ p }: { p: TaskPath }) {
   const navigate = useNavigate()
   const columns: ColumnsType<TaskPathCourse> = [
-    { title: '#', width: 40, render: (_, c) => c.sortOrder },
+    { title: 'STT', width: 56, align: 'right', render: (_, c) => c.sortOrder },
     {
       title: 'Khóa học',
       render: (_, c) => (
         <>
-          <Typography.Text strong>{c.code}</Typography.Text> – {c.name}
-          <div><Space wrap size={4}>
-            <StatusTag code={c.deliveryMode} />
-            {!c.isRequired && <Tag>Tự chọn</Tag>}
-            {c.prerequisiteCode && <Tag>Sau {c.prerequisiteCode}</Tag>}
-            {c.classCode && <Tag>Lớp {c.classCode}</Tag>}
-          </Space></div>
+          {c.currentEnrollmentId ? <Link to={`/learn/${c.currentEnrollmentId}`}>{c.code} – {c.name}</Link> : <>{c.code} – {c.name}</>}
+          <div className="bravo-sub">
+            {[deliveryMode(c.deliveryMode), c.classCode && `Lớp ${c.classCode}`, !c.isRequired && 'tự chọn', c.prerequisiteCode && `học sau ${c.prerequisiteCode}`]
+              .filter(Boolean).join(' · ')}
+          </div>
         </>
       ),
     },
     {
-      title: 'Tình trạng',
-      width: 260,
-      render: (_, c) => c.isPassed
-        ? <Space direction="vertical" size={0}>
-            <span><CheckCircleTwoTone twoToneColor="#52c41a" /> Đạt {c.passedAt && fmtDate(c.passedAt)}</span>
-            {c.isRecognizedFromOther && <Typography.Text type="secondary" style={{ fontSize: 12 }}>Công nhận kết quả đã có</Typography.Text>}
-          </Space>
-        : c.currentEnrollmentId
-          ? <Space direction="vertical" size={0} style={{ width: '100%' }}>
-              <LabelTag map={ENROLLMENT_STATUS} code={c.currentStatus} />
-              <Progress percent={Number(c.currentProgress ?? 0)} size="small" />
-              {c.waiting && <Typography.Text type="secondary" style={{ fontSize: 12 }}>{c.waiting}</Typography.Text>}
-            </Space>
-          : <Typography.Text type="secondary">{c.waiting}</Typography.Text>,
+      title: 'Tiến độ', width: 180,
+      render: (_, c) => (c.isPassed ? '—' : c.currentEnrollmentId ? <ProgressCell value={c.currentProgress} /> : '—'),
     },
     {
-      width: 110,
+      title: 'Trạng thái', width: 240,
+      render: (_, c) => c.isPassed ? (
+        <>
+          <StatusTag tone="success">Đạt{c.passedAt ? ` ${fmtDate(c.passedAt)}` : ''}</StatusTag>
+          {c.isRecognizedFromOther && <div className="bravo-sub">Công nhận kết quả đã có</div>}
+        </>
+      ) : (
+        <>
+          {c.currentEnrollmentId && <LabelTag map={ENROLLMENT_STATUS} code={c.currentStatus} />}
+          {c.waiting && <div className="bravo-sub">{c.waiting}</div>}
+        </>
+      ),
+    },
+    {
+      title: 'Thao tác', width: 110, align: 'right',
       render: (_, c) => c.currentEnrollmentId
-        ? <Button size="small" type="primary" ghost onClick={() => navigate(`/learn/${c.currentEnrollmentId}`)}>{c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'}</Button>
+        ? <Button size="small" aria-label={`${c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'} ${c.code}`} onClick={() => navigate(`/learn/${c.currentEnrollmentId}`)}>{c.currentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp'}</Button>
         : !c.isPassed && c.deliveryMode === 'BLENDED'
-          ? <Button size="small" onClick={() => navigate(`/explore/${c.courseId}`)}>Xem lớp</Button>
+          ? <Button size="small" aria-label={`Xem lớp của ${c.code}`} onClick={() => navigate(`/explore/${c.courseId}`)}>Xem lớp</Button>
           : null,
     },
   ]
   return (
-    <Card
-      title={<Space wrap><span>{p.code} – {p.name}</span>{p.isCompleted && <Tag color="success">Hoàn thành chương trình</Tag>}</Space>}
-      extra={<Typography.Text type={p.isOverdue ? 'danger' : 'secondary'}>
-        {p.dueDate ? `Hạn ${fmtDate(p.dueDate)}${p.isOverdue ? ' – quá hạn' : ''}` : 'Không hạn'}
-      </Typography.Text>}
-    >
-      <Space direction="vertical" style={{ width: '100%' }}>
-        <Space wrap>
-          <Progress type="circle" size={56} percent={Number(p.percent)} status={p.isCompleted ? 'success' : p.isOverdue ? 'exception' : 'normal'} />
-          <span>Đã đạt {p.passedRequiredCount}/{p.requiredCount} khóa bắt buộc · giao ngày {fmtDateTime(p.assignedAt).slice(0, 10)}</span>
-        </Space>
-        {p.isOverdue && !p.isCompleted && <Alert type="error" showIcon message="Chương trình đã quá hạn hoàn thành" />}
-        <Table rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={p.courses} scroll={{ x: 600 }} />
-      </Space>
+    <Card title={`${p.code} – ${p.name}`}
+      extra={p.isCompleted ? <StatusTag tone="success">Hoàn thành</StatusTag> : <span>{p.dueDate && 'Hạn '}<DueDate date={p.dueDate} overdue={p.isOverdue} none="Không hạn" /></span>}>
+      <div className="bravo-filter-bar">
+        <ProgressCell value={p.percent} done={p.isCompleted} width={220} />
+        <span className="bravo-sub">Đã đạt {p.passedRequiredCount}/{p.requiredCount} khóa bắt buộc · giao ngày {fmtDateTime(p.assignedAt).slice(0, 10)}</span>
+      </div>
+      <Table rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={p.courses} scroll={{ x: 760 }} />
     </Card>
   )
 }
 
 function AssignedItems({ items }: { items: TaskItem[] }) {
   const navigate = useNavigate()
+  const openable = (t: TaskItem) => !!t.enrollmentId && t.enrollmentStatus !== 'WITHDRAWN' && t.enrollmentStatus !== 'CANCELLED'
+  const label = (t: TaskItem) => (t.enrollmentStatus === 'COMPLETED' ? 'Xem lại' : t.enrollmentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp')
   const columns: ColumnsType<TaskItem> = [
     {
-      title: 'Khóa/lớp được giao',
+      title: 'Khóa học, lớp',
       render: (_, t) => (
         <>
-          <Typography.Text strong>{t.code}</Typography.Text> – {t.name}
-          <div><Space size={4}><StatusTag code={t.deliveryMode} />{t.classCode && <Tag>Lớp {t.classCode}</Tag>}</Space></div>
+          {openable(t) ? <Link to={`/learn/${t.enrollmentId}`}>{t.code} – {t.name}</Link> : <>{t.code} – {t.name}</>}
+          <div className="bravo-sub">{deliveryMode(t.deliveryMode)}{t.classCode && ` · Lớp ${t.classCode}`}</div>
         </>
       ),
     },
-    { title: 'Hạn', width: 130, render: (_, t) => <Typography.Text type={t.isOverdue ? 'danger' : undefined}>{t.dueDate ? fmtDate(t.dueDate) : '—'}{t.isOverdue && ' (quá hạn)'}</Typography.Text> },
+    { title: 'Hạn', width: 200, render: (_, t) => <DueDate date={t.dueDate} overdue={t.isOverdue} none="Không hạn" /> },
+    { title: 'Tiến độ', width: 180, render: (_, t) => (t.enrollmentStatus ? <ProgressCell value={t.progressPercent} done={t.enrollmentStatus === 'COMPLETED'} /> : '—') },
+    { title: 'Trạng thái', width: 130, render: (_, t) => (t.enrollmentStatus ? <LabelTag map={ENROLLMENT_STATUS} code={t.enrollmentStatus} /> : 'Chưa có ghi danh') },
     {
-      title: 'Tình trạng',
-      width: 220,
-      render: (_, t) => t.enrollmentStatus
-        ? <Space direction="vertical" size={0} style={{ width: '100%' }}>
-            <LabelTag map={ENROLLMENT_STATUS} code={t.enrollmentStatus} />
-            {t.enrollmentStatus !== 'COMPLETED' && <Progress percent={Number(t.progressPercent ?? 0)} size="small" />}
-          </Space>
-        : <Typography.Text type="secondary">Chưa có ghi danh</Typography.Text>,
-    },
-    {
-      width: 110,
-      render: (_, t) => t.enrollmentId && t.enrollmentStatus !== 'WITHDRAWN' && t.enrollmentStatus !== 'CANCELLED'
-        ? <Button size="small" type="primary" ghost onClick={() => navigate(`/learn/${t.enrollmentId}`)}>{t.enrollmentStatus === 'COMPLETED' ? 'Xem lại' : 'Học'}</Button>
-        : null,
+      title: 'Thao tác', width: 110, align: 'right',
+      render: (_, t) => openable(t)
+        && <Button size="small" aria-label={`${label(t)} ${t.code}`} onClick={() => navigate(`/learn/${t.enrollmentId}`)}>{label(t)}</Button>,
     },
   ]
   return (
-    <Card title="Khóa học và lớp được giao">
-      <Table rowKey="trainingAssignmentId" size="small" pagination={false} columns={columns} dataSource={items} scroll={{ x: 600 }} />
+    <Card title="Khóa học và lớp giao riêng">
+      <Table rowKey="trainingAssignmentId" size="small" pagination={false} columns={columns} dataSource={items} scroll={{ x: 760 }} />
     </Card>
   )
 }

@@ -1,6 +1,5 @@
-import { useState } from 'react'
-import { Alert, App, Button, Form, Input, List, Modal, Space, Tag, Typography } from 'antd'
-import { CheckCircleOutlined, RollbackOutlined, SafetyCertificateOutlined, SendOutlined } from '@ant-design/icons'
+import { useState, type ReactNode } from 'react'
+import { Alert, App, Button, Form, Input, List, Modal } from 'antd'
 import { useMe } from '../../api/auth'
 import { useCheckVersion, useWorkflow } from '../../api/courses'
 import { ApiError } from '../../api/http'
@@ -9,11 +8,12 @@ import { hasAnyRole } from '../../auth/roles'
 
 /**
  * Thanh thao tác AD01 trên trình soạn: kiểm tra, gửi duyệt (Nháp), yêu cầu chỉnh sửa / xuất bản (QLĐT, Chờ duyệt).
- * Lỗi cấu hình hiển thị thành danh sách; bấm một lỗi để mở đúng hoạt động.
+ * Lỗi cấu hình hiển thị thành danh sách; bấm một lỗi để mở đúng hoạt động. `children` đặt các nút vào tiêu đề trang.
  */
-export default function ReviewActions({ outline, onSelectActivity }: {
+export default function ReviewActions({ outline, onSelectActivity, children }: {
   outline: VersionOutline
   onSelectActivity: (activityId: number) => void
+  children: (buttons: ReactNode) => ReactNode
 }) {
   const { data: me } = useMe()
   const isTm = hasAnyRole(me?.roles, ['TM'])
@@ -39,7 +39,7 @@ export default function ReviewActions({ outline, onSelectActivity }: {
   const submit = () => modal.confirm({
     title: 'Gửi phiên bản này để kiểm duyệt?',
     content: 'Trong thời gian chờ duyệt, nội dung không sửa được. QLĐT sẽ nhận thông báo.',
-    okText: 'Gửi duyệt', cancelText: 'Hủy',
+    okText: 'Gửi duyệt',
     onOk: () => flow.submit.mutateAsync(vid)
       .then(() => { setIssues(null); message.success('Đã gửi duyệt') })
       .catch(showIssues),
@@ -47,32 +47,31 @@ export default function ReviewActions({ outline, onSelectActivity }: {
 
   return (
     <>
-      <Space wrap>
+      {children(<>
         {outline.status === 'DRAFT' && (
           <>
-            <Button icon={<SafetyCertificateOutlined />} loading={check.isPending} onClick={runCheck}>Kiểm tra nội dung</Button>
-            <Button type="primary" icon={<SendOutlined />} loading={flow.submit.isPending} onClick={submit}>Gửi duyệt</Button>
+            <Button loading={check.isPending} onClick={runCheck}>Kiểm tra nội dung</Button>
+            <Button type="primary" loading={flow.submit.isPending} onClick={submit}>Gửi duyệt</Button>
           </>
         )}
         {outline.status === 'PENDING' && isTm && (
           <>
-            <Button icon={<RollbackOutlined />} onClick={() => setDecision('return')}>Yêu cầu chỉnh sửa</Button>
-            <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => setDecision('publish')}>Xuất bản</Button>
+            <Button onClick={() => setDecision('return')}>Yêu cầu chỉnh sửa</Button>
+            <Button type="primary" onClick={() => setDecision('publish')}>Xuất bản</Button>
           </>
         )}
-        {outline.status === 'PENDING' && !isTm && <Tag color="warning">Đang chờ Quản lý đào tạo duyệt</Tag>}
-      </Space>
+      </>)}
 
       {issues && issues.length > 0 && (
         <Alert
-          style={{ marginTop: 12 }} type="error" showIcon closable onClose={() => setIssues(null)}
-          message={`Chưa đủ điều kiện gửi duyệt — ${issues.length} lỗi cần sửa`}
+          type="error" showIcon closable onClose={() => setIssues(null)}
+          message={`Chưa đủ điều kiện gửi duyệt – ${issues.length} lỗi cần sửa`}
           description={
             <List size="small" dataSource={issues} split={false}
               renderItem={(i) => (
                 <List.Item style={{ padding: '2px 0' }}>
                   {i.activityId
-                    ? <Typography.Link onClick={() => onSelectActivity(i.activityId!)}>{i.message}</Typography.Link>
+                    ? <Button type="link" className="bravo-inline-link" onClick={() => onSelectActivity(i.activityId!)}>{i.message}</Button>
                     : i.message}
                 </List.Item>
               )} />
@@ -111,7 +110,7 @@ function DecisionModal({ kind, saving, onOk, onCancel }: {
   const isReturn = kind === 'return'
   return (
     <Modal open title={isReturn ? 'Yêu cầu giảng viên chỉnh sửa' : 'Xác nhận xuất bản'} onCancel={onCancel} onOk={form.submit}
-      okText={isReturn ? 'Trả về' : 'Xuất bản'} cancelText="Hủy" confirmLoading={saving} destroyOnClose>
+      okText={isReturn ? 'Trả về' : 'Xuất bản'} confirmLoading={saving} destroyOnHidden>
       {!isReturn && (
         <Alert type="info" showIcon style={{ marginBottom: 12 }}
           message="Sau khi xuất bản, phiên bản không sửa được nữa. Nếu khóa đang có bản xuất bản cũ, bản cũ chuyển sang Lưu trữ; người đang học bản cũ vẫn học tiếp bản cũ." />

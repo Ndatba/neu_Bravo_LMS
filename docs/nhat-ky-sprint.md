@@ -137,6 +137,14 @@
   - CI thêm job `e2e` và nhánh `master`; **chưa chạy thật** vì chưa có remote.
 - [ ] Chưa có: wireframe giao diện; repo chưa có remote
 
+- [x] **Áp dụng hệ thống thiết kế (`design.md`)**, 12/12/2026 — chỉ giao diện, không đổi API, quyền, nghiệp vụ:
+  - Nền: `theme/tokens.css` + `theme/theme.ts` (phải sửa cùng lúc), bỏ `index.css`; thanh trên navy, menu trái dính và cuộn tới mục đang chọn.
+  - Thành phần chung: `PageHeader`, `FilterBar`/`SearchBox`, `HeaderActions`, `ProgressCell`, `DueDate`, `KpiCard`, `TaskList`; `lib/listFilter.ts` giữ bộ lọc trên URL (ô tìm người không đưa lên URL); `lib/format.ts` định dạng số.
+  - Trang chủ theo vai trò thay trang tạm Sprint 0: việc cần làm, lịch, chờ duyệt, KPI, nhật ký; chỉ dùng API đã có.
+  - Khóa học của tôi đổi từ thẻ sang bảng (dưới 768 là danh sách dọc); lịch vẽ lại ô tháng, sự kiện là nút thật.
+  - Lỗi gặp khi kiểm: `Radio.Group` của Ant Design đặt `font-size: 0`, chữ nằm ngoài `Radio` trong nhóm phải đặt lại cỡ (`.bravo-choice`). E2E AD03 bắt được.
+  - Kiểm: tsc, eslint, build, E2E 5/5; chụp 40+ màn hình ở 1366, 1920, 360. Chưa kiểm bằng trình đọc màn hình thật và Firefox/Safari.
+
 ## 2. Nhật ký quyết định (đầy đủ)
 
 | Ngày | Quyết định |

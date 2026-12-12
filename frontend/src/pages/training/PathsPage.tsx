@@ -1,50 +1,54 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Table, Typography } from 'antd'
+import { Link, useNavigate } from 'react-router-dom'
+import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import { useCreatePath, usePaths, type PathFilter } from '../../api/training'
 import type { CreatePathRequest, PathListItem } from '../../api/types'
+import FilterBar, { SearchBox } from '../../components/FilterBar'
+import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
+import { fmtNumber } from '../../lib/format'
 import { PATH_STATUS } from '../../lib/labels'
+import { pager, useListFilter } from '../../lib/listFilter'
 
 /** FR03-01: danh sách chương trình đào tạo (QLĐT). */
 export default function PathsPage() {
-  const [filter, setFilter] = useState<PathFilter>({ page: 1, pageSize: 20 })
+  const { filter, patch, clear, active, setPage } = useListFilter<PathFilter>({ page: 1, pageSize: 20 })
   const [creating, setCreating] = useState(false)
   const { data, isFetching } = usePaths(filter)
   const navigate = useNavigate()
-  const patch = (p: Partial<PathFilter>) => setFilter((f) => ({ ...f, ...p, page: 1 }))
 
   const columns: ColumnsType<PathListItem> = [
     { title: 'Mã', dataIndex: 'code', width: 140 },
     {
       title: 'Chương trình',
-      render: (_, p) => <Typography.Link strong onClick={() => navigate(`/paths/${p.learningPathId}`)}>{p.name}</Typography.Link>,
+      render: (_, p) => <Link to={`/paths/${p.learningPathId}`}>{p.name}</Link>,
     },
+    { title: 'Số khóa', dataIndex: 'courseCount', width: 100, align: 'right' },
+    { title: 'Bắt buộc', dataIndex: 'requiredCount', width: 100, align: 'right' },
+    { title: 'Hạn mặc định (ngày)', width: 170, align: 'right', render: (_, p) => p.defaultDurationDays ?? '—' },
+    { title: 'Nhân viên được giao', width: 170, align: 'right', render: (_, p) => fmtNumber(p.assignedCount) },
     { title: 'Trạng thái', width: 150, render: (_, p) => <LabelTag map={PATH_STATUS} code={p.status} /> },
-    { title: 'Số khóa', width: 150, render: (_, p) => `${p.courseCount} khóa (${p.requiredCount} bắt buộc)` },
-    { title: 'Hạn mặc định', width: 130, render: (_, p) => (p.defaultDurationDays ? `${p.defaultDurationDays} ngày` : '—') },
-    { title: 'Đã giao', width: 120, align: 'right', render: (_, p) => (p.assignedCount ? `${p.assignedCount} nhân viên` : '—') },
   ]
 
   return (
-    <Card title="Chương trình đào tạo"
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo chương trình</Button>}>
-      <Space wrap style={{ marginBottom: 16 }}>
-        <Input.Search allowClear placeholder="Tìm mã, tên chương trình" style={{ width: 300 }} aria-label="Tìm chương trình"
-          onSearch={(q) => patch({ q: q.trim() || undefined })} />
-        <Select allowClear placeholder="Trạng thái" style={{ width: 170 }} value={filter.status} onChange={(v) => patch({ status: v })}
+    <>
+      <PageHeader title="Chương trình đào tạo"
+        actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo chương trình</Button>} />
+      <Card>
+      <FilterBar active={active} onClear={clear}>
+        <SearchBox label="Tìm chương trình" placeholder="Mã hoặc tên chương trình" value={filter.q} onSearch={(q) => patch({ q })} />
+        <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 170 }} value={filter.status} onChange={(v) => patch({ status: v })}
           options={Object.entries(PATH_STATUS).map(([value, [label]]) => ({ value, label }))} />
-      </Space>
+      </FilterBar>
       <Table rowKey="learningPathId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        pagination={{
-          current: filter.page, pageSize: filter.pageSize, total: data?.total, showSizeChanger: true,
-          showTotal: (t) => `${t} chương trình`,
-          onChange: (page, pageSize) => setFilter((f) => ({ ...f, page, pageSize })),
-        }} />
+        scroll={{ x: 900 }}
+        locale={{ emptyText: active ? 'Không có chương trình phù hợp bộ lọc.' : 'Chưa có chương trình nào.' }}
+        pagination={pager(filter, data?.total, 'chương trình', setPage)} />
+      </Card>
       {creating && <CreatePathModal onClose={() => setCreating(false)} onCreated={(id) => navigate(`/paths/${id}`)} />}
-    </Card>
+    </>
   )
 }
 
@@ -53,8 +57,8 @@ function CreatePathModal({ onClose, onCreated }: { onClose: () => void; onCreate
   const create = useCreatePath()
   const { message } = App.useApp()
   return (
-    <Modal open title="Tạo chương trình đào tạo" okText="Tạo" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={create.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title="Tạo chương trình đào tạo" okText="Tạo chương trình" onOk={form.submit}
+      confirmLoading={create.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" onFinish={(v) => create.mutate(v, {
         onSuccess: (p) => {
           message.success('Đã tạo chương trình ở trạng thái Nháp; thêm khóa học rồi bấm "Áp dụng".')

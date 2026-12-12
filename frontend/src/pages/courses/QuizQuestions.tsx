@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, App, Button, Card, Checkbox, Empty, Form, Input, List, Modal, Popconfirm, Radio, Segmented, Select, Space, Tag, Typography,
+  Alert, App, Button, Card, Checkbox, Empty, Form, Input, List, Modal, Popconfirm, Radio, Segmented, Select, Space, Typography,
 } from 'antd'
 import {
   ArrowDownOutlined, ArrowUpOutlined, CheckOutlined, CopyOutlined, DeleteOutlined, EditOutlined, MinusCircleOutlined, PlusOutlined,
 } from '@ant-design/icons'
 import { useQuestionMutations, useQuestions, useQuizSources } from '../../api/courses'
 import type { QuestionDto, SaveQuestionRequest } from '../../api/types'
+import StatusTag from '../../components/StatusTag'
 import { QUESTION_TYPES, VERSION_STATUS } from '../../lib/labels'
 
 interface Props {
@@ -31,15 +32,15 @@ export default function QuizQuestions({ activityId, versionId, readOnly }: Props
       extra={!readOnly && (
         <Space wrap>
           <Button size="small" icon={<CopyOutlined />} onClick={() => setCopying(true)}>Sao chép từ quiz khác</Button>
-          <Button size="small" type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm câu hỏi</Button>
+          <Button size="small" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm câu hỏi</Button>
         </Space>
       )}
     >
-      <Typography.Paragraph type="secondary" style={{ fontSize: 12 }}>
-        Khi làm bài, thứ tự câu luôn được xáo trộn (PL-03); mọi câu cùng trọng số (PL-05); lấy điểm cao nhất (PL-01).
+      <Typography.Paragraph type="secondary">
+        Khi làm bài, thứ tự câu luôn được xáo trộn; mọi câu cùng trọng số; lấy điểm cao nhất trong các lần làm.
       </Typography.Paragraph>
       {questions.length === 0 && !isLoading ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Quiz chưa có câu hỏi — chưa gửi duyệt được" />
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Quiz chưa có câu hỏi nên chưa gửi duyệt được." />
       ) : (
         <List
           loading={isLoading}
@@ -47,26 +48,26 @@ export default function QuizQuestions({ activityId, versionId, readOnly }: Props
           renderItem={(q, i) => (
             <List.Item
               actions={readOnly ? undefined : [
-                <Button key="up" size="small" type="text" icon={<ArrowUpOutlined />} aria-label="Lên" disabled={i === 0}
+                <Button key="up" size="small" type="text" icon={<ArrowUpOutlined />} aria-label={`Đưa câu ${i + 1} lên`} disabled={i === 0}
                   onClick={() => ops.move.mutate({ id: q.questionId, direction: 'up' })} />,
-                <Button key="down" size="small" type="text" icon={<ArrowDownOutlined />} aria-label="Xuống" disabled={i === questions.length - 1}
+                <Button key="down" size="small" type="text" icon={<ArrowDownOutlined />} aria-label={`Đưa câu ${i + 1} xuống`} disabled={i === questions.length - 1}
                   onClick={() => ops.move.mutate({ id: q.questionId, direction: 'down' })} />,
-                <Button key="edit" size="small" type="text" icon={<EditOutlined />} aria-label="Sửa" onClick={() => setEditing(q)} />,
-                <Popconfirm key="del" title="Xóa câu hỏi này?" okText="Xóa" cancelText="Hủy" onConfirm={() => ops.remove.mutate(q.questionId)}>
-                  <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label="Xóa" />
+                <Button key="edit" size="small" type="text" icon={<EditOutlined />} aria-label={`Sửa câu ${i + 1}`} onClick={() => setEditing(q)} />,
+                <Popconfirm key="del" title="Xóa câu hỏi này?" okText="Xóa" onConfirm={() => ops.remove.mutate(q.questionId)}>
+                  <Button size="small" type="text" danger icon={<DeleteOutlined />} aria-label={`Xóa câu ${i + 1}`} />
                 </Popconfirm>,
               ]}
             >
               <div style={{ width: '100%' }}>
                 <Space size={4} wrap>
                   <Typography.Text strong>Câu {i + 1}.</Typography.Text>
-                  <Tag>{QUESTION_TYPES[q.questionType] ?? q.questionType}</Tag>
-                  {q.issue && <Tag color="error">{q.issue}</Tag>}
+                  <span className="bravo-sub">{QUESTION_TYPES[q.questionType] ?? q.questionType}</span>
+                  {q.issue && <StatusTag tone="error">{q.issue}</StatusTag>}
                 </Space>
                 <Typography.Paragraph style={{ margin: '4px 0', whiteSpace: 'pre-wrap' }}>{q.content}</Typography.Paragraph>
                 {q.options.map((o) => (
-                  <div key={o.key} style={{ color: o.isCorrect ? '#389e0d' : undefined }}>
-                    {o.key}. {o.text} {o.isCorrect && <CheckOutlined />}
+                  <div key={o.key} style={{ color: o.isCorrect ? 'var(--bravo-success-text)' : undefined }}>
+                    {o.key}. {o.text} {o.isCorrect && <CheckOutlined aria-label="Đáp án đúng" />}
                   </div>
                 ))}
               </div>
@@ -134,7 +135,7 @@ function QuestionModal({ question, saving, onSave, onCancel }: {
 
   return (
     <Modal open title={question ? 'Sửa câu hỏi' : 'Thêm câu hỏi'} onCancel={onCancel} onOk={form.submit}
-      okText="Lưu" cancelText="Hủy" confirmLoading={saving} width={640} destroyOnClose>
+      okText="Lưu" confirmLoading={saving} width={640} destroyOnHidden>
       <Form form={form} layout="vertical" onFinish={finish} initialValues={question
         ? { questionType: question.questionType, content: question.content, options: question.options }
         : { questionType: 'SINGLE', content: '', options: EMPTY }}>
@@ -144,7 +145,7 @@ function QuestionModal({ question, saving, onSave, onCancel }: {
         <Form.Item name="content" label="Nội dung câu hỏi" rules={[{ required: true, whitespace: true, message: 'Nhập nội dung câu hỏi' }]}>
           <Input.TextArea rows={3} maxLength={4000} />
         </Form.Item>
-        <Typography.Text>Phương án — {type === 'MULTIPLE' ? 'đánh dấu mọi đáp án đúng' : 'chọn một đáp án đúng'}</Typography.Text>
+        <Typography.Text>Phương án: {type === 'MULTIPLE' ? 'đánh dấu mọi đáp án đúng' : 'chọn một đáp án đúng'}</Typography.Text>
         <Form.List name="options">
           {(fields, { add, remove }) => (
             <div style={{ marginTop: 8 }}>
@@ -160,7 +161,7 @@ function QuestionModal({ question, saving, onSave, onCancel }: {
                     <Input disabled={type === 'TRUE_FALSE'} placeholder={`Phương án ${String.fromCharCode(65 + i)}`} />
                   </Form.Item>
                   {type !== 'TRUE_FALSE' && fields.length > 2 && (
-                    <MinusCircleOutlined onClick={() => remove(f.name)} aria-label="Bỏ phương án" />
+                    <Button type="text" size="small" icon={<MinusCircleOutlined />} onClick={() => remove(f.name)} aria-label={`Bỏ phương án ${String.fromCharCode(65 + i)}`} />
                   )}
                 </Space>
               ))}
@@ -190,17 +191,17 @@ function CopyModal({ activityId, saving, onCopy, onCancel }: {
   useEffect(() => setPicked(sourceQuestions.data?.map((q) => q.questionId) ?? []), [sourceQuestions.data])
 
   return (
-    <Modal open title="Sao chép câu hỏi từ quiz khác" onCancel={onCancel} okText={`Sao chép ${picked.length} câu`} cancelText="Hủy"
+    <Modal open title="Sao chép câu hỏi từ quiz khác" onCancel={onCancel} okText={`Sao chép ${picked.length} câu`}
       okButtonProps={{ disabled: !sourceId || picked.length === 0 }} confirmLoading={saving} width={640}
       onOk={() => sourceId && onCopy({ sourceActivityId: sourceId, questionIds: picked })}>
       <Alert type="info" showIcon style={{ marginBottom: 12 }}
         message="Câu hỏi được sao chép thành bản riêng của quiz này; sửa bản sao không ảnh hưởng quiz nguồn." />
       <Select
-        style={{ width: '100%' }} showSearch optionFilterProp="label" placeholder="Chọn quiz nguồn" loading={sources.isLoading}
+        style={{ width: '100%' }} showSearch optionFilterProp="label" placeholder="Chọn quiz nguồn" aria-label="Quiz nguồn" loading={sources.isLoading}
         value={sourceId} onChange={setSourceId}
         options={(sources.data ?? []).map((s) => ({
           value: s.activityId,
-          label: `${s.courseCode} v${s.versionNo} (${VERSION_STATUS[s.versionStatus]?.[0] ?? s.versionStatus}) · ${s.title} — ${s.questionCount} câu`,
+          label: `${s.courseCode} v${s.versionNo} (${VERSION_STATUS[s.versionStatus]?.[0] ?? s.versionStatus}) · ${s.title}, ${s.questionCount} câu`,
         }))}
         notFoundContent="Không có quiz nào khác có câu hỏi trong phạm vi bạn phụ trách"
       />

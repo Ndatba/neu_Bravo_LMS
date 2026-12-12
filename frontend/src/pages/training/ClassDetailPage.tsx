@@ -2,18 +2,21 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   Alert, App, Button, Card, DatePicker, Descriptions, Form, Input, InputNumber, Modal, Radio, Result, Select, Space, Spin,
-  Switch, Table, Tabs, Tag, TimePicker, Timeline, Tooltip, Typography,
+  Switch, Table, Tabs, TimePicker, Timeline, Tooltip, Typography,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
-  CheckCircleOutlined, CloseCircleOutlined, DeleteOutlined, EditOutlined, PlusOutlined, StopOutlined, TeamOutlined,
+  CloseCircleOutlined, DeleteOutlined, EditOutlined, PlusOutlined, TeamOutlined,
 } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import { useClass, useClassActions, useClassHistory } from '../../api/training'
 import { useInstructorCandidates } from '../../api/courses'
 import { ApiError } from '../../api/http'
 import type { ClassDetail, SessionDto } from '../../api/types'
+import HeaderActions from '../../components/HeaderActions'
+import PageHeader from '../../components/PageHeader'
 import { LabelTag } from '../../components/StatusTag'
+import { instructorNames } from '../../lib/format'
 import { AUDIT_ACTIONS, CLASS_STATUS, SESSION_STATUS } from '../../lib/labels'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
 import ReasonModal from '../../components/ReasonModal'
@@ -34,12 +37,12 @@ export default function ClassDetailPage() {
   if (error || !cls) {
     const status = error instanceof ApiError ? error.status : 0
     return (
-      <Result status={status === 403 ? '403' : status === 404 ? '404' : 'error'}
+      <Result status={status === 403 || status === 404 ? 'warning' : 'error'}
         title={status === 403 ? 'Bạn không phụ trách lớp này' : 'Không tải được lớp'} subTitle={error?.message} />
     )
   }
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
+    <div className="bravo-stack">
       <InfoCard cls={cls} />
       <Card>
         <Tabs items={[
@@ -54,7 +57,7 @@ export default function ClassDetailPage() {
           { key: 'history', label: 'Lịch sử', children: <History id={cls.classId} /> },
         ]} />
       </Card>
-    </Space>
+    </div>
   )
 }
 
@@ -66,16 +69,30 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
 
   const complete = () => modal.confirm({
     title: `Kết thúc lớp ${cls.code}?`,
-    content: 'Lớp không nhận ghi danh mới, diễn đàn lớp chuyển chỉ đọc. Kết quả từng học viên không tự đánh dấu hoàn thành — chốt ở tab "Theo dõi và kết quả".',
-    okText: 'Kết thúc lớp', cancelText: 'Hủy',
+    content: 'Lớp không nhận ghi danh mới, diễn đàn lớp chuyển chỉ đọc. Kết quả từng học viên không tự đánh dấu hoàn thành; chốt ở tab "Theo dõi và kết quả".',
+    okText: 'Kết thúc lớp',
     onOk: () => act.complete.mutateAsync(undefined).then(() => message.success('Đã kết thúc lớp')),
   })
 
   return (
-    <Card
-      title={<Space wrap><span>{cls.code} – {cls.name}</span><LabelTag map={CLASS_STATUS} code={cls.status} /></Space>}
-      extra={<Link to={cls.canManage ? '/manage/classes' : '/teach/classes'}>Danh sách lớp</Link>}
-    >
+    <>
+      <PageHeader
+        title={`${cls.code} – ${cls.name}`}
+        parents={[cls.canManage ? ['Lớp Blended', '/manage/classes'] : ['Lớp phụ trách', '/teach/classes']]}
+        status={<LabelTag map={CLASS_STATUS} code={cls.status} />}
+        actions={cls.canManage && <HeaderActions actions={[
+          cls.canComplete && { label: 'Kết thúc lớp', primary: true, onClick: complete },
+          { label: 'Sửa thông tin', icon: <EditOutlined />, disabled: !cls.isOpen, onClick: () => setDialog('edit') },
+          cls.isOpen && { label: 'Hủy lớp', danger: true, onClick: () => setDialog('cancel') },
+        ]} />}
+      />
+      {cls.status === 'DRAFT' && (
+        <Alert type="info" showIcon message="Lớp chưa đủ lịch"
+          description={missing.length
+            ? `Còn hoạt động buổi học bắt buộc chưa có buổi: ${missing.map((a) => a.title).join(', ')}. Lớp tự chuyển “Đã lập lịch” khi đủ.`
+            : 'Thêm ít nhất một buổi học để lớp chuyển “Đã lập lịch”.'} />
+      )}
+      <Card>
       <Descriptions size="small" column={{ xs: 1, md: 3 }}>
         <Descriptions.Item label="Khóa học">
           {cls.canManage ? <Link to={`/courses/${cls.courseId}`}>{cls.courseCode}</Link> : cls.courseCode} – {cls.courseName} (bản {cls.versionNo})
@@ -89,22 +106,10 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
           {' · '}<Link to={`/forum/courses/${cls.courseId}/classes/${cls.classId}`}>Mở diễn đàn</Link>
         </Descriptions.Item>
         <Descriptions.Item label="Giảng viên">
-          {cls.instructors.map((i) => i.fullName + (i.isPrimary ? ' (chính)' : '')).join(', ') || <Typography.Text type="warning">Chưa phân công</Typography.Text>}
+          {cls.instructors.length ? instructorNames(cls.instructors) : 'Chưa phân công'}
         </Descriptions.Item>
       </Descriptions>
-      {cls.status === 'DRAFT' && (
-        <Alert type="info" showIcon style={{ marginTop: 12 }} message="Lớp chưa đủ lịch"
-          description={missing.length
-            ? <>Còn hoạt động buổi học bắt buộc chưa có buổi: {missing.map((a) => <Tag key={a.activityId}>{a.title}</Tag>)}. Lớp tự chuyển “Đã lập lịch” khi đủ.</>
-            : 'Thêm ít nhất một buổi học để lớp chuyển “Đã lập lịch”.'} />
-      )}
-      {cls.canManage && (
-        <Space wrap style={{ marginTop: 12 }}>
-          <Button icon={<EditOutlined />} disabled={!cls.isOpen} onClick={() => setDialog('edit')}>Sửa thông tin</Button>
-          {cls.canComplete && <Button type="primary" icon={<CheckCircleOutlined />} onClick={complete}>Kết thúc lớp</Button>}
-          {cls.isOpen && <Button danger icon={<StopOutlined />} onClick={() => setDialog('cancel')}>Hủy lớp</Button>}
-        </Space>
-      )}
+      </Card>
       {dialog === 'edit' && <EditClassModal cls={cls} onClose={() => setDialog(null)} />}
       {dialog === 'cancel' && (
         <ReasonModal title={`Hủy lớp ${cls.code}`} okText="Hủy lớp" danger
@@ -112,7 +117,7 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
           loading={act.cancel.isPending} onClose={() => setDialog(null)}
           onSubmit={(reason, close) => act.cancel.mutate(reason, { onSuccess: () => { message.success('Đã hủy lớp'); close() } })} />
       )}
-    </Card>
+    </>
   )
 }
 
@@ -123,8 +128,8 @@ function EditClassModal({ cls, onClose }: { cls: ClassDetail; onClose: () => voi
   const act = useClassActions(cls.classId)
   const { message } = App.useApp()
   return (
-    <Modal open title="Sửa thông tin lớp" okText="Lưu" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={act.update.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title="Sửa thông tin lớp" okText="Lưu" onOk={form.submit}
+      confirmLoading={act.update.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical"
         initialValues={{ name: cls.name, range: [dayjs(cls.startDate), dayjs(cls.endDate)], capacity: cls.capacity ?? undefined, forumEnabled: cls.forumEnabled }}
         onFinish={(v) => act.update.mutate({
@@ -158,7 +163,7 @@ function Sessions({ cls }: { cls: ClassDetail }) {
   const remove = (s: SessionDto) => modal.confirm({
     title: 'Xóa buổi học nhập nhầm?',
     content: 'Chỉ xóa được buổi chưa có điểm danh. Buổi đã thông báo cho học viên nên dùng "Hủy buổi" để giữ lịch sử.',
-    okText: 'Xóa', okButtonProps: { danger: true }, cancelText: 'Đóng',
+    okText: 'Xóa', okButtonProps: { danger: true },
     onOk: () => act.deleteSession.mutateAsync(s.sessionId).then(() => message.success('Đã xóa buổi học')),
   })
 
@@ -167,8 +172,8 @@ function Sessions({ cls }: { cls: ClassDetail }) {
       title: 'Thời gian', width: 190,
       render: (_, s) => (
         <>
-          <Typography.Text strong delete={s.status === 'CANCELLED'}>{dayjs.utc(s.startTime).tz(APP_TZ).format('dd DD/MM/YYYY')}</Typography.Text>
-          <div>{dayjs.utc(s.startTime).tz(APP_TZ).format('HH:mm')} – {dayjs.utc(s.endTime).tz(APP_TZ).format('HH:mm')}</div>
+          <Typography.Text delete={s.status === 'CANCELLED'}>{dayjs.utc(s.startTime).tz(APP_TZ).format('dd DD/MM/YYYY')}</Typography.Text>
+          <div className="bravo-sub">{dayjs.utc(s.startTime).tz(APP_TZ).format('HH:mm')} – {dayjs.utc(s.endTime).tz(APP_TZ).format('HH:mm')}</div>
         </>
       ),
     },
@@ -180,19 +185,19 @@ function Sessions({ cls }: { cls: ClassDetail }) {
         <>
           {s.location && <div>{s.location}</div>}
           {s.meetingUrl && <a href={s.meetingUrl} target="_blank" rel="noreferrer">Link họp trực tuyến</a>}
-          {s.preparation && <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>Chuẩn bị: {s.preparation}</Typography.Text></div>}
+          {s.preparation && <div className="bravo-sub">Chuẩn bị: {s.preparation}</div>}
         </>
       ),
     },
     { title: 'Trạng thái', width: 110, render: (_, s) => <LabelTag map={SESSION_STATUS} code={s.status} /> },
     ...(manage ? [{
-      title: '', width: 120, align: 'right' as const,
+      title: 'Thao tác', width: 120, align: 'right' as const,
       render: (_: unknown, s: SessionDto) => s.status === 'PLANNED' && (
         <Space size={0}>
-          <Tooltip title="Sửa"><Button type="text" size="small" icon={<EditOutlined />} aria-label="Sửa buổi" onClick={() => setEditing(s)} /></Tooltip>
-          <Tooltip title="Hủy buổi"><Button type="text" size="small" icon={<CloseCircleOutlined />} aria-label="Hủy buổi" onClick={() => setCancelling(s)} /></Tooltip>
+          <Tooltip title="Sửa"><Button type="text" size="small" icon={<EditOutlined />} aria-label={`Sửa buổi ${fmtDateTime(s.startTime)}`} onClick={() => setEditing(s)} /></Tooltip>
+          <Tooltip title="Hủy buổi"><Button type="text" size="small" icon={<CloseCircleOutlined />} aria-label={`Hủy buổi ${fmtDateTime(s.startTime)}`} onClick={() => setCancelling(s)} /></Tooltip>
           {s.attendanceCount === 0 && (
-            <Tooltip title="Xóa (nhập nhầm)"><Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label="Xóa buổi" onClick={() => remove(s)} /></Tooltip>
+            <Tooltip title="Xóa (nhập nhầm)"><Button type="text" size="small" danger icon={<DeleteOutlined />} aria-label={`Xóa buổi ${fmtDateTime(s.startTime)}`} onClick={() => remove(s)} /></Tooltip>
           )}
         </Space>
       ),
@@ -201,22 +206,19 @@ function Sessions({ cls }: { cls: ClassDetail }) {
 
   return (
     <>
-      <Space wrap style={{ marginBottom: 12 }}>
-        {cls.sessionActivities.map((a) => (
-          <Tag key={a.activityId} color={a.scheduledCount ? 'green' : a.isRequired ? 'orange' : 'default'}>
-            {a.title}{a.isRequired ? '' : ' (tùy chọn)'}: {a.scheduledCount} buổi
-          </Tag>
-        ))}
-      </Space>
-      {manage && (
-        <div style={{ marginBottom: 12 }}>
-          <Tooltip title={cls.instructors.length === 0 ? 'Phân công giảng viên lớp trước' : undefined}>
-            <Button type="primary" icon={<PlusOutlined />} disabled={cls.instructors.length === 0} onClick={() => setEditing('new')}>Thêm buổi học</Button>
-          </Tooltip>
-        </div>
-      )}
-      <Table rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={cls.sessions}
-        locale={{ emptyText: 'Chưa có buổi học nào' }} />
+      <div className="bravo-filter-bar">
+        {manage && (
+          <>
+            <Button icon={<PlusOutlined />} disabled={cls.instructors.length === 0} onClick={() => setEditing('new')}>Thêm buổi học</Button>
+            {cls.instructors.length === 0 && <span className="bravo-sub">Phân công giảng viên lớp trước khi thêm buổi.</span>}
+          </>
+        )}
+        <span className="bravo-sub">
+          {cls.sessionActivities.map((a) => `${a.title}${a.isRequired ? '' : ' (tùy chọn)'}: ${a.scheduledCount ? `${a.scheduledCount} buổi` : 'chưa có buổi'}`).join(' · ')}
+        </span>
+      </div>
+      <Table rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={cls.sessions} scroll={{ x: 1000 }}
+        locale={{ emptyText: 'Chưa có buổi học nào.' }} />
       {editing && <SessionModal cls={cls} session={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {cancelling && (
         <ReasonModal title={`Hủy buổi ${fmtDateTime(cancelling.startTime)}`} okText="Hủy buổi" danger
@@ -251,8 +253,8 @@ function SessionModal({ cls, session, onClose }: { cls: ClassDetail; session?: S
   const last = dayjs(cls.endDate)
 
   return (
-    <Modal open width={620} title={session ? 'Sửa buổi học' : 'Thêm buổi học'} okText="Lưu" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={act.saveSession.isPending} onCancel={onClose} destroyOnClose maskClosable={false}>
+    <Modal open width={620} title={session ? 'Sửa buổi học' : 'Thêm buổi học'} okText="Lưu" onOk={form.submit}
+      confirmLoading={act.saveSession.isPending} onCancel={onClose} destroyOnHidden maskClosable={false}>
       <Form form={form} layout="vertical"
         initialValues={session
           ? {
@@ -311,11 +313,11 @@ function Instructors({ cls }: { cls: ClassDetail }) {
         ? <Typography.Paragraph type="secondary">Chưa phân công giảng viên lớp.</Typography.Paragraph>
         : (
           <ul style={{ paddingLeft: 20 }}>
-            {cls.instructors.map((i) => <li key={i.userId}>{i.fullName} ({i.username}){i.isPrimary && <Tag color="blue" style={{ marginLeft: 8 }}>Chính</Tag>}</li>)}
+            {cls.instructors.map((i) => <li key={i.userId}>{i.fullName}{i.isPrimary && ' (chính)'} · {i.username}</li>)}
           </ul>
         )}
       <Typography.Paragraph type="secondary">
-        Giảng viên lớp dạy và đánh giá học viên của lớp; khác với giảng viên phụ trách nội dung khóa (BR-04).
+        Giảng viên lớp dạy và đánh giá học viên của lớp; khác với giảng viên phụ trách nội dung khóa.
       </Typography.Paragraph>
       {cls.canManage && cls.isOpen && <Button icon={<TeamOutlined />} onClick={() => setEditing(true)}>Phân công giảng viên lớp</Button>}
       {editing && <InstructorsModal cls={cls} onClose={() => setEditing(false)} />}
@@ -332,11 +334,11 @@ function InstructorsModal({ cls, onClose }: { cls: ClassDetail; onClose: () => v
   const nameOf = (id: number) => candidates.find((c) => c.userId === id)?.fullName ?? cls.instructors.find((i) => i.userId === id)?.fullName ?? `#${id}`
 
   return (
-    <Modal open title="Phân công giảng viên lớp" okText="Lưu" cancelText="Hủy" confirmLoading={act.setInstructors.isPending} onCancel={onClose}
+    <Modal open title="Phân công giảng viên lớp" okText="Lưu" confirmLoading={act.setInstructors.isPending} onCancel={onClose}
       onOk={() => act.setInstructors.mutate(ids.map((userId) => ({ userId, isPrimary: userId === primary })), {
         onSuccess: () => { message.success('Đã cập nhật; giảng viên mới nhận được thông báo'); onClose() },
       })}>
-      <Select mode="multiple" style={{ width: '100%' }} loading={isLoading} value={ids} optionFilterProp="label" placeholder="Chọn giảng viên"
+      <Select mode="multiple" style={{ width: '100%' }} loading={isLoading} value={ids} optionFilterProp="label" placeholder="Chọn giảng viên" aria-label="Giảng viên"
         options={candidates.map((c) => ({ value: c.userId, label: `${c.fullName} (${c.username})` }))}
         onChange={(v: number[]) => {
           setIds(v)
@@ -345,8 +347,8 @@ function InstructorsModal({ cls, onClose }: { cls: ClassDetail; onClose: () => v
         }} />
       {ids.length > 0 && (
         <div style={{ marginTop: 16 }}>
-          <Typography.Text strong>Giảng viên chính</Typography.Text>
-          <Radio.Group value={primary} onChange={(e) => setPrimary(e.target.value)} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
+          <Typography.Text strong id="class-primary-label">Giảng viên chính</Typography.Text>
+          <Radio.Group aria-labelledby="class-primary-label" value={primary} onChange={(e) => setPrimary(e.target.value)} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 8 }}>
             {ids.map((id) => <Radio key={id} value={id}>{nameOf(id)}</Radio>)}
           </Radio.Group>
         </div>

@@ -26,7 +26,7 @@ export const queryClient = new QueryClient({
 export function QueryBridge() {
   const { message } = App.useApp()
   useEffect(() => {
-    notifier.error = (text) => message.error(text)
+    notifier.error = (text) => message.error(text, 5)
     setUnauthorizedHandler(() => queryClient.setQueryData(ME_KEY, null))
   }, [message])
   return null

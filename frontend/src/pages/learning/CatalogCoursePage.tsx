@@ -1,15 +1,16 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Collapse, Descriptions, List, Radio, Result, Row, Space, Spin, Tag, Typography,
+  Alert, App, Button, Card, Col, Descriptions, Radio, Result, Row, Space, Spin, Typography,
 } from 'antd'
-import { ArrowLeftOutlined, EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
+import { EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
 import { useCatalogCourse, useRegister } from '../../api/learning'
 import type { ApiError } from '../../api/http'
 import type { CatalogClass, CatalogDetail } from '../../api/types'
-import StatusTag, { LabelTag } from '../../components/StatusTag'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
 import ActivityIcon from '../../components/ActivityIcon'
-import { ACTIVITY_TYPES, CLASS_STATUS } from '../../lib/labels'
+import { ACTIVITY_TYPES, CLASS_STATUS, deliveryMode } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
 import { RegisterStateTag } from './ExplorePage'
 
@@ -17,28 +18,25 @@ import { RegisterStateTag } from './ExplorePage'
 export default function CatalogCoursePage() {
   const courseId = Number(useParams().id)
   const { data, isLoading, error } = useCatalogCourse(courseId)
-  const navigate = useNavigate()
   const [classId, setClassId] = useState<number>()
 
   if (isLoading) return <Spin />
-  if (error || !data) return <Result status="404" title="Không xem được khóa học" subTitle={(error as Error)?.message} />
+  if (error || !data) return <Result status="warning" title="Không xem được khóa học" subTitle={(error as Error)?.message} />
   const c = data.course
   const blended = c.deliveryMode === 'BLENDED'
 
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Button type="link" icon={<ArrowLeftOutlined />} onClick={() => navigate('/explore')} style={{ padding: 0 }}>Khám phá khóa học</Button>
-      <Card
-        title={<Space wrap><span>{c.code} – {c.name}</span><StatusTag code={c.deliveryMode} /></Space>}
-        extra={<RegisterStateTag c={c} />}
-      >
+    <div className="bravo-stack">
+      <PageHeader title={`${c.code} – ${c.name}`} parents={[['Khám phá khóa học', '/explore']]} status={<RegisterStateTag c={c} />} />
+      <Card>
         <Row gutter={[24, 16]}>
           <Col xs={24} lg={14}>
-            <Typography.Paragraph>{c.description || 'Chưa có mô tả.'}</Typography.Paragraph>
+            <Typography.Paragraph style={{ maxWidth: '72ch', whiteSpace: 'pre-line' }}>{c.description || 'Chưa có mô tả.'}</Typography.Paragraph>
             {data.objectives && <><Typography.Text strong>Mục tiêu</Typography.Text><Typography.Paragraph style={{ whiteSpace: 'pre-line' }}>{data.objectives}</Typography.Paragraph></>}
           </Col>
           <Col xs={24} lg={10}>
-            <Descriptions column={1} size="small" bordered>
+            <Descriptions column={1} size="small">
+              <Descriptions.Item label="Hình thức">{deliveryMode(c.deliveryMode)}</Descriptions.Item>
               <Descriptions.Item label="Danh mục">{c.categoryName}</Descriptions.Item>
               <Descriptions.Item label="Thời lượng">{c.estimatedHours != null ? `${c.estimatedHours} giờ` : '—'}</Descriptions.Item>
               <Descriptions.Item label="Thời hạn học">
@@ -56,27 +54,25 @@ export default function CatalogCoursePage() {
 
       <RegisterBar data={data} classId={classId} />
 
-      <Card size="small" title="Nội dung khóa học">
-        <Collapse defaultActiveKey={data.outline.map((m) => m.moduleId)} ghost
-          items={data.outline.map((m, i) => ({
-            key: m.moduleId,
-            label: <Typography.Text strong>Chương {i + 1}. {m.title}</Typography.Text>,
-            children: (
-              <List size="small" dataSource={m.activities} renderItem={(a) => (
-                <List.Item>
-                  <Space wrap>
-                    <ActivityIcon type={a.activityType} />
-                    <span>{a.title}</span>
-                    <Tag>{ACTIVITY_TYPES[a.activityType] ?? a.activityType}</Tag>
-                    {!a.isRequired && <Tag>Tự chọn</Tag>}
-                    {a.estimatedMinutes != null && <Typography.Text type="secondary">{a.estimatedMinutes} phút</Typography.Text>}
-                  </Space>
-                </List.Item>
-              )} />
-            ),
-          }))} />
+      <Card title="Nội dung khóa học">
+        {data.outline.map((m, i) => (
+          <div key={m.moduleId}>
+            <div className="bravo-outline-head">Chương {i + 1}. {m.title}</div>
+            <ul className="bravo-outline-list">
+              {m.activities.map((a) => (
+                <li key={a.activityId} className="bravo-outline-item" style={{ gap: 8 }}>
+                  <ActivityIcon type={a.activityType} />
+                  <span style={{ flex: 1 }}>{a.title}</span>
+                  <span className="bravo-sub">
+                    {[ACTIVITY_TYPES[a.activityType] ?? a.activityType, !a.isRequired && 'tự chọn', a.estimatedMinutes != null && `${a.estimatedMinutes} phút`].filter(Boolean).join(' · ')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </Card>
-    </Space>
+    </div>
   )
 }
 
@@ -84,27 +80,33 @@ function ClassPicker({ classes, value, onChange }: { classes: CatalogClass[]; va
   if (classes.length === 0)
     return <Alert type="info" showIcon message="Khóa chưa có lớp nào mở đăng ký cho bạn" description="Khi Quản lý đào tạo mở lớp, lớp sẽ hiện ở đây." />
   return (
-    <Card size="small" title="Chọn lớp">
-      <Radio.Group value={value} onChange={(e) => onChange(e.target.value)} style={{ width: '100%' }}>
+    <Card title="Chọn lớp">
+      <Radio.Group aria-label="Lớp" value={value} onChange={(e) => onChange(e.target.value)} style={{ width: '100%' }}>
         <Space direction="vertical" style={{ width: '100%' }}>
           {classes.map((k) => {
             const full = k.seatsLeft === 0
             return (
-              <Card key={k.classId} size="small" type="inner" style={{ borderColor: value === k.classId ? '#1677ff' : undefined }}
-                title={<Radio value={k.classId} disabled={full}><Typography.Text strong>{k.code}</Typography.Text> – {k.name}</Radio>}
-                extra={<Space><LabelTag map={CLASS_STATUS} code={k.status} />
-                  {k.capacity != null ? <Tag color={full ? 'error' : 'default'}>{full ? 'Hết chỗ' : `Còn ${k.seatsLeft}/${k.capacity} chỗ`}</Tag> : <Tag>Không giới hạn chỗ</Tag>}</Space>}>
-                <Space direction="vertical" size={4} style={{ width: '100%' }}>
-                  <span>{fmtDate(k.startDate)} – {fmtDate(k.endDate)}{k.instructors.length > 0 && ` · Giảng viên: ${k.instructors.join(', ')}`}</span>
-                  {k.openUntil && <Typography.Text type="secondary">Hạn đăng ký: {fmtDateTime(k.openUntil)}</Typography.Text>}
-                  {k.sessions.map((s) => (
-                    <Typography.Text key={s.sessionId} type={s.status === 'CANCELLED' ? 'secondary' : undefined}>
-                      • {fmtDateTime(s.startTime)}–{fmtDateTime(s.endTime).slice(11)} · {s.activityTitle} ·{' '}
-                      {s.online ? <><LinkOutlined /> Trực tuyến</> : <><EnvironmentOutlined /> {s.location}</>}
-                    </Typography.Text>
-                  ))}
-                </Space>
-              </Card>
+              <div key={k.classId} className={`bravo-choice${value === k.classId ? ' is-selected' : ''}`}>
+                <div className="bravo-list-line">
+                  <Radio value={k.classId} disabled={full}><strong>{k.code}</strong> – {k.name}</Radio>
+                  <Space size={12}>
+                    {k.capacity == null ? 'Không giới hạn chỗ' : full ? <span className="bravo-danger">Hết chỗ</span> : `Còn ${k.seatsLeft}/${k.capacity} chỗ`}
+                    <LabelTag map={CLASS_STATUS} code={k.status} />
+                  </Space>
+                </div>
+                <div style={{ paddingInlineStart: 24 }}>
+                  <div>{fmtDate(k.startDate)} – {fmtDate(k.endDate)}{k.instructors.length > 0 && ` · Giảng viên: ${k.instructors.join(', ')}`}</div>
+                  {k.openUntil && <div className="bravo-sub">Đăng ký đến {fmtDateTime(k.openUntil)}</div>}
+                  <ul style={{ margin: '4px 0 0', paddingInlineStart: 18 }}>
+                    {k.sessions.map((s) => (
+                      <li key={s.sessionId}>
+                        {fmtDateTime(s.startTime)} – {fmtDateTime(s.endTime).slice(11)} · {s.activityTitle} ·{' '}
+                        {s.status === 'CANCELLED' ? 'Đã hủy' : s.online ? <><LinkOutlined aria-hidden /> Trực tuyến</> : <><EnvironmentOutlined aria-hidden /> {s.location}</>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             )
           })}
         </Space>
@@ -150,7 +152,7 @@ function RegisterBar({ data, classId }: { data: CatalogDetail; classId?: number 
         <Typography.Text type="secondary">
           {blended ? 'Hạn hoàn thành là ngày kết thúc lớp.' : c.defaultCompletionDays != null ? `Hạn hoàn thành: ${c.defaultCompletionDays} ngày kể từ hôm nay.` : 'Không giới hạn thời gian.'}
         </Typography.Text>
-        {c.mine.passedAt && <Typography.Text type="warning">Bạn đã hoàn thành khóa này trước đây; đăng ký lại sẽ tạo lượt học mới.</Typography.Text>}
+        {c.mine.passedAt && <Typography.Text>Bạn đã hoàn thành khóa này trước đây; đăng ký lại sẽ tạo lượt học mới.</Typography.Text>}
       </Space>
     ),
     okText: 'Đăng ký',
@@ -158,13 +160,11 @@ function RegisterBar({ data, classId }: { data: CatalogDetail; classId?: number 
   })
 
   return (
-    <Card size="small">
-      <Space direction="vertical" style={{ width: '100%' }}>
-        {error && <Alert type="error" showIcon message={error} closable onClose={() => setError(undefined)} />}
-        <Button type="primary" size="large" loading={register.isPending} disabled={register.isPending || (blended && !classId)} onClick={confirm}>
+    <div>
+        {error && <Alert type="error" showIcon message={error} closable onClose={() => setError(undefined)} style={{ marginBottom: 12 }} />}
+        <Button type="primary" loading={register.isPending} disabled={register.isPending || (blended && !classId)} onClick={confirm}>
           {blended && !classId ? 'Chọn lớp để đăng ký' : 'Đăng ký'}
         </Button>
-      </Space>
-    </Card>
+    </div>
   )
 }

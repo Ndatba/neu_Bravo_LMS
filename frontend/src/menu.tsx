@@ -91,3 +91,10 @@ export function visibleMenu(userRoles: readonly string[] | undefined): MenuGroup
 export const ALL_ENTRIES: (MenuEntry & { allowed?: RoleCode[] })[] = MENU.flatMap((g) =>
   g.items.map((i) => ({ ...i, allowed: i.roles ?? g.roles })),
 )
+
+/** Cấp cha của breadcrumb ở trang chi tiết: mục menu đầu tiên trong `paths` mà người dùng được vào. */
+export function menuParent(userRoles: readonly string[] | undefined, ...paths: string[]): [label: string, path: string] {
+  const entries = paths.map((p) => ALL_ENTRIES.find((e) => e.path === p)!)
+  const e = entries.find((x) => hasAnyRole(userRoles, x.allowed)) ?? entries[entries.length - 1]
+  return [e.label, e.path]
+}

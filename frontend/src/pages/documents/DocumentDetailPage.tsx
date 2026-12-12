@@ -1,22 +1,26 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Descriptions, Form, Input, Modal, Progress, Result, Space, Spin, Table, Tabs, Tag, Timeline,
+  Alert, App, Button, Card, Descriptions, Form, Input, Modal, Progress, Result, Space, Spin, Table, Tabs, Timeline,
   Typography, Upload,
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import {
-  CheckCircleOutlined, CloudUploadOutlined, DownloadOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined,
-  InboxOutlined, RollbackOutlined, SendOutlined,
+  CloudUploadOutlined, DownloadOutlined, EditOutlined, InboxOutlined,
 } from '@ant-design/icons'
 import { documentFileUrl, useDocument, useDocumentActions, useDocumentHistory } from '../../api/documents'
 import { ApiError } from '../../api/http'
 import type { DocumentDetail, DocumentVersionDto } from '../../api/types'
 import { fmtDateTime } from '../../lib/time'
-import { AUDIT_ACTIONS, fmtSize } from '../../lib/labels'
+import { AUDIT_ACTIONS, DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS, fmtSize } from '../../lib/labels'
+import { useMe } from '../../api/auth'
+import HeaderActions from '../../components/HeaderActions'
+import PageHeader from '../../components/PageHeader'
+import { LabelTag } from '../../components/StatusTag'
+import { menuParent } from '../../menu'
 import { CategorySelect } from '../courses/CategoriesPage'
 import {
-  AccessFields, AccessSummary, DOCUMENT_ACCEPT, DocStatusTag, FileIcon, isPdf, openVersionOf, VersionStatusTag,
+  AccessFields, AccessSummary, DOCUMENT_ACCEPT, FileIcon, isPdf, openVersionOf,
   type AccessValues,
 } from './shared'
 
@@ -34,7 +38,7 @@ export default function DocumentDetailPage() {
     const status = error instanceof ApiError ? error.status : 0
     return (
       <Result
-        status={status === 403 ? '403' : status === 404 ? '404' : 'error'}
+        status={status === 403 || status === 404 ? 'warning' : 'error'}
         title={status === 403 ? 'Bạn không có quyền xem tài liệu này' : status === 404 ? 'Không tìm thấy tài liệu' : 'Không tải được tài liệu'}
         subTitle={status === 403 ? 'Tài liệu chưa công bố hoặc nằm ngoài phạm vi truy cập của bạn.' : error.message}
         extra={<Link to="/documents">Về kho tài liệu</Link>}
@@ -49,11 +53,9 @@ export default function DocumentDetailPage() {
   const previewVersion = current ?? (doc.canManage ? doc.versions[0] : undefined)
 
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card
-        title={<Space wrap><FileIcon name={previewVersion?.fileName} />{doc.title}{(doc.canManage || doc.status !== 'PUBLISHED') && <DocStatusTag code={doc.status} />}</Space>}
-        extra={<Link to="/documents">Kho tài liệu</Link>}
-      >
+    <div className="bravo-stack">
+      <Header doc={doc} open={open} />
+      <Card>
         <Descriptions size="small" column={{ xs: 1, md: 2 }}>
           <Descriptions.Item label="Danh mục">{doc.categoryName}</Descriptions.Item>
           <Descriptions.Item label="Người đăng">{doc.ownerName ?? '—'}</Descriptions.Item>
@@ -63,7 +65,7 @@ export default function DocumentDetailPage() {
           <Descriptions.Item label="Cập nhật">{fmtDateTime(current?.uploadedAt) || '—'}</Descriptions.Item>
           {doc.keywords && (
             <Descriptions.Item label="Từ khóa" span={2}>
-              {doc.keywords.split(',').map((k) => <Tag key={k}>{k.trim()}</Tag>)}
+              {doc.keywords.split(',').map((k) => k.trim()).join(', ')}
             </Descriptions.Item>
           )}
           {doc.description && (
@@ -77,7 +79,6 @@ export default function DocumentDetailPage() {
             </Descriptions.Item>
           )}
         </Descriptions>
-        {doc.canManage && <ManageBar doc={doc} open={open} />}
       </Card>
 
       {previewVersion && <Preview doc={doc} version={previewVersion} />}
@@ -91,7 +92,7 @@ export default function DocumentDetailPage() {
           ]} />
         </Card>
       )}
-    </Space>
+    </div>
   )
 }
 
@@ -104,8 +105,8 @@ function Preview({ doc, version }: { doc: DocumentDetail; version: DocumentVersi
       title={version.isCurrent ? 'Xem trước' : `Xem trước bản ${version.versionNo} (chưa duyệt)`}
       extra={
         <Space>
-          {isPdf(version.fileName) && <a href={url} target="_blank" rel="noreferrer"><EyeOutlined /> Mở trong tab mới</a>}
-          <Button type="primary" icon={<DownloadOutlined />} href={documentFileUrl(doc.documentId, { versionId, download: true })}>Tải về</Button>
+          {isPdf(version.fileName) && <a href={url} target="_blank" rel="noreferrer">Mở trong tab mới</a>}
+          <Button icon={<DownloadOutlined />} href={documentFileUrl(doc.documentId, { versionId, download: true })}>Tải về</Button>
         </Space>
       }
     >
@@ -116,9 +117,10 @@ function Preview({ doc, version }: { doc: DocumentDetail; version: DocumentVersi
   )
 }
 
-/** Thanh thao tác theo trạng thái: tải bản mới / gửi duyệt (người đăng), trả về / duyệt / ngừng công bố (QLĐT). */
-function ManageBar({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionDto }) {
+/** Tiêu đề trang và thao tác theo trạng thái: tải bản mới / gửi duyệt (người đăng), trả về / duyệt / ngừng công bố (QLĐT). */
+function Header({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionDto }) {
   const act = useDocumentActions(doc.documentId)
+  const { data: me } = useMe()
   const { message, modal } = App.useApp()
   const [dialog, setDialog] = useState<'edit' | 'upload' | 'return' | 'approve' | 'unpublish' | null>(null)
   const editable = open && (open.status === 'DRAFT' || open.status === 'REJECTED')
@@ -127,46 +129,43 @@ function ManageBar({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionD
   const submit = () => modal.confirm({
     title: `Gửi bản ${open!.versionNo} để kiểm duyệt?`,
     content: 'Trong lúc chờ duyệt không tải tệp mới được. Quản lý đào tạo sẽ nhận thông báo.',
-    okText: 'Gửi duyệt', cancelText: 'Hủy',
+    okText: 'Gửi duyệt',
     onOk: () => act.submit.mutateAsync(undefined).then(() => message.success('Đã gửi duyệt')),
   })
 
   return (
     <>
-      {open?.status === 'REJECTED' && open.reviewNote && (
-        <Alert type="warning" showIcon style={{ marginTop: 12 }} message={`Bản ${open.versionNo} cần chỉnh sửa`}
+      <PageHeader
+        title={doc.title}
+        parents={[doc.canManage ? menuParent(me?.roles, '/manage/documents', '/teach/documents') : ['Kho tài liệu', '/documents']]}
+        status={(doc.canManage || doc.status !== 'PUBLISHED') && <LabelTag map={DOCUMENT_STATUS} code={doc.status} />}
+        actions={doc.canManage && <HeaderActions actions={[
+          editable && { label: `Gửi duyệt bản ${open.versionNo}`, primary: true, loading: act.submit.isPending, onClick: submit },
+          pending && doc.canReview && {
+            label: doc.status === 'DRAFT' || doc.status === 'PENDING' ? 'Duyệt và công bố' : `Duyệt bản ${open.versionNo}`,
+            primary: true, onClick: () => setDialog('approve'),
+          },
+          pending && doc.canReview && { label: 'Yêu cầu chỉnh sửa', onClick: () => setDialog('return') },
+          !pending && { label: editable ? `Thay tệp bản ${open.versionNo}` : 'Tải phiên bản mới', icon: <CloudUploadOutlined />, onClick: () => setDialog('upload') },
+          { label: 'Sửa thông tin', icon: <EditOutlined />, onClick: () => setDialog('edit') },
+          doc.canReview && doc.status === 'UNPUBLISHED' && !!doc.currentVersionId && {
+            label: 'Công bố lại', loading: act.republish.isPending,
+            onClick: () => act.republish.mutate(undefined, { onSuccess: () => message.success('Đã công bố lại') }),
+          },
+          doc.canReview && doc.status === 'PUBLISHED' && { label: 'Ngừng công bố', danger: true, onClick: () => setDialog('unpublish') },
+        ]} />}
+      />
+      {doc.canManage && pending && !doc.canReview && (
+        <Alert type="info" showIcon message={`Bản ${open.versionNo} đang chờ Quản lý đào tạo duyệt; trong lúc này không tải tệp mới được.`} />
+      )}
+      {doc.canManage && open?.status === 'REJECTED' && open.reviewNote && (
+        <Alert type="warning" showIcon message={`Bản ${open.versionNo} cần chỉnh sửa`}
           description={<span style={{ whiteSpace: 'pre-line' }}>{open.reviewNote}</span>} />
       )}
-      {open?.status === 'DRAFT' && open.reviewNote && (
-        <Alert type="info" showIcon style={{ marginTop: 12 }} message="Phản hồi lần duyệt trước"
+      {doc.canManage && open?.status === 'DRAFT' && open.reviewNote && (
+        <Alert type="info" showIcon message="Phản hồi lần duyệt trước"
           description={<span style={{ whiteSpace: 'pre-line' }}>{open.reviewNote}</span>} />
       )}
-      <Space wrap style={{ marginTop: 12 }}>
-        <Button icon={<EditOutlined />} onClick={() => setDialog('edit')}>Sửa thông tin</Button>
-        <Button icon={<CloudUploadOutlined />} disabled={pending} onClick={() => setDialog('upload')}>
-          {editable ? `Thay tệp bản ${open!.versionNo}` : 'Tải phiên bản mới'}
-        </Button>
-        {editable && (
-          <Button type="primary" icon={<SendOutlined />} loading={act.submit.isPending} onClick={submit}>Gửi duyệt bản {open!.versionNo}</Button>
-        )}
-        {pending && !doc.canReview && <Tag color="warning">Bản {open!.versionNo} đang chờ Quản lý đào tạo duyệt</Tag>}
-        {pending && doc.canReview && (
-          <>
-            <Button icon={<RollbackOutlined />} onClick={() => setDialog('return')}>Yêu cầu chỉnh sửa</Button>
-            <Button type="primary" icon={<CheckCircleOutlined />} onClick={() => setDialog('approve')}>
-              {doc.status === 'DRAFT' || doc.status === 'PENDING' ? 'Duyệt và công bố' : `Duyệt bản ${open!.versionNo}`}
-            </Button>
-          </>
-        )}
-        {doc.canReview && doc.status === 'PUBLISHED' && (
-          <Button danger icon={<EyeInvisibleOutlined />} onClick={() => setDialog('unpublish')}>Ngừng công bố</Button>
-        )}
-        {doc.canReview && doc.status === 'UNPUBLISHED' && doc.currentVersionId && (
-          <Button icon={<EyeOutlined />} loading={act.republish.isPending}
-            onClick={() => act.republish.mutate(undefined, { onSuccess: () => message.success('Đã công bố lại') })}>Công bố lại</Button>
-        )}
-      </Space>
-
       {dialog === 'edit' && <EditInfoModal doc={doc} onClose={() => setDialog(null)} />}
       {dialog === 'upload' && <UploadVersionModal doc={doc} replacing={editable ? open : undefined} onClose={() => setDialog(null)} />}
       {(dialog === 'return' || dialog === 'approve' || dialog === 'unpublish') && (
@@ -181,8 +180,8 @@ function EditInfoModal({ doc, onClose }: { doc: DocumentDetail; onClose: () => v
   const act = useDocumentActions(doc.documentId)
   const { message } = App.useApp()
   return (
-    <Modal open title="Sửa thông tin tài liệu" okText="Lưu" cancelText="Hủy" onOk={form.submit}
-      confirmLoading={act.update.isPending} onCancel={onClose} destroyOnClose>
+    <Modal open title="Sửa thông tin tài liệu" okText="Lưu" onOk={form.submit}
+      confirmLoading={act.update.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={doc}
         onFinish={(v) => act.update.mutate(
           { title: v.title, description: v.description || null, keywords: v.keywords || null, categoryId: v.categoryId },
@@ -206,8 +205,8 @@ function UploadVersionModal({ doc, replacing, onClose }: { doc: DocumentDetail; 
   const nextNo = Math.max(0, ...doc.versions.map((v) => v.versionNo)) + 1
   return (
     <Modal open title={replacing ? `Thay tệp bản ${replacing.versionNo}` : `Tải phiên bản mới (bản ${nextNo})`}
-      okText="Tải lên" cancelText="Hủy" okButtonProps={{ disabled: !file }} confirmLoading={act.uploadVersion.isPending}
-      onCancel={onClose} destroyOnClose maskClosable={false}
+      okText="Tải lên" okButtonProps={{ disabled: !file }} confirmLoading={act.uploadVersion.isPending}
+      onCancel={onClose} destroyOnHidden maskClosable={false}
       onOk={() => {
         setProgress(0)
         act.uploadVersion.mutate({ file: file!, changeNote: note.trim() || undefined, onProgress: setProgress }, {
@@ -220,11 +219,11 @@ function UploadVersionModal({ doc, replacing, onClose }: { doc: DocumentDetail; 
         : 'Bản hiện hành vẫn được dùng cho tới khi bản mới được duyệt. Hoạt động khóa học đã gắn bản cũ giữ nguyên bản cũ.'} />
       <Upload.Dragger accept={DOCUMENT_ACCEPT} maxCount={1} showUploadList={false} beforeUpload={(f) => { setFile(f); return false }}>
         <p className="ant-upload-drag-icon"><InboxOutlined /></p>
-        <p>{file ? `Đã chọn: ${file.name}` : `Kéo thả hoặc bấm để chọn tệp (${DOCUMENT_ACCEPT})`}</p>
+        <p>{file ? `Đã chọn: ${file.name}` : `Kéo thả hoặc bấm để chọn tệp (${DOCUMENT_ACCEPT.split(',').join(', ')})`}</p>
       </Upload.Dragger>
       {progress !== undefined && <Progress percent={progress} size="small" />}
-      <Typography.Text style={{ display: 'block', margin: '12px 0 4px' }}>Nội dung thay đổi</Typography.Text>
-      <Input.TextArea rows={3} maxLength={1000} showCount value={note} onChange={(e) => setNote(e.target.value)} />
+      <label htmlFor="doc-change-note" style={{ display: 'block', margin: '16px 0 8px' }}>Nội dung thay đổi</label>
+      <Input.TextArea id="doc-change-note" rows={3} maxLength={1000} showCount value={note} onChange={(e) => setNote(e.target.value)} />
     </Modal>
   )
 }
@@ -252,8 +251,8 @@ function NoteModal({ kind, doc, versionNo, onClose }: {
     else act.unpublish.mutate(note!, ok('Đã ngừng công bố'))
   }
   return (
-    <Modal open title={cfg.title} okText={cfg.ok} cancelText="Hủy" onOk={form.submit} confirmLoading={saving}
-      okButtonProps={{ danger: kind === 'unpublish' }} onCancel={onClose} destroyOnClose>
+    <Modal open title={cfg.title} okText={cfg.ok} onOk={form.submit} confirmLoading={saving}
+      okButtonProps={{ danger: kind === 'unpublish' }} onCancel={onClose} destroyOnHidden>
       {kind === 'approve' && (
         <Alert type="info" showIcon style={{ marginBottom: 12 }}
           message={doc.status === 'UNPUBLISHED'
@@ -279,7 +278,7 @@ function NoteModal({ kind, doc, versionNo, onClose }: {
 
 function Versions({ doc }: { doc: DocumentDetail }) {
   const columns: ColumnsType<DocumentVersionDto> = [
-    { title: 'Bản', width: 70, render: (_, v) => <>{v.versionNo}{v.isCurrent && <Tag color="blue" style={{ marginLeft: 6 }}>Hiện hành</Tag>}</> },
+    { title: 'Bản', width: 90, render: (_, v) => <>{v.versionNo}{v.isCurrent && <div className="bravo-sub">Hiện hành</div>}</> },
     {
       title: 'Tệp',
       render: (_, v) => (
@@ -287,25 +286,26 @@ function Versions({ doc }: { doc: DocumentDetail }) {
           <FileIcon mime={v.mimeType} name={v.fileName} />
           <div>
             <a href={documentFileUrl(doc.documentId, { versionId: v.documentVersionId, download: true })}>{v.fileName}</a>
-            <div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{fmtSize(v.fileSizeBytes)}</Typography.Text></div>
+            <div className="bravo-sub">{fmtSize(v.fileSizeBytes)}</div>
           </div>
         </Space>
       ),
     },
-    { title: 'Trạng thái', width: 130, render: (_, v) => <VersionStatusTag code={v.status} /> },
     {
       title: 'Thay đổi / phản hồi', responsive: ['lg'],
       render: (_, v) => (
         <>
           {v.changeNote && <div>{v.changeNote}</div>}
-          {v.reviewNote && <Typography.Text type="secondary">Phản hồi: {v.reviewNote}</Typography.Text>}
+          {v.reviewNote && <div className="bravo-sub">Phản hồi: {v.reviewNote}</div>}
+          {!v.changeNote && !v.reviewNote && '—'}
         </>
       ),
     },
-    { title: 'Người tải · thời điểm', width: 200, responsive: ['md'], render: (_, v) => <>{v.uploaderName}<div><Typography.Text type="secondary" style={{ fontSize: 12 }}>{fmtDateTime(v.uploadedAt)}</Typography.Text></div></> },
+    { title: 'Người tải · thời điểm', width: 200, responsive: ['md'], render: (_, v) => <>{v.uploaderName}<div className="bravo-sub">{fmtDateTime(v.uploadedAt)}</div></> },
     { title: 'Đang dùng', width: 110, align: 'right', render: (_, v) => (v.usageCount ? `${v.usageCount} hoạt động` : '—') },
+    { title: 'Trạng thái', width: 130, render: (_, v) => <LabelTag map={DOCUMENT_VERSION_STATUS} code={v.status} /> },
   ]
-  return <Table rowKey="documentVersionId" size="small" pagination={false} columns={columns} dataSource={doc.versions} />
+  return <Table rowKey="documentVersionId" size="small" pagination={false} columns={columns} dataSource={doc.versions} scroll={{ x: 600 }} />
 }
 
 function AccessTab({ doc }: { doc: DocumentDetail }) {

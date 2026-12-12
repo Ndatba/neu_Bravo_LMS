@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Select, Tag, TreeSelect } from 'antd'
+import { Select, TreeSelect } from 'antd'
 import type { SelectProps, TreeSelectProps } from 'antd'
 import { useDepartments, usePositions } from '../api/admin'
 import type { DepartmentDto } from '../api/types'
@@ -64,15 +64,3 @@ export function PositionSelect(props: SelectProps) {
 }
 
 export const ROLE_OPTIONS = (Object.keys(ROLES) as RoleCode[]).map((r) => ({ value: r, label: ROLES[r] }))
-
-const ROLE_COLORS: Record<string, string> = { EMP: 'default', INS: 'blue', TM: 'purple', ADM: 'red' }
-
-export function RoleTags({ roles }: { roles: readonly string[] }) {
-  return (
-    <>
-      {roles.map((r) => (
-        <Tag key={r} color={ROLE_COLORS[r]}>{ROLES[r as RoleCode] ?? r}</Tag>
-      ))}
-    </>
-  )
-}

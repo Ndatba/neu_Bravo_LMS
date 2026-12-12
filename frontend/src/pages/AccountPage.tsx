@@ -1,7 +1,8 @@
 import { App, Button, Card, Col, Descriptions, Form, Input, Row } from 'antd'
 import { useChangePassword, useMe, useUpdateProfile } from '../api/auth'
 import type { ChangePasswordRequest, UpdateProfileRequest } from '../api/types'
-import { RoleTags } from '../components/OrgSelects'
+import { roleNames } from '../auth/roles'
+import PageHeader from '../components/PageHeader'
 import { PASSWORD_HINT } from '../lib/labels'
 
 /** FR01-03 Hồ sơ cá nhân, FR01-04 Đổi mật khẩu. Mã NV, phòng ban, chức danh, vai trò do QTH quản lý. */
@@ -14,23 +15,25 @@ export default function AccountPage() {
   if (!me) return null
 
   return (
+    <>
+    <PageHeader title="Hồ sơ cá nhân" sub="Mã nhân viên, phòng ban, chức danh và vai trò do quản trị hệ thống cập nhật." />
     <Row gutter={[16, 16]}>
       <Col xs={24} lg={14}>
-        <Card title="Hồ sơ cá nhân">
+        <Card title="Thông tin tài khoản">
           <Descriptions column={1} size="small" style={{ marginBottom: 16 }}>
             <Descriptions.Item label="Mã nhân viên">{me.employeeCode}</Descriptions.Item>
             <Descriptions.Item label="Tên đăng nhập">{me.username}</Descriptions.Item>
-            <Descriptions.Item label="Phòng ban">{me.departmentName}</Descriptions.Item>
+            <Descriptions.Item label="Phòng ban">{me.departmentName ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Chức danh">{me.positionName ?? '—'}</Descriptions.Item>
-            <Descriptions.Item label="Vai trò"><RoleTags roles={me.roles} /></Descriptions.Item>
+            <Descriptions.Item label="Vai trò">{roleNames(me.roles)}</Descriptions.Item>
           </Descriptions>
           <Form<UpdateProfileRequest>
             layout="vertical"
             initialValues={{ fullName: me.fullName, email: me.email }}
             onFinish={(v) => update.mutate(v, { onSuccess: () => message.success('Đã cập nhật hồ sơ') })}
           >
-            <Form.Item name="fullName" label="Họ tên" rules={[{ required: true, max: 150 }]}><Input /></Form.Item>
-            <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', max: 150 }]}><Input /></Form.Item>
+            <Form.Item name="fullName" label="Họ tên" rules={[{ required: true, max: 150 }]}><Input autoComplete="name" /></Form.Item>
+            <Form.Item name="email" label="Email" rules={[{ required: true, type: 'email', max: 150 }]}><Input type="email" autoComplete="email" /></Form.Item>
             <Button type="primary" htmlType="submit" loading={update.isPending}>Lưu hồ sơ</Button>
           </Form>
         </Card>
@@ -74,5 +77,6 @@ export default function AccountPage() {
         </Card>
       </Col>
     </Row>
+    </>
   )
 }

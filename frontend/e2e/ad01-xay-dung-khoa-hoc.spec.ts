@@ -58,7 +58,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
   await test.step('Thiếu thời lượng và câu hỏi thì không gửi duyệt được', async () => {
     await teacher.getByRole('button', { name: 'Gửi duyệt' }).click()
     await xacNhan(teacher, 'Gửi phiên bản này để kiểm duyệt?', 'Gửi duyệt')
-    await expect(teacher.getByText('Chưa đủ điều kiện gửi duyệt — 2 lỗi cần sửa')).toBeVisible()
+    await expect(teacher.getByText('Chưa đủ điều kiện gửi duyệt – 2 lỗi cần sửa')).toBeVisible()
   })
 
   await test.step('GV khai báo thời lượng, thêm câu hỏi rồi gửi duyệt', async () => {
@@ -82,7 +82,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
 
   await test.step('QLĐT yêu cầu chỉnh sửa, bắt buộc ghi nội dung', async () => {
     await menu(qldt, 'Khóa học và duyệt')
-    await qldt.getByText(`${code} — ${name}`).click()
+    await qldt.getByText(`${code} – ${name}`).click()
     await qldt.getByRole('button', { name: 'Yêu cầu chỉnh sửa' }).click()
     const back = hopThoai(qldt, 'Yêu cầu giảng viên chỉnh sửa')
     await back.getByRole('button', { name: 'Trả về' }).click()
@@ -107,7 +107,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
 
   await test.step('QLĐT xuất bản, phiên bản không sửa được nữa', async () => {
     await menu(qldt, 'Khóa học và duyệt')
-    await qldt.getByText(`${code} — ${name}`).click()
+    await qldt.getByText(`${code} – ${name}`).click()
     await expect(qldt.getByText('Chương 1. Tổng quan nghiệp vụ kho')).toBeVisible()
     await qldt.getByRole('button', { name: 'Xuất bản' }).click()
     await hopThoai(qldt, 'Xác nhận xuất bản').getByRole('button', { name: 'Xuất bản' }).click()

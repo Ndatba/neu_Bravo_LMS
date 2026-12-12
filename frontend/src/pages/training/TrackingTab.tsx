@@ -1,11 +1,13 @@
 import { useState } from 'react'
-import { Alert, App, Button, Empty, Progress, Space, Spin, Switch, Table, Tag, Tooltip, Typography } from 'antd'
+import { Alert, App, Button, Empty, Space, Spin, Switch, Table, Tooltip, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { CheckCircleFilled, ClockCircleOutlined, LockOutlined, MinusCircleOutlined, SyncOutlined } from '@ant-design/icons'
 import { useClassTracking, useFinalizeClass } from '../../api/blended'
 import type { ClassDetail, TrackingActivity, TrackingCell, TrackingLearner } from '../../api/types'
 import ActivityIcon from '../../components/ActivityIcon'
+import ProgressCell from '../../components/ProgressCell'
 import { LabelTag } from '../../components/StatusTag'
+import { fmtScore } from '../../lib/format'
 import { ACTIVITY_TYPES, ENROLLMENT_STATUS } from '../../lib/labels'
 import { fmtDateTime } from '../../lib/time'
 
@@ -30,8 +32,7 @@ export default function TrackingTab({ cls }: { cls: ClassDetail }) {
       <>
         <p>
           Hệ thống xét lại từng học viên theo dữ liệu đã ghi nhận. Người đủ điều kiện được công nhận hoàn thành;
-          <strong> {data.willFailCount} người</strong> còn thiếu yêu cầu bắt buộc sẽ chuyển <Tag color="warning">Không đạt</Tag>
-          và nhận thông báo. Không hoàn tác được.
+          <strong> {data.willFailCount} người</strong> còn thiếu yêu cầu bắt buộc sẽ chuyển “Không đạt” và nhận thông báo. Không hoàn tác được.
         </p>
         {failing.length > 0 && (
           <ul style={{ paddingLeft: 20, maxHeight: 220, overflow: 'auto' }}>
@@ -40,7 +41,7 @@ export default function TrackingTab({ cls }: { cls: ClassDetail }) {
         )}
       </>
     ),
-    okText: 'Chốt kết quả', okButtonProps: { danger: true }, cancelText: 'Hủy',
+    okText: 'Chốt kết quả', okButtonProps: { danger: true },
     onOk: () => finalize.mutateAsync().then((t) => message.success(
       `Đã chốt: ${t.learners.filter((l) => l.status === 'COMPLETED').length} đạt, ${t.learners.filter((l) => l.status === 'CLOSED').length} không đạt`)),
   })
@@ -51,8 +52,8 @@ export default function TrackingTab({ cls }: { cls: ClassDetail }) {
       title: 'Học viên', fixed: 'left', width: 200,
       render: (_, l) => (
         <>
-          <div><strong>{l.fullName}</strong></div>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>{l.employeeCode}{l.departmentName ? ` · ${l.departmentName}` : ''}</Typography.Text>
+          {l.fullName}
+          <div className="bravo-sub">{l.employeeCode}{l.departmentName ? ` · ${l.departmentName}` : ''}</div>
         </>
       ),
     },
@@ -63,58 +64,59 @@ export default function TrackingTab({ cls }: { cls: ClassDetail }) {
       render: (_: unknown, l: TrackingLearner) => <Cell a={a} cell={l.cells.find((c) => c.activityId === a.activityId)} />,
     })),
     {
-      title: 'Tiến độ', width: 120, sorter: (a, b) => a.progressPercent - b.progressPercent,
-      render: (_, l) => <Progress percent={Number(l.progressPercent)} size="small" status={l.status === 'COMPLETED' ? 'success' : l.status === 'CLOSED' ? 'exception' : 'normal'} />,
+      title: 'Tiến độ', width: 150, sorter: (a, b) => a.progressPercent - b.progressPercent,
+      render: (_, l) => <ProgressCell value={l.progressPercent} done={l.status === 'COMPLETED'} />,
     },
     {
       title: 'Kết quả', width: 150, fixed: 'right',
       render: (_, l) => (
-        <Space direction="vertical" size={0}>
+        <>
           <LabelTag map={ENROLLMENT_STATUS} code={l.status} />
-          {l.finalScore != null && <Typography.Text type="secondary" style={{ fontSize: 12 }}>Điểm tổng hợp {Number(l.finalScore).toLocaleString('vi-VN')}</Typography.Text>}
+          {l.finalScore != null && <div className="bravo-sub">Điểm tổng hợp {fmtScore(l.finalScore)}</div>}
           {l.missing.length > 0 && (
             <Tooltip title={<ul style={{ margin: 0, paddingLeft: 16 }}>{l.missing.map((m) => <li key={m}>{m}</li>)}</ul>}>
-              <Typography.Text type="warning" style={{ fontSize: 12, cursor: 'help' }}>Còn thiếu {l.missing.length} yêu cầu</Typography.Text>
+              <div className="bravo-sub" tabIndex={0} style={{ textDecoration: 'underline dotted' }}>Còn thiếu {l.missing.length} yêu cầu</div>
             </Tooltip>
           )}
-        </Space>
+        </>
       ),
     },
   ]
 
   return (
-    <Space direction="vertical" size={12} style={{ width: '100%' }}>
+    <div className="bravo-stack">
       {data.finalized ? (
         <Alert type="success" showIcon icon={<LockOutlined />} message={`Đã chốt kết quả bởi ${data.finalizedByName ?? '—'} lúc ${fmtDateTime(data.finalizedAt)}`}
           description="Kết quả học viên đã cố định; điểm danh không sửa được nữa." />
       ) : cls.canManage && (
         <Alert type={data.canFinalize ? 'info' : 'warning'} showIcon
-          message={data.canFinalize ? `Sẵn sàng chốt kết quả — ${data.willFailCount} học viên chưa đủ điều kiện sẽ chuyển "Không đạt"` : 'Chưa chốt được kết quả'}
+          message={data.canFinalize ? `Sẵn sàng chốt kết quả: ${data.willFailCount} học viên chưa đủ điều kiện sẽ chuyển "Không đạt"` : 'Chưa chốt được kết quả'}
           description={data.finalizeIssues.length > 0 && <ul style={{ margin: 0, paddingLeft: 20 }}>{data.finalizeIssues.map((m) => <li key={m}>{m}</li>)}</ul>}
-          action={<Button type="primary" danger disabled={!data.canFinalize} loading={finalize.isPending} onClick={confirm}>Chốt kết quả</Button>} />
+          action={<Button danger disabled={!data.canFinalize} loading={finalize.isPending} onClick={confirm}>Chốt kết quả</Button>} />
       )}
       {data.warnings.length > 0 && !data.finalized && (
         <Alert type="warning" showIcon message="Lưu ý trước khi chốt"
           description={<ul style={{ margin: 0, paddingLeft: 20 }}>{data.warnings.map((m) => <li key={m}>{m}</li>)}</ul>} />
       )}
-      <Space wrap>
-        <Switch checked={onlyMissing} onChange={setOnlyMissing} /> <span>Chỉ học viên còn thiếu yêu cầu</span>
+      <Space wrap size={8}>
+        <Switch id="only-missing" checked={onlyMissing} onChange={setOnlyMissing} /> <label htmlFor="only-missing">Chỉ học viên còn thiếu yêu cầu</label>
         <Typography.Text type="secondary">
-          · Hoàn thành {data.learners.filter((l) => l.status === 'COMPLETED').length}/{data.learners.length}
+          Hoàn thành {data.learners.filter((l) => l.status === 'COMPLETED').length}/{data.learners.length}
         </Typography.Text>
       </Space>
-      {data.learners.length === 0 ? <Empty description="Lớp chưa có học viên" /> : (
-        <Table rowKey="enrollmentId" size="small" bordered columns={columns} dataSource={rows}
-          scroll={{ x: 470 + data.activities.length * 130 }} pagination={{ pageSize: 30, hideOnSinglePage: true }} />
+      {data.learners.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Lớp chưa có học viên." /> : (
+        <Table rowKey="enrollmentId" size="small" columns={columns} dataSource={rows}
+          locale={{ emptyText: 'Không có học viên nào còn thiếu yêu cầu.' }}
+          scroll={{ x: 500 + data.activities.length * 130 }} pagination={{ pageSize: 30, hideOnSinglePage: true }} />
       )}
-    </Space>
+    </div>
   )
 }
 
 function ActivityTitle({ a }: { a: TrackingActivity }) {
   return (
     <Tooltip title={`${a.moduleTitle} › ${a.title} (${ACTIVITY_TYPES[a.activityType] ?? a.activityType}${a.isRequired ? ', bắt buộc' : ', tùy chọn'}${a.passScore != null ? `, đạt ≥ ${a.passScore}` : ''})`}>
-      <Space size={4} style={{ fontWeight: a.isRequired ? 600 : 400 }}>
+      <Space size={4} tabIndex={0} style={{ fontWeight: a.isRequired ? 600 : 400 }}>
         <ActivityIcon type={a.activityType} />
         <span style={{ display: 'inline-block', maxWidth: 90, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', verticalAlign: 'bottom' }}>
           {a.title}
@@ -127,21 +129,17 @@ function ActivityTitle({ a }: { a: TrackingActivity }) {
 
 function Cell({ a, cell }: { a: TrackingActivity; cell?: TrackingCell }) {
   if (!cell) return null
-  const icon = cell.status === 'COMPLETED' ? <CheckCircleFilled style={{ color: '#52c41a' }} />
-    : cell.pending ? <ClockCircleOutlined style={{ color: '#1677ff' }} />
-      : cell.status === 'IN_PROGRESS' ? <SyncOutlined style={{ color: '#faad14' }} />
-        : <MinusCircleOutlined style={{ color: '#bfbfbf' }} />
+  const icon = cell.status === 'COMPLETED' ? <CheckCircleFilled aria-label="Hoàn thành" style={{ color: 'var(--bravo-success)' }} />
+    : cell.pending ? <ClockCircleOutlined aria-label="Chờ xử lý" style={{ color: 'var(--bravo-warning)' }} />
+      : cell.status === 'IN_PROGRESS' ? <SyncOutlined aria-label="Đang học" style={{ color: 'var(--bravo-info)' }} />
+        : <MinusCircleOutlined aria-label="Chưa bắt đầu" style={{ color: 'var(--bravo-border-control)' }} />
   return (
-    <Space direction="vertical" size={0}>
+    <>
       <Space size={4}>
         {icon}
-        {cell.score != null && <strong>{Number(cell.score).toLocaleString('vi-VN')}</strong>}
+        {cell.score != null && fmtScore(cell.score)}
       </Space>
-      {cell.detail && (
-        <Typography.Text type={cell.pending ? undefined : 'secondary'} style={{ fontSize: 12 }}>
-          {a.activityType === 'VIDEO' ? `Đã xem ${cell.detail}` : cell.detail}
-        </Typography.Text>
-      )}
-    </Space>
+      {cell.detail && <div className="bravo-sub">{a.activityType === 'VIDEO' ? `Đã xem ${cell.detail}` : cell.detail}</div>}
+    </>
   )
 }

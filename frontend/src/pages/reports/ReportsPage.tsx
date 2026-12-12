@@ -43,7 +43,7 @@ const TABS: Record<TabKey, { label: string; path: string; detail: string; keys: 
     label: 'Chương trình đào tạo', path: 'paths', detail: 'chi tiết từng lượt giao', keys: ['from', 'to', 'departmentId', 'learningPathId'],
     off: {
       courseId: 'Tiến độ chương trình tính trên mọi khóa bắt buộc nên không lọc theo một khóa.',
-      deliveryMode: 'Một chương trình có thể gồm cả khóa tự học và khóa học kết hợp nên không lọc theo hình thức.',
+      deliveryMode: 'Một chương trình có thể gồm cả khóa tự học và khóa đào tạo kết hợp nên không lọc theo hình thức.',
     },
   },
   classes: {
@@ -143,7 +143,7 @@ function Overview({ filter }: { filter: Filter }) {
       <div className="bravo-sub">
         {periodText(filter)} · {n(data.learners)} người học · {n(data.enrollments)} lượt ghi danh hợp lệ · dữ liệu lúc {fmtDateTime(new Date(dataUpdatedAt).toISOString())}.
         Một ghi danh dùng chung cho nhiều chương trình chỉ đếm một lần.
-        {(filter.courseId || filter.deliveryMode) && ' Tỷ lệ hoàn thành chương trình không lọc theo khóa học và hình thức.'}
+        {(filter.courseId || filter.deliveryMode) && ' Tỷ lệ hoàn thành chương trình không lọc theo khóa đào tạo và hình thức.'}
       </div>
       <KpiRow kpis={data.kpis} onRetry={() => refetch()} />
       <Row gutter={[16, 16]}>
@@ -164,10 +164,10 @@ function Overview({ filter }: { filter: Filter }) {
           </Card>
         </Col>
         <Col xs={24} xl={12}>
-          <Card size="small" title="Khóa học nhiều ghi danh nhất">
+          <Card size="small" title="Khóa đào tạo nhiều ghi danh nhất">
             <Table size="small" pagination={false} rowKey="courseId" dataSource={data.topCourses} locale={{ emptyText: 'Chưa có dữ liệu trong kỳ' }}
               columns={[
-                { title: 'Khóa học', render: (_, c) => <Link to={enrollmentsOf(filter, { courseId: c.courseId })}>{c.courseCode} – {c.courseName}</Link> },
+                { title: 'Khóa đào tạo', render: (_, c) => <Link to={enrollmentsOf(filter, { courseId: c.courseId })}>{c.courseCode} – {c.courseName}</Link> },
                 { title: 'Ghi danh', dataIndex: 'total', align: 'right', render: n },
                 { title: 'Hoàn thành', width: 180, render: (_, c) => <RateBar value={c.completionRate} width={80} /> },
               ]} />
@@ -230,7 +230,7 @@ function Deployment({ filter }: { filter: Filter }) {
   ]
   const columns: ColumnsType<DeploymentRow> = [
     {
-      title: 'Khóa học / lớp',
+      title: 'Khóa đào tạo / lớp',
       render: (_, r) => r.courseId === 0 ? 'Tổng' : (
         <>
           <Link to={enrollmentsOf(filter, { courseId: r.courseId, classId: r.classId })}>{r.courseCode} – {r.courseName}</Link>
@@ -256,7 +256,7 @@ function Deployment({ filter }: { filter: Filter }) {
         pagination={{ pageSize: 10, hideOnSinglePage: true, showSizeChanger: false }} locale={{ emptyText: 'Không có đợt nào trong phạm vi đã chọn.' }} />
     </Card>
     <Card>
-      <TableHead title="Theo khóa học và lớp" note={`${periodText(filter)}, theo ngày ghi danh. Rút học và hủy không tính vào mẫu số; quá hạn là lượt chưa hoàn thành đã qua hạn.`} />
+      <TableHead title="Theo khóa đào tạo và lớp" note={`${periodText(filter)}, theo ngày ghi danh. Rút học và hủy không tính vào mẫu số; quá hạn là lượt chưa hoàn thành đã qua hạn.`} />
       <Table size="small" rowKey={(r) => `${r.courseId}-${r.classId ?? 0}`} loading={isFetching} dataSource={rows} columns={columns}
         pagination={false} scroll={{ x: 1100 }} rowClassName={(r) => totalRowClass(r.courseId === 0)} />
     </Card>
@@ -272,7 +272,7 @@ function Results({ filter }: { filter: Filter }) {
   const rows = data ? [...data.rows, data.totals] : []
   const columns: ColumnsType<ResultRow> = [
     {
-      title: 'Khóa học',
+      title: 'Khóa đào tạo',
       render: (_, r) => r.courseId === 0 ? 'Tổng' : (
         <Button type="link" className="bravo-inline-link" onClick={() => setCourseId(r.courseId)}>{r.courseCode} – {r.courseName}</Button>
       ),
@@ -306,7 +306,7 @@ function Departments({ filter }: { filter: Filter }) {
       : <Link title="Xem ghi danh, gồm cả phòng ban con" to={enrollmentsOf(filter, { departmentId: d.departmentId })}>{d.departmentName}</Link> },
     { title: 'Người học', dataIndex: 'learners', align: 'right', render: n },
     {
-      title: 'Khóa học',
+      title: 'Khóa đào tạo',
       children: [
         { title: 'Ghi danh', dataIndex: 'total', align: 'right', render: n },
         { title: 'Hoàn thành', dataIndex: 'completed', align: 'right', render: n },
@@ -326,7 +326,7 @@ function Departments({ filter }: { filter: Filter }) {
   ]
   return (
     <Card>
-      <TableHead note={`${periodText(filter)}. Hoàn thành khóa tính theo lượt ghi danh, kỳ theo ngày ghi danh; chương trình tính theo lượt giao, kỳ theo ngày giao. Phòng ban lấy theo hồ sơ hiện tại của nhân viên.${filter.courseId || filter.deliveryMode ? ' Các cột chương trình không lọc theo khóa học và hình thức.' : ''}`} />
+      <TableHead note={`${periodText(filter)}. Hoàn thành khóa tính theo lượt ghi danh, kỳ theo ngày ghi danh; chương trình tính theo lượt giao, kỳ theo ngày giao. Phòng ban lấy theo hồ sơ hiện tại của nhân viên.${filter.courseId || filter.deliveryMode ? ' Các cột chương trình không lọc theo khóa đào tạo và hình thức.' : ''}`} />
       <Table size="small" bordered rowKey="departmentId" loading={isFetching} dataSource={rows} columns={deptCols} pagination={false}
         scroll={{ x: 1060 }} rowClassName={(r) => totalRowClass(r.departmentId === 0)} />
     </Card>

@@ -11,7 +11,7 @@ ALTER TABLE dbo.ClassSessions      ADD CONSTRAINT UQ_ClassSessions_Id_Class     
 ALTER TABLE dbo.Enrollments        ADD CONSTRAINT UQ_Enrollments_Id_Version        UNIQUE (EnrollmentId, CourseVersionId);
 ALTER TABLE dbo.Enrollments        ADD CONSTRAINT UQ_Enrollments_Id_Class          UNIQUE (EnrollmentId, ClassId);
 
--- ===== Khóa học =====
+-- ===== Khóa đào tạo =====
 -- Hoạt động thuộc đúng chương của cùng phiên bản
 ALTER TABLE dbo.LearningActivities ADD CONSTRAINT FK2_LearningActivities_Module
     FOREIGN KEY (ModuleId, CourseVersionId) REFERENCES dbo.Modules (ModuleId, CourseVersionId);

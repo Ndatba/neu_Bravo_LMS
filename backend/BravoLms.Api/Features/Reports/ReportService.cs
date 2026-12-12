@@ -322,7 +322,7 @@ public class ReportService(AppDbContext db)
     public async Task<CourseResultDetail> CourseResultAsync(int courseId, ReportFilter f, CancellationToken ct)
     {
         var course = await db.Courses.Where(c => c.CourseId == courseId).Select(c => new { c.Code, c.Name, c.DeliveryMode }).SingleOrDefaultAsync(ct)
-                     ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
+                     ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
         f.CourseId = courseId;
         var q = await EnrollmentsAsync(f, ct);
         var report = await ResultsAsync(f, ct);
@@ -692,7 +692,7 @@ public class ReportService(AppDbContext db)
         var depts = await DepartmentScopeAsync(f.DepartmentId, ct);
         if (depts is not null) att = att.Where(a => db.Users.Any(u => u.UserId == a.UserId && EF.Constant(depts).Contains(u.DepartmentId)));
         if (f.ClassId is { } cid) att = att.Where(a => a.ClassId == cid);
-        if (f.DeliveryMode == DeliveryModes.SelfPaced) att = att.Where(a => false); // điểm danh chỉ có ở khóa học kết hợp
+        if (f.DeliveryMode == DeliveryModes.SelfPaced) att = att.Where(a => false); // điểm danh chỉ có ở khóa đào tạo kết hợp
         if (f.CourseId is { } courseId) att = att.Where(a => db.Classes.Any(c => c.ClassId == a.ClassId && c.CourseId == courseId));
         var attRequired = await att.CountAsync(ct);
         var attended = await att.CountAsync(a => a.IsAttended, ct);
@@ -711,7 +711,7 @@ public class ReportService(AppDbContext db)
             new KpiValue("KPI-04", "Tỷ lệ quá hạn chưa hoàn thành", t.Overdue, withDue, ReportRules.Rate(t.Overdue, withDue),
                 "Lượt đang học/chưa bắt đầu đã quá hạn / lượt hợp lệ có hạn."),
             new KpiValue("KPI-05", "Tỷ lệ tham dự", attended, attRequired, ReportRules.Rate(attended, attRequired),
-                "Lượt Có mặt hoặc Đi muộn / lượt học viên × buổi có yêu cầu điểm danh đã diễn ra (theo giờ buổi học)."),
+                "Lượt Có mặt / lượt học viên × buổi có yêu cầu điểm danh đã diễn ra (theo giờ buổi học)."),
             new KpiValue("KPI-06", "Tỷ lệ hoàn thành chương trình", pathDone, paths.Count, ReportRules.Rate(pathDone, paths.Count),
                 "Lượt giao chương trình đã Đạt mọi khóa bắt buộc / lượt giao chương trình (theo ngày giao)."),
         };

@@ -56,7 +56,7 @@ public class ManagerScreensTests(DatabaseFixture db, ApiTestHost host) : IClassF
         return (d, users);
     }
 
-    [Fact(DisplayName = "Bộ lọc khóa học, lớp, tài liệu, ghi danh, hồ sơ: các nhóm loại trừ nhau cộng lại bằng toàn bộ")]
+    [Fact(DisplayName = "Bộ lọc khóa đào tạo, lớp, tài liệu, ghi danh, hồ sơ: các nhóm loại trừ nhau cộng lại bằng toàn bộ")]
     public async Task List_filters_partition_the_data()
     {
         var tm = await host.LoginAsync("qldt");

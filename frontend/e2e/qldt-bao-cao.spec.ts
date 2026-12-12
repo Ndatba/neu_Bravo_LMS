@@ -79,7 +79,7 @@ test('QLĐT – tổng quan, bộ lọc báo cáo và xuất báo cáo', async (
 
   await test.step('Diễn đàn: lọc theo loại, hồ sơ: nhóm cột trạng thái và kết quả', async () => {
     await page.goto('/forum?kind=CLASS')
-    await expect(page.getByRole('cell', { name: 'Chung khóa học' })).toHaveCount(0)
+    await expect(page.getByRole('cell', { name: 'Chung khóa đào tạo' })).toHaveCount(0)
     await menu(page, 'Hồ sơ đào tạo')
     await expect(page.getByRole('columnheader', { name: 'Chưa bắt đầu' })).toBeVisible()
     await expect(page.getByRole('columnheader', { name: 'Kết quả', exact: true })).toBeVisible()

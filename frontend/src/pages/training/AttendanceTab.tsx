@@ -11,7 +11,7 @@ import dayjs, { APP_TZ, fmtDateTime } from '../../lib/time'
 const local = (v: string) => dayjs.utc(v).tz(APP_TZ)
 
 /**
- * Điểm danh nhanh theo buổi (FR04-14, FR04-15): GV lớp hoặc QLĐT chọn buổi, ghi Có mặt/Đi muộn/Vắng/Vắng có phép cho học viên
+ * Điểm danh nhanh theo buổi (FR04-14, FR04-15): GV lớp hoặc QLĐT chọn buổi, ghi Có mặt/Vắng/Vắng có phép (kèm lý do) cho học viên
  * của lớp (BR-08). Mở từ 30 phút trước giờ học; lưu xong buổi chuyển "Đã diễn ra" và tiến độ học viên được xét lại.
  */
 export default function AttendanceTab({ cls }: { cls: ClassDetail }) {
@@ -68,11 +68,13 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
   })
   const unmarked = data.learners.filter((l) => !marks[l.enrollmentId]?.status).length
   const allPresent = () => setMarks((m) => Object.fromEntries(data.learners.map((l) => [l.enrollmentId, { ...m[l.enrollmentId], status: m[l.enrollmentId]?.status ?? 'PRESENT' }])))
+  const noReason = (id: number) => marks[id]?.status === 'EXCUSED' && !marks[id]?.note?.trim()
+  const missing = changed.filter((l) => noReason(l.enrollmentId)).length
   const submit = () => save.mutate(
     changed.map((l) => ({ enrollmentId: l.enrollmentId, status: marks[l.enrollmentId].status!, note: marks[l.enrollmentId].note?.trim() || null })),
     { onSuccess: () => message.success('Đã lưu điểm danh; tiến độ học viên đã được cập nhật') },
   )
-  const present = data.learners.filter((l) => l.status === 'PRESENT' || l.status === 'LATE').length
+  const present = data.learners.filter((l) => l.status === 'PRESENT').length
 
   const columns: ColumnsType<AttendanceLearner> = [
     { title: 'STT', width: 56, align: 'right', render: (_, __, i) => i + 1 },
@@ -86,7 +88,7 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
       ),
     },
     {
-      title: 'Tham dự', width: 380,
+      title: 'Tham dự', width: 290,
       render: (_, l) => (
         <Radio.Group size="small" optionType="button" buttonStyle="solid" disabled={!data.canRecord} aria-label={`Tham dự của ${l.fullName}`}
           value={marks[l.enrollmentId]?.status} onChange={(e) => set(l.enrollmentId, { status: e.target.value })}
@@ -94,9 +96,10 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
       ),
     },
     {
-      title: 'Ghi chú', width: 220,
+      title: 'Lý do, ghi chú', width: 260,
       render: (_, l) => (
-        <Input size="small" maxLength={500} disabled={!data.canRecord} placeholder="Lý do vắng" aria-label={`Ghi chú cho ${l.fullName}`} value={marks[l.enrollmentId]?.note}
+        <Input size="small" maxLength={500} disabled={!data.canRecord} placeholder={marks[l.enrollmentId]?.status === 'EXCUSED' ? 'Nhập lý do vắng có phép' : 'Không bắt buộc'}
+          status={noReason(l.enrollmentId) ? 'error' : undefined} aria-label={`Lý do, ghi chú cho ${l.fullName}`} value={marks[l.enrollmentId]?.note}
           onChange={(e) => set(l.enrollmentId, { note: e.target.value })} />
       ),
     },
@@ -123,10 +126,12 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
             <Button disabled={!data.canRecord || unmarked === 0} onClick={allPresent}>
               Đánh dấu có mặt cho {unmarked} người chưa điểm danh
             </Button>
-            <Button type="primary" disabled={!data.canRecord || changed.length === 0} loading={save.isPending} onClick={submit}>
+            <Button type="primary" disabled={!data.canRecord || changed.length === 0 || missing > 0} loading={save.isPending} onClick={submit}>
               Lưu điểm danh{changed.length ? ` (${changed.length})` : ''}
             </Button>
-            <Typography.Text type="secondary">Tham dự: {present}/{data.learners.length}</Typography.Text>
+            {missing > 0
+              ? <Typography.Text type="danger" role="status">Nhập lý do cho {missing} người vắng có phép để lưu.</Typography.Text>
+              : <Typography.Text type="secondary">Tham dự: {present}/{data.learners.length}</Typography.Text>}
           </div>
         </div>
       )}

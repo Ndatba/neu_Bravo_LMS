@@ -13,13 +13,16 @@ test('AD05 – học Blended, điểm danh, chấm bài và chốt kết quả',
   await duLieu.giao({ classId: lop.classId }, [an, binh])
 
   const teacher = await dangNhap(gv)
-  await test.step('GV điểm danh: An có mặt, Bình vắng', async () => {
+  await test.step('GV điểm danh: An có mặt, Bình vắng có phép phải kèm lý do', async () => {
     await menu(teacher, 'Lớp đào tạo phụ trách')
     await teacher.getByText(lop.code, { exact: true }).click()
     await teacher.getByRole('tab', { name: 'Điểm danh' }).click()
     const dong = (name: string) => teacher.getByRole('row').filter({ hasText: name })
     await dong(an.fullName).getByText('Có mặt', { exact: true }).click()
-    await dong(binh.fullName).getByText('Vắng', { exact: true }).click()
+    await dong(binh.fullName).getByText('Vắng có phép', { exact: true }).click()
+    await expect(teacher.getByText('Nhập lý do cho 1 người vắng có phép để lưu.')).toBeVisible()
+    await expect(teacher.getByRole('button', { name: 'Lưu điểm danh (2)' })).toBeDisabled()
+    await teacher.getByLabel(`Lý do, ghi chú cho ${binh.fullName}`).fill('Nghỉ ốm')
     await teacher.getByRole('button', { name: 'Lưu điểm danh (2)' }).click()
     await thongBao(teacher, 'Đã lưu điểm danh')
     await expect(teacher.getByText('Tham dự: 1/2')).toBeVisible()
@@ -27,7 +30,7 @@ test('AD05 – học Blended, điểm danh, chấm bài và chốt kết quả',
 
   const learner = await dangNhap(an)
   await test.step('Học viên thấy điểm danh và nộp bài tập', async () => {
-    await menu(learner, 'Khóa học của tôi')
+    await menu(learner, 'Khóa đào tạo của tôi')
     await learner.getByRole('button', { name: /Bắt đầu học|Học tiếp/ }).click()
     await expect(learner.getByText('1/2 hoạt động bắt buộc đã hoàn thành')).toBeVisible()
     await learner.getByRole('listitem').filter({ hasText: 'Bài tập cấu hình' }).first().click()
@@ -74,11 +77,11 @@ test('AD05 – học Blended, điểm danh, chấm bài và chốt kết quả',
 
   await test.step('Học viên thấy điểm, nhận xét và kết quả', async () => {
     await learner.reload()
-    await expect(learner.getByText('Bạn đã hoàn thành khóa học.')).toBeVisible()
+    await expect(learner.getByText('Bạn đã hoàn thành khóa đào tạo.')).toBeVisible()
     await expect(learner.getByText('85 điểm')).toBeVisible()
     await expect(learner.getByText(/Cấu hình đúng, cần ghi chú rõ hơn/)).toBeVisible()
     const other = await dangNhap(binh)
-    await menu(other, 'Khóa học của tôi')
+    await menu(other, 'Khóa đào tạo của tôi')
     await other.getByText('Đã kết thúc', { exact: true }).click()
     await expect(other.getByRole('main').getByRole('listitem').filter({ hasText: khoa.code })).toContainText('Đã chốt, chưa đạt')
   })

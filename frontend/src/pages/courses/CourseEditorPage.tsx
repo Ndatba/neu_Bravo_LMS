@@ -24,7 +24,7 @@ export type Selection =
   | null
 
 /**
- * Trình soạn khóa học (FR02-04 → FR02-06): cây chương – hoạt động bên trái, form chi tiết bên phải.
+ * Trình soạn khóa đào tạo (FR02-04 → FR02-06): cây chương – hoạt động bên trái, form chi tiết bên phải.
  * Đổi thứ tự bằng nút lên/xuống. Phiên bản không ở trạng thái Nháp chỉ xem.
  */
 export default function CourseEditorPage() {
@@ -88,7 +88,7 @@ export default function CourseEditorPage() {
         {!edit && (
           <Alert type="info" showIcon
             message={outline.status !== 'PENDING'
-              ? 'Phiên bản đã xuất bản hoặc lưu trữ nên chỉ xem được. Muốn thay đổi, hãy tạo phiên bản mới ở trang khóa học.'
+              ? 'Phiên bản đã xuất bản hoặc lưu trữ nên chỉ xem được. Muốn thay đổi, hãy tạo phiên bản mới ở trang khóa đào tạo.'
               : role === 'TM'
                 ? 'Phiên bản chờ duyệt: xem nội dung và câu hỏi rồi xuất bản hoặc yêu cầu chỉnh sửa.'
                 : 'Đang chờ Quản lý đào tạo duyệt nên nội dung chỉ xem được.'} />
@@ -105,7 +105,7 @@ export default function CourseEditorPage() {
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={9}>
-          <Card title="Cấu trúc khóa học" size="small"
+          <Card title="Cấu trúc khóa đào tạo" size="small"
             extra={edit && <Button size="small" icon={<PlusOutlined />} onClick={() => setRenaming('new')}>Thêm chương</Button>}>
             {outline.modules.length === 0 && <EmptyState kind="course" description="Chưa có chương nào." />}
             {outline.modules.map((m, mi) => (

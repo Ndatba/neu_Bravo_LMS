@@ -102,6 +102,7 @@ export function useDocumentActions(id: number) {
     uploadVersion: useM(({ file, changeNote, onProgress }: { file: File; changeNote?: string; onProgress?: (p: number) => void }) =>
       uploadFile<DocumentDetail>(`/api/documents/${id}/versions`, file, onProgress, { ChangeNote: changeNote })),
     submit: useM(() => post('submit')),
+    publishNow: useM(() => post('publish-now')),
     returnToAuthor: useM((note: string) => post('return', { note })),
     approve: useM((note?: string) => post('approve', { note })),
     unpublish: useM((reason: string) => post('unpublish', { reason })),

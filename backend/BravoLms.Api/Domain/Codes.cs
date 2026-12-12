@@ -194,10 +194,10 @@ public static class SubmissionStatus
 public static class AttendanceStatus
 {
     public const string Present = "PRESENT";
-    public const string Late = "LATE";
     public const string Absent = "ABSENT";
+    /// <summary>Vắng có phép: bắt buộc ghi lý do, không tính là tham dự.</summary>
     public const string Excused = "EXCUSED";
-    public static readonly string[] All = { Present, Late, Absent, Excused };
+    public static readonly string[] All = { Present, Absent, Excused };
 }
 
 /// <summary>Notifications.Type (mục 3.5 đặc tả CSDL).</summary>

@@ -6,12 +6,12 @@ import dayjs from '../lib/time'
 
 interface Props { value?: number; onChange: (v?: number) => void; style?: CSSProperties }
 
-/** Chọn khóa học theo mã hoặc tên (tìm trên máy chủ). */
+/** Chọn khóa đào tạo theo mã hoặc tên (tìm trên máy chủ). */
 export function CourseSelect({ value, onChange, style, deliveryMode, disabled }: Props & { deliveryMode?: string; disabled?: boolean }) {
   const [q, setQ] = useState('')
   const { data, isFetching } = useCourses({ page: 1, pageSize: 50, q, deliveryMode })
   return (
-    <Select showSearch allowClear disabled={disabled} filterOption={false} loading={isFetching} placeholder="Khóa học" aria-label="Khóa học" style={{ width: 220, ...style }}
+    <Select showSearch allowClear disabled={disabled} filterOption={false} loading={isFetching} placeholder="Khóa đào tạo" aria-label="Khóa đào tạo" style={{ width: 220, ...style }}
       popupMatchSelectWidth={false} value={value} onSearch={setQ} onChange={onChange}
       options={data?.items.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name}` }))} />
   )

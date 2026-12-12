@@ -14,7 +14,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
 {
     private const string AllTime = "Kỳ: toàn bộ thời gian";
     private const string ValidNote = "Không tính ghi danh Rút học/Hủy vào mẫu số; tỷ lệ để trống khi mẫu số bằng 0.";
-    private const string AttendanceNote = "Tỷ lệ tham dự = lượt Có mặt hoặc Đi muộn / lượt học viên × buổi yêu cầu điểm danh đã diễn ra.";
+    private const string AttendanceNote = "Tỷ lệ tham dự = lượt Có mặt / lượt học viên × buổi yêu cầu điểm danh đã diễn ra.";
 
     /// <summary>BC-DT01: chỉ tiêu, tổng hợp theo hình thức, cơ cấu trạng thái; chi tiết = từng ghi danh.</summary>
     public async Task<ReportDocument> DashboardAsync(ReportFilter f, bool detail, CancellationToken ct)
@@ -63,7 +63,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
         {
             new("Tổng hợp", true,
             [
-                ReportTable.From<DeploymentRow>("Theo khóa học và lớp",
+                ReportTable.From<DeploymentRow>("Theo khóa đào tạo và lớp",
                 [
                     new("Mã khóa", x => x.CourseCode, Width: 14), new("Tên khóa", x => x.CourseName, Width: 36),
                     new("Hình thức", x => Mode(x.DeliveryMode), Width: 18), new("Lớp", x => x.ClassCode, Width: 16),
@@ -79,7 +79,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
                 ReportTable.From<BatchReportRow>("Theo đợt giao học và mở đăng ký (theo ngày tạo đợt)",
                 [
                     new("Loại", b => b.Mode == AssignmentModes.Assign ? "Giao học" : "Mở đăng ký", Width: 14),
-                    new("Nội dung", b => b.ContentType == "PATH" ? "Chương trình" : b.ContentType == "CLASS" ? "Lớp" : "Khóa học", Width: 14),
+                    new("Nội dung", b => b.ContentType == "PATH" ? "Chương trình" : b.ContentType == "CLASS" ? "Lớp" : "Khóa đào tạo", Width: 14),
                     new("Mã", b => b.ContentCode, Width: 18), new("Tên", b => b.ContentName, Width: 34), new("Đối tượng", b => b.TargetLabel, Width: 26),
                     new("Ngày tạo", b => b.CreatedAt, XlsxExport.DateFormat, 12),
                     new("Nhân viên được giao", b => b.People), new("Lượt ghi danh", b => b.Enrollments), new("Hoàn thành", b => b.Completed),
@@ -103,10 +103,10 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
         var r = await reports.ResultsAsync(f, ct);
         var sections = new List<ReportSection>
         {
-            new("Tổng hợp", true, [ReportTable.From("Theo khóa học", ResultColumns, r.Rows.Append(r.Totals), hasTotal: true)]),
+            new("Tổng hợp", true, [ReportTable.From("Theo khóa đào tạo", ResultColumns, r.Rows.Append(r.Totals), hasTotal: true)]),
         };
         if (detail) sections.Add(Enrollments(await reports.EnrollmentDetailsAsync(f, ct)));
-        return await DocumentAsync("BC-DT02", null, "Báo cáo kết quả học tập theo khóa học", f, sections, ct, [PassNote]);
+        return await DocumentAsync("BC-DT02", null, "Báo cáo kết quả học tập theo khóa đào tạo", f, sections, ct, [PassNote]);
     }
 
     private const string PassNote = "Tỷ lệ đạt = lượt Đạt / lượt đã có kết quả cuối cùng (Đạt hoặc Không đạt).";
@@ -128,7 +128,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
         [
             new("Tổng hợp", true,
             [
-                ReportTable.From("Kết quả khóa học", ResultColumns, [r.Summary]),
+                ReportTable.From("Kết quả khóa đào tạo", ResultColumns, [r.Summary]),
                 ReportTable.From<ActivityResultRow>("Theo bài kiểm tra và bài tập",
                 [
                     new("Phiên bản", a => a.VersionNo), new("Hoạt động", a => a.Title, Width: 36),
@@ -239,7 +239,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
                 reports.EnrollmentView().Where(r => r.ClassId != null && EF.Constant(ids).Contains(r.ClassId.Value)), ct)));
         }
         var lines = new List<string> { scope.IsTrainingManager ? "Phạm vi: toàn công ty" : "Phạm vi: lớp được phân công" };
-        if (f.CourseId is { } course) lines.Add($"Khóa học: {await CourseNameAsync(course, ct)}");
+        if (f.CourseId is { } course) lines.Add($"Khóa đào tạo: {await CourseNameAsync(course, ct)}");
         if (!string.IsNullOrWhiteSpace(f.Status)) lines.Add($"Trạng thái lớp: {ReportRules.ClassStatusLabel(f.Status)}");
         if (f.InstructorId is { } ins)
             lines.Add($"Giảng viên: {await db.Users.Where(u => u.UserId == ins).Select(u => u.FullName).FirstOrDefaultAsync(ct)}");
@@ -273,7 +273,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
         return new ReportDocument("BC-DT05", s.ClassCode, $"Báo cáo lớp {s.ClassCode} – {s.ClassName}", $"BRAVO_BC-DT05_{s.ClassCode}_{Today()}",
             $"Thời gian lớp: {Fmt(s.StartDate)} – {Fmt(s.EndDate)}",
             [
-                $"Khóa học: {s.CourseCode} – {s.CourseName} (bản {s.VersionNo})", $"Giảng viên: {(s.Instructors == "" ? "chưa phân công" : s.Instructors)}",
+                $"Khóa đào tạo: {s.CourseCode} – {s.CourseName} (bản {s.VersionNo})", $"Giảng viên: {(s.Instructors == "" ? "chưa phân công" : s.Instructors)}",
                 $"Trạng thái lớp: {ReportRules.ClassStatusLabel(s.Status)}; {s.Learners} học viên; {s.SessionCount} buổi",
             ], [AttendanceNote, ValidNote], await PreparerAsync(ct), DateTime.UtcNow, sections);
     }
@@ -344,7 +344,7 @@ public class ReportExports(AppDbContext db, ReportService reports, ScopeService 
                 ? $"Phòng ban: {await db.Departments.Where(x => x.DepartmentId == d).Select(x => x.Name).FirstOrDefaultAsync(ct)} (gồm phòng ban con)"
                 : "Phạm vi: toàn công ty",
         };
-        if (f.CourseId is { } c) lines.Add($"Khóa học: {await CourseNameAsync(c, ct)}");
+        if (f.CourseId is { } c) lines.Add($"Khóa đào tạo: {await CourseNameAsync(c, ct)}");
         if (f.ClassId is { } cl) lines.Add($"Lớp: {await db.Classes.Where(x => x.ClassId == cl).Select(x => x.Code).FirstOrDefaultAsync(ct)}");
         if (!string.IsNullOrWhiteSpace(f.DeliveryMode)) lines.Add($"Hình thức: {Mode(f.DeliveryMode)}");
         if (f.LearningPathId is { } p)

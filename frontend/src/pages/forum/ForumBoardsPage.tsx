@@ -44,7 +44,7 @@ export default function ForumBoardsPage() {
         </>
       ),
     },
-    { title: 'Loại', width: 150, render: (_, b) => (b.kind === 'CLASS' ? 'Riêng lớp' : 'Chung khóa học') },
+    { title: 'Loại', width: 150, render: (_, b) => (b.kind === 'CLASS' ? 'Riêng lớp' : 'Chung khóa đào tạo') },
     { title: 'Số chủ đề', width: 100, align: 'right', render: (_, b) => b.topicCount },
     { title: 'Hoạt động gần nhất', width: 180, render: (_, b) => fmtDateTime(b.lastActivityAt) || <span className="bravo-sub">Chưa có thảo luận</span> },
     { title: 'Trạng thái', width: 130, render: (_, b) => <BoardStatus board={b} /> },
@@ -54,7 +54,7 @@ export default function ForumBoardsPage() {
         <RowActions name={`diễn đàn ${b.classCode ?? b.courseCode}`} actions={[
           { label: 'Mở diễn đàn', to: boardPath(b) },
           b.canConfigure && { label: 'Cài đặt diễn đàn', to: `${boardPath(b)}#cai-dat` },
-          b.classId ? { label: 'Xem lớp', to: `/classes/${b.classId}` } : { label: 'Xem khóa học', to: `/courses/${b.courseId}` },
+          b.classId ? { label: 'Xem lớp', to: `/classes/${b.classId}` } : { label: 'Xem khóa đào tạo', to: `/courses/${b.courseId}` },
         ]} />
       ),
     }] : []),
@@ -62,7 +62,7 @@ export default function ForumBoardsPage() {
 
   return (
     <>
-      <PageHeader title="Diễn đàn" sub={isManager ? 'Quản lý thảo luận theo khóa học và lớp đào tạo. Mỗi khóa, mỗi lớp có tối đa một diễn đàn.' : undefined} />
+      <PageHeader title="Diễn đàn" sub={isManager ? 'Quản lý thảo luận theo khóa đào tạo và lớp đào tạo. Mỗi khóa, mỗi lớp có tối đa một diễn đàn.' : undefined} />
       <Card>
         <FilterBar active={active} onClear={clear}>
           <SearchBox label="Tìm diễn đàn" placeholder="Mã, tên khóa hoặc lớp" value={filter.keyword} onSearch={(keyword) => patch({ keyword })} />
@@ -71,7 +71,7 @@ export default function ForumBoardsPage() {
               options={[{ value: 'all', label: 'Tất cả diễn đàn' }, { value: 'mine', label: 'Tôi đang tham gia' }]} />
           )}
           <Select allowClear aria-label="Loại diễn đàn" placeholder="Loại diễn đàn" style={{ width: 170 }} value={filter.kind} onChange={(kind) => patch({ kind })}
-            options={[{ value: 'COURSE', label: 'Chung khóa học' }, { value: 'CLASS', label: 'Riêng lớp' }]} />
+            options={[{ value: 'COURSE', label: 'Chung khóa đào tạo' }, { value: 'CLASS', label: 'Riêng lớp' }]} />
           <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 150 }} value={filter.state} onChange={(state) => patch({ state })}
             options={[{ value: 'OPEN', label: 'Đang mở' }, { value: 'READONLY', label: 'Chỉ đọc' }, ...(isManager ? [{ value: 'OFF', label: 'Đã tắt' }] : [])]} />
         </FilterBar>

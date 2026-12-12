@@ -26,16 +26,16 @@ const infoOf = (c: CatalogItem) => [
   c.defaultCompletionDays != null && `học trong ${c.defaultCompletionDays} ngày`,
 ].filter(Boolean).join(' · ')
 
-/** FR03-06: khám phá khóa học đang công bố; lọc theo danh mục, hình thức, chỉ khóa đang mở cho tôi. */
+/** FR03-06: khám phá khóa đào tạo đang công bố; lọc theo danh mục, hình thức, chỉ khóa đang mở cho tôi. */
 export default function ExplorePage() {
   const { filter, patch, clear, active, setPage } = useListFilter<CatalogFilter>({ page: 1, pageSize: 12, openOnly: false })
   const { data, isFetching } = useCatalog(filter)
 
   return (
     <>
-      <PageHeader title="Khám phá khóa học" />
+      <PageHeader title="Khám phá khóa đào tạo" />
       <FilterBar active={active} onClear={clear}>
-        <SearchBox label="Tìm khóa học" placeholder="Tìm theo mã, tên, mô tả" value={filter.q} onSearch={(q) => patch({ q })} />
+        <SearchBox label="Tìm khóa đào tạo" placeholder="Tìm theo mã, tên, mô tả" value={filter.q} onSearch={(q) => patch({ q })} />
         <CategorySelect style={{ width: 220 }} placeholder="Danh mục" value={filter.categoryId} onChange={(categoryId) => patch({ categoryId })} />
         <Select allowClear placeholder="Hình thức" aria-label="Hình thức" style={{ width: 150 }} options={DELIVERY_OPTIONS} value={filter.mode}
           onChange={(mode) => patch({ mode })} />
@@ -47,7 +47,7 @@ export default function ExplorePage() {
 
       <Spin spinning={isFetching}>
         {data && data.items.length === 0 && (
-          <Card><EmptyState kind={active ? 'search' : 'course'} description={active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào được công bố.'} /></Card>
+          <Card><EmptyState kind={active ? 'search' : 'course'} description={active ? 'Không có khóa đào tạo phù hợp bộ lọc.' : 'Chưa có khóa đào tạo nào được công bố.'} /></Card>
         )}
         <ul className="bravo-card-grid">
           {data?.items.map((c) => (
@@ -68,7 +68,7 @@ export default function ExplorePage() {
       </Spin>
       {data && data.total > data.pageSize && (
         <Pagination align="end" style={{ marginTop: 16 }} current={data.page} pageSize={data.pageSize} total={data.total} showSizeChanger={false}
-          showTotal={(t) => `${t} khóa học`} onChange={setPage} />
+          showTotal={(t) => `${t} khóa đào tạo`} onChange={setPage} />
       )}
     </>
   )

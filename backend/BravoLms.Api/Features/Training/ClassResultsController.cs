@@ -89,6 +89,8 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
             throw new BusinessException("Mỗi học viên chỉ điểm danh một lần trong một buổi.");
         if (req.Items.FirstOrDefault(i => !AttendanceStatus.All.Contains(i.Status)) is { } bad)
             throw new BusinessException($"Trạng thái điểm danh không hợp lệ: {bad.Status}.");
+        if (req.Items.Any(i => i.Status == AttendanceStatus.Excused && string.IsNullOrWhiteSpace(i.Note)))
+            throw new BusinessException("Nhập lý do cho học viên vắng có phép.", code: "EXCUSE_REASON_REQUIRED");
 
         var ids = req.Items.Select(i => i.EnrollmentId).ToArray();
         var inClass = await db.Enrollments
@@ -109,7 +111,7 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
             if (existing.TryGetValue(item.EnrollmentId, out var row))
             {
                 if (row.Status == item.Status && row.Note == note) continue;
-                changes.Add(new { item.EnrollmentId, oldStatus = row.Status, newStatus = item.Status, oldNote = row.Note });
+                changes.Add(new { item.EnrollmentId, oldStatus = row.Status, newStatus = item.Status, oldNote = row.Note, newNote = note });
                 row.Status = item.Status;
                 row.Note = note;
                 row.RecordedBy = uid;
@@ -122,7 +124,7 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
                     SessionId = sessionId, EnrollmentId = item.EnrollmentId, ClassId = id, Status = item.Status, Note = note,
                     RecordedBy = uid, RecordedAt = now,
                 });
-                changes.Add(new { item.EnrollmentId, newStatus = item.Status });
+                changes.Add(new { item.EnrollmentId, newStatus = item.Status, newNote = note });
             }
         }
         var markDone = s.Status == SessionStatus.Planned;
@@ -332,7 +334,6 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
     private static string AttendanceLabel(string status) => status switch
     {
         AttendanceStatus.Present => "Có mặt",
-        AttendanceStatus.Late => "Đi muộn",
         AttendanceStatus.Absent => "Vắng",
         AttendanceStatus.Excused => "Vắng có phép",
         _ => status,

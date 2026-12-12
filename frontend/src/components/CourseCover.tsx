@@ -62,7 +62,7 @@ function shapes(motif: Motif, seed: number) {
 }
 
 /**
- * Bìa thẻ khóa học (design.md 10.7): màu và kiểu họa tiết theo danh mục, hình cụ thể theo mã khóa nên hai khóa cùng danh mục
+ * Bìa thẻ khóa đào tạo (design.md 10.7): màu và kiểu họa tiết theo danh mục, hình cụ thể theo mã khóa nên hai khóa cùng danh mục
  * vẫn phân biệt được. Luôn ghi tên danh mục nên không chỉ dựa vào màu; họa tiết chỉ để trang trí.
  */
 export default function CourseCover({ courseId, categoryId, categoryName, deliveryMode, hours }: {

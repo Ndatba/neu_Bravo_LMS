@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BravoLms.Tests;
 
-/// <summary>Kiểm thử tích hợp Sprint 2: soạn khóa học (FR02-01 → FR02-06) và phạm vi GV (BR-05, NFR-S03/S04).</summary>
+/// <summary>Kiểm thử tích hợp Sprint 2: soạn khóa đào tạo (FR02-01 → FR02-06) và phạm vi GV (BR-05, NFR-S03/S04).</summary>
 [Collection("db")]
 public class CourseAuthoringTests(DatabaseFixture db, ApiTestHost host) : IClassFixture<ApiTestHost>
 {

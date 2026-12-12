@@ -18,7 +18,7 @@ LINE = "#333333"
 GROUPS = [
     ("Hệ thống và tổ chức", "#DCE6F2",
      ["Departments", "Positions", "Users", "UserRoles", "Notifications", "AuditLogs"]),
-    ("Khóa học và đánh giá", "#E2EFDA",
+    ("Khóa đào tạo và đánh giá", "#E2EFDA",
      ["Categories", "Courses", "CourseVersions", "Modules", "LearningActivities", "Questions", "InstructorAssignments"]),
     ("Kho tài liệu", "#FFF2CC", ["Documents", "DocumentVersions", "DocumentAccess"]),
     ("Tổ chức đào tạo", "#FCE4D6",
@@ -495,7 +495,7 @@ REGIONS = []
 REGION_LAYOUT = [
     [("Hệ thống và tổ chức", [["Notifications", "AuditLogs"], ["UserRoles", "Users"], ["Departments", "Positions"]]),
      ("Kho tài liệu", [["Documents", "DocumentVersions", "DocumentAccess"]]),
-     ("Khóa học và đánh giá", [["Categories", "Courses", "InstructorAssignments"], ["CourseVersions", "Modules"],
+     ("Khóa đào tạo và đánh giá", [["Categories", "Courses", "InstructorAssignments"], ["CourseVersions", "Modules"],
                                ["LearningActivities", "Questions"]])],
     [("Diễn đàn", [["ForumPosts"]]),
      ("Tổ chức đào tạo", [["LearningPaths", "LearningPathCourses"], ["Classes", "ClassSessions"],

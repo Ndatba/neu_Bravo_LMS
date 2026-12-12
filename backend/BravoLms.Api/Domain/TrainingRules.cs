@@ -44,7 +44,7 @@ public static partial class PathRules
         var issues = new List<string>();
         if (courses.Count == 0)
         {
-            issues.Add("Chương trình chưa có khóa học nào.");
+            issues.Add("Chương trình chưa có khóa đào tạo nào.");
             return issues;
         }
         if (!courses.Any(c => c.IsRequired)) issues.Add("Chương trình cần ít nhất một khóa bắt buộc.");

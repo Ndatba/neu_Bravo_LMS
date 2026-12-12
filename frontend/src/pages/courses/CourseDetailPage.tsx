@@ -21,13 +21,13 @@ import { CategorySelect } from './CategoriesPage'
 type Dialog = 'info' | 'instructors' | 'version' | 'archive'
 
 /**
- * Chi tiết khóa học: thông tin chung, giảng viên phụ trách (FR02-03), các phiên bản. Khóa tự học có thêm tab Học viên (GV-02);
+ * Chi tiết khóa đào tạo: thông tin chung, giảng viên phụ trách (FR02-03), các phiên bản. Khóa tự học có thêm tab Học viên (GV-02);
  * học viên khóa kết hợp xem ở từng lớp vì lớp được phân công riêng.
  */
 export default function CourseDetailPage() {
   const id = Number(useParams().id)
   const { data: c, isLoading, error } = useCourse(id)
-  // Menu "⋯" của danh sách khóa học mở sẵn hộp thoại tương ứng
+  // Menu "⋯" của danh sách khóa đào tạo mở sẵn hộp thoại tương ứng
   const { state } = useLocation() as { state?: { dialog?: Dialog } | null }
   const [dialog, setDialog] = useState<Dialog | null>(state?.dialog ?? null)
   const flow = useWorkflow(id)
@@ -37,7 +37,7 @@ export default function CourseDetailPage() {
   const [params, setParams] = useSearchParams()
 
   if (isLoading) return <Spin />
-  if (error || !c) return <Alert type="error" showIcon message={error?.message ?? 'Không tải được khóa học'} />
+  if (error || !c) return <Alert type="error" showIcon message={error?.message ?? 'Không tải được khóa đào tạo'} />
 
   const draft = c.versions.find((v) => v.status === 'DRAFT')
   const working = c.versions.find((v) => v.status === 'DRAFT' || v.status === 'PENDING')
@@ -59,18 +59,18 @@ export default function CourseDetailPage() {
           c.canAssignInstructors && archived && {
             label: 'Khôi phục hoạt động', loading: flow.restore.isPending,
             onClick: () => modal.confirm({
-              title: 'Khôi phục hoạt động của khóa học?', okText: 'Khôi phục',
-              onOk: () => flow.restore.mutateAsync().then(() => message.success('Đã khôi phục khóa học')),
+              title: 'Khôi phục hoạt động của khóa đào tạo?', okText: 'Khôi phục',
+              onOk: () => flow.restore.mutateAsync().then(() => message.success('Đã khôi phục khóa đào tạo')),
             }),
           },
         ]} />}
       />
       {archived && (
-        <Alert type="warning" showIcon message="Khóa học đã ngừng hoạt động"
+        <Alert type="warning" showIcon message="Khóa đào tạo đã ngừng hoạt động"
           description="Không đưa vào giao học hoặc mở đăng ký mới; kết quả học tập đã có vẫn được giữ và tra cứu được." />
       )}
       {selfPaced && (
-        <Tabs className="bravo-route-tabs" aria-label="Các phần của khóa học" activeKey={tab}
+        <Tabs className="bravo-route-tabs" aria-label="Các phần của khóa đào tạo" activeKey={tab}
           onChange={(k) => setParams(k === 'info' ? {} : { tab: k }, { replace: true })}
           items={[{ key: 'info', label: 'Thông tin và phiên bản' }, { key: 'learners', label: 'Học viên' }]} />
       )}
@@ -83,7 +83,7 @@ export default function CourseDetailPage() {
           <Descriptions.Item label="Diễn đàn">
             {c.forumEnabled ? 'Bật' : 'Tắt'}{' · '}<Link to={`/forum/courses/${c.courseId}`}>Mở diễn đàn</Link>
           </Descriptions.Item>
-          <Descriptions.Item label="Đối tượng">{c.targetAudience ?? '—'}</Descriptions.Item>
+          <Descriptions.Item label="Phù hợp với">{c.targetAudience ?? '—'}</Descriptions.Item>
           <Descriptions.Item label="Mô tả" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.description ?? '—'}</Typography.Paragraph></Descriptions.Item>
           <Descriptions.Item label="Mục tiêu" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.objectives ?? '—'}</Typography.Paragraph></Descriptions.Item>
         </Descriptions>
@@ -169,7 +169,7 @@ function EditCourseModal({ course, onClose }: { course: CourseDetail; onClose: (
   const update = useUpdateCourse(course.courseId)
   const { message } = App.useApp()
   return (
-    <Modal open title="Sửa thông tin khóa học" okText="Lưu" onOk={form.submit} confirmLoading={update.isPending}
+    <Modal open title="Sửa thông tin khóa đào tạo" okText="Lưu" onOk={form.submit} confirmLoading={update.isPending}
       onCancel={onClose} destroyOnHidden width={640}>
       <Form form={form} layout="vertical" initialValues={course}
         onFinish={(v) => update.mutate(v, {
@@ -178,7 +178,7 @@ function EditCourseModal({ course, onClose }: { course: CourseDetail; onClose: (
             onClose()
           },
         })}>
-        <Form.Item name="name" label="Tên khóa học" rules={[{ required: true, max: 250 }]}><Input /></Form.Item>
+        <Form.Item name="name" label="Tên khóa đào tạo" rules={[{ required: true, max: 250 }]}><Input /></Form.Item>
         <Space.Compact block>
           <Form.Item name="categoryId" label="Danh mục" rules={[{ required: true }]} style={{ flex: 1, marginRight: 8 }}>
             <CategorySelect />
@@ -190,8 +190,8 @@ function EditCourseModal({ course, onClose }: { course: CourseDetail; onClose: (
         </Space.Compact>
         <Form.Item name="description" label="Mô tả"><Input.TextArea rows={3} /></Form.Item>
         <Form.Item name="objectives" label="Mục tiêu"><Input.TextArea rows={3} /></Form.Item>
-        <Form.Item name="targetAudience" label="Đối tượng" rules={[{ max: 500 }]}><Input /></Form.Item>
-        <Form.Item name="forumEnabled" label="Diễn đàn khóa học" valuePropName="checked"><Switch /></Form.Item>
+        <Form.Item name="targetAudience" label="Phù hợp với" extra="Chỉ để giới thiệu, không tự giao học. Học viên được chọn khi giao học hoặc mở đăng ký." rules={[{ max: 500 }]}><Input placeholder="Ví dụ: nhân viên triển khai mới" /></Form.Item>
+        <Form.Item name="forumEnabled" label="Diễn đàn khóa đào tạo" valuePropName="checked"><Switch /></Form.Item>
       </Form>
     </Modal>
   )
@@ -294,13 +294,13 @@ function ArchiveModal({ courseId, onClose }: { courseId: number; onClose: () => 
   const flow = useWorkflow(courseId)
   const { message } = App.useApp()
   return (
-    <Modal open title="Ngừng hoạt động khóa học" okText="Ngừng hoạt động" okButtonProps={{ danger: true }}
+    <Modal open title="Ngừng hoạt động khóa đào tạo" okText="Ngừng hoạt động" okButtonProps={{ danger: true }}
       onOk={form.submit} confirmLoading={flow.archive.isPending} onCancel={onClose} destroyOnHidden>
       <Typography.Paragraph type="secondary">
         Khóa sẽ không được giao học hoặc mở đăng ký mới. Ghi danh và kết quả đã có vẫn giữ nguyên. Có thể khôi phục sau.
       </Typography.Paragraph>
       <Form form={form} layout="vertical"
-        onFinish={(v) => flow.archive.mutate(v.reason.trim(), { onSuccess: () => { message.success('Đã ngừng hoạt động khóa học'); onClose() } })}>
+        onFinish={(v) => flow.archive.mutate(v.reason.trim(), { onSuccess: () => { message.success('Đã ngừng hoạt động khóa đào tạo'); onClose() } })}>
         <Form.Item name="reason" label="Lý do" rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={3} maxLength={1000} autoFocus /></Form.Item>
       </Form>
     </Modal>

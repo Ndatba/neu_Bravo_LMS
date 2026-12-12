@@ -20,7 +20,7 @@ public static class BlendedRules
     public static readonly TimeSpan SessionReminderAhead = TimeSpan.FromHours(24);
 
     public static bool IsAttended(string? attendanceStatus) =>
-        attendanceStatus is AttendanceStatus.Present or AttendanceStatus.Late;
+        attendanceStatus == AttendanceStatus.Present;
 
     /// <summary>Lý do chưa điểm danh được buổi học, hoặc null nếu được.</summary>
     public static string? AttendanceBlock(string sessionStatus, string classStatus, DateTime sessionStartUtc, DateTime nowUtc)
@@ -33,7 +33,7 @@ public static class BlendedRules
     }
 
     /// <summary>
-    /// Hoạt động buổi học hoàn thành (đặc tả CSDL 3.23): nếu <c>RequireAttendance</c> — có mặt hoặc đi muộn ở ít nhất một buổi
+    /// Hoạt động buổi học hoàn thành (đặc tả CSDL 3.23): nếu <c>RequireAttendance</c> — có mặt ở ít nhất một buổi
     /// chưa hủy của hoạt động (buổi chính hoặc buổi bù); nếu không yêu cầu điểm danh — khi một buổi của hoạt động đã diễn ra.
     /// Vắng có phép không tính là tham dự.
     /// </summary>

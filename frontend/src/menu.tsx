@@ -29,8 +29,8 @@ export const MENU: Record<RoleCode, MenuGroup[]> = {
     {
       label: 'Học tập',
       items: [
-        { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined /> }, // NV-02
-        { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined />, also: ['/learn'] }, // NV-03
+        { path: '/explore', label: 'Khám phá khóa đào tạo', icon: <AppstoreOutlined /> }, // NV-02
+        { path: '/my/courses', label: 'Khóa đào tạo của tôi', icon: <ReadOutlined />, also: ['/learn'] }, // NV-03
         { path: '/my/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined /> }, // NV-04
       ],
     },
@@ -42,7 +42,7 @@ export const MENU: Record<RoleCode, MenuGroup[]> = {
     {
       label: 'Nội dung đào tạo',
       items: [
-        { path: '/teach/courses', label: 'Khóa học phụ trách', icon: <BookOutlined />, also: ['/courses'] }, // GV-02
+        { path: '/teach/courses', label: 'Khóa đào tạo phụ trách', icon: <BookOutlined />, also: ['/courses'] }, // GV-02
         { path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, also: ['/teach/documents'] }, // GV-03
       ],
     },
@@ -60,7 +60,7 @@ export const MENU: Record<RoleCode, MenuGroup[]> = {
     {
       label: 'Quản lý nội dung',
       items: [
-        { path: '/manage/courses', label: 'Khóa học', icon: <BookOutlined />, also: ['/manage/categories', '/courses'] }, // QL-02
+        { path: '/manage/courses', label: 'Khóa đào tạo', icon: <BookOutlined />, also: ['/manage/categories', '/courses'] }, // QL-02
         { path: '/manage/reviews', label: 'Kiểm duyệt nội dung', icon: <SafetyCertificateOutlined /> }, // QL-03
         { path: '/manage/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined />, also: ['/manage/document-categories', '/documents'] }, // QL-04
       ],

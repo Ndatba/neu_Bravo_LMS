@@ -20,7 +20,7 @@
 | | 4 | UserRoles | Vai trò lưu bằng **mã cố định** (`RoleCode`); thay Roles, Permissions, RolePermissions |
 | | 5 | Notifications | — |
 | | 6 | AuditLogs | Kiêm lịch sử kiểm duyệt (thay ContentReviews) và lịch sử thao tác (người duyệt, người ẩn bài, lý do hủy…) |
-| Khóa học, đánh giá | 7 | Categories | Gộp CourseCategories + DocumentCategories |
+| Khóa đào tạo, đánh giá | 7 | Categories | Gộp CourseCategories + DocumentCategories |
 | | 8 | Courses | Kiêm cấu hình diễn đàn chung |
 | | 9 | CourseVersions | Kiêm trạng thái duyệt, phản hồi gần nhất |
 | | 10 | Modules | — |
@@ -55,7 +55,7 @@ Báo cáo (F06) không có bảng riêng; mọi chỉ tiêu được tính từ 
 | X-03 | Ngân hàng câu hỏi dùng chung | Câu hỏi thuộc khóa, chọn vào nhiều quiz | Câu hỏi thuộc **từng quiz**; muốn dùng lại phải sao chép. Không rút ngẫu nhiên câu hỏi từ ngân hàng | FR04-08 (một phần) |
 | X-04 | Theo dõi/hủy theo dõi diễn đàn | Người dùng chọn nhận thông báo theo diễn đàn | Không có chức năng theo dõi. Thông báo mặc định gửi chủ chủ đề, người đã phản hồi trong chủ đề và GV phụ trách | FR05-04 (phần thông báo theo cấu hình) |
 | X-05 | Nhiều diễn đàn trong một khóa/lớp | Bảng Forums cho phép tạo nhiều diễn đàn | Mỗi khóa tối đa **1** diễn đàn chung; mỗi lớp tối đa **1** diễn đàn riêng | FR05-01 |
-| X-06 | Lưu trạng thái/ngày hoàn thành chương trình thành bản ghi riêng | PathEnrollments lưu tiến độ, ngày hoàn thành chương trình | Lượt giao chương trình cho từng nhân viên là một dòng TrainingAssignments. Tiến độ chương trình **tính động** theo quy tắc công nhận ở mục 4 (theo nhân viên + khóa học, không theo nguồn tạo ghi danh); ngày hoàn thành chương trình = ngày hoàn thành muộn nhất trong các ghi danh được công nhận cho khóa bắt buộc | FR04-20, FR06-03, KPI-06 (vẫn đáp ứng, cách tính khác) |
+| X-06 | Lưu trạng thái/ngày hoàn thành chương trình thành bản ghi riêng | PathEnrollments lưu tiến độ, ngày hoàn thành chương trình | Lượt giao chương trình cho từng nhân viên là một dòng TrainingAssignments. Tiến độ chương trình **tính động** theo quy tắc công nhận ở mục 4 (theo nhân viên + khóa đào tạo, không theo nguồn tạo ghi danh); ngày hoàn thành chương trình = ngày hoàn thành muộn nhất trong các ghi danh được công nhận cho khóa bắt buộc | FR04-20, FR06-03, KPI-06 (vẫn đáp ứng, cách tính khác) |
 | X-07 | Lưu tài liệu yêu thích | Nhân viên đánh dấu tài liệu để xem lại nhanh | Không có chức năng lưu yêu thích; nhân viên tìm lại tài liệu bằng tìm kiếm/lọc | FR02-15 (phần lưu yêu thích) |
 | X-08 | Cấu hình riêng từng quiz/bài tập/diễn đàn | Mỗi quiz chọn cách tính điểm, chính sách hiện đáp án, xáo câu, thang điểm, trọng số câu; mỗi bài tập chọn loại tệp; mỗi khóa chọn quyền đăng bài của học viên | Áp dụng **chính sách cố định** chung cho mọi khóa (mục 3a). Mỗi quiz chỉ còn cấu hình thời gian, số lần làm, điểm đạt | FR04-09, FR05-02, FR05-03 (một phần) |
 
@@ -66,16 +66,16 @@ Báo cáo (F06) không có bảng riêng; mọi chỉ tiêu được tính từ 
 | Mã | Nội dung | Quy tắc thống nhất mới | Yêu cầu liên quan |
 |---|---|---|---|
 | S-01 | Tài khoản và nhân viên | Mỗi nhân viên có đúng **một** bản ghi Users kèm thông tin hồ sơ, gồm ngày vào làm (có thể trống) để nhận ra nhân viên mới *(cập nhật 1.4)*. Nhân viên nghỉ việc → khóa tài khoản, không xóa | FR01-03, FR01-06 |
-| S-02 | Danh mục | Danh mục khóa học và danh mục tài liệu là hai cây riêng trong cùng bảng, phân biệt bằng `CategoryType`; không dùng chéo | FR02-01 |
+| S-02 | Danh mục | Danh mục khóa đào tạo và danh mục tài liệu là hai cây riêng trong cùng bảng, phân biệt bằng `CategoryType`; không dùng chéo | FR02-01 |
 | S-03 | Lịch sử kiểm duyệt | CourseVersions/Documents chỉ giữ **trạng thái và phản hồi gần nhất**; toàn bộ lịch sử gửi duyệt, yêu cầu sửa, xuất bản tra cứu qua AuditLogs | FR02-07, FR02-08, FR02-12 |
 | S-04 | Điều kiện tiên quyết | Mỗi hoạt động có **tối đa 1** hoạt động tiên quyết (cùng phiên bản). Hỗ trợ chuỗi A → B → C; không hỗ trợ điều kiện "B cần cả A1 và A2" | FR02-04, FR04-03 |
 | S-05 | Học liệu của hoạt động | Mỗi hoạt động video/tài liệu gắn **1** học liệu: hoặc tệp riêng, hoặc 1 DocumentVersion trong kho. Nhiều tài liệu → tách thành nhiều hoạt động | FR02-05, FR02-16 |
 | S-06 | Cấu hình quiz/bài tập | Mỗi hoạt động loại Quiz là một quiz, loại Bài tập là một bài tập; cấu hình (thời gian, điểm đạt, số lượt, thang điểm, hạn) nằm trực tiếp trên hoạt động | FR04-09 |
 | S-07 | Phương án trả lời và câu trả lời | Phương án và đáp án lưu dạng JSON trong Questions; câu trả lời từng lần làm lưu dạng JSON trong QuizAttempts. Thống kê chi tiết theo từng phương án chỉ ở mức cơ bản | FR04-08, FR04-10, FR04-11 |
-| S-08 | Phân công giảng viên | Một bảng InstructorAssignments; mỗi dòng gắn **đúng một** trong hai: khóa học (GV nội dung) hoặc lớp (GV lớp). Giữ nguyên BR-04 | FR02-03, FR03-04 |
+| S-08 | Phân công giảng viên | Một bảng InstructorAssignments; mỗi dòng gắn **đúng một** trong hai: khóa đào tạo (GV nội dung) hoặc lớp (GV lớp). Giữ nguyên BR-04 | FR02-03, FR03-04 |
 | S-09 | Đợt triển khai và đối tượng | `Mode` = Giao học hoặc Mở đăng ký, cho một khóa, chương trình hoặc lớp. **Mở đăng ký:** mỗi dòng là một nhóm đối tượng (toàn bộ/phòng ban/chức danh/cá nhân). **Giao học:** nhóm đối tượng được triển khai thành **mỗi nhân viên một dòng** (`TargetType` = Cá nhân), các dòng cùng đợt chung `BatchId` và lưu mô tả đối tượng gốc (ví dụ "Phòng Triển khai") | FR03-02, FR03-05, FR03-09 |
 | S-10 | Thời điểm xác định người được giao | Với Giao học, danh sách nhân viên được **chốt tại thời điểm giao** (chính là các dòng ở S-09). Nhân viên chuyển vào phòng ban sau đó **không** tự động được giao; QLĐT giao bổ sung. Ghi danh được tạo hoặc dùng lại theo mục 4 | FR03-02, FR03-09 |
-| S-11 | Kết quả khóa học | Kết quả đạt/không đạt, điểm tổng, người chốt, thời điểm chốt lưu trên Enrollments. Mỗi lượt ghi danh có một kết quả; học lại = lượt ghi danh mới | FR04-17–19, FR06-05 |
+| S-11 | Kết quả khóa đào tạo | Kết quả đạt/không đạt, điểm tổng, người chốt, thời điểm chốt lưu trên Enrollments. Mỗi lượt ghi danh có một kết quả; học lại = lượt ghi danh mới | FR04-17–19, FR06-05 |
 | S-12 | Tệp đính kèm | Không có kho tệp chung. Tệp tham chiếu trực tiếp tại bảng sử dụng (hoạt động, phiên bản tài liệu, bài nộp, bài viết diễn đàn). Tái sử dụng không sao chép chỉ áp dụng cho tài liệu trong kho (qua DocumentVersion) | FR02-05, FR02-16 |
 | S-13 | Diễn đàn | Chủ đề và phản hồi chung một bảng; mỗi bài viết tối đa **1** tệp đính kèm; bật/tắt, chỉ đọc cấu hình trên Courses/Classes; thao tác ghim/ẩn ghi AuditLogs | FR05-01–07 |
 
@@ -96,11 +96,11 @@ Các thông tin lịch sử (người và thời điểm gửi duyệt/duyệt, 
 
 ---
 
-## 4. Ghi danh dùng chung và công nhận khóa học giữa nhiều chương trình
+## 4. Ghi danh dùng chung và công nhận khóa đào tạo giữa nhiều chương trình
 
 ### 4.1. Vấn đề
 
-Một khóa học có thể nằm trong nhiều chương trình. Ví dụ: chương trình A (Onboarding triển khai) và chương trình B (Nâng cao kỹ thuật) cùng yêu cầu khóa *SQL cơ bản*. Nhân viên E đã có ghi danh SQL do chương trình A tạo ra. Khi E được giao thêm chương trình B:
+Một khóa đào tạo có thể nằm trong nhiều chương trình. Ví dụ: chương trình A (Onboarding triển khai) và chương trình B (Nâng cao kỹ thuật) cùng yêu cầu khóa *SQL cơ bản*. Nhân viên E đã có ghi danh SQL do chương trình A tạo ra. Khi E được giao thêm chương trình B:
 
 - Nếu tạo thêm một Enrollment SQL thì vi phạm BR-06 (ghi danh trùng), E phải học lại một nội dung giống hệt, và KPI-01 đếm trùng.
 - Nếu không tạo, mà tiến độ chương trình lại tính theo `Enrollment.TrainingAssignmentId`, thì chương trình B không bao giờ thấy khóa SQL hoàn thành.
@@ -109,10 +109,10 @@ Một khóa học có thể nằm trong nhiều chương trình. Ví dụ: chư�
 
 | Mã | Nguyên tắc |
 |---|---|
-| P-01 | **Ghi danh thuộc về nhân viên và khóa học, không thuộc về chương trình.** Mỗi Enrollment là một lượt học thật. Nhiều chương trình có thể cùng dùng một Enrollment. |
+| P-01 | **Ghi danh thuộc về nhân viên và khóa đào tạo, không thuộc về chương trình.** Mỗi Enrollment là một lượt học thật. Nhiều chương trình có thể cùng dùng một Enrollment. |
 | P-02 | `Enrollments.TrainingAssignmentId` chỉ ghi **nguồn tạo ra** lượt ghi danh (giao khóa, giao chương trình nào, hoặc NULL nếu tự đăng ký), phục vụ truy vết và báo cáo nguồn. Trường này **không** dùng để tính tiến độ chương trình. |
 | P-03 | Lượt giao chương trình cho từng nhân viên là một dòng `TrainingAssignments` (S-09), nên vẫn biết E được giao chương trình B, dù B không tạo ra ghi danh mới nào. |
-| P-04 | Tại mỗi thời điểm, một nhân viên có **tối đa một Enrollment đang hiệu lực** (Chưa bắt đầu/Đang học) cho cùng một khóa học, bất kể nguồn. |
+| P-04 | Tại mỗi thời điểm, một nhân viên có **tối đa một Enrollment đang hiệu lực** (Chưa bắt đầu/Đang học) cho cùng một khóa đào tạo, bất kể nguồn. |
 
 ### 4.3. Xử lý khi giao chương trình (hoặc giao khóa) cho một nhân viên
 
@@ -145,7 +145,7 @@ Từ đó:
 ### 4.5. Thời hạn khi dùng chung ghi danh
 
 - Ghi danh **giữ nguyên `DueDate`** của nguồn tạo ra nó; giao chương trình sau không tự động đổi hạn.
-- **Quá hạn khóa** (báo cáo khóa học, KPI-04) tính theo `Enrollments.DueDate`.
+- **Quá hạn khóa** (báo cáo khóa đào tạo, KPI-04) tính theo `Enrollments.DueDate`.
 - **Quá hạn chương trình** (báo cáo chương trình) tính theo hạn của dòng `TrainingAssignments` giao chương trình đó, so với ngày hoàn thành được công nhận.
 - Nếu hạn của chương trình mới sớm hơn hạn ghi danh đang dùng chung, hệ thống cảnh báo khi giao; QLĐT có thể chủ động rút ngắn `DueDate` của ghi danh.
 
@@ -215,7 +215,7 @@ Cả hai đều chỉ là thêm cột, vẫn giữ phạm vi 27 bảng.
 | Đặc tả yêu cầu | FR04-08 | Đổi "Ngân hàng câu hỏi" thành "Quản lý câu hỏi của bài kiểm tra" |
 | Đặc tả yêu cầu | FR05-01, FR05-04 | Mỗi khóa/lớp một diễn đàn; thông báo theo quy tắc mặc định, không có theo dõi |
 | Đặc tả yêu cầu | FR03-09 | Bổ sung: khi giao khóa/chương trình, dùng chung ghi danh đang hiệu lực hoặc đã đạt theo mục 4.3; không tạo ghi danh trùng |
-| Đặc tả yêu cầu | FR04-20 | Bổ sung: tiến độ chương trình tính theo quy tắc công nhận mục 4.4 (theo nhân viên + khóa học), không theo nguồn tạo ghi danh |
+| Đặc tả yêu cầu | FR04-20 | Bổ sung: tiến độ chương trình tính theo quy tắc công nhận mục 4.4 (theo nhân viên + khóa đào tạo), không theo nguồn tạo ghi danh |
 | Đặc tả yêu cầu | FR06-01, FR06-03 | Bổ sung cách đếm ở mục 4.6: quá hạn khóa theo ghi danh, quá hạn chương trình theo lượt giao chương trình |
 | Mô tả 5 quy trình | AD02 bước 9–10, AD02-A5 | Bổ sung: kiểm tra ghi danh hiện có của nhân viên cho cùng khóa (T1–T4) trước khi tạo ghi danh |
 | Đặc tả yêu cầu | Mục 1.4 Ngoài phạm vi | Thêm X-01 → X-05, X-07, X-08 |
@@ -236,7 +236,7 @@ Các nghiệp vụ ở mục 2 và 3 có thể bổ sung sau mà không phá v�
 |---|---|
 | Quyền chi tiết cấu hình được | Roles, Permissions, RolePermissions |
 | Cấu hình hệ thống trên giao diện | SystemSettings |
-| Ngân hàng câu hỏi dùng chung | QuizQuestions (Questions chuyển sang thuộc khóa học) |
+| Ngân hàng câu hỏi dùng chung | QuizQuestions (Questions chuyển sang thuộc khóa đào tạo) |
 | Nhiều tiên quyết / nhiều học liệu cho một hoạt động | ActivityPrerequisites, ActivityResources |
 | Lưu trữ trạng thái chương trình chính thức | PathEnrollments |
 | Theo dõi diễn đàn, nhiều tệp đính kèm | ForumSubscriptions, ForumAttachments |
@@ -245,4 +245,4 @@ Các nghiệp vụ ở mục 2 và 3 có thể bổ sung sau mà không phá v�
 
 ---
 
-**Kết luận:** Phương án 27 bảng giữ nguyên toàn bộ 5 quy trình AD01–AD05, các quy tắc BR trọng yếu và các KPI. Trường hợp một khóa thuộc nhiều chương trình được giải quyết bằng nguyên tắc ghi danh thuộc về nhân viên và khóa học, dùng chung giữa các chương trình, và tính tiến độ chương trình theo quy tắc công nhận (mục 4). Phần bị loại chỉ gồm cấu hình quyền chi tiết, màn hình cấu hình hệ thống, ngân hàng câu hỏi dùng chung, theo dõi diễn đàn, nhiều diễn đàn trong một khóa/lớp, lưu tài liệu yêu thích và cấu hình riêng từng quiz/bài tập/diễn đàn (thay bằng chính sách cố định). Các giới hạn này được ghi nhận là phạm vi triển khai hiện tại và có hướng mở rộng rõ ràng.
+**Kết luận:** Phương án 27 bảng giữ nguyên toàn bộ 5 quy trình AD01–AD05, các quy tắc BR trọng yếu và các KPI. Trường hợp một khóa thuộc nhiều chương trình được giải quyết bằng nguyên tắc ghi danh thuộc về nhân viên và khóa đào tạo, dùng chung giữa các chương trình, và tính tiến độ chương trình theo quy tắc công nhận (mục 4). Phần bị loại chỉ gồm cấu hình quyền chi tiết, màn hình cấu hình hệ thống, ngân hàng câu hỏi dùng chung, theo dõi diễn đàn, nhiều diễn đàn trong một khóa/lớp, lưu tài liệu yêu thích và cấu hình riêng từng quiz/bài tập/diễn đàn (thay bằng chính sách cố định). Các giới hạn này được ghi nhận là phạm vi triển khai hiện tại và có hướng mở rộng rõ ràng.

@@ -15,7 +15,7 @@ import dayjs, { fmtDateTime } from '../../lib/time'
 import { CategorySelect } from './CategoriesPage'
 import { FileIcon, fileType } from '../documents/shared'
 
-/** QL-03 Kiểm duyệt nội dung: hàng đợi phiên bản khóa học (AD01) và tài liệu, bản chờ lâu nhất đứng trước. Duyệt, trả về ở trang chi tiết. */
+/** QL-03 Kiểm duyệt nội dung: hàng đợi phiên bản khóa đào tạo (AD01) và tài liệu, bản chờ lâu nhất đứng trước. Duyệt, trả về ở trang chi tiết. */
 export default function ReviewsPage() {
   const [params, setParams] = useSearchParams()
   const courses = usePendingReviews()
@@ -31,8 +31,8 @@ export default function ReviewsPage() {
         {error && <Alert type="error" showIcon style={{ marginBottom: 16 }} message={error.message} action={<Button size="small" onClick={() => { void courses.refetch(); void docs.refetch() }}>Thử lại</Button>} />}
         <Tabs activeKey={params.get('tab') ?? 'courses'} onChange={(k) => setParams({ tab: k }, { replace: true })} items={[
           {
-            key: 'courses', label: `Phiên bản khóa học${count(courses.data?.length)}`,
-            children: courses.data?.length === 0 ? <Nothing>Không có phiên bản khóa học chờ duyệt.</Nothing> : <CourseQueue rows={courses.data} loading={courses.isLoading} />,
+            key: 'courses', label: `Phiên bản khóa đào tạo${count(courses.data?.length)}`,
+            children: courses.data?.length === 0 ? <Nothing>Không có phiên bản khóa đào tạo chờ duyệt.</Nothing> : <CourseQueue rows={courses.data} loading={courses.isLoading} />,
           },
           {
             key: 'documents', label: `Phiên bản tài liệu${count(docTotal)}`,
@@ -69,7 +69,7 @@ function Waiting({ at }: { at?: string | null }) {
   return <>{fmtDateTime(at)}{days > 0 && <div className="bravo-sub">Đã chờ {days} ngày</div>}</>
 }
 
-/** Bản khóa học chờ duyệt: máy chủ trả trọn danh sách nên lọc ngay trên trang. */
+/** Bản khóa đào tạo chờ duyệt: máy chủ trả trọn danh sách nên lọc ngay trên trang. */
 function CourseQueue({ rows = [], loading }: { rows?: PendingReview[]; loading: boolean }) {
   const [q, setQ] = useState<string>()
   const [by, setBy] = useState<string>()
@@ -82,13 +82,13 @@ function CourseQueue({ rows = [], loading }: { rows?: PendingReview[]; loading: 
   return (
     <>
       <FilterBar active={!!(q || by)} onClear={clear}>
-        <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" value={q} onSearch={setQ} />
+        <SearchBox label="Tìm khóa đào tạo" placeholder="Mã hoặc tên khóa" value={q} onSearch={setQ} />
         <Select allowClear placeholder="Người gửi" aria-label="Người gửi" style={{ width: 200 }} value={by} onChange={setBy} options={senders.map((s) => ({ value: s, label: s }))} />
       </FilterBar>
       <DataTable<PendingReview> rowKey="courseVersionId" size="middle" pagination={false} loading={loading} dataSource={shown} scroll={{ x: 880 }}
-        locale={emptyTable(!!(q || by), clear, 'Không có phiên bản khóa học chờ duyệt.')}
+        locale={emptyTable(!!(q || by), clear, 'Không có phiên bản khóa đào tạo chờ duyệt.')}
         columns={[
-          { title: 'Khóa học', render: (_, r) => <><Link to={`/courses/${r.courseId}/versions/${r.courseVersionId}`}>{r.courseCode} – {r.courseName}</Link>{r.changeNote && <div className="bravo-sub">{r.changeNote}</div>}</> },
+          { title: 'Khóa đào tạo', render: (_, r) => <><Link to={`/courses/${r.courseId}/versions/${r.courseVersionId}`}>{r.courseCode} – {r.courseName}</Link>{r.changeNote && <div className="bravo-sub">{r.changeNote}</div>}</> },
           { title: 'Phiên bản', width: 100, render: (_, r) => `v${r.versionNo}` },
           { title: 'Hình thức', dataIndex: 'deliveryMode', width: 150, render: deliveryMode },
           { title: 'Người gửi', dataIndex: 'submittedBy', width: 180, render: (v?: string) => v ?? '—' },

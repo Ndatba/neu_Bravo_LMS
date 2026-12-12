@@ -17,7 +17,7 @@ const env = process.env
 
 const connection = env.E2E_DB
   ?? 'Server=.\\SQLEXPRESS;Database=BravoLms27_E2E;Trusted_Connection=True;TrustServerCertificate=True'
-// Kịch bản tạo tài khoản, khóa học thật trong CSDL: chặn chạy nhầm vào CSDL phát triển hoặc CSDL thật
+// Kịch bản tạo tài khoản, khóa đào tạo thật trong CSDL: chặn chạy nhầm vào CSDL phát triển hoặc CSDL thật
 if (!/(Database|Initial Catalog)\s*=\s*[^;]*E2E/i.test(connection))
   throw new Error('E2E_DB phải trỏ tới CSDL có chữ "E2E" trong tên.')
 

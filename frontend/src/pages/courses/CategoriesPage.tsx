@@ -33,7 +33,7 @@ export function buildCategoryTree(list: CategoryDto[], exclude?: number): Node[]
 
 type CategoryType = 'COURSE' | 'DOCUMENT'
 
-/** Ô chọn danh mục (khóa học hoặc tài liệu) dạng cây. `id` do Form.Item truyền vào để nhãn gắn đúng với ô. */
+/** Ô chọn danh mục (khóa đào tạo hoặc tài liệu) dạng cây. `id` do Form.Item truyền vào để nhãn gắn đúng với ô. */
 export function CategorySelect(props: { id?: string; value?: number; onChange?: (v?: number) => void; exclude?: number; style?: React.CSSProperties; placeholder?: string; type?: CategoryType }) {
   const { data = [] } = useCategories(props.type ?? 'COURSE')
   const tree = useMemo(() => buildCategoryTree(data, props.exclude), [data, props.exclude])
@@ -43,7 +43,7 @@ export function CategorySelect(props: { id?: string; value?: number; onChange?: 
   )
 }
 
-/** FR02-01: danh mục khóa học hoặc tài liệu kho (QLĐT) — hai cây riêng (S-02). Không xóa — chỉ ngừng sử dụng. */
+/** FR02-01: danh mục khóa đào tạo hoặc tài liệu kho (QLĐT) — hai cây riêng (S-02). Không xóa — chỉ ngừng sử dụng. */
 export default function CategoriesPage({ type = 'COURSE' }: { type?: CategoryType }) {
   const [showInactive, setShowInactive] = useState(false)
   const [editing, setEditing] = useState<CategoryDto | 'new' | null>(null)
@@ -53,16 +53,16 @@ export default function CategoriesPage({ type = 'COURSE' }: { type?: CategoryTyp
 
   const columns: ColumnsType<Node> = [
     { title: 'Tên danh mục', render: (_, n) => n.cat.name },
-    { title: isCourse ? 'Số khóa học' : 'Số tài liệu', width: 130, align: 'right', render: (_, n) => n.cat.usageCount },
+    { title: isCourse ? 'Số khóa đào tạo' : 'Số tài liệu', width: 130, align: 'right', render: (_, n) => n.cat.usageCount },
     { title: 'Trạng thái', width: 150, render: (_, n) => <LabelTag map={USAGE_STATUS} code={String(n.cat.isActive)} /> },
     { title: 'Thao tác', width: 88, align: 'right', render: (_, n) => <Button type="text" size="small" icon={<EditOutlined />} aria-label={`Sửa ${n.cat.name}`} onClick={() => setEditing(n.cat)} /> },
   ]
 
   return (
     <>
-      <PageHeader title={isCourse ? 'Danh mục khóa học' : 'Danh mục tài liệu'}
+      <PageHeader title={isCourse ? 'Danh mục khóa đào tạo' : 'Danh mục tài liệu'}
         actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setEditing('new')}>Thêm danh mục</Button>} />
-      <RouteTabs label={isCourse ? 'Khóa học' : 'Kho tài liệu'} tabs={isCourse ? COURSE_TABS : documentTabs('TM')!} />
+      <RouteTabs label={isCourse ? 'Khóa đào tạo' : 'Kho tài liệu'} tabs={isCourse ? COURSE_TABS : documentTabs('TM')!} />
       <Card>
       <FilterBar>
         <Space size={8}>
@@ -107,4 +107,4 @@ function CategoryModal({ type, cat, onClose }: { type: CategoryType; cat?: Categ
   )
 }
 
-const isCourseLabel = (t: CategoryType) => (t === 'COURSE' ? 'khóa học' : 'tài liệu')
+const isCourseLabel = (t: CategoryType) => (t === 'COURSE' ? 'khóa đào tạo' : 'tài liệu')

@@ -14,7 +14,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BravoLms.Tests;
 
 /// <summary>
-/// Kiểm thử tích hợp Sprint 7: tự đăng ký (AD03, FR03-06 → 08, AT-06), khóa học và nhiệm vụ của tôi (FR04-01, FR03-12),
+/// Kiểm thử tích hợp Sprint 7: tự đăng ký (AD03, FR03-06 → 08, AT-06), khóa đào tạo và nhiệm vụ của tôi (FR04-01, FR03-12),
 /// trang học Self-paced (FR04-02 → 05, AT-07, AT-08): tiên quyết, chặn tua video, tiếp tục học, xác nhận đọc, xét hoàn thành.
 /// Mỗi test tạo phòng ban và nhân viên riêng để không phụ thuộc dữ liệu của test khác.
 /// </summary>

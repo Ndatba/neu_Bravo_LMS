@@ -178,7 +178,9 @@ namespace BravoLms.Api.Data.Migrations
 
                     b.ToTable("Attendances", t =>
                         {
-                            t.HasCheckConstraint("CK_Attendances_Status", "[Status] IN ('PRESENT', 'LATE', 'ABSENT', 'EXCUSED')");
+                            t.HasCheckConstraint("CK_Attendances_ExcusedReason", "[Status] <> 'EXCUSED' OR ([Note] IS NOT NULL AND LEN([Note]) > 0)");
+
+                            t.HasCheckConstraint("CK_Attendances_Status", "[Status] IN ('PRESENT', 'ABSENT', 'EXCUSED')");
                         });
                 });
 

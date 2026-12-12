@@ -20,7 +20,6 @@ public class BlendedRulesTests
 
     [Theory]
     [InlineData(AttendanceStatus.Present, true)]
-    [InlineData(AttendanceStatus.Late, true)]
     [InlineData(AttendanceStatus.Absent, false)]
     [InlineData(AttendanceStatus.Excused, false)]
     [InlineData(null, false)]

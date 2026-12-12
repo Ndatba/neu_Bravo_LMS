@@ -25,17 +25,17 @@ Kịch bản tạo hai khóa: **DEMO-01** (Tự học trực tuyến, dùng cho 
 
 ---
 
-## 1. AD01 — Xây dựng và xuất bản khóa học
+## 1. AD01 — Xây dựng và xuất bản khóa đào tạo
 
 **Người làm:** QLĐT → GV → QLĐT.
 
 ### Bước 1. QLĐT tạo khóa và phân công giảng viên (`qldt`)
-1. Menu **Khóa học** → **Tạo khóa học**.
-2. Nhập **Mã khóa** `DEMO-01`, **Tên khóa học**, chọn **Danh mục**, **Hình thức** = *Tự học trực tuyến*, **Thời lượng dự kiến (giờ)** = 2 → **Tạo khóa học**.
+1. Menu **Khóa đào tạo** → **Tạo khóa đào tạo**.
+2. Nhập **Mã khóa** `DEMO-01`, **Tên khóa đào tạo**, chọn **Danh mục**, **Hình thức** = *Tự học trực tuyến*, **Thời lượng dự kiến (giờ)** = 2 → **Tạo khóa đào tạo**.
 3. Ở trang chi tiết khóa, khung **Giảng viên** → **Phân công** → chọn `gv.lan`, đánh dấu phụ trách chính → **Lưu**.
 
 ### Bước 2. GV soạn nội dung (`gv.lan`)
-1. Menu **Khóa học phụ trách** → mở khóa DEMO-01 → **Soạn nội dung v1**.
+1. Menu **Khóa đào tạo phụ trách** → mở khóa DEMO-01 → **Soạn nội dung v1**.
 2. **Thêm chương** → nhập **Tên chương** → **Lưu**.
 3. Bấm nút **Hoạt động** ở chương vừa tạo và thêm lần lượt ba mục dưới đây, mỗi mục kết thúc bằng **Thêm hoạt động**:
 
@@ -55,15 +55,17 @@ Kịch bản tạo hai khóa: **DEMO-01** (Tự học trực tuyến, dùng cho 
    - **Yêu cầu chỉnh sửa** → nhập nội dung cần sửa (bắt buộc) → **Trả về**. GV tải lại trang, đọc phản hồi, sửa rồi **Gửi duyệt** lại.
    - **Xuất bản** → xác nhận **Xuất bản**.
 
+Khóa do chính QLĐT soạn thì không cần gửi duyệt: ở trình soạn bấm **Đăng ngay**.
+
 **Kết quả:** phiên bản hiện *Đã xuất bản* và không sửa được nữa. Muốn đổi nội dung thì **Tạo phiên bản mới**.
 
-### Bước 4. Làm tương tự cho khóa học kết hợp DEMO-02
+### Bước 4. Làm tương tự cho khóa đào tạo kết hợp DEMO-02
 Lặp lại bước 1–3 với ba khác biệt:
 - **Hình thức** = *Học kết hợp*.
 - Thêm hoạt động **Buổi học**, chọn **Bắt buộc điểm danh có mặt để hoàn thành**. Ngày giờ chưa nhập ở đây mà xếp khi mở lớp (AD02).
 - Thêm hoạt động **Bài tập**: **Hướng dẫn nộp bài**, **Điểm đạt** 70.
 
-Khóa học kết hợp bắt buộc có cả buổi học lẫn hoạt động tự học thì mới gửi duyệt được.
+Khóa đào tạo kết hợp bắt buộc có cả buổi học lẫn hoạt động tự học thì mới gửi duyệt được.
 
 ---
 
@@ -73,7 +75,7 @@ Khóa học kết hợp bắt buộc có cả buổi học lẫn hoạt động 
 
 ### Bước 1. Mở lớp
 1. Menu **Lớp đào tạo** → **Tạo lớp**.
-2. Chọn **Khóa học** DEMO-02, nhập **Mã lớp** `DEMO-02-L1`, **Tên lớp**, **Sức chứa** 10. **Thời gian lớp:** bắt đầu **hôm nay** để làm được AD05 ngay, kết thúc sau vài ngày → **Tạo lớp**.
+2. Chọn **Khóa đào tạo** DEMO-02, nhập **Mã lớp** `DEMO-02-L1`, **Tên lớp**, **Sức chứa** 10. **Thời gian lớp:** bắt đầu **hôm nay** để làm được AD05 ngay, kết thúc sau vài ngày → **Tạo lớp**.
 3. Lớp đang ở trạng thái *Nháp – chưa đủ lịch*.
 
 ### Bước 2. Phân công giảng viên và xếp lịch
@@ -98,18 +100,18 @@ Khi đủ buổi cho mọi buổi học bắt buộc, lớp tự chuyển sang *
 | Công nhận | Đã đạt trước đó, không phải học lại |
 | Học lại | Lần trước chưa đạt hoặc đã rút/hủy |
 
-**Kết quả:** `nv.an` mở **Khóa học của tôi** thấy khóa kèm tên lớp; `gv.lan` thấy lớp ở **Lớp đào tạo phụ trách**.
+**Kết quả:** `nv.an` mở **Khóa đào tạo của tôi** thấy khóa kèm tên lớp; `gv.lan` thấy lớp ở **Lớp đào tạo phụ trách**.
 
 ### Tùy chọn: giao cả chương trình nhiều khóa
 1. Menu **Chương trình đào tạo** → **Tạo chương trình** → nhập mã, tên.
-2. Ở trang chi tiết, chọn từng khóa ở ô **Thêm khóa học vào chương trình**; chỉnh thứ tự, bắt buộc, khóa tiên quyết → **Lưu danh sách**. Khóa có tiên quyết bị khóa với nhân viên tới khi họ đạt khóa trước.
-3. **Áp dụng chương trình** → **Giao chương trình**. Khóa học kết hợp trong chương trình phải chọn một lớp đang nhận học viên.
+2. Ở trang chi tiết, chọn từng khóa ở ô **Thêm khóa đào tạo vào chương trình**; chỉnh thứ tự, bắt buộc, khóa tiên quyết → **Lưu danh sách**. Khóa có tiên quyết bị khóa với nhân viên tới khi họ đạt khóa trước.
+3. **Áp dụng chương trình** → **Giao chương trình**. Khóa đào tạo kết hợp trong chương trình phải chọn một lớp đang nhận học viên.
 
 Đã giao thì không đổi được danh sách khóa của chương trình.
 
 ---
 
-## 3. AD03 — Đăng ký khóa học
+## 3. AD03 — Đăng ký khóa đào tạo
 
 **Người làm:** QLĐT → NV. **Cần có:** DEMO-01 đã xuất bản.
 
@@ -119,12 +121,12 @@ Khi đủ buổi cho mọi buổi học bắt buộc, lớp tự chuyển sang *
 3. **Đối tượng được đăng ký** = *Toàn công ty* (hoặc phòng ban, chức danh). Để trống thời gian thì mở ngay và không giới hạn → **Mở đăng ký**.
 
 ### Bước 2. Nhân viên đăng ký (`nv.chi`)
-1. Menu **Khám phá khóa học** → tìm `DEMO-01` → mở khóa.
+1. Menu **Khám phá khóa đào tạo** → tìm `DEMO-01` → mở khóa.
 2. **Đăng ký** → xác nhận **Đăng ký**. Hệ thống chuyển thẳng vào trang học.
 
-**Kết quả:** khóa xuất hiện ở **Khóa học của tôi** với nguồn *Tự đăng ký*.
+**Kết quả:** khóa xuất hiện ở **Khóa đào tạo của tôi** với nguồn *Tự đăng ký*.
 
-**Đăng ký khóa học kết hợp:** QLĐT chọn **Nội dung** = *Lớp học* khi mở đăng ký; nhân viên phải chọn lớp trước khi bấm **Đăng ký**. Lớp đủ người hiện *Hết chỗ* và không chọn được.
+**Đăng ký khóa đào tạo kết hợp:** QLĐT chọn **Nội dung** = *Lớp học* khi mở đăng ký; nhân viên phải chọn lớp trước khi bấm **Đăng ký**. Lớp đủ người hiện *Hết chỗ* và không chọn được.
 
 | Không đăng ký được vì | Cách xử lý |
 |---|---|
@@ -138,7 +140,7 @@ Khi đủ buổi cho mọi buổi học bắt buộc, lớp tự chuyển sang *
 
 **Người làm:** NV (`nv.chi`). **Cần có:** đã đăng ký DEMO-01.
 
-1. Menu **Khóa học của tôi** → **Bắt đầu học** (hoặc **Học tiếp**).
+1. Menu **Khóa đào tạo của tôi** → **Bắt đầu học** (hoặc **Học tiếp**).
 2. Thử mở **Bài kiểm tra** trước: hệ thống báo *Hoạt động đang bị khóa* vì chưa xem video.
 3. Mở **Video** và xem hết. Tua vượt phần chưa xem không được tính. Xem đủ tỷ lệ thì tự hoàn thành.
 4. Mở **Tài liệu**, đọc rồi bấm **Tôi đã đọc xong**.
@@ -146,7 +148,7 @@ Khi đủ buổi cho mọi buổi học bắt buộc, lớp tự chuyển sang *
    - Chưa đạt: không hiện đáp án đúng; bấm **Về trang học** → **Làm lại**.
    - Đạt, hoặc đã hết lượt: hiện đáp án đúng. Điểm chính thức là điểm cao nhất. Hết lượt mà chưa đạt thì vẫn học tiếp được phần sau; khi không còn phần nào để làm, khóa kết thúc **chưa đạt** và có thể đăng ký học lại.
 
-**Kết quả:** xong mọi hoạt động bắt buộc thì trang học báo *Bạn đã hoàn thành khóa học.* Kiểm tra lại ở:
+**Kết quả:** xong mọi hoạt động bắt buộc thì trang học báo *Bạn đã hoàn thành khóa đào tạo.* Kiểm tra lại ở:
 - `nv.chi`: tab **Đánh giá**, tab **Kết quả**, và menu **Hồ sơ đào tạo**.
 - `gv.lan`: menu **Báo cáo** → tab **Khóa tự học** → mở danh sách học viên của khóa.
 
@@ -160,10 +162,10 @@ Khi đủ buổi cho mọi buổi học bắt buộc, lớp tự chuyển sang *
 1. Menu **Lớp đào tạo phụ trách** → mở lớp → tab **Điểm danh**.
 2. Chọn `nv.an` = **Có mặt**, `nv.binh` = **Vắng** → **Lưu điểm danh (2)**.
 
-Chỉ **Có mặt** hoặc **Đi muộn** mới tính hoàn thành buổi học.
+Chỉ **Có mặt** mới tính hoàn thành buổi học. **Vắng có phép** phải nhập lý do thì mới lưu được và không tính là tham dự; người đến muộn ghi **Có mặt**, thêm ghi chú nếu cần.
 
 ### Bước 2. Học viên nộp bài (`nv.an`)
-1. **Khóa học của tôi** → vào khóa DEMO-02. Buổi học đã hoàn thành.
+1. **Khóa đào tạo của tôi** → vào khóa DEMO-02. Buổi học đã hoàn thành.
 2. Làm các hoạt động tự học khác nếu có.
 3. Mở **Bài tập** → chọn tệp. **Chọn tệp là nộp ngay**, không có bước xác nhận.
 
@@ -177,7 +179,7 @@ Chỉ **Có mặt** hoặc **Đi muộn** mới tính hoàn thành buổi học.
 
 Nút chốt bị mờ khi lớp chưa kết thúc hoặc còn bài chờ chấm. Đã chốt thì không sửa được điểm danh.
 
-**Kết quả:** `nv.an` hoàn thành khóa; `nv.binh` hiện *Đã chốt, chưa đạt* ở **Khóa học của tôi** → **Đã kết thúc**. QLĐT xem số liệu ở **Báo cáo thống kê**.
+**Kết quả:** `nv.an` hoàn thành khóa; `nv.binh` hiện *Đã chốt, chưa đạt* ở **Khóa đào tạo của tôi** → **Đã kết thúc**. QLĐT xem số liệu ở **Báo cáo thống kê**.
 
 ---
 
@@ -187,7 +189,7 @@ Nút chốt bị mờ khi lớp chưa kết thúc hoặc còn bài chờ chấm.
 |---|---|
 | Không thấy mục menu | Đang dùng vai trò khác; bấm tên vai trò trên thanh trên cùng để chuyển |
 | Gửi duyệt báo lỗi | Thiếu thời lượng, chương rỗng, quiz chưa có câu hỏi…; bấm vào lỗi để tới chỗ sửa |
-| Không tìm thấy khóa khi giao học | Khóa chưa xuất bản, hoặc là khóa học kết hợp (phải giao qua **Lớp học**) |
+| Không tìm thấy khóa khi giao học | Khóa chưa xuất bản, hoặc là khóa đào tạo kết hợp (phải giao qua **Lớp học**) |
 | Không thấy lớp khi giao học | Lớp còn *Nháp*: chưa xếp đủ buổi học |
 | Tab **Điểm danh** bị mờ hoặc không lưu được | Lớp còn *Nháp*, hoặc chưa tới 30 phút trước giờ học |
 | Tệp tải lên bị từ chối | Tệp sai loại hoặc nội dung không khớp đuôi tệp (ví dụ đổi tên `.docx` thành `.pdf`) |

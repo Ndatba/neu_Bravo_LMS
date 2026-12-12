@@ -1,6 +1,6 @@
 namespace BravoLms.Api.Domain;
 
-/// <summary>Bỏ dấu tiếng Việt và chữ hoa để tìm kiếm không dấu trong bộ nhớ (khám phá khóa học, danh sách diễn đàn).</summary>
+/// <summary>Bỏ dấu tiếng Việt và chữ hoa để tìm kiếm không dấu trong bộ nhớ (khám phá khóa đào tạo, danh sách diễn đàn).</summary>
 public static class TextFold
 {
     public static string Fold(string? s)

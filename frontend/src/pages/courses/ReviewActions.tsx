@@ -6,7 +6,8 @@ import { ApiError } from '../../api/http'
 import type { ContentIssue, VersionOutline } from '../../api/types'
 
 /**
- * Thanh thao tác AD01 trên trình soạn: kiểm tra, gửi duyệt (Nháp), yêu cầu chỉnh sửa / xuất bản (QLĐT, Chờ duyệt).
+ * Thanh thao tác AD01 trên trình soạn: kiểm tra, gửi duyệt (Nháp), yêu cầu chỉnh sửa / xuất bản (QLĐT, Chờ duyệt);
+ * QLĐT đăng ngay được từ Nháp.
  * Lỗi cấu hình hiển thị thành danh sách; bấm một lỗi để mở đúng hoạt động. `children` đặt các nút vào tiêu đề trang.
  */
 export default function ReviewActions({ outline, onSelectActivity, children }: {
@@ -31,7 +32,7 @@ export default function ReviewActions({ outline, onSelectActivity, children }: {
   const runCheck = () => check.mutate(vid, {
     onSuccess: (r) => {
       setIssues(r.issues)
-      if (r.valid) message.success('Nội dung hợp lệ, có thể gửi duyệt.')
+      if (r.valid) message.success(isTm ? 'Nội dung hợp lệ, có thể đăng.' : 'Nội dung hợp lệ, có thể gửi duyệt.')
     },
   })
 
@@ -44,13 +45,23 @@ export default function ReviewActions({ outline, onSelectActivity, children }: {
       .catch(showIssues),
   })
 
+  const publishNow = () => modal.confirm({
+    title: 'Đăng ngay phiên bản này?',
+    content: 'Phiên bản được xuất bản luôn, không qua bước chờ duyệt, và sau đó không sửa được nữa. Bản đang xuất bản (nếu có) chuyển sang Lưu trữ; người đang học bản cũ vẫn học tiếp. Giảng viên phụ trách nhận thông báo.',
+    okText: 'Đăng ngay',
+    onOk: () => flow.publishNow.mutateAsync(vid)
+      .then(() => { setIssues(null); message.success('Đã xuất bản phiên bản') })
+      .catch(showIssues),
+  })
+
   return (
     <>
       {children(<>
         {outline.status === 'DRAFT' && (
           <>
             <Button loading={check.isPending} onClick={runCheck}>Kiểm tra nội dung</Button>
-            <Button type="primary" loading={flow.submit.isPending} onClick={submit}>Gửi duyệt</Button>
+            <Button type={isTm ? 'default' : 'primary'} loading={flow.submit.isPending} onClick={submit}>Gửi duyệt</Button>
+            {isTm && <Button type="primary" loading={flow.publishNow.isPending} onClick={publishNow}>Đăng ngay</Button>}
           </>
         )}
         {outline.status === 'PENDING' && isTm && (
@@ -64,7 +75,7 @@ export default function ReviewActions({ outline, onSelectActivity, children }: {
       {issues && issues.length > 0 && (
         <Alert
           type="error" showIcon closable onClose={() => setIssues(null)}
-          message={`Chưa đủ điều kiện gửi duyệt – ${issues.length} lỗi cần sửa`}
+          message={`Chưa đủ điều kiện ${isTm ? 'xuất bản' : 'gửi duyệt'} – ${issues.length} lỗi cần sửa`}
           description={
             <List size="small" dataSource={issues} split={false}
               renderItem={(i) => (

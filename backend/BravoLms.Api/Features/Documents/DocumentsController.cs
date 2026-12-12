@@ -77,7 +77,7 @@ public record DocumentHistoryItem(DateTime At, string Action, string? UserName, 
 /// Kho tài liệu dùng chung (FR02-11 → FR02-15). Vòng đời:
 /// tài liệu Nháp → Chờ duyệt → Đã công bố ⇄ Ngừng công bố; mỗi lần cập nhật là một phiên bản mới
 /// (Nháp → Chờ duyệt → Đã duyệt / Yêu cầu sửa). Phiên bản đã duyệt bất biến; duyệt bản mới chỉ đổi
-/// <c>CurrentVersionId</c>, hoạt động khóa học đã gắn bản cũ giữ nguyên (BR-10, AT-11).
+/// <c>CurrentVersionId</c>, hoạt động khóa đào tạo đã gắn bản cũ giữ nguyên (BR-10, AT-11).
 /// Người quản lý: QLĐT mọi tài liệu, GV tài liệu mình tạo. Công bố/ngừng công bố: chỉ QLĐT.
 /// Lịch sử gửi duyệt/duyệt ghi AuditLogs (EntityType = Document).
 /// </summary>
@@ -264,7 +264,7 @@ public class DocumentsController(AppDbContext db, DocumentPolicy policy, Documen
     }
 
     /// <summary>
-    /// Tải tệp mới (FR02-11). Nếu đang có phiên bản Nháp/Yêu cầu sửa thì thay tệp của phiên bản đó (chưa khóa học nào
+    /// Tải tệp mới (FR02-11). Nếu đang có phiên bản Nháp/Yêu cầu sửa thì thay tệp của phiên bản đó (chưa khóa đào tạo nào
     /// gắn được vì chưa duyệt); nếu không thì tạo phiên bản mới. Phiên bản đang chờ duyệt thì không cho tải.
     /// </summary>
     [HttpPost("{id:int}/versions")]
@@ -357,14 +357,33 @@ public class DocumentsController(AppDbContext db, DocumentPolicy policy, Documen
     {
         var d = await policy.LoadForManageAsync(id, ct);
         var v = await PendingVersionAsync(id, ct);
+        return await ApproveAsync(d, v, req.Note, null, ct);
+    }
+
+    /// <summary>QLĐT đăng ngay phiên bản Nháp hoặc Cần chỉnh sửa, không phải tự gửi rồi tự duyệt. Nhật ký ghi rõ là đăng ngay.</summary>
+    [HttpPost("{id:int}/publish-now")]
+    [Authorize(Roles = RoleCodes.TrainingManager)]
+    public async Task<DocumentDetail> PublishNow(int id, CancellationToken ct)
+    {
+        var d = await policy.LoadForManageAsync(id, ct);
+        var v = await OpenVersionAsync(id, ct)
+                ?? throw new BusinessException("Không có phiên bản mới để đăng; hãy tải tệp lên trước.", StatusCodes.Status409Conflict);
+        if (v.Status == DocumentVersionStatus.Pending)
+            throw new BusinessException($"Bản {v.VersionNo} đang chờ duyệt; hãy duyệt hoặc trả về.", StatusCodes.Status409Conflict);
+        return await ApproveAsync(d, v, null, "đăng ngay, không qua gửi duyệt", ct);
+    }
+
+    private async Task<DocumentDetail> ApproveAsync(Document d, DocumentVersion v, string? note, string? auditNote, CancellationToken ct)
+    {
+        var id = d.DocumentId;
         await EnsureAccessCompleteAsync(d, ct);
 
         var before = d.Status;
         v.Status = DocumentVersionStatus.Approved;
-        v.ReviewNote = string.IsNullOrWhiteSpace(req.Note) ? null : req.Note.Trim();
+        v.ReviewNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
         d.CurrentVersionId = v.DocumentVersionId;
         d.Status = DocumentRules.StatusAfterApprove(before);
-        audit.Log("DOC_APPROVE", Entity, id, note: $"Bản {v.VersionNo}" + (v.ReviewNote is null ? "" : $": {v.ReviewNote}"));
+        audit.Log("DOC_APPROVE", Entity, id, note: $"Bản {v.VersionNo}" + ((auditNote ?? v.ReviewNote) is { } n ? $": {n}" : ""));
         if (before != DocumentStatus.Published && d.Status == DocumentStatus.Published)
             audit.Log("DOC_PUBLISH", Entity, id, note: $"Bản {v.VersionNo}");
         NotifyOwner(d, NotificationTypes.Publish,
@@ -375,7 +394,7 @@ public class DocumentsController(AppDbContext db, DocumentPolicy policy, Documen
     }
 
     /// <summary>
-    /// Ngừng công bố (FR02-12): tài liệu không còn trong kho; hoạt động khóa học đã gắn vẫn mở được cho người đang học (BR-11).
+    /// Ngừng công bố (FR02-12): tài liệu không còn trong kho; hoạt động khóa đào tạo đã gắn vẫn mở được cho người đang học (BR-11).
     /// </summary>
     [HttpPost("{id:int}/unpublish")]
     [Authorize(Roles = RoleCodes.TrainingManager)]

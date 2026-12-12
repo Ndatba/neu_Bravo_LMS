@@ -160,7 +160,7 @@ function CoursesCard({ path }: { path: PathDetail }) {
   const columns: ColumnsType<Row> = [
     { title: '#', width: 48, render: (_, __, i) => i + 1 },
     {
-      title: 'Khóa học',
+      title: 'Khóa đào tạo',
       render: (_, r) => (
         <>
           <Link to={`/courses/${r.courseId}`}>{r.code}</Link> – {r.name}
@@ -208,7 +208,7 @@ function CoursesCard({ path }: { path: PathDetail }) {
     { onSuccess: () => message.success('Đã lưu danh sách khóa') })
 
   return (
-    <Card title="Khóa học trong chương trình"
+    <Card title="Khóa đào tạo trong chương trình"
       extra={!locked && (
         <Space>
           {dirty && <Button onClick={() => { setRows(path.courses.map(toRow)); setDirty(false) }}>Hoàn tác</Button>}
@@ -221,8 +221,8 @@ function CoursesCard({ path }: { path: PathDetail }) {
           : `Chương trình đã giao cho ${path.assignedCount} nhân viên nên danh sách khóa được giữ cố định. Muốn đổi khóa, hãy tạo chương trình mới.`} />
       )}
       {!locked && (
-        <Select showSearch loading={isLoading} placeholder="Thêm khóa học vào chương trình" style={{ width: 420, maxWidth: '100%', marginBottom: 16 }}
-          value={null} optionFilterProp="label" aria-label="Thêm khóa học"
+        <Select showSearch loading={isLoading} placeholder="Thêm khóa đào tạo vào chương trình" style={{ width: 420, maxWidth: '100%', marginBottom: 16 }}
+          value={null} optionFilterProp="label" aria-label="Thêm khóa đào tạo"
           options={addable.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name}${c.publishedVersionNo ? '' : ' (chưa xuất bản)'}` }))}
           onChange={(courseId: number) => {
             const c = addable.find((x) => x.courseId === courseId)
@@ -234,9 +234,9 @@ function CoursesCard({ path }: { path: PathDetail }) {
           }} />
       )}
       <DataTable rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={rows} scroll={{ x: 760 }}
-        locale={{ emptyText: 'Chưa có khóa học nào.' }} />
+        locale={{ emptyText: 'Chưa có khóa đào tạo nào.' }} />
       <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
-        Thứ tự là gợi ý học. Khóa tiên quyết phải đứng trước khóa cần nó. Chương trình tham chiếu khóa học (không phải phiên bản):
+        Thứ tự là gợi ý học. Khóa tiên quyết phải đứng trước khóa cần nó. Chương trình tham chiếu khóa đào tạo (không phải phiên bản):
         kết quả Đạt ở bất kỳ phiên bản nào đều được tính.
       </Typography.Paragraph>
     </Card>

@@ -51,9 +51,9 @@ public static class ReportRules
     public static bool PathOverdue(bool completed, DateOnly? dueDate, DateOnly today) =>
         !completed && dueDate is { } d && d < today;
 
-    /// <summary>Tham dự đáp ứng quy định (KPI-05): Có mặt hoặc Đi muộn. Vắng có phép không tính là tham dự.</summary>
+    /// <summary>Tham dự đáp ứng quy định (KPI-05): Có mặt. Vắng có phép không tính là tham dự.</summary>
     public static bool Attended(string? attendanceStatus) =>
-        attendanceStatus is AttendanceStatus.Present or AttendanceStatus.Late;
+        attendanceStatus == AttendanceStatus.Present;
 
     /// <summary>Nhãn nguồn ghi danh dùng chung cho danh sách ghi danh, hồ sơ và báo cáo.</summary>
     public static string SourceLabel(bool hasAssignment, string? pathCode, bool isClassAssignment) =>

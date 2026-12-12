@@ -91,7 +91,7 @@ public class LearningService(AppDbContext db, ScopeService scope, AuditService a
     }
 
     /// <summary>
-    /// Khóa học đang bị chặn bởi tiên quyết trong các chương trình đang được giao: mã khóa → lý do. Đạt hay chưa lấy theo
+    /// Khóa đào tạo đang bị chặn bởi tiên quyết trong các chương trình đang được giao: mã khóa → lý do. Đạt hay chưa lấy theo
     /// <c>vw_PathProgress</c> (có công nhận kết quả cũ — BR-16). Chỉ áp dụng cho ghi danh chưa bắt đầu (<see cref="IsPathLocked"/>).
     /// </summary>
     public async Task<Dictionary<int, string>> PathLocksAsync(int userId, CancellationToken ct) =>

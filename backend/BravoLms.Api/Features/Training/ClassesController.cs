@@ -202,13 +202,13 @@ public class ClassesController(AppDbContext db, ScopeService scope, AuditService
     public async Task<ActionResult<ClassDetail>> Create(CreateClassRequest req, CancellationToken ct)
     {
         var version = await db.CourseVersions.Include(v => v.Course).SingleOrDefaultAsync(v => v.CourseVersionId == req.CourseVersionId, ct)
-                      ?? throw new BusinessException("Không tìm thấy phiên bản khóa học.", StatusCodes.Status404NotFound);
+                      ?? throw new BusinessException("Không tìm thấy phiên bản khóa đào tạo.", StatusCodes.Status404NotFound);
         if (version.Course!.DeliveryMode != DeliveryModes.Blended)
             throw new BusinessException("Khóa tự học trực tuyến học thẳng theo phiên bản, không mở lớp.", code: "NOT_BLENDED");
         if (version.Status != VersionStatus.Published)
             throw new BusinessException("Chỉ mở lớp từ phiên bản đang xuất bản (BR-01).", code: "VERSION_NOT_PUBLISHED");
         if (version.Course.Status != CourseStatus.Active)
-            throw new BusinessException("Khóa học đã ngừng hoạt động, không mở lớp mới được.", code: "COURSE_ARCHIVED");
+            throw new BusinessException("Khóa đào tạo đã ngừng hoạt động, không mở lớp mới được.", code: "COURSE_ARCHIVED");
 
         var code = req.Code.Trim().ToUpperInvariant();
         if (!PathRules.IsValidCode(code)) throw new BusinessException("Mã lớp chỉ gồm chữ in hoa không dấu, số và các dấu . _ -");

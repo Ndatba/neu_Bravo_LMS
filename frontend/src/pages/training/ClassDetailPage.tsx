@@ -98,7 +98,7 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
       )}
       <Card>
       <Descriptions size="small" column={{ xs: 1, md: 3 }}>
-        <Descriptions.Item label="Khóa học">
+        <Descriptions.Item label="Khóa đào tạo">
           {cls.canManage ? <Link to={`/courses/${cls.courseId}`}>{cls.courseCode}</Link> : cls.courseCode} – {cls.courseName} (bản {cls.versionNo})
         </Descriptions.Item>
         <Descriptions.Item label="Thời gian">{fmtDate(cls.startDate)} – {fmtDate(cls.endDate)}</Descriptions.Item>

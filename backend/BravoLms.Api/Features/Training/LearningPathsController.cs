@@ -72,7 +72,7 @@ public class PathProgressViewRow
 
 /// <summary>
 /// FR03-01 Chương trình đào tạo (QLĐT). Chương trình tham chiếu <b>khóa</b>, không phải phiên bản (BR-16).
-/// Nháp → Đang áp dụng (kiểm tra mọi khóa đã xuất bản) → Ngừng áp dụng. Đã giao cho nhân viên thì khóa danh sách khóa học.
+/// Nháp → Đang áp dụng (kiểm tra mọi khóa đã xuất bản) → Ngừng áp dụng. Đã giao cho nhân viên thì khóa danh sách khóa đào tạo.
 /// </summary>
 [ApiController]
 [Route("api/learning-paths")]
@@ -172,7 +172,7 @@ public class LearningPathsController(AppDbContext db, AuditService audit) : Cont
         var items = req.Courses;
         var ids = items.Select(i => i.CourseId).Distinct().ToArray();
         var courses = await db.Courses.Where(c => ids.Contains(c.CourseId)).ToDictionaryAsync(c => c.CourseId, ct);
-        if (courses.Count != ids.Length) throw new BusinessException("Có khóa học không tồn tại.");
+        if (courses.Count != ids.Length) throw new BusinessException("Có khóa đào tạo không tồn tại.");
         var error = PathRules.ValidateCourses(items, courses.ToDictionary(c => c.Key, c => c.Value.Code));
         if (error is not null) throw new BusinessException(error);
         var archived = courses.Values.FirstOrDefault(c => c.Status != CourseStatus.Active);

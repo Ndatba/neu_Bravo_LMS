@@ -65,7 +65,7 @@ Dữ liệu mẫu bên dưới chỉ vừa đủ cho bộ kiểm thử. Để c�
 cd backend/BravoLms.Api; dotnet run --launch-profile http -- seed-demo
 ```
 
-Lệnh thêm 9 khóa học, 18 nhân viên (`nv.duc`, `nv.ha`, `nv.khoa`… cùng mật khẩu demo), 5 tài liệu, 5 lớp, chương trình HN-CHUNG và lịch sử học tập sáu tháng. Chỉ thêm, không xóa; riêng mô tả còn trống của các khóa có sẵn được viết lại. Chạy lại không thêm gì. Tên người và số liệu là giả lập. API đang chạy thì dừng trước, vì nó khóa tệp build.
+Lệnh thêm 9 khóa đào tạo, 18 nhân viên (`nv.duc`, `nv.ha`, `nv.khoa`… cùng mật khẩu demo), 5 tài liệu, 5 lớp, chương trình HN-CHUNG và lịch sử học tập sáu tháng. Chỉ thêm, không xóa; riêng mô tả còn trống của các khóa có sẵn được viết lại. Chạy lại không thêm gì. Tên người và số liệu là giả lập. API đang chạy thì dừng trước, vì nó khóa tệp build.
 
 ## Dữ liệu mẫu (nhỏ, đủ để demo các quy tắc chính)
 

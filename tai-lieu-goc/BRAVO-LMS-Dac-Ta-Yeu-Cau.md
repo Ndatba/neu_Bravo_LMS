@@ -1,7 +1,7 @@
 # ĐẶC TẢ YÊU CẦU CHỨC NĂNG VÀ PHI CHỨC NĂNG
 ## Hệ thống quản lý học tập nội bộ BRAVO (BRAVO LMS)
 
-**Phiên bản:** 1.4  
+**Phiên bản:** 1.5  
 **Ngày:** 12/12/2026  
 **Phạm vi:** Corporate LMS hỗ trợ Self-paced và Blended Learning.
 
@@ -14,13 +14,15 @@
 > **Cập nhật 1.3:** Hết lượt làm bài kiểm tra mà chưa đạt thì chốt điểm cao nhất, không để người học mắc kẹt; khóa tiên quyết trong chương trình được chặn thật; mở đăng ký có thông báo. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.3)*.
 >
 > **Cập nhật 1.4:** Hồ sơ nhân viên có ngày vào làm; khi giao học, QLĐT chọn học viên từ danh sách lọc kết hợp được, gồm lọc nhân viên mới. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.4)*.
+>
+> **Cập nhật 1.5:** Đổi cách gọi "khóa học" thành "khóa đào tạo" trong toàn bộ tài liệu và giao diện (không đánh dấu từng chỗ; tên bảng và mã giữ nguyên); điểm danh còn ba trạng thái, vắng có phép phải có lý do; QLĐT đăng ngay được khóa và tài liệu. Các yêu cầu đổi nội dung được đánh dấu *(cập nhật 1.5)*.
 
 ## 1. Mục đích và phạm vi
 
 ### 1.1. Mục tiêu của hệ thống
 
 - Chuẩn hóa và số hóa nội dung đào tạo hội nhập, chuyên môn, nghiệp vụ, sản phẩm và quy trình.
-- Hỗ trợ triển khai khóa học tự học trực tuyến và khóa học kết hợp với các buổi có giảng viên.
+- Hỗ trợ triển khai khóa đào tạo tự học trực tuyến và khóa đào tạo kết hợp với các buổi có giảng viên.
 - Quản lý việc phân công, tự đăng ký, tiến độ, đánh giá và kết quả học tập theo từng nhân viên.
 - Tạo môi trường trao đổi chuyên môn qua diễn đàn và tái sử dụng tri thức qua kho tài liệu.
 - Cung cấp dữ liệu, báo cáo và hồ sơ đào tạo phục vụ việc giám sát, theo dõi học tập.
@@ -39,20 +41,20 @@
 ### 1.3. Nhóm chức năng theo BFD
 
 1. Quản trị hệ thống.
-2. Quản lý khóa học và kho tài liệu.
+2. Quản lý khóa đào tạo và kho tài liệu.
 3. Tổ chức đào tạo.
 4. Quản lý học tập và đánh giá.
-5. Quản lý diễn đàn khóa học.
+5. Quản lý diễn đàn khóa đào tạo.
 6. Báo cáo và hồ sơ đào tạo.
 
 ### 1.4. Ngoài phạm vi hiện tại
 
 - Quản lý nhu cầu và kế hoạch đào tạo năm, ngân sách, chi phí và đào tạo bên ngoài.
 - Khung năng lực, đánh giá khoảng cách năng lực và quản trị lộ trình nghề nghiệp toàn diện.
-- Thanh toán, bán khóa học, cấp dịch vụ đào tạo cho khách hàng bên ngoài.
+- Thanh toán, bán khóa đào tạo, cấp dịch vụ đào tạo cho khách hàng bên ngoài.
 - DMS hành chính, ký số, luân chuyển công văn.
 - Mạng xã hội doanh nghiệp, tin nhắn riêng và họp trực tuyến tích hợp sâu.
-- AI đề xuất khóa học, gamification nâng cao, tích hợp ERP/HRM sâu.
+- AI đề xuất khóa đào tạo, gamification nâng cao, tích hợp ERP/HRM sâu.
 - Instructor-led thuần túy chưa phải hình thức triển khai trọng tâm hiện tại.
 - *(cập nhật 1.1)* Tự định nghĩa vai trò mới và cấu hình quyền chi tiết trên giao diện; hệ thống dùng 4 vai trò cố định.
 - *(cập nhật 1.1)* Màn hình cấu hình hệ thống; tham số vận hành được thiết lập qua cấu hình triển khai.
@@ -68,7 +70,7 @@
 - **M (Must):** cần đáp ứng trong phạm vi thiết kế đề xuất.
 - **S (Should):** nên đáp ứng; có thể triển khai sau nhóm cốt lõi nếu nguồn lực hạn chế.
 - **Tiêu chí nghiệm thu:** điều kiện quan sát được dùng để xác nhận hệ thống đáp ứng yêu cầu.
-- Các thông số phụ thuộc chính sách doanh nghiệp được cấu hình khi có thể, không gán một giá trị cứng cho mọi khóa học.
+- Các thông số phụ thuộc chính sách doanh nghiệp được cấu hình khi có thể, không gán một giá trị cứng cho mọi khóa đào tạo.
 
 ## 2. Đặc tả yêu cầu chức năng
 
@@ -90,40 +92,40 @@
 **Quy tắc phân quyền nhóm F01**
 
 - QTH không mặc nhiên có quyền xuất bản khóa, chấm bài hoặc kiểm duyệt nội dung nếu không được cấp vai trò nghiệp vụ tương ứng.
-- Vai trò GV không được hiểu là quyền chỉnh sửa tất cả khóa học. Quyền phải được giới hạn theo phân công khóa/lớp.
+- Vai trò GV không được hiểu là quyền chỉnh sửa tất cả khóa đào tạo. Quyền phải được giới hạn theo phân công khóa/lớp.
 - Khi khóa tài khoản nhân viên nghỉ việc, dữ liệu ghi danh và lịch sử đào tạo cần được giữ theo chính sách lưu trữ.
 
-### 2.2. F02 — Quản lý khóa học và kho tài liệu
+### 2.2. F02 — Quản lý khóa đào tạo và kho tài liệu
 
-#### A. Quản lý khóa học
+#### A. Quản lý khóa đào tạo
 
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
-| FR02-01 | Danh mục đào tạo | Tạo, chỉnh sửa, phân cấp và ngừng sử dụng danh mục khóa học/học liệu theo nhu cầu. | QLĐT | M | Khóa học có thể phân loại và lọc theo danh mục; danh mục có dữ liệu tham chiếu không bị mất liên kết. |
-| FR02-02 | Tạo khóa học | Khởi tạo khóa với mã, tên, mô tả, mục tiêu, danh mục, hình thức đào tạo, thời lượng dự kiến và các cấu hình cơ bản. | QLĐT | M | Khóa mới lưu ở trạng thái Nháp; mã được kiểm tra tính duy nhất; chưa thể đem ghi danh khi chưa xuất bản. |
+| FR02-01 | Danh mục đào tạo | Tạo, chỉnh sửa, phân cấp và ngừng sử dụng danh mục khóa đào tạo/học liệu theo nhu cầu. | QLĐT | M | Khóa đào tạo có thể phân loại và lọc theo danh mục; danh mục có dữ liệu tham chiếu không bị mất liên kết. |
+| FR02-02 | Tạo khóa đào tạo | Khởi tạo khóa với mã, tên, mô tả, mục tiêu, danh mục, hình thức đào tạo, thời lượng dự kiến và các cấu hình cơ bản. | QLĐT | M | Khóa mới lưu ở trạng thái Nháp; mã được kiểm tra tính duy nhất; chưa thể đem ghi danh khi chưa xuất bản. |
 | FR02-03 | Phân công giảng viên | Gán một hoặc nhiều giảng viên phụ trách nội dung, xác định người phụ trách chính nếu có; điều chỉnh phân công và gửi thông báo. | QLĐT | M | GV được gán nhìn thấy đúng khóa và có quyền xây dựng nội dung; GV ngoài phạm vi không có quyền sửa. |
-| FR02-04 | Cấu trúc khóa học | Tạo, sửa, sắp xếp chương học và hoạt động; cấu hình loại, thứ tự, thời lượng, bắt buộc/tùy chọn và điều kiện tiên quyết. Mỗi hoạt động có tối đa một hoạt động tiên quyết trong cùng phiên bản. *(cập nhật 1.1)* | GV, QLĐT | M | Có thể cấu hình nhiều hoạt động khác nhau; điều kiện tiên quyết phải tham chiếu hoạt động hợp lệ và không tạo vòng lặp. |
+| FR02-04 | Cấu trúc khóa đào tạo | Tạo, sửa, sắp xếp chương học và hoạt động; cấu hình loại, thứ tự, thời lượng, bắt buộc/tùy chọn và điều kiện tiên quyết. Mỗi hoạt động có tối đa một hoạt động tiên quyết trong cùng phiên bản. *(cập nhật 1.1)* | GV, QLĐT | M | Có thể cấu hình nhiều hoạt động khác nhau; điều kiện tiên quyết phải tham chiếu hoạt động hợp lệ và không tạo vòng lặp. |
 | FR02-05 | Quản lý học liệu khóa | Tải video/tài liệu hoặc chọn tài liệu từ kho; lưu thông tin học liệu và liên kết với hoạt động. Mỗi hoạt động video/tài liệu gắn một học liệu: tệp riêng hoặc một phiên bản tài liệu trong kho. *(cập nhật 1.1)* | GV, QLĐT | M | Học liệu hiển thị trong đúng khóa/phiên bản; tệp không hợp lệ bị từ chối; tài liệu đang được sử dụng được tham chiếu đúng phiên bản. |
 | FR02-06 | Cấu hình hình thức và hoàn thành | Thiết lập Self-paced hoặc Blended, điều kiện hoàn thành hoạt động và khóa, yêu cầu quiz, bài tập và buổi học nếu có. | GV, QLĐT | M | Self-paced không có hoạt động buổi học đồng bộ; Blended có cả tự học và ít nhất một hoạt động đồng bộ; yêu cầu hoàn thành phù hợp hoạt động đã cấu hình. |
 | FR02-07 | Lưu nháp và gửi duyệt | Cho phép lưu nháp, chỉnh sửa và gửi khóa/phiên bản để kiểm duyệt; kiểm tra cấu hình khi gửi. | GV, QLĐT | M | Dữ liệu chưa hợp lệ không chuyển Chờ duyệt; dữ liệu hợp lệ được gửi và ghi nhận trạng thái, người gửi, thời điểm. |
-| FR02-08 | Kiểm duyệt và xuất bản | Cho phép QLĐT kiểm tra nội dung, yêu cầu chỉnh sửa hoặc xác nhận xuất bản. | QLĐT | M | Yêu cầu chỉnh sửa có phản hồi và chuyển về Nháp; duyệt xuất bản chuyển Đã xuất bản; gửi thông báo đến GV. |
+| FR02-08 | Kiểm duyệt và xuất bản | Cho phép QLĐT kiểm tra nội dung, yêu cầu chỉnh sửa hoặc xác nhận xuất bản. QLĐT được đăng ngay phiên bản Nháp, không phải tự gửi rồi tự duyệt; nội dung vẫn qua bộ kiểm tra cấu hình. *(cập nhật 1.5)* | QLĐT | M | Yêu cầu chỉnh sửa có phản hồi và chuyển về Nháp; duyệt xuất bản chuyển Đã xuất bản; gửi thông báo đến GV. |
 | FR02-09 | Quản lý phiên bản | Cho phép tạo phiên bản mới khi cập nhật khóa đã xuất bản; bảo toàn nội dung và kết quả của người đang/đã học phiên bản cũ. | GV, QLĐT | M | Ghi danh tham chiếu phiên bản cụ thể; sửa phiên bản mới không làm thay đổi bài học hoặc kết quả lịch sử của ghi danh cũ. |
-| FR02-10 | Ngừng công bố khóa học | Cho phép ngừng tiếp nhận triển khai/ghi danh mới đối với khóa không còn sử dụng, bảo toàn hồ sơ lịch sử. | QLĐT | M | Khóa ngừng công bố không xuất hiện trong luồng đăng ký mới; vẫn tra cứu được kết quả đã phát sinh theo quyền. |
+| FR02-10 | Ngừng công bố khóa đào tạo | Cho phép ngừng tiếp nhận triển khai/ghi danh mới đối với khóa không còn sử dụng, bảo toàn hồ sơ lịch sử. | QLĐT | M | Khóa ngừng công bố không xuất hiện trong luồng đăng ký mới; vẫn tra cứu được kết quả đã phát sinh theo quyền. |
 
 #### B. Kho tài liệu dùng chung
 
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
-| FR02-11 | Tạo và cập nhật tài liệu | Đăng tải tài liệu với tiêu đề, mô tả, danh mục, từ khóa, tệp và phạm vi truy cập đề xuất; quản lý phiên bản tài liệu. | GV, QLĐT | M | Tài liệu mới được lưu nháp; phiên bản cũ đang được khóa học tham chiếu không bị thay thế ngoài ý muốn. |
-| FR02-12 | Kiểm duyệt tài liệu | Cho phép gửi duyệt, yêu cầu chỉnh sửa, công bố hoặc ngừng công bố tài liệu. | GV, QLĐT | M | GV có thể gửi tài liệu phụ trách; QLĐT thực hiện công bố; tài liệu chưa công bố không xuất hiện trong kho dùng chung cho NV. |
+| FR02-11 | Tạo và cập nhật tài liệu | Đăng tải tài liệu với tiêu đề, mô tả, danh mục, từ khóa, tệp và phạm vi truy cập đề xuất; quản lý phiên bản tài liệu. | GV, QLĐT | M | Tài liệu mới được lưu nháp; phiên bản cũ đang được khóa đào tạo tham chiếu không bị thay thế ngoài ý muốn. |
+| FR02-12 | Kiểm duyệt tài liệu | Cho phép gửi duyệt, yêu cầu chỉnh sửa, công bố hoặc ngừng công bố tài liệu. QLĐT được đăng ngay, không qua bước gửi duyệt. *(cập nhật 1.5)* | GV, QLĐT | M | GV có thể gửi tài liệu phụ trách; QLĐT thực hiện công bố; tài liệu chưa công bố không xuất hiện trong kho dùng chung cho NV. |
 | FR02-13 | Phân quyền tài liệu | Xác định đối tượng được truy cập theo phạm vi phù hợp (toàn nội bộ, phòng ban, vai trò nếu được cấu hình). | QLĐT | M | Tài khoản không thuộc phạm vi không xem/tải được tài liệu, kể cả qua đường dẫn trực tiếp. |
 | FR02-14 | Tra cứu tài liệu | Cho phép tìm kiếm theo tiêu đề/từ khóa, lọc danh mục và xem thông tin tài liệu được cấp quyền. | NV, GV, QLĐT | M | Kết quả tìm kiếm chỉ chứa tài liệu người dùng có quyền truy cập. |
 | FR02-15 | Xem và tải tài liệu | Cho phép xem trước/tải định dạng được hỗ trợ trong phạm vi truy cập. *(cập nhật 1.2)* | NV, GV, QLĐT | M | Người dùng xem/tải được tài liệu trong phạm vi; quyền tải được kiểm tra ở mỗi yêu cầu phù hợp. |
-| FR02-16 | Tái sử dụng học liệu | Chọn tài liệu đã công bố, được cấp quyền để liên kết vào hoạt động của khóa học. | GV, QLĐT | M | Một phiên bản tài liệu có thể được nhiều hoạt động tham chiếu; không cần sao chép tệp vật lý mỗi lần. |
+| FR02-16 | Tái sử dụng học liệu | Chọn tài liệu đã công bố, được cấp quyền để liên kết vào hoạt động của khóa đào tạo. | GV, QLĐT | M | Một phiên bản tài liệu có thể được nhiều hoạt động tham chiếu; không cần sao chép tệp vật lý mỗi lần. |
 
 **Trạng thái nội dung đề xuất**
 
-- Khóa học/phiên bản: Nháp → Chờ duyệt → Đã xuất bản; yêu cầu chỉnh sửa trả về Nháp; có thể ngừng công bố/lưu trữ.
+- Khóa đào tạo/phiên bản: Nháp → Chờ duyệt → Đã xuất bản; yêu cầu chỉnh sửa trả về Nháp; có thể ngừng công bố/lưu trữ.
 - Tài liệu: Nháp → Chờ duyệt → Đã công bố; có thể ngừng công bố.
 - Ngừng công bố thư viện không mặc nhiên xóa học liệu của các phiên bản khóa đã sử dụng; quyền truy cập lịch sử cần tuân theo chính sách nội dung.
 
@@ -131,18 +133,18 @@
 
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
-| FR03-01 | Chương trình đào tạo | Tạo và cập nhật chương trình bao gồm nhiều khóa học, xác định khóa bắt buộc/tùy chọn, thứ tự và điều kiện tiên quyết. | QLĐT | M | Chương trình chứa danh sách khóa hợp lệ; có thể dùng lại một khóa trong nhiều chương trình. Khóa có tiên quyết chỉ mở học khi đã đạt khóa tiên quyết; ghi danh đã bắt đầu học thì không khóa lại. *(cập nhật 1.3)* |
+| FR03-01 | Chương trình đào tạo | Tạo và cập nhật chương trình bao gồm nhiều khóa đào tạo, xác định khóa bắt buộc/tùy chọn, thứ tự và điều kiện tiên quyết. | QLĐT | M | Chương trình chứa danh sách khóa hợp lệ; có thể dùng lại một khóa trong nhiều chương trình. Khóa có tiên quyết chỉ mở học khi đã đạt khóa tiên quyết; ghi danh đã bắt đầu học thì không khóa lại. *(cập nhật 1.3)* |
 | FR03-02 | Thiết lập phân công | Lựa chọn khóa hoặc chương trình, cá nhân/nhóm đối tượng và hạn hoàn thành tương ứng. Nhóm đối tượng được chốt thành danh sách nhân viên tại thời điểm giao; mỗi nhân viên có một bản ghi giao học. Nhân viên vào nhóm sau thời điểm giao không tự động được giao. *(cập nhật 1.1)* Danh sách nhân viên lọc được đồng thời theo phòng ban, chức danh, nhân viên mới vào làm và người chưa có nội dung; QLĐT thêm bớt từng người trước khi xác nhận. *(cập nhật 1.4)* | QLĐT | M | Hệ thống xác định đúng nhân viên được giao; khóa/chương trình chưa đủ điều kiện triển khai không được giao. |
 | FR03-03 | Mở lớp Blended | Tạo lớp từ phiên bản khóa Blended đã xuất bản với mã, thời gian, sức chứa, thông tin tổ chức. | QLĐT | M | Không mở lớp từ khóa chưa xuất bản; lớp gắn đúng phiên bản và có khoảng thời gian hợp lệ. |
 | FR03-04 | Lập lịch và phân công giảng viên lớp | Tạo lịch cho hoạt động đồng bộ, chỉ định giảng viên, địa điểm hoặc link họp; kiểm tra thời gian và tính khả thi cơ bản. | QLĐT | M | Buổi học thuộc đúng phiên bản/lớp và khoảng thời gian lớp; hoạt động đồng bộ bắt buộc được lập lịch trước khi triển khai. |
 | FR03-05 | Công bố tự đăng ký | Cho phép cấu hình đối tượng, thời gian và khả năng tự đăng ký đối với khóa Self-paced hoặc từng lớp Blended. | QLĐT | M | Khóa/lớp mở đăng ký hiển thị đúng đối tượng; khóa/lớp chưa mở hoặc đã đóng không tiếp nhận đăng ký mới. Nhân viên thuộc đối tượng, chưa học và chưa đạt khóa đó, nhận thông báo khi mở. *(cập nhật 1.3)* |
-| FR03-06 | Khám phá khóa học | Hiển thị các khóa học được công bố và thông tin cần thiết trước khi đăng ký, bao gồm hình thức, thời lượng và điều kiện. | NV | M | NV tìm và lọc được khóa theo danh mục/hình thức; chi tiết Blended hiển thị lớp mở đăng ký, lịch và thông tin cần thiết. |
-| FR03-07 | Đăng ký đào tạo | Cho phép NV xác nhận đăng ký trực tiếp khóa Self-paced hoặc chọn lớp Blended trước khi đăng ký. | NV | M | Ghi danh thành công xuất hiện trong Khóa học của tôi; Self-paced không cần ClassId, Blended có ClassId. |
+| FR03-06 | Khám phá khóa đào tạo | Hiển thị các khóa đào tạo được công bố và thông tin cần thiết trước khi đăng ký, bao gồm hình thức, thời lượng và điều kiện. | NV | M | NV tìm và lọc được khóa theo danh mục/hình thức; chi tiết Blended hiển thị lớp mở đăng ký, lịch và thông tin cần thiết. |
+| FR03-07 | Đăng ký đào tạo | Cho phép NV xác nhận đăng ký trực tiếp khóa Self-paced hoặc chọn lớp Blended trước khi đăng ký. | NV | M | Ghi danh thành công xuất hiện trong Khóa đào tạo của tôi; Self-paced không cần ClassId, Blended có ClassId. |
 | FR03-08 | Kiểm tra điều kiện ghi danh | Kiểm tra quyền, trạng thái công bố/triển khai, trùng lặp, đối tượng và sức chứa (nếu lớp giới hạn) trước khi tạo ghi danh. | Hệ thống; NV/QLĐT kích hoạt | M | Lượt ghi danh không hợp lệ bị từ chối đúng lý do; không vượt sức chứa kể cả khi yêu cầu đồng thời. |
-| FR03-09 | Ghi danh theo phân công | Tạo lượt ghi danh hợp lệ khi QLĐT giao khóa/chương trình; liên kết lớp, hạn học và nguồn ghi danh. Nếu nhân viên đã có ghi danh đang hiệu lực hoặc đã Đạt cho cùng khóa học (từ chương trình khác, giao lẻ hoặc tự đăng ký), hệ thống dùng chung ghi danh đó thay vì tạo mới (quy tắc BR-15, BR-16). Màn hình xác nhận hiển thị trước các trường hợp dùng chung. *(cập nhật 1.1)* | QLĐT | M | NV được giao nhìn thấy nhiệm vụ mà không phải tự đăng ký lại; không tạo ghi danh trùng ngoài chính sách tái học; một khóa thuộc nhiều chương trình chỉ có một ghi danh đang hiệu lực. |
+| FR03-09 | Ghi danh theo phân công | Tạo lượt ghi danh hợp lệ khi QLĐT giao khóa/chương trình; liên kết lớp, hạn học và nguồn ghi danh. Nếu nhân viên đã có ghi danh đang hiệu lực hoặc đã Đạt cho cùng khóa đào tạo (từ chương trình khác, giao lẻ hoặc tự đăng ký), hệ thống dùng chung ghi danh đó thay vì tạo mới (quy tắc BR-15, BR-16). Màn hình xác nhận hiển thị trước các trường hợp dùng chung. *(cập nhật 1.1)* | QLĐT | M | NV được giao nhìn thấy nhiệm vụ mà không phải tự đăng ký lại; không tạo ghi danh trùng ngoài chính sách tái học; một khóa thuộc nhiều chương trình chỉ có một ghi danh đang hiệu lực. |
 | FR03-10 | Quản lý danh sách ghi danh | Cho phép quản lý danh sách học viên, trạng thái, nguồn đăng ký/phân công, ngày và hạn học trong phạm vi lớp/khóa. | QLĐT | M | Có thể theo dõi danh sách và điều chỉnh theo chính sách; cập nhật không làm mất lịch sử kết quả không liên quan. |
 | FR03-11 | Kết thúc hoặc hủy lớp | Cho phép QLĐT cập nhật trạng thái lớp và xem kết quả liên quan; lưu lý do hủy nếu có. | QLĐT | M | Lớp hủy/đã kết thúc không tiếp nhận ghi danh mới; dữ liệu lịch sử được bảo toàn; không tự động đánh dấu mọi học viên hoàn thành. |
-| FR03-12 | Nhiệm vụ và chương trình được giao | Hiển thị chương trình, khóa học đã ghi danh, hạn hoàn thành, trạng thái và lịch học phù hợp từng NV. | NV | M | NV xem đúng khóa được giao/tự đăng ký, thời gian học và tiến độ của mình; không thấy nhiệm vụ cá nhân của người khác. |
+| FR03-12 | Nhiệm vụ và chương trình được giao | Hiển thị chương trình, khóa đào tạo đã ghi danh, hạn hoàn thành, trạng thái và lịch học phù hợp từng NV. | NV | M | NV xem đúng khóa được giao/tự đăng ký, thời gian học và tiến độ của mình; không thấy nhiệm vụ cá nhân của người khác. |
 
 **Luồng liên quan:** AD02, AD03.
 
@@ -152,7 +154,7 @@
 - Chương trình có khóa Blended phải xác định lớp phù hợp khi triển khai thực tế khóa đó.
 - Mở tự đăng ký không đồng nghĩa ghi danh tất cả nhân viên.
 - Lượt ghi danh theo giao học và tự đăng ký dùng chung dữ liệu, phân biệt bằng nguồn ghi danh.
-- *(cập nhật 1.1)* Ghi danh thuộc về nhân viên và khóa học, không thuộc về chương trình. Nguồn ghi danh chỉ dùng để truy vết; một ghi danh có thể được nhiều chương trình công nhận.
+- *(cập nhật 1.1)* Ghi danh thuộc về nhân viên và khóa đào tạo, không thuộc về chương trình. Nguồn ghi danh chỉ dùng để truy vết; một ghi danh có thể được nhiều chương trình công nhận.
 - Phương án hiện tại từ chối nếu lớp đầy. Danh sách chờ, phê duyệt đăng ký, chuyển lớp, rút học và gia hạn chi tiết chưa chốt.
 
 ### 2.4. F04 — Quản lý học tập và đánh giá
@@ -161,8 +163,8 @@
 
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
-| FR04-01 | Không gian học tập | Hiển thị khóa học của tôi theo trạng thái, hình thức và tiến độ; cho phép tìm kiếm/lọc. | NV | M | NV phân biệt được khóa Self-paced, Blended, được giao, tự đăng ký và đã hoàn thành. |
-| FR04-02 | Truy cập nội dung | Kiểm tra lượt ghi danh hợp lệ, quyền truy cập và phiên bản khóa học khi mở nội dung. | NV | M | NV ngoài phạm vi hoặc chưa ghi danh không truy cập được học liệu riêng; người hợp lệ thấy đúng phiên bản. |
+| FR04-01 | Không gian học tập | Hiển thị khóa đào tạo của tôi theo trạng thái, hình thức và tiến độ; cho phép tìm kiếm/lọc. | NV | M | NV phân biệt được khóa Self-paced, Blended, được giao, tự đăng ký và đã hoàn thành. |
+| FR04-02 | Truy cập nội dung | Kiểm tra lượt ghi danh hợp lệ, quyền truy cập và phiên bản khóa đào tạo khi mở nội dung. | NV | M | NV ngoài phạm vi hoặc chưa ghi danh không truy cập được học liệu riêng; người hợp lệ thấy đúng phiên bản. |
 | FR04-03 | Điều kiện tiên quyết | Kiểm tra điều kiện đã cấu hình trước khi cho phép thực hiện hoạt động. | NV, Hệ thống | M | Hoạt động bị khóa nếu chưa đủ điều kiện; khi đạt, hệ thống cho phép truy cập và giải thích yêu cầu chưa đạt. |
 | FR04-04 | Học video và tài liệu | Cung cấp giao diện xem video/tài liệu và ghi nhận tiến độ theo tiêu chí tương ứng. | NV | M | Video ghi nhận phần thời lượng thực sự đã xem theo khả năng hệ thống; tài liệu có cơ chế xác nhận theo cấu hình; không coi việc mở trang là bằng chứng đã học xong. |
 | FR04-05 | Tiếp tục học | Lưu tiến độ từng hoạt động theo lượt ghi danh; cho phép quay lại và tiếp tục phiên học. | NV, Hệ thống | M | Sau đăng xuất/đóng trình duyệt và đăng nhập lại, NV thấy tiến độ đã được ghi nhận; không mất kết quả hoàn thành đã lưu. |
@@ -180,7 +182,7 @@
 | FR04-12 | Nộp bài tập | Cho phép NV gửi bài thực hành theo định dạng, hạn và điều kiện đã cấu hình. | NV | M | Bài nộp gắn đúng NV, lượt ghi danh và hoạt động; thời điểm nộp và trạng thái được lưu. |
 | FR04-13 | Chấm bài và nhận xét | GV xem bài nộp của phạm vi phụ trách, nhập điểm và nhận xét, cập nhật kết quả hợp lệ. | GV | M | GV ngoài phạm vi không thể chấm; điểm ngoài thang bị từ chối; NV xem kết quả sau khi công bố theo quy định. |
 | FR04-14 | Thực hiện buổi đào tạo | Cho phép GV truy cập danh sách lớp, lịch và học liệu của buổi học được phân công. | GV | M | GV có thể xem thông tin tổ chức của đúng lớp/buổi học phụ trách. |
-| FR04-15 | Điểm danh học viên | Cho phép GV ghi nhận có mặt/vắng mặt và trạng thái bổ sung nếu được cấu hình. | GV | M | Điểm danh chỉ áp dụng đúng buổi/lớp và lượt ghi danh; không điểm danh NV ngoài lớp; chỉ yêu cầu khi cấu hình buổi học quy định. |
+| FR04-15 | Điểm danh học viên | Cho phép GV ghi nhận Có mặt, Vắng hoặc Vắng có phép; Vắng có phép bắt buộc ghi lý do và không tính là tham dự. Người đến muộn ghi Có mặt kèm ghi chú. *(cập nhật 1.5)* | GV | M | Điểm danh chỉ áp dụng đúng buổi/lớp và lượt ghi danh; không điểm danh NV ngoài lớp; chỉ yêu cầu khi cấu hình buổi học quy định. |
 | FR04-16 | Theo dõi học viên | Hiển thị theo từng học viên/hoạt động tiến độ, bài kiểm tra, bài nộp, tham dự và kết quả trong phạm vi được phụ trách. | GV, QLĐT | M | GV theo dõi được lớp/khóa phụ trách; QLĐT theo dõi theo phạm vi quản lý; dữ liệu khớp với hồ sơ từng NV. |
 
 #### C. Xét kết quả đào tạo
@@ -190,7 +192,7 @@
 | FR04-17 | Tổng hợp kết quả | Tổng hợp trạng thái hoạt động bắt buộc, điểm quiz/bài tập và yêu cầu tham dự theo cấu hình phiên bản khóa. | Hệ thống | M | Bỏ qua hoạt động tùy chọn trong điều kiện bắt buộc; chưa có kết quả chấm cần thiết thì không công nhận đạt. |
 | FR04-18 | Công nhận hoàn thành | Tự động ghi nhận hoàn thành khi đầy đủ điều kiện; cập nhật thời điểm, kết quả và hồ sơ học tập. | Hệ thống | M | Lượt ghi danh đủ điều kiện được công nhận đúng một lần; thiếu điều kiện thì vẫn phản ánh yêu cầu còn thiếu. |
 | FR04-19 | Chốt kết quả đào tạo | Khi cần kết thúc lớp/đợt, cho phép QLĐT xem kết quả tổng hợp và chốt theo chính sách đã được xác định. | QLĐT | M | Kết thúc lớp không tự động làm mọi người đạt; kết quả phải dựa trên dữ liệu đã ghi nhận và điều kiện áp dụng. |
-| FR04-20 | Tiến độ chương trình | Tổng hợp tiến độ chương trình từ các khóa bắt buộc đã hoàn thành của người được giao. Khóa bắt buộc được tính đạt khi nhân viên có một ghi danh cùng khóa học (mọi phiên bản), kết quả Đạt, không bị hủy/rút; nếu chương trình không chấp nhận kết quả cũ thì ghi danh phải bắt đầu sau ngày giao chương trình. Không tính theo nguồn tạo ghi danh. *(cập nhật 1.1)* | NV, QLĐT, Hệ thống | M | Chương trình cập nhật trạng thái đúng khi một khóa thành phần hoàn thành; không công nhận hoàn thành nếu còn khóa bắt buộc chưa đạt. |
+| FR04-20 | Tiến độ chương trình | Tổng hợp tiến độ chương trình từ các khóa bắt buộc đã hoàn thành của người được giao. Khóa bắt buộc được tính đạt khi nhân viên có một ghi danh cùng khóa đào tạo (mọi phiên bản), kết quả Đạt, không bị hủy/rút; nếu chương trình không chấp nhận kết quả cũ thì ghi danh phải bắt đầu sau ngày giao chương trình. Không tính theo nguồn tạo ghi danh. *(cập nhật 1.1)* | NV, QLĐT, Hệ thống | M | Chương trình cập nhật trạng thái đúng khi một khóa thành phần hoàn thành; không công nhận hoàn thành nếu còn khóa bắt buộc chưa đạt. |
 
 **Luồng liên quan:** AD04, AD05.
 
@@ -214,11 +216,11 @@
 | PL-06 | Loại tệp được nộp/đính kèm theo cấu hình hệ thống chung (cấu hình triển khai, NFR-P06). |
 | PL-07 | Khi diễn đàn đang mở, mọi thành viên được tạo chủ đề, phản hồi và đính kèm một tệp; GV/QLĐT kiểm soát bằng ẩn bài, chuyển chỉ đọc hoặc tắt diễn đàn. |
 
-### 2.5. F05 — Quản lý diễn đàn khóa học
+### 2.5. F05 — Quản lý diễn đàn khóa đào tạo
 
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
-| FR05-01 | Cấu hình diễn đàn | Bật/tắt diễn đàn cho khóa học, lớp hoặc cả hai đối với Blended; thiết lập quyền đăng, đính kèm và trạng thái hoạt động. Mỗi khóa tối đa một diễn đàn chung, mỗi lớp tối đa một diễn đàn riêng. *(cập nhật 1.1)* | QLĐT | M | Self-paced có diễn đàn chung nếu bật; diễn đàn riêng lớp chỉ phục vụ lớp được chỉ định. |
+| FR05-01 | Cấu hình diễn đàn | Bật/tắt diễn đàn cho khóa đào tạo, lớp hoặc cả hai đối với Blended; thiết lập quyền đăng, đính kèm và trạng thái hoạt động. Mỗi khóa tối đa một diễn đàn chung, mỗi lớp tối đa một diễn đàn riêng. *(cập nhật 1.1)* | QLĐT | M | Self-paced có diễn đàn chung nếu bật; diễn đàn riêng lớp chỉ phục vụ lớp được chỉ định. |
 | FR05-02 | Xem chủ đề | Hiển thị danh sách chủ đề, nội dung, trạng thái, người tạo và tìm kiếm/lọc trong phạm vi truy cập. | NV, GV, QLĐT | M | Người ngoài khóa/lớp không được truy cập diễn đàn riêng; nội dung đã ẩn không hiển thị cho người không có quyền. |
 | FR05-03 | Tạo chủ đề | Cho phép thành viên tạo chủ đề trao đổi/hỏi đáp với tiêu đề, nội dung và tối đa một tệp đính kèm khi diễn đàn đang mở (PL-07). *(cập nhật 1.2)* | NV, GV, QLĐT | M | Bài viết được lưu đúng diễn đàn và người tạo; không tạo được chủ đề khi diễn đàn chỉ đọc. |
 | FR05-04 | Phản hồi và chỉnh sửa | Cho phép phản hồi chủ đề, chỉnh sửa nội dung do mình tạo. Thông báo phản hồi gửi mặc định đến người tạo chủ đề, người đã phản hồi trong chủ đề và GV phụ trách; không có chức năng theo dõi diễn đàn. Mỗi bài viết tối đa một tệp đính kèm. *(cập nhật 1.1)* | NV, GV, QLĐT | M | Phản hồi gắn đúng chủ đề; người dùng không được sửa bài của người khác trái quyền. |
@@ -258,7 +260,7 @@ Phải xác định cùng kỳ thống kê, đơn vị đếm, trạng thái lo�
 |---|---|---|---|---|
 | Đăng nhập, hồ sơ, thông báo | Có | Có | Có | Có |
 | Tài khoản, tổ chức, quyền | — | — | — | Quản lý (gán vai trò cố định) |
-| Khóa học, học liệu | Học nội dung được ghi danh | Xây dựng trong phạm vi phụ trách | Quản lý, phân công, duyệt và xuất bản | — |
+| Khóa đào tạo, học liệu | Học nội dung được ghi danh | Xây dựng trong phạm vi phụ trách | Quản lý, phân công, duyệt và xuất bản | — |
 | Kho tài liệu | Xem/tải theo quyền | Tra cứu, biên soạn và gửi duyệt | Quản lý, công bố, cấp quyền | Cấu hình lưu trữ |
 | Chương trình, lớp, phân công | Xem nhiệm vụ, tự đăng ký | Xem lớp phụ trách | Tổ chức và quản lý | — |
 | Học tập và đánh giá | Học, làm quiz, nộp bài | Điểm danh, chấm bài, theo dõi | Giám sát và chốt kết quả | — |
@@ -277,7 +279,7 @@ Các ngưỡng sau chỉ là đề xuất làm cơ sở thiết kế/kiểm th�
 |---|---|
 | Tài khoản nhân viên | Bộ dữ liệu thử nghiệm 1.000 tài khoản |
 | Tải đồng thời cơ sở | 100 người dùng hoạt động đồng thời |
-| Dữ liệu đào tạo thử | 200 khóa học, 10.000 lượt ghi danh và lịch sử đánh giá/phản hồi tương ứng |
+| Dữ liệu đào tạo thử | 200 khóa đào tạo, 10.000 lượt ghi danh và lịch sử đánh giá/phản hồi tương ứng |
 | Mạng kiểm thử hiệu năng giao diện | Mạng ổn định, tối thiểu 20 Mbps cho máy khách thử nghiệm; ghi nhận cấu hình máy chủ và máy khách |
 | Thiết bị mục tiêu | Máy tính để bàn/laptop và trình duyệt web trên thiết bị di động |
 | Cách đo | Đo percentile 95 (p95) trên tải đã xác định; tách thao tác upload/download video, tác vụ báo cáo lớn khỏi yêu cầu phản hồi thao tác thông thường |
@@ -363,7 +365,7 @@ Tham chiếu OWASP Application Security Verification Standard (ASVS 5.0.0) để
 |---|---|---|
 | BR-01 | Chỉ khóa/phiên bản xuất bản được triển khai. | FR02-07, FR02-08, FR03-02–05 |
 | BR-02 | Self-paced không cần ClassId, Blended phải có ClassId của lớp đúng phiên bản. | FR02-06, FR03-03, FR03-07–09 |
-| BR-03 | Khóa học định nghĩa nội dung/thời lượng; lớp có ngày tổ chức; ghi danh có ngày học, hạn cá nhân và ngày hoàn thành. | FR02-02, FR03-03–04, FR03-09 |
+| BR-03 | Khóa đào tạo định nghĩa nội dung/thời lượng; lớp có ngày tổ chức; ghi danh có ngày học, hạn cá nhân và ngày hoàn thành. | FR02-02, FR03-03–04, FR03-09 |
 | BR-04 | GV phụ trách nội dung và GV giảng dạy lớp/buổi học là hai loại phân công khác nhau. | FR02-03, FR03-04, FR04-13–16 |
 | BR-05 | Một tài khoản có nhiều vai trò nhưng quyền thao tác phải giới hạn theo phạm vi. | FR01-08, NFR-S03–04 |
 | BR-06 | Không ghi danh trùng trái chính sách; không vượt sức chứa lớp giới hạn. | FR03-08, FR03-09, NFR-P03, NFR-D03 |
@@ -375,16 +377,16 @@ Tham chiếu OWASP Application Security Verification Standard (ASVS 5.0.0) để
 | BR-12 | Diễn đàn chung thuộc khóa; diễn đàn lớp phải thuộc đúng lớp của khóa, quyền tham gia theo phạm vi. | FR05-01–07 |
 | BR-13 | Kết thúc phiên học không đồng nghĩa rút học hoặc hoàn thành khóa. | FR04-05, FR04-17–18 |
 | BR-14 | Báo cáo phải nhất quán về phạm vi, thời gian, đơn vị đếm và mẫu số. | FR06-01–06, NFR-D05 |
-| BR-15 | *(cập nhật 1.1)* Mỗi nhân viên có tối đa một ghi danh đang hiệu lực (Chưa bắt đầu/Đang học) cho cùng một khóa học, bất kể nguồn. Giao khóa/chương trình khi đã có ghi danh đang hiệu lực hoặc đã Đạt thì dùng chung; đã Không đạt/hủy/rút thì tạo ghi danh mới. | FR03-08, FR03-09, NFR-D03 |
-| BR-16 | *(cập nhật 1.1)* Ghi danh thuộc về nhân viên và khóa học; nhiều chương trình có thể cùng công nhận một ghi danh. Tiến độ chương trình tính theo nhân viên + khóa học, không theo nguồn tạo ghi danh. | FR04-20, FR06-03 |
+| BR-15 | *(cập nhật 1.1)* Mỗi nhân viên có tối đa một ghi danh đang hiệu lực (Chưa bắt đầu/Đang học) cho cùng một khóa đào tạo, bất kể nguồn. Giao khóa/chương trình khi đã có ghi danh đang hiệu lực hoặc đã Đạt thì dùng chung; đã Không đạt/hủy/rút thì tạo ghi danh mới. | FR03-08, FR03-09, NFR-D03 |
+| BR-16 | *(cập nhật 1.1)* Ghi danh thuộc về nhân viên và khóa đào tạo; nhiều chương trình có thể cùng công nhận một ghi danh. Tiến độ chương trình tính theo nhân viên + khóa đào tạo, không theo nguồn tạo ghi danh. | FR04-20, FR06-03 |
 
 ## 6. Truy vết yêu cầu với các Activity Diagram
 
 | Activity Diagram | Yêu cầu chức năng chủ yếu | Kết quả nghiệp vụ |
 |---|---|---|
-| AD01 – Xây dựng và xuất bản khóa học | FR02-02–10, FR01-05, FR04-08–09 | Phiên bản khóa Nháp/Chờ duyệt/Đã xuất bản, phân công GV và lịch sử duyệt |
+| AD01 – Xây dựng và xuất bản khóa đào tạo | FR02-02–10, FR01-05, FR04-08–09 | Phiên bản khóa Nháp/Chờ duyệt/Đã xuất bản, phân công GV và lịch sử duyệt |
 | AD02 – Tổ chức và phân công đào tạo | FR03-01–05, FR03-08–12, FR01-05 | Lớp đã lập lịch, phân công và ghi danh hoặc khóa/lớp mở đăng ký |
-| AD03 – Đăng ký khóa học | FR03-05–08, FR03-12, FR01-05 | Lượt ghi danh hợp lệ hoặc thông báo lý do từ chối |
+| AD03 – Đăng ký khóa đào tạo | FR03-05–08, FR03-12, FR01-05 | Lượt ghi danh hợp lệ hoặc thông báo lý do từ chối |
 | AD04 – Tham gia học tập Self-paced | FR04-01–05, FR04-07, FR04-10–11, FR04-17–18 | Tiến độ, kết quả quiz và kết quả hoàn thành |
 | AD05 – Tham gia học tập Blended | FR04-01–18, FR04-20 | Tiến độ tự học, kết quả tham dự, bài tập, quiz và hoàn thành |
 

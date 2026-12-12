@@ -206,7 +206,7 @@ export default function ActivityForm({ outline, moduleId, type, activity, readOn
             <Form.Item name="instructions" label="Hướng dẫn nộp bài" rules={[{ required: true }]}><Input.TextArea rows={4} /></Form.Item>
             <Space wrap>
               <Form.Item name="passScore" label="Điểm đạt (0–100)" rules={[{ required: true }]}><InputNumber min={0} max={100} /></Form.Item>
-              <Form.Item name="dueOffsetDays" label="Hạn nộp (ngày kể từ khi bắt đầu)" extra="Khóa học kết hợp: tính từ ngày khai giảng lớp"><InputNumber min={1} max={365} /></Form.Item>
+              <Form.Item name="dueOffsetDays" label="Hạn nộp (ngày kể từ khi bắt đầu)" extra="Khóa đào tạo kết hợp: tính từ ngày khai giảng lớp"><InputNumber min={1} max={365} /></Form.Item>
             </Space>
             <Form.Item name="allowResubmit" valuePropName="checked"><Checkbox>Cho phép nộp lại trước khi chấm</Checkbox></Form.Item>
           </>

@@ -66,7 +66,7 @@ public class PathProgressRow
 [Authorize(Roles = RoleCodes.Employee)]
 public class MyLearningController(AppDbContext db, ScopeService scope, LearningService learning) : ControllerBase
 {
-    /// <summary>Khóa học của tôi. <c>Status</c>: ACTIVE (đang học), DONE (đã hoàn thành/chốt), ENDED (rút/hủy) hoặc trống = tất cả.</summary>
+    /// <summary>Khóa đào tạo của tôi. <c>Status</c>: ACTIVE (đang học), DONE (đã hoàn thành/chốt), ENDED (rút/hủy) hoặc trống = tất cả.</summary>
     [HttpGet("courses")]
     public async Task<List<MyCourseItem>> Courses([FromQuery] MyCoursesFilter f, CancellationToken ct)
     {

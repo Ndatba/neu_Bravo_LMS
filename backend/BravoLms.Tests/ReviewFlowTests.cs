@@ -60,6 +60,34 @@ public class ReviewFlowTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
         (await client.GetFromJsonAsync<NotificationPage>("/api/notifications"))!.Items
         .FirstOrDefault(n => n.Link != null && n.Link.EndsWith($"/versions/{vid}"));
 
+    [Fact(DisplayName = "QLĐT đăng ngay phiên bản Nháp: vẫn kiểm tra nội dung, thay bản cũ, ghi nhật ký; GV không được")]
+    public async Task Manager_publishes_now()
+    {
+        var (courseId, vid, quizId, _) = await DraftCourseAsync();
+        var gv = await host.LoginAsync("gv.lan");
+        var tm = await host.LoginAsync("qldt");
+        Task<HttpResponseMessage> Now(HttpClient c, int v) => c.PostAsync($"/api/course-versions/{v}/publish-now", null);
+
+        (await Now(tm, vid)).StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity, "quiz chưa có câu hỏi");
+        await Ok<QuestionDto>(await gv.PostAsJsonAsync($"/api/activities/{quizId}/questions",
+            new SaveQuestionRequest("SINGLE", "Chứng từ nào làm tăng tồn kho?", TwoOptions)));
+        (await Now(gv, vid)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await Ok<VersionSummary>(await Now(tm, vid))).Status.Should().Be("PUBLISHED");
+        (await LatestNotificationAsync(gv, vid))!.Type.Should().Be(NotificationTypes.Publish);
+        (await Now(tm, vid)).StatusCode.Should().Be(HttpStatusCode.Conflict, "đã xuất bản rồi");
+
+        // Bản đang chờ duyệt phải duyệt theo đường bình thường; đăng ngay bản 2 thì bản 1 lưu trữ
+        var v2 = await Ok<VersionSummary>(await tm.PostAsJsonAsync($"/api/courses/{courseId}/versions", new NewVersionRequest(null)));
+        await Ok<VersionSummary>(await gv.PostAsync($"/api/course-versions/{v2.CourseVersionId}/submit", null));
+        (await Now(tm, v2.CourseVersionId)).StatusCode.Should().Be(HttpStatusCode.Conflict);
+        await Ok<VersionSummary>(await tm.PostAsJsonAsync($"/api/course-versions/{v2.CourseVersionId}/return", new ReviewDecisionRequest("Sửa")));
+        await Ok<VersionSummary>(await Now(tm, v2.CourseVersionId));
+        var detail = (await tm.GetFromJsonAsync<CourseDetail>($"/api/courses/{courseId}"))!;
+        detail.Versions.Select(v => v.Status).Should().BeEquivalentTo(["PUBLISHED", "ARCHIVED"]);
+        (await tm.GetFromJsonAsync<List<HistoryItem>>($"/api/courses/{courseId}/history"))!
+            .Count(h => h.Action == "VERSION_PUBLISH" && h.Note!.Contains("Đăng ngay")).Should().Be(2);
+    }
+
     [Fact(DisplayName = "Demo S3 — AD01: soạn → gửi duyệt → bị trả về → sửa → xuất bản → tạo phiên bản 2")]
     public async Task Full_review_flow()
     {

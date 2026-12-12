@@ -208,7 +208,7 @@ public class BlendedTests(DatabaseFixture db, ApiTestHost host) : IClassFixture<
             .Should().Contain(e => e.SessionId == session.SessionId && e.AttendanceStatus == AttendanceStatus.Present);
 
         // Sửa điểm danh: B có mặt rồi lại vắng → hoạt động buổi học của B quay về Đang học; A sửa thành vắng vẫn giữ Hoàn thành
-        await Ok<SessionAttendanceView>(await gv.PutAsJsonAsync(AttUrl(cls.ClassId, session.SessionId), mark(b, AttendanceStatus.Late)));
+        await Ok<SessionAttendanceView>(await gv.PutAsJsonAsync(AttUrl(cls.ClassId, session.SessionId), mark(b, AttendanceStatus.Present)));
         await using (var ctx = db.CreateContext())
         {
             (await ctx.ActivityProgress.SingleAsync(p => p.EnrollmentId == b && p.ActivityId == session.ActivityId)).Status.Should().Be(ProgressStatus.Completed);
@@ -221,8 +221,19 @@ public class BlendedTests(DatabaseFixture db, ApiTestHost host) : IClassFixture<
             (await ctx.ActivityProgress.SingleAsync(p => p.EnrollmentId == b && p.ActivityId == session.ActivityId)).Status.Should().Be(ProgressStatus.InProgress);
             (await ctx.Enrollments.SingleAsync(x => x.EnrollmentId == a)).Status.Should().Be(EnrollmentStatus.Completed);
             var log = await ctx.AuditLogs.Where(l => l.Action == "ATTENDANCE_UPDATE" && l.EntityId == cls.ClassId).OrderByDescending(l => l.AuditLogId).FirstAsync();
-            log.DataJson.Should().Contain("\"oldStatus\":\"LATE\"").And.Contain("\"newStatus\":\"ABSENT\"");
+            log.DataJson.Should().Contain("\"oldStatus\":\"PRESENT\"").And.Contain("\"newStatus\":\"ABSENT\"");
         }
+
+        // Vắng có phép phải kèm lý do; "Đi muộn" không còn là trạng thái
+        SaveAttendanceRequest Excuse(string? why) => new([new(b, AttendanceStatus.Excused, why)]);
+        (await Fails(await gv.PutAsJsonAsync(AttUrl(cls.ClassId, session.SessionId), Excuse("  ")), HttpStatusCode.BadRequest))
+            .Should().Contain("lý do");
+        (await Fails(await gv.PutAsJsonAsync(AttUrl(cls.ClassId, session.SessionId), mark(b, "LATE")), HttpStatusCode.BadRequest)).Should().NotBeEmpty();
+        sheet = await Ok<SessionAttendanceView>(await gv.PutAsJsonAsync(AttUrl(cls.ClassId, session.SessionId), Excuse("Nghỉ ốm")));
+        sheet.Learners.Single(l => l.EnrollmentId == b).Should().Match<AttendanceLearner>(l => l.Status == AttendanceStatus.Excused && l.Note == "Nghỉ ốm");
+        await using (var ctx = db.CreateContext())
+            (await ctx.ActivityProgress.SingleAsync(p => p.EnrollmentId == b && p.ActivityId == session.ActivityId)).Status.Should().Be(ProgressStatus.InProgress);
+        await Ok<SessionAttendanceView>(await gv.PutAsJsonAsync(AttUrl(cls.ClassId, session.SessionId), mark(b, AttendanceStatus.Absent)));
 
         // FR04-16: GV lớp theo dõi ma trận; B còn thiếu buổi học (vắng), video, bài tập (chờ chấm sau khi nộp)
         var subB = await SubmitAndGetIdAsync(users[1], b, assign.ActivityId, gv, cls.ClassId);

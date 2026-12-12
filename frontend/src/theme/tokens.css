@@ -54,7 +54,7 @@
   --bravo-chart-grid: #e0e4e9;
   --bravo-chart-track: #e0e4e9;
 
-  /* Bìa khóa học theo danh mục: nền / chữ (chữ từ 7:1 trở lên) */
+  /* Bìa khóa đào tạo theo danh mục: nền / chữ (chữ từ 7:1 trở lên) */
   --bravo-cover-0: #f6e9d2;
   --bravo-cover-0-text: #5f3d08;
   --bravo-cover-1: #d6ece8;
@@ -177,7 +177,7 @@ a:focus-visible,
 .bravo-plain-list > li:last-child { padding-bottom: 0; }
 .bravo-list-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-1) var(--bravo-space-2); }
 
-/* Thẻ khóa học có bìa: Khám phá, Khóa học của tôi */
+/* Thẻ khóa đào tạo có bìa: Khám phá, Khóa đào tạo của tôi */
 .ant-card-cover > .bravo-cover { position: relative; display: flex; flex-direction: column; justify-content: space-between; height: 112px; padding: var(--bravo-space-3) var(--bravo-space-4); font-size: 13px; line-height: 20px; font-weight: 600; overflow: hidden; }
 .bravo-cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .bravo-cover > :not(svg) { position: relative; }

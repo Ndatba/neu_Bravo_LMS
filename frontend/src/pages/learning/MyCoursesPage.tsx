@@ -22,26 +22,26 @@ const TABS = [
 const canOpen = (e: MyCourseItem) => e.status !== 'WITHDRAWN' && e.status !== 'CANCELLED'
 const actionOf = (e: MyCourseItem) => (e.status === 'NOT_STARTED' ? 'Bắt đầu học' : e.status === 'IN_PROGRESS' ? 'Học tiếp' : 'Xem lại')
 
-/** FR04-01, FR04-07: khóa học của tôi theo trạng thái, hình thức, nguồn (được giao / tự đăng ký), có tiến độ. */
+/** FR04-01, FR04-07: khóa đào tạo của tôi theo trạng thái, hình thức, nguồn (được giao / tự đăng ký), có tiến độ. */
 export default function MyCoursesPage() {
   const { filter: f, patch, clear, active } = useListFilter<MyCoursesFilter & { page?: number; pageSize?: number }>({ status: 'ACTIVE', page: 1 })
   const { data, isFetching } = useMyCourses({ status: f.status, mode: f.mode, source: f.source, q: f.q })
   const navigate = useNavigate()
-  const empty = active ? 'Không có khóa học phù hợp bộ lọc.' : 'Bạn không có khóa nào đang học.'
+  const empty = active ? 'Không có khóa đào tạo phù hợp bộ lọc.' : 'Bạn không có khóa nào đang học.'
 
   return (
     <>
-      <PageHeader title="Khóa học của tôi" />
+      <PageHeader title="Khóa đào tạo của tôi" />
       <FilterBar active={active} onClear={clear}>
         <Segmented options={TABS} value={f.status ?? ''} aria-label="Trạng thái" onChange={(v) => patch({ status: v || undefined })} />
-        <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" width={220} value={f.q} onSearch={(q) => patch({ q })} />
+        <SearchBox label="Tìm khóa đào tạo" placeholder="Mã hoặc tên khóa" width={220} value={f.q} onSearch={(q) => patch({ q })} />
         <Select allowClear placeholder="Hình thức" aria-label="Hình thức" style={{ width: 140 }} options={DELIVERY_OPTIONS} value={f.mode} onChange={(mode) => patch({ mode })} />
         <Select allowClear placeholder="Nguồn" aria-label="Nguồn" style={{ width: 140 }} value={f.source} onChange={(source) => patch({ source })}
           options={[{ value: 'ASSIGNED', label: 'Được giao' }, { value: 'SELF', label: 'Tự đăng ký' }]} />
       </FilterBar>
       <Spin spinning={isFetching}>
         {data?.length === 0 && (
-          <Card><EmptyState kind="course" description={empty}>{!active && <Button onClick={() => navigate('/explore')}>Khám phá khóa học</Button>}</EmptyState></Card>
+          <Card><EmptyState kind="course" description={empty}>{!active && <Button onClick={() => navigate('/explore')}>Khám phá khóa đào tạo</Button>}</EmptyState></Card>
         )}
         <ul className="bravo-card-grid">
           {data?.map((e) => (

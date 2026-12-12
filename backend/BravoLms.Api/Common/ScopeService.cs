@@ -18,7 +18,7 @@ public class ScopeService(AppDbContext db, ICurrentUser me)
     public bool IsAdmin => me.IsInRole(RoleCodes.Admin);
     public bool IsTrainingManager => me.IsInRole(RoleCodes.TrainingManager);
 
-    /// <summary>GV được phân công nội dung khóa học (InstructorAssignments.CourseId).</summary>
+    /// <summary>GV được phân công nội dung khóa đào tạo (InstructorAssignments.CourseId).</summary>
     public Task<bool> IsCourseInstructorAsync(int courseId, CancellationToken ct = default) =>
         db.InstructorAssignments.AnyAsync(a => a.UserId == UserId && a.CourseId == courseId, ct);
 

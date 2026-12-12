@@ -21,13 +21,13 @@ export default function CatalogCoursePage() {
   const [classId, setClassId] = useState<number>()
 
   if (isLoading) return <Spin />
-  if (error || !data) return <Result status="warning" title="Không xem được khóa học" subTitle={(error as Error)?.message} />
+  if (error || !data) return <Result status="warning" title="Không xem được khóa đào tạo" subTitle={(error as Error)?.message} />
   const c = data.course
   const blended = c.deliveryMode === 'BLENDED'
 
   return (
     <div className="bravo-stack">
-      <PageHeader title={`${c.code} – ${c.name}`} parents={[['Khám phá khóa học', '/explore']]} status={<RegisterStateTag c={c} />} />
+      <PageHeader title={`${c.code} – ${c.name}`} parents={[['Khám phá khóa đào tạo', '/explore']]} status={<RegisterStateTag c={c} />} />
       <Card>
         <Row gutter={[24, 16]}>
           <Col xs={24} lg={14}>
@@ -42,7 +42,7 @@ export default function CatalogCoursePage() {
               <Descriptions.Item label="Thời hạn học">
                 {blended ? 'Theo lịch lớp' : c.defaultCompletionDays != null ? `${c.defaultCompletionDays} ngày kể từ khi đăng ký` : 'Không giới hạn'}
               </Descriptions.Item>
-              <Descriptions.Item label="Đối tượng">{data.targetAudience || '—'}</Descriptions.Item>
+              <Descriptions.Item label="Phù hợp với">{data.targetAudience || '—'}</Descriptions.Item>
               <Descriptions.Item label="Phiên bản">{data.versionNo}</Descriptions.Item>
               {c.mine.passedAt && <Descriptions.Item label="Kết quả trước">Đã hoàn thành {fmtDateTime(c.mine.passedAt)}</Descriptions.Item>}
             </Descriptions>
@@ -54,7 +54,7 @@ export default function CatalogCoursePage() {
 
       <RegisterBar data={data} classId={classId} />
 
-      <Card title="Nội dung khóa học">
+      <Card title="Nội dung khóa đào tạo">
         {data.outline.map((m, i) => (
           <div key={m.moduleId}>
             <div className="bravo-outline-head">Chương {i + 1}. {m.title}</div>

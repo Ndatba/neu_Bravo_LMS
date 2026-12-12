@@ -69,7 +69,7 @@ export function EventDrawer({ e, onClose }: { e: ScheduleEvent | null; onClose: 
           <Descriptions size="small" column={1}>
             <Descriptions.Item label="Thời gian">{local(e.startTime!).format('dddd DD/MM/YYYY, HH:mm')} – {local(e.endTime!).format('HH:mm')}</Descriptions.Item>
             <Descriptions.Item label="Lớp">{e.classCode}</Descriptions.Item>
-            <Descriptions.Item label="Khóa học">{e.courseCode} – {e.courseName}</Descriptions.Item>
+            <Descriptions.Item label="Khóa đào tạo">{e.courseCode} – {e.courseName}</Descriptions.Item>
             <Descriptions.Item label="Giảng viên">{e.instructorName ?? '—'}</Descriptions.Item>
             <Descriptions.Item label="Trạng thái">
               <Space wrap><LabelTag map={SESSION_STATUS} code={e.status} />{e.attendanceStatus && <LabelTag map={ATTENDANCE_STATUS} code={e.attendanceStatus} />}</Space>

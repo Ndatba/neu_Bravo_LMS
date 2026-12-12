@@ -86,7 +86,7 @@ function CreatePathModal({ onClose, onCreated }: { onClose: () => void; onCreate
       confirmLoading={create.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" onFinish={(v) => create.mutate(v, {
         onSuccess: (p) => {
-          message.success('Đã tạo chương trình ở trạng thái Nháp; thêm khóa học rồi bấm "Áp dụng".')
+          message.success('Đã tạo chương trình ở trạng thái Nháp; thêm khóa đào tạo rồi bấm "Áp dụng".')
           onClose()
           onCreated(p.learningPathId)
         },

@@ -562,7 +562,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
                 }
                 else
                 {
-                    if (i.IsRequired) plan.Issues.Add($"Chọn lớp cho khóa học kết hợp {i.Code}.");
+                    if (i.IsRequired) plan.Issues.Add($"Chọn lớp cho khóa đào tạo kết hợp {i.Code}.");
                     plan.Courses.Add(new PlanCourse { CourseId = i.CourseId, Code = i.Code, Name = i.Name, DeliveryMode = i.DeliveryMode,
                         IsRequired = i.IsRequired, AcceptPriorResult = i.AcceptPriorResult });
                 }
@@ -655,9 +655,9 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
     private async Task<(int CourseVersionId, string Code, string Name)> PublishedSelfPacedAsync(int courseId, CancellationToken ct)
     {
         var course = await db.Courses.SingleOrDefaultAsync(c => c.CourseId == courseId, ct)
-                     ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
+                     ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
         if (course.DeliveryMode != DeliveryModes.SelfPaced)
-            throw new BusinessException("Khóa học kết hợp được giao/mở qua một lớp cụ thể (BR-02).", code: "NOT_SELF_PACED");
+            throw new BusinessException("Khóa đào tạo kết hợp được giao/mở qua một lớp cụ thể (BR-02).", code: "NOT_SELF_PACED");
         if (course.Status != CourseStatus.Active) throw new BusinessException($"Khóa {course.Code} đã ngừng hoạt động.", code: "COURSE_ARCHIVED");
         var versionId = await db.CourseVersions.Where(v => v.CourseId == courseId && v.Status == VersionStatus.Published)
                             .Select(v => (int?)v.CourseVersionId).FirstOrDefaultAsync(ct)
@@ -670,11 +670,11 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         var c = await db.Classes.AsNoTracking().SingleOrDefaultAsync(x => x.ClassId == classId, ct)
                 ?? throw new BusinessException("Không tìm thấy lớp.", StatusCodes.Status404NotFound);
         if (expectedCourseId is not null && c.CourseId != expectedCourseId)
-            throw new BusinessException($"Lớp {c.Code} không thuộc khóa học tương ứng.");
+            throw new BusinessException($"Lớp {c.Code} không thuộc khóa đào tạo tương ứng.");
         if (!EnrollableClassStatuses.Contains(c.Status))
             throw new BusinessException($"Lớp {c.Code} chưa lập lịch xong hoặc đã kết thúc/hủy, chưa nhận học viên.", code: "CLASS_NOT_OPEN");
         if (!await db.Courses.AnyAsync(x => x.CourseId == c.CourseId && x.Status == CourseStatus.Active, ct))
-            throw new BusinessException("Khóa học của lớp đã ngừng hoạt động.", code: "COURSE_ARCHIVED");
+            throw new BusinessException("Khóa đào tạo của lớp đã ngừng hoạt động.", code: "COURSE_ARCHIVED");
         return c;
     }
 

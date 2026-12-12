@@ -17,7 +17,7 @@
 - **Dashboard:** là trang tổng quan và lối tắt đến công việc cần thực hiện, không thay thế các màn hình nghiệp vụ.
 - **Các trung tâm tổng hợp:** Chấm bài, Lịch và Diễn đàn có thể dẫn sâu đến chức năng tương ứng của khóa/lớp; không tạo dữ liệu hoặc quy trình riêng trùng với màn hình chi tiết.
 - **Quyền:** một tài khoản có thể có nhiều vai trò; hiển thị menu theo vai trò đã chọn. Mọi thao tác vẫn phải được kiểm tra quyền và phạm vi ở máy chủ.
-- **Ưu tiên ngôn ngữ:** tên menu bằng tiếng Việt, ngắn gọn; dùng nhất quán “khóa học”, “phiên bản”, “lớp đào tạo”, “buổi học”, “ghi danh”, “chương trình đào tạo”.
+- **Ưu tiên ngôn ngữ:** tên menu bằng tiếng Việt, ngắn gọn; dùng nhất quán “khóa đào tạo”, “phiên bản”, “lớp đào tạo”, “buổi học”, “ghi danh”, “chương trình đào tạo”.
 - **Giao diện:** sidebar cố định hoặc thu gọn; breadcrumb rõ ràng; một nút hành động chính mỗi trang; tìm kiếm, lọc và phân trang phù hợp. Các nhóm/các mục vẫn đọc được khi thu nhỏ cửa sổ.
 
 ### 1.1. Topbar và các màn hình dùng chung
@@ -25,7 +25,7 @@
 | Thành phần | Nội dung, thao tác | Quy tắc |
 |---|---|---|
 | Logo BRAVO LMS | Về Tổng quan của vai trò hiện tại; nút thu gọn sidebar | Giữ nguyên vai trò hiện tại |
-| Breadcrumb | Ví dụ: Khóa học / ERP cơ bản / Phiên bản 2 / Nội dung | Có thể quay lại trang cha hợp lệ |
+| Breadcrumb | Ví dụ: Khóa đào tạo / ERP cơ bản / Phiên bản 2 / Nội dung | Có thể quay lại trang cha hợp lệ |
 | Chuyển vai trò | Danh sách vai trò được gán: Nhân viên, Giảng viên, Quản lý đào tạo, Quản trị hệ thống | Chỉ hiển thị các vai trò thực sự được cấp; đổi không cần đăng nhập lại; kiểm tra quyền mỗi yêu cầu |
 | Thông báo | Số chưa đọc; danh sách thông báo, loại, thời gian; tab Tất cả/Chưa đọc; đánh dấu đã đọc, mở tài nguyên liên quan | Không hiển thị dữ liệu ngoài quyền; nếu tài nguyên không còn truy cập được, thông báo rõ lý do |
 | Tài khoản | Họ tên, mã nhân viên, phòng ban, chức danh, email, vai trò; vào hồ sơ, đổi mật khẩu, đăng xuất | Chỉ chỉnh sửa các thông tin cá nhân được phép; phòng ban, mã, vai trò do QTH quản lý; không mặc định có ảnh đại diện hoặc số điện thoại |
@@ -46,7 +46,7 @@
 | Hoạt động | Chưa bắt đầu, Đang thực hiện, Hoàn thành; khóa do tiên quyết là trạng thái hiển thị suy ra |
 | Quiz | Đang làm, Đã nộp, Hết giờ |
 | Bài nộp | Đã nộp/chờ chấm, Đã chấm |
-| Điểm danh | Có mặt, Đi muộn, Vắng, Vắng có phép |
+| Điểm danh | Có mặt, Vắng, Vắng có phép (kèm lý do) |
 | Quá hạn | Nhãn cảnh báo tính từ DueDate và trạng thái ghi danh đang hiệu lực; không phải một trạng thái lưu riêng |
 | Mở đăng ký | Chưa mở/Đang mở/Đã đóng (tính từ lượt mở đăng ký, thời gian, quyền và trạng thái đối tượng); không phải trạng thái lớp |
 
@@ -60,8 +60,8 @@
 TỔNG QUAN
   Tổng quan
 HỌC TẬP
-  Khám phá khóa học
-  Khóa học của tôi
+  Khám phá khóa đào tạo
+  Khóa đào tạo của tôi
   Chương trình đào tạo
   Lịch học
 TRI THỨC
@@ -74,8 +74,8 @@ KẾT QUẢ
 | ID | Mục | Route đề xuất |
 |---|---|---|
 | NV-01 | Tổng quan | /employee/dashboard |
-| NV-02 | Khám phá khóa học | /employee/catalog |
-| NV-03 | Khóa học của tôi | /employee/my-courses |
+| NV-02 | Khám phá khóa đào tạo | /employee/catalog |
+| NV-03 | Khóa đào tạo của tôi | /employee/my-courses |
 | NV-04 | Chương trình đào tạo | /employee/learning-paths |
 | NV-05 | Lịch học | /employee/calendar |
 | NV-06 | Kho tài liệu | /employee/documents |
@@ -92,23 +92,23 @@ KẾT QUẢ
 - Khu vực **Việc cần làm:** quiz/bài tập/buổi học sắp đến hoặc hoạt động bắt buộc còn thiếu; sắp xếp theo hạn, dẫn vào đúng hoạt động. Không tạo bảng nhiệm vụ riêng.
 - Khu vực **Lịch sắp tới:** thời điểm, lớp, buổi, địa điểm hoặc link và giảng viên; mở chi tiết lịch.
 - Khu vực **Chương trình được giao:** tiến độ theo khóa bắt buộc; nhấp mở chương trình.
-- Trạng thái chưa có nhiệm vụ: gợi ý khám phá khóa học; không hiển thị số liệu giả.
+- Trạng thái chưa có nhiệm vụ: gợi ý khám phá khóa đào tạo; không hiển thị số liệu giả.
 
-### NV-02. Khám phá khóa học
+### NV-02. Khám phá khóa đào tạo
 
 **Danh sách:** chỉ hiển thị nội dung được công bố trong phạm vi khám phá; nút đăng ký chỉ có hiệu lực với lượt mở đăng ký phù hợp.
 
-- Bố cục thẻ khóa học hoặc danh sách; tìm theo tên/mã; lọc danh mục, hình thức Self-paced/Blended, đang mở đăng ký.
+- Bố cục thẻ khóa đào tạo hoặc danh sách; tìm theo tên/mã; lọc danh mục, hình thức Self-paced/Blended, đang mở đăng ký.
 - Thẻ: tên, ảnh đại diện nếu có, mô tả ngắn, danh mục, hình thức, thời lượng dự kiến, giảng viên nội dung nếu được phân công, tình trạng đăng ký; nút Xem chi tiết.
 - **Chi tiết khóa trước ghi danh:**
   - Tổng quan: mã/tên, mô tả, mục tiêu, đối tượng hướng đến, hình thức, thời lượng và hạn mặc định nếu có.
   - Nội dung: các chương, tên/loại hoạt động, tiêu chí hoàn thành; chỉ xem đề cương, không mở video, bài kiểm tra hoặc tệp riêng trước ghi danh.
   - Giảng viên: danh sách phụ trách nội dung.
   - Với Blended: danh sách lớp được mở đăng ký, mã lớp, thời gian, số chỗ còn nếu giới hạn, giảng viên, lịch dự kiến, địa điểm/link theo quyền. Chọn lớp trước khi đăng ký.
-- **Đăng ký:** Self-paced xác nhận khóa/phiên bản đang công bố; Blended xác nhận lớp. Thành công chuyển vào Khóa học của tôi.
+- **Đăng ký:** Self-paced xác nhận khóa/phiên bản đang công bố; Blended xác nhận lớp. Thành công chuyển vào Khóa đào tạo của tôi.
 - Trường hợp đã có ghi danh hiệu lực: nút “Vào học”, không tạo ghi danh trùng. Nếu đầy lớp, hết thời gian mở, không đủ quyền hoặc ngừng công bố: giải thích lý do, không tự tạo danh sách chờ hoặc yêu cầu phê duyệt.
 
-### NV-03. Khóa học của tôi
+### NV-03. Khóa đào tạo của tôi
 
 **Danh sách:**
 
@@ -155,7 +155,7 @@ KẾT QUẢ
 - Nút Vào học dẫn đến ghi danh hợp lệ đang dùng; nếu bị khóa bởi tiên quyết, nêu rõ khóa cần hoàn thành.
 - Có thể thấy kết quả đạt từ lần học trước nếu được công nhận theo AcceptPriorResult; không tạo ghi danh giả chỉ để tính tiến độ.
 - Tiến độ tính bằng khóa bắt buộc được công nhận, không lấy trung bình phần trăm học của các khóa. Một ghi danh hợp lệ có thể phục vụ nhiều chương trình (BR-15/BR-16).
-- Chương trình chỉ được giao; không tự đăng ký chương trình như một khóa học. Không có lớp chương trình riêng.
+- Chương trình chỉ được giao; không tự đăng ký chương trình như một khóa đào tạo. Không có lớp chương trình riêng.
 
 ### NV-05. Lịch học
 
@@ -200,7 +200,7 @@ KẾT QUẢ
 TỔNG QUAN
   Tổng quan
 NỘI DUNG ĐÀO TẠO
-  Khóa học phụ trách
+  Khóa đào tạo phụ trách
   Kho tài liệu
 GIẢNG DẠY
   Lớp đào tạo phụ trách
@@ -214,7 +214,7 @@ TRAO ĐỔI VÀ THEO DÕI
 | ID | Mục | Route đề xuất |
 |---|---|---|
 | GV-01 | Tổng quan | /instructor/dashboard |
-| GV-02 | Khóa học phụ trách | /instructor/courses |
+| GV-02 | Khóa đào tạo phụ trách | /instructor/courses |
 | GV-03 | Kho tài liệu | /instructor/documents |
 | GV-04 | Lớp đào tạo phụ trách | /instructor/classes |
 | GV-05 | Lịch giảng dạy | /instructor/calendar |
@@ -232,7 +232,7 @@ TRAO ĐỔI VÀ THEO DÕI
 - Danh sách khóa/lớp gần đây; lối tắt Tiếp tục biên soạn, Vào lớp, Chấm bài; mọi số đếm giới hạn theo phân công.
 - Thông báo kiểm duyệt, thay đổi lịch và phản hồi diễn đàn mở từ topbar.
 
-### GV-02. Khóa học phụ trách
+### GV-02. Khóa đào tạo phụ trách
 
 - Danh sách khóa được phân công nội dung: mã/tên, danh mục, hình thức, phiên bản mới nhất/đang công bố, trạng thái phiên bản, thời điểm cập nhật; tìm kiếm, lọc và phân trang.
 - Hành động: xem chi tiết, mở nháp, tạo phiên bản mới theo quyền, gửi duyệt. Không tạo khóa gốc, phân công GV khác, duyệt/xuất bản hoặc ngừng công bố nếu chỉ có vai trò GV.
@@ -278,7 +278,7 @@ TRAO ĐỔI VÀ THEO DÕI
 | Tổng quan | Khóa, phiên bản, lịch, giảng viên, sĩ số và các chỉ số học tập trong phạm vi |
 | Học viên | Danh sách mã/họ tên, trạng thái, tiến độ, bài đánh giá, kết quả; xem chi tiết từng ghi danh hợp lệ |
 | Buổi học | Lịch từng buổi, hoạt động SESSION, giảng viên, địa điểm/link, chuẩn bị, trạng thái; mở chi tiết buổi phụ trách |
-| Điểm danh | Chọn buổi hợp lệ, danh sách học viên của lớp; chọn Có mặt/Đi muộn/Vắng/Vắng có phép, ghi chú, lưu; xem lịch sử |
+| Điểm danh | Chọn buổi hợp lệ, danh sách học viên của lớp; chọn Có mặt/Vắng/Vắng có phép (bắt buộc lý do), ghi chú, lưu; xem lịch sử |
 | Đánh giá | Hoạt động quiz/bài tập, điểm và trạng thái theo học viên; chuyển tới chấm bài tập trong phạm vi |
 | Kết quả | Tổng hợp tiến độ, điều kiện còn thiếu, trạng thái và kết quả từng học viên; xem báo cáo lớp |
 | Diễn đàn | Diễn đàn riêng lớp nếu bật; mở GV-07 |
@@ -327,7 +327,7 @@ TRAO ĐỔI VÀ THEO DÕI
 TỔNG QUAN
   Tổng quan đào tạo
 QUẢN LÝ NỘI DUNG
-  Khóa học
+  Khóa đào tạo
   Kiểm duyệt nội dung
   Kho tài liệu
 TỔ CHỨC ĐÀO TẠO
@@ -344,7 +344,7 @@ THEO DÕI VÀ ĐÁNH GIÁ
 | ID | Mục | Route đề xuất |
 |---|---|---|
 | QL-01 | Tổng quan đào tạo | /training/dashboard |
-| QL-02 | Khóa học | /training/courses |
+| QL-02 | Khóa đào tạo | /training/courses |
 | QL-03 | Kiểm duyệt nội dung | /training/reviews |
 | QL-04 | Kho tài liệu | /training/documents |
 | QL-05 | Chương trình đào tạo | /training/learning-paths |
@@ -364,10 +364,10 @@ THEO DÕI VÀ ĐÁNH GIÁ
 - Lối tắt Tạo khóa, Mở lớp, Giao học, Xem báo cáo; mỗi hành động dẫn vào đúng màn nghiệp vụ.
 - Không hiển thị kế hoạch năm, ngân sách, chi phí, điểm khảo sát hoặc KPI không có trong dữ liệu.
 
-### QL-02. Khóa học
+### QL-02. Khóa đào tạo
 
 - Tab **Danh sách khóa:** mã, tên, danh mục, hình thức, phiên bản đang xuất bản, GV nội dung, trạng thái khóa, thời lượng dự kiến; tìm kiếm/lọc danh mục, hình thức, trạng thái.
-- Tab **Danh mục khóa học:** cây cha–con loại COURSE, tạo/sửa/ngừng sử dụng; không xóa cứng danh mục đang tham chiếu.
+- Tab **Danh mục khóa đào tạo:** cây cha–con loại COURSE, tạo/sửa/ngừng sử dụng; không xóa cứng danh mục đang tham chiếu.
 - Nút Tạo khóa: mã duy nhất, tên, mô tả, mục tiêu, danh mục, hình thức, đối tượng hướng đến, ảnh đại diện nếu có; tạo phiên bản nháp và thông tin thời lượng/hạn mặc định.
 - Chi tiết khóa: Thông tin chung / Giảng viên nội dung / Nội dung và đánh giá / Phiên bản / Triển khai / Diễn đàn.
 - Phân công: chọn GV có vai trò INS, người phụ trách chính nếu có; thu hồi phân công kèm nhật ký.
@@ -378,7 +378,7 @@ THEO DÕI VÀ ĐÁNH GIÁ
 
 ### QL-03. Kiểm duyệt nội dung
 
-- Hai tab **Phiên bản khóa học** và **Phiên bản tài liệu**. Hàng đợi lọc trạng thái, người gửi/đơn vị nếu có, thời điểm, tên đối tượng; dữ liệu người gửi/thời điểm từ AuditLogs.
+- Hai tab **Phiên bản khóa đào tạo** và **Phiên bản tài liệu**. Hàng đợi lọc trạng thái, người gửi/đơn vị nếu có, thời điểm, tên đối tượng; dữ liệu người gửi/thời điểm từ AuditLogs.
 - Bảng phiên bản khóa: mã/tên, số phiên bản, hình thức, GV, trạng thái, thời điểm gửi, phản hồi gần nhất.
 - Chi tiết phiên bản khóa: xem nội dung, điều kiện hoàn thành, học liệu, quiz/bài tập, kiểm tra tiên quyết; Yêu cầu chỉnh sửa (nội dung phản hồi), Duyệt và xuất bản. Phản hồi trả về Nháp; phiên bản cũ được lưu và không sửa.
 - Bảng tài liệu: tiêu đề, danh mục, phiên bản, người tải, trạng thái, thời điểm gửi.
@@ -457,7 +457,7 @@ Trang có năm thẻ/tab báo cáo theo đề xuất giao diện đã thống nh
 | Mã | Tên báo cáo | Bộ lọc và nội dung chính |
 |---|---|---|
 | BC-DT01 | Tổng quan hoạt động đào tạo | Kỳ, phòng ban, hình thức; số khóa/lớp triển khai, ghi danh, trạng thái, hoàn thành, đạt, quá hạn; bảng theo hình thức |
-| BC-DT02 | Kết quả học tập theo khóa học | Kỳ, khóa, phiên bản, hình thức, lớp; ghi danh hợp lệ, hoàn thành, đạt/chưa đạt, điểm khi có, tỷ lệ; drill-down học viên và đánh giá |
+| BC-DT02 | Kết quả học tập theo khóa đào tạo | Kỳ, khóa, phiên bản, hình thức, lớp; ghi danh hợp lệ, hoàn thành, đạt/chưa đạt, điểm khi có, tỷ lệ; drill-down học viên và đánh giá |
 | BC-DT03 | Đào tạo theo phòng ban | Kỳ, phòng ban, chức danh, hình thức; số người duy nhất, số lượt ghi danh, hoàn thành, quá hạn, tỷ lệ hoàn thành |
 | BC-DT04 | Tiến độ chương trình đào tạo | Chương trình, kỳ giao, phòng ban; số lượt giao hợp lệ, hoàn thành, chưa hoàn thành, quá hạn, tỷ lệ; chi tiết khóa bắt buộc và ghi danh được công nhận |
 | BC-DT05 | Tình hình lớp đào tạo | Lớp Blended, khóa, kỳ/buổi; mã/họ tên, phòng ban, số buổi yêu cầu/tham dự, tiến độ, điểm, kết quả |
@@ -505,7 +505,7 @@ GIÁM SÁT HỆ THỐNG
 - Tạo/sửa: mã nhân viên, tên đăng nhập, họ tên, email, phòng ban và chức danh theo quy tắc, thông tin mật khẩu khởi tạo theo cơ chế bảo mật; chọn gán vai trò.
 - Chi tiết: Thông tin tài khoản / Vai trò / Nhật ký thao tác phù hợp. Gán/thu hồi các mã EMP, INS, TM, ADM có sẵn.
 - Khóa/kích hoạt lại, quản lý hồ sơ tổ chức. Không xóa cứng nhân viên nghỉ việc; giữ lịch sử.
-- Không tạo role tùy ý, không ma trận permission tùy chỉnh, không xem mật khẩu gốc. Không coi vai trò ADM là quyền sửa nội dung khóa học.
+- Không tạo role tùy ý, không ma trận permission tùy chỉnh, không xem mật khẩu gốc. Không coi vai trò ADM là quyền sửa nội dung khóa đào tạo.
 
 ### QT-03. Phòng ban
 
@@ -534,7 +534,7 @@ Một trang có thể dùng chung thành phần nhưng thay đổi quyền và h
 
 | Đối tượng | Tab chuẩn | Khác biệt quyền |
 |---|---|---|
-| Khóa học (trước ghi danh) | Tổng quan, Đề cương, Giảng viên, lớp mở nếu Blended | NV xem và đăng ký hợp lệ; QLĐT/GV xem dưới ngữ cảnh quản trị theo phân công |
+| Khóa đào tạo (trước ghi danh) | Tổng quan, Đề cương, Giảng viên, lớp mở nếu Blended | NV xem và đăng ký hợp lệ; QLĐT/GV xem dưới ngữ cảnh quản trị theo phân công |
 | Phiên bản khóa | Thông tin, Nội dung, Đánh giá, Phiên bản | GV/QLĐT biên soạn Nháp; QLĐT duyệt và xuất bản; NV chỉ xem nội dung của ghi danh |
 | Không gian học | Tổng quan, Nội dung, Lịch (Blended), Đánh giá, Diễn đàn, Kết quả | NV theo lượt ghi danh của mình; không lấy phiên bản mới nhất thay cho phiên bản đã ghi danh |
 | Lớp | Tổng quan, Giảng viên, Buổi học, Học viên, Điểm danh, Kết quả, Diễn đàn | QLĐT tổ chức; GV chỉ thao tác điểm danh/chấm trong phạm vi; NV chỉ xem thông tin cá nhân |

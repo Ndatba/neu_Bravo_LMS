@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace BravoLms.Api.Domain;
 
-// Quy tắc nội dung khóa học dùng ở Sprint 3 (FR02-07, FR04-08, FR04-09).
+// Quy tắc nội dung khóa đào tạo dùng ở Sprint 3 (FR02-07, FR04-08, FR04-09).
 // Viết dạng hàm thuần để kiểm thử đơn vị, không phụ thuộc CSDL.
 
 /// <summary>Một phương án trả lời trong OptionsJson: [{"key":"A","text":"…","isCorrect":true}].</summary>
@@ -68,11 +68,11 @@ public static class SubmitRules
         IReadOnlyList<ModuleCheck> modules, IReadOnlyList<ActivityCheck> activities)
     {
         var issues = new List<ContentIssue>();
-        if (!hasInstructor) issues.Add(new("Khóa học chưa có giảng viên phụ trách nội dung."));
+        if (!hasInstructor) issues.Add(new("Khóa đào tạo chưa có giảng viên phụ trách nội dung."));
         if (estimatedHours is null) issues.Add(new("Chưa khai báo thời lượng dự kiến của phiên bản."));
         if (modules.Count == 0)
         {
-            issues.Add(new("Khóa học chưa có chương nào."));
+            issues.Add(new("Khóa đào tạo chưa có chương nào."));
             return issues;
         }
         foreach (var m in modules.Where(m => activities.All(a => a.ModuleId != m.ModuleId)))
@@ -86,9 +86,9 @@ public static class SubmitRules
             issues.Add(new("Khóa tự học trực tuyến không được có hoạt động buổi học."));
         if (deliveryMode == DeliveryModes.Blended)
         {
-            if (sessions == 0) issues.Add(new("Khóa học kết hợp cần ít nhất một buổi học trực tiếp/trực tuyến."));
+            if (sessions == 0) issues.Add(new("Khóa đào tạo kết hợp cần ít nhất một buổi học trực tiếp/trực tuyến."));
             if (activities.Count > 0 && activities.All(a => a.ActivityType == ActivityTypes.Session))
-                issues.Add(new("Khóa học kết hợp cần có cả hoạt động tự học."));
+                issues.Add(new("Khóa đào tạo kết hợp cần có cả hoạt động tự học."));
         }
 
         foreach (var a in activities)

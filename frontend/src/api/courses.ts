@@ -25,7 +25,7 @@ export function useSaveCategory() {
   })
 }
 
-// ───── Khóa học (FR02-02, FR02-03) ─────
+// ───── Khóa đào tạo (FR02-02, FR02-03) ─────
 
 export interface CourseFilter {
   page: number
@@ -186,6 +186,7 @@ export function useWorkflow(courseId: number) {
     submit: useM((vid: number) => api<VersionSummary>(`/api/course-versions/${vid}/submit`, { method: 'POST' }), true),
     returnToDraft: useM(({ vid, note }: { vid: number; note: string }) =>
       api<VersionSummary>(`/api/course-versions/${vid}/return`, { method: 'POST', json: { note } })),
+    publishNow: useM((vid: number) => api<VersionSummary>(`/api/course-versions/${vid}/publish-now`, { method: 'POST' }), true),
     publish: useM(({ vid, note }: { vid: number; note?: string }) =>
       api<VersionSummary>(`/api/course-versions/${vid}/publish`, { method: 'POST', json: { note } }), true),
     newVersion: useM((changeNote?: string) =>

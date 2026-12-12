@@ -3,7 +3,7 @@ import { pdf } from './support/tep'
 import { chon, cuoi, expect, hopThoai, menu, test, thongBao, xacNhan } from './support/test'
 
 // AD01: QLĐT tạo khóa, phân công GV → GV soạn, gửi duyệt → QLĐT trả về → GV sửa, gửi lại → QLĐT xuất bản.
-test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async ({ duLieu, dangNhap }) => {
+test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa đào tạo', async ({ duLieu, dangNhap }) => {
   const gv = await duLieu.taiKhoan('INS', 'GV Soạn')
   const code = `AD01-${uid()}`
   const name = `Quy trình nhập kho ${code}`
@@ -11,13 +11,13 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
   const teacher = await dangNhap(gv)
 
   await test.step('QLĐT tạo khóa và phân công giảng viên', async () => {
-    await menu(qldt, 'Khóa học')
-    await qldt.getByRole('button', { name: 'Tạo khóa học' }).click()
-    const form = hopThoai(qldt, 'Tạo khóa học')
+    await menu(qldt, 'Khóa đào tạo')
+    await qldt.getByRole('button', { name: 'Tạo khóa đào tạo' }).click()
+    const form = hopThoai(qldt, 'Tạo khóa đào tạo')
     await form.getByLabel('Mã khóa').fill(code)
-    await form.getByLabel('Tên khóa học').fill(name)
+    await form.getByLabel('Tên khóa đào tạo').fill(name)
     await chon(form.getByLabel('Danh mục'), 'Nghiệp vụ ERP')
-    await form.getByRole('button', { name: 'Tạo khóa học' }).click()
+    await form.getByRole('button', { name: 'Tạo khóa đào tạo' }).click()
     await thongBao(qldt, `Đã tạo khóa ${code}`)
 
     await qldt.getByRole('button', { name: 'Phân công' }).click()
@@ -29,7 +29,7 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
   })
 
   await test.step('GV soạn chương, tài liệu và bài kiểm tra', async () => {
-    await menu(teacher, 'Khóa học phụ trách')
+    await menu(teacher, 'Khóa đào tạo phụ trách')
     await teacher.getByText(name).click()
     await teacher.getByRole('button', { name: 'Soạn nội dung v1' }).click()
     await teacher.getByRole('button', { name: 'Thêm chương' }).click()
@@ -116,5 +116,19 @@ test('AD01 – xây dựng, kiểm duyệt và xuất bản khóa học', async 
     await teacher.reload()
     await expect(teacher.getByText('Đã xuất bản', { exact: true })).toBeVisible()
     await expect(teacher.getByRole('button', { name: 'Thêm chương' })).toHaveCount(0)
+  })
+
+  await test.step('QLĐT tự tạo bản 2 và đăng ngay, không qua gửi duyệt', async () => {
+    await menu(qldt, 'Khóa đào tạo')
+    await qldt.getByLabel('Tìm khóa đào tạo').fill(code)
+    await qldt.getByLabel('Tìm khóa đào tạo').press('Enter')
+    await qldt.getByRole('link', { name: code }).first().click()
+    await qldt.getByRole('button', { name: 'Tạo phiên bản mới' }).click()
+    await qldt.getByRole('dialog').getByRole('button', { name: /^Tạo/ }).click()
+    await expect(qldt.getByRole('button', { name: 'Gửi duyệt' })).toBeVisible()
+    await qldt.getByRole('button', { name: 'Đăng ngay' }).click()
+    await xacNhan(qldt, 'Đăng ngay phiên bản này?', 'Đăng ngay')
+    await thongBao(qldt, 'Đã xuất bản phiên bản')
+    await expect(qldt.getByText('Đã xuất bản', { exact: true })).toBeVisible()
   })
 })

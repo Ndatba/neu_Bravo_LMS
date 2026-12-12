@@ -93,7 +93,7 @@ public class AuditLog
     public DateTime CreatedAt { get; set; }
 }
 
-// ───────────── Nhóm B — Khóa học và đánh giá ─────────────
+// ───────────── Nhóm B — Khóa đào tạo và đánh giá ─────────────
 
 public class Category : Auditable
 {

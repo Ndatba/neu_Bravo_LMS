@@ -34,7 +34,7 @@ export default function CourseResultDrawer({ courseId, filter, onClose, canExpor
   ]
   return (
     <Drawer open={!!courseId} onClose={onClose} width="min(960px, 100vw)" destroyOnHidden
-      title={data ? `Kết quả khóa ${data.courseCode} – ${data.courseName}` : 'Kết quả khóa học'}
+      title={data ? `Kết quả khóa ${data.courseCode} – ${data.courseName}` : 'Kết quả khóa đào tạo'}
       extra={canExport && courseId && <Space><ExportButtons path={`/api/reports/results/courses/${courseId}/export`} params={filter} /></Space>}>
       {isLoading || !data ? <Skeleton active /> : (
         <div className="bravo-stack">

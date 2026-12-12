@@ -134,6 +134,7 @@ function CreateDocumentModal({ onClose, onCreated }: { onClose: () => void; onCr
   const [file, setFile] = useState<File>()
   const [progress, setProgress] = useState<number>()
   const create = useCreateDocument()
+  const role = useActiveRole()
   const { message } = App.useApp()
 
   const submit = (values: CreateDocumentValues) => {
@@ -144,7 +145,7 @@ function CreateDocumentModal({ onClose, onCreated }: { onClose: () => void; onCr
     setProgress(0)
     create.mutate({ file, values, onProgress: setProgress }, {
       onSuccess: (d) => {
-        message.success('Đã lưu tài liệu ở trạng thái Nháp. Kiểm tra rồi bấm "Gửi duyệt".')
+        message.success(`Đã lưu tài liệu ở trạng thái Nháp. Kiểm tra rồi bấm "${role === 'TM' ? 'Đăng ngay' : 'Gửi duyệt'}".`)
         onClose()
         onCreated(d.documentId)
       },

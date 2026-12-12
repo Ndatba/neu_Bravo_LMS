@@ -53,7 +53,7 @@ Các bảng nghiệp vụ có thể chỉnh sửa có thêm 4 cột sau; bảng 
 | Vai trò | UserRoles.RoleCode, DocumentAccess.RoleCode | `EMP` (Nhân viên), `INS` (Giảng viên), `TM` (Quản lý đào tạo), `ADM` (Quản trị hệ thống) |
 | Danh mục | Categories.CategoryType | `COURSE`, `DOCUMENT` |
 | Hình thức | Courses.DeliveryMode | `SELF_PACED`, `BLENDED` |
-| Khóa học | Courses.Status | `ACTIVE`, `ARCHIVED` (ngừng công bố) |
+| Khóa đào tạo | Courses.Status | `ACTIVE`, `ARCHIVED` (ngừng công bố) |
 | Phiên bản khóa | CourseVersions.Status | `DRAFT`, `PENDING`, `PUBLISHED`, `ARCHIVED` |
 | Loại hoạt động | LearningActivities.ActivityType | `VIDEO`, `DOCUMENT`, `QUIZ`, `ASSIGNMENT`, `SESSION` |
 | Loại câu hỏi | Questions.QuestionType | `SINGLE`, `MULTIPLE`, `TRUE_FALSE` |
@@ -72,7 +72,7 @@ Các bảng nghiệp vụ có thể chỉnh sửa có thêm 4 cột sau; bảng 
 | Tiến độ hoạt động | ActivityProgress.Status | `NOT_STARTED`, `IN_PROGRESS`, `COMPLETED` |
 | Lần làm quiz | QuizAttempts.Status | `IN_PROGRESS`, `SUBMITTED`, `EXPIRED` |
 | Bài nộp | AssignmentSubmissions.Status | `SUBMITTED`, `GRADED` |
-| Điểm danh | Attendances.Status | `PRESENT`, `LATE`, `ABSENT`, `EXCUSED` |
+| Điểm danh | Attendances.Status | `PRESENT`, `ABSENT`, `EXCUSED` *(cập nhật 1.5: bỏ `LATE`)* |
 
 **Trạng thái ghi danh:**
 
@@ -243,9 +243,9 @@ Chỉ mục: (EntityType, EntityId, CreatedAt), (UserId, CreatedAt). Tài khoả
 
 **Tra cứu lịch sử thay cho cột đã bỏ:** người và thời điểm gửi duyệt/duyệt phiên bản khóa và tài liệu, người ẩn bài, người chấp nhận câu trả lời, ngày công bố tài liệu, lý do hủy lớp, lý do rút/hủy ghi danh, thời điểm thu hồi phân công giảng viên.
 
-### Nhóm B — Khóa học và đánh giá (7 bảng)
+### Nhóm B — Khóa đào tạo và đánh giá (7 bảng)
 
-#### 3.7. Categories — Danh mục khóa học và tài liệu
+#### 3.7. Categories — Danh mục khóa đào tạo và tài liệu
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -257,7 +257,7 @@ Chỉ mục: (EntityType, EntityId, CreatedAt), (UserId, CreatedAt). Tài khoả
 
 UQ (CategoryType, ParentId, Name). Danh mục cha cùng `CategoryType` (C-07, kiểm tra ở ứng dụng).
 
-#### 3.8. Courses — Khóa học
+#### 3.8. Courses — Khóa đào tạo
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -268,13 +268,13 @@ UQ (CategoryType, ParentId, Name). Danh mục cha cùng `CategoryType` (C-07, ki
 | DeliveryMode | VARCHAR(20) | NN, CK | `SELF_PACED` / `BLENDED`. Cố định theo khóa; đổi hình thức = tạo khóa mới |
 | Description | NVARCHAR(MAX) | NULL | |
 | Objectives | NVARCHAR(MAX) | NULL | Mục tiêu |
-| TargetAudience | NVARCHAR(500) | NULL | Đối tượng mô tả |
+| TargetAudience | NVARCHAR(500) | NULL | Nhãn "Phù hợp với": chữ giới thiệu, không dùng để giao học hay xét quyền |
 | ThumbnailPath | VARCHAR(500) | NULL | Hình ảnh đại diện |
 | Status | VARCHAR(20) | NN, DF `ACTIVE`, CK | `ARCHIVED` = ngừng công bố (FR02-10) |
 | ForumEnabled | BIT | NN, DF 1 | Bật diễn đàn chung (PL-07) |
 | ForumReadOnly | BIT | NN, DF 0 | |
 
-#### 3.9. CourseVersions — Phiên bản khóa học
+#### 3.9. CourseVersions — Phiên bản khóa đào tạo
 
 | Cột | Kiểu | Ràng buộc | Mô tả |
 |---|---|---|---|
@@ -333,7 +333,7 @@ UQ (ModuleId, CourseVersionId) làm đích khóa ngoại kép.
 | *Dùng chung QUIZ / ASSIGNMENT* | | | |
 | PassScore | DECIMAL(5,2) | NULL, CK 0–100 | Điểm đạt, ví dụ 80 (PL-04) |
 | *Buổi học (SESSION)* | | | |
-| RequireAttendance | BIT | NN, DF 1 | Hoàn thành hoạt động khi có mặt/đi muộn |
+| RequireAttendance | BIT | NN, DF 1 | Hoàn thành hoạt động khi có mặt |
 
 **Ràng buộc CHECK theo loại (C-03):**
 
@@ -601,7 +601,7 @@ UQ (DocumentId, VersionNo). Phiên bản `APPROVED` không bị sửa hoặc tha
 | DOCUMENT | `ReadConfirmedAt` NOT NULL nếu `RequireReadConfirm`; ngược lại khi mở |
 | QUIZ | `BestScore ≥ PassScore` |
 | ASSIGNMENT | Có bài nộp `GRADED` với điểm ≥ `PassScore` |
-| SESSION | Có ít nhất một bản ghi Attendances `PRESENT`/`LATE` ở buổi của hoạt động (nếu `RequireAttendance`) |
+| SESSION | Có ít nhất một bản ghi Attendances `PRESENT` ở buổi của hoạt động (nếu `RequireAttendance`) |
 
 Trạng thái khóa/mở của hoạt động **không lưu**: tính từ `PrerequisiteActivityId` (FR04-03).
 
@@ -725,7 +725,7 @@ Quy tắc mẫu số: loại trừ `WITHDRAWN`, `CANCELLED`; khi mẫu số = 0 
 | Nhóm | Số bảng | Bảng |
 |---|:---:|---|
 | A. Hệ thống và tổ chức | 6 | Departments, Positions, Users, UserRoles, Notifications, AuditLogs |
-| B. Khóa học và đánh giá | 7 | Categories, Courses, CourseVersions, Modules, LearningActivities, Questions, InstructorAssignments |
+| B. Khóa đào tạo và đánh giá | 7 | Categories, Courses, CourseVersions, Modules, LearningActivities, Questions, InstructorAssignments |
 | C. Kho tài liệu | 3 | Documents, DocumentVersions, DocumentAccess |
 | D. Tổ chức đào tạo | 6 | LearningPaths, LearningPathCourses, TrainingAssignments, Classes, ClassSessions, Enrollments |
 | E. Học tập | 4 | ActivityProgress, QuizAttempts, AssignmentSubmissions, Attendances |

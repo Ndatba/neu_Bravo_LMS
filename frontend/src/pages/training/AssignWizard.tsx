@@ -39,7 +39,7 @@ function fromUrl(p: URLSearchParams): Partial<Values> {
 }
 
 /**
- * AD02 — trình giao học 4 bước: nội dung → học viên → hạn (và lớp cho khóa học kết hợp) → xem trước T1–T4 rồi xác nhận.
+ * AD02 — trình giao học 4 bước: nội dung → học viên → hạn (và lớp cho khóa đào tạo kết hợp) → xem trước T1–T4 rồi xác nhận.
  * Danh sách nhân viên được chốt ngay khi xác nhận (FR03-02); máy chủ tính lại đúng kế hoạch đã xem trước.
  */
 export default function AssignWizard() {
@@ -160,7 +160,7 @@ export default function AssignWizard() {
           )}
           {kind === 'COURSE' && (
             <Form.Item name="courseId" label="Khóa tự học đã xuất bản" rules={[{ required: true, message: 'Chọn khóa' }]}
-              extra="Khóa học kết hợp được giao qua một lớp cụ thể.">
+              extra="Khóa đào tạo kết hợp được giao qua một lớp cụ thể.">
               <Select showSearch optionFilterProp="label" placeholder="Chọn khóa"
                 options={options?.courses.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name} (bản ${c.versionNo})` }))} />
             </Form.Item>

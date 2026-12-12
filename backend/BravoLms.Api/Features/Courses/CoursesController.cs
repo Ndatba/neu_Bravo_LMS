@@ -64,7 +64,7 @@ public record InstructorAssignmentItem(int UserId, bool IsPrimary);
 public record SetInstructorsRequest([Required] InstructorAssignmentItem[] Instructors);
 
 /// <summary>
-/// FR02-02 Tạo khóa học, FR02-03 Phân công giảng viên. QLĐT thấy mọi khóa; GV chỉ thấy khóa được phân công (BR-05).
+/// FR02-02 Tạo khóa đào tạo, FR02-03 Phân công giảng viên. QLĐT thấy mọi khóa; GV chỉ thấy khóa được phân công (BR-05).
 /// Tạo khóa → tự tạo phiên bản 1 ở trạng thái Nháp.
 /// </summary>
 [ApiController]
@@ -114,7 +114,7 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
     public async Task<CourseDetail> Get(int id, CancellationToken ct)
     {
         var c = await VisibleCourses().Include(x => x.Versions).SingleOrDefaultAsync(x => x.CourseId == id, ct)
-                ?? throw new BusinessException("Không tìm thấy khóa học hoặc bạn không phụ trách khóa này.", StatusCodes.Status404NotFound);
+                ?? throw new BusinessException("Không tìm thấy khóa đào tạo hoặc bạn không phụ trách khóa này.", StatusCodes.Status404NotFound);
         var categoryName = await db.Categories.Where(x => x.CategoryId == c.CategoryId).Select(x => x.Name).SingleAsync(ct);
         var instructors = (await InstructorsOf([id], ct)).GetValueOrDefault(id, []);
         var everPublished = c.Versions.Any(v => v.PublishedAt != null);
@@ -132,7 +132,7 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
     {
         var code = req.Code.Trim().ToUpperInvariant();
         if (await db.Courses.AnyAsync(c => c.Code == code, ct))
-            throw new BusinessException("Mã khóa học đã tồn tại.", StatusCodes.Status409Conflict);
+            throw new BusinessException("Mã khóa đào tạo đã tồn tại.", StatusCodes.Status409Conflict);
         await EnsureCategoryAsync(req.CategoryId, null, ct);
         EnsureMode(req.DeliveryMode);
 
@@ -159,7 +159,7 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
     {
         await scope.EnsureCanManageCourseAsync(id, ct);
         var c = await db.Courses.Include(x => x.Versions).SingleOrDefaultAsync(x => x.CourseId == id, ct)
-                ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
+                ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
         await EnsureCategoryAsync(req.CategoryId, c.CategoryId, ct);
         EnsureMode(req.DeliveryMode);
         if (req.DeliveryMode != c.DeliveryMode)
@@ -191,7 +191,7 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
     public async Task<CourseDetail> SetInstructors(int id, SetInstructorsRequest req, CancellationToken ct)
     {
         var course = await db.Courses.SingleOrDefaultAsync(c => c.CourseId == id, ct)
-                     ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
+                     ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
         var items = req.Instructors.DistinctBy(i => i.UserId).ToArray();
         if (items.Count(i => i.IsPrimary) > 1) throw new BusinessException("Chỉ chọn một giảng viên phụ trách chính.");
 
@@ -268,7 +268,7 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
     {
         if (categoryId == currentId) return;
         if (!await db.Categories.AnyAsync(c => c.CategoryId == categoryId && c.CategoryType == CategoryTypes.Course && c.IsActive, ct))
-            throw new BusinessException("Danh mục khóa học không tồn tại hoặc đã ngừng sử dụng.");
+            throw new BusinessException("Danh mục khóa đào tạo không tồn tại hoặc đã ngừng sử dụng.");
     }
 
     private static void EnsureMode(string mode)

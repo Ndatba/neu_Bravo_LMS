@@ -28,7 +28,7 @@ export default function MyTasksPage() {
       {data && (
         <>
           {data.paths.length === 0 && data.items.length === 0 && (
-            <Card><EmptyState kind="course" description="Bạn chưa được giao chương trình hay khóa học nào." /></Card>
+            <Card><EmptyState kind="course" description="Bạn chưa được giao chương trình hay khóa đào tạo nào." /></Card>
           )}
           {[...data.paths].sort(byUrgency).map((p) => <PathCard key={p.trainingAssignmentId} p={p} />)}
           {data.items.length > 0 && <AssignedItems items={data.items} />}
@@ -74,7 +74,7 @@ function AssignedItems({ items }: { items: TaskItem[] }) {
   const label = (t: TaskItem) => (t.enrollmentStatus === 'COMPLETED' ? 'Xem lại' : t.enrollmentStatus === 'NOT_STARTED' ? 'Bắt đầu' : 'Học tiếp')
   const columns: ColumnsType<TaskItem> = [
     {
-      title: 'Khóa học, lớp',
+      title: 'Khóa đào tạo, lớp',
       render: (_, t) => (
         <>
           {openable(t) ? <Link to={`/learn/${t.enrollmentId}`}>{t.code} – {t.name}</Link> : <>{t.code} – {t.name}</>}
@@ -92,7 +92,7 @@ function AssignedItems({ items }: { items: TaskItem[] }) {
     },
   ]
   return (
-    <Card title="Khóa học và lớp giao riêng">
+    <Card title="Khóa đào tạo và lớp giao riêng">
       <DataTable rowKey="trainingAssignmentId" size="small" pagination={false} columns={columns} dataSource={items} scroll={{ x: 760 }} />
     </Card>
   )

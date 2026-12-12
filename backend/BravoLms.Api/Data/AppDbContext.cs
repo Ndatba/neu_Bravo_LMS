@@ -322,7 +322,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 "([Status] = 'COMPLETED' AND [Result] = 'PASSED' AND [CompletedAt] IS NOT NULL)"
                 + " OR ([Status] <> 'COMPLETED' AND ([Result] IS NULL OR [Result] <> 'PASSED'))");
             Ck(e, "Closed", "[Status] <> 'CLOSED' OR ([Result] = 'FAILED' AND [FinalizedAt] IS NOT NULL)");
-            // BR-15: tối đa một ghi danh đang hiệu lực cho mỗi nhân viên + khóa học
+            // BR-15: tối đa một ghi danh đang hiệu lực cho mỗi nhân viên + khóa đào tạo
             e.HasIndex(x => new { x.UserId, x.CourseId }).IsUnique()
                 .HasFilter("[Status] IN ('NOT_STARTED', 'IN_PROGRESS')")
                 .HasDatabaseName("UX_Enrollments_OneActivePerCourse");
@@ -370,6 +370,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             Fk<Attendance, User>(e, x => x.RecordedBy);
             e.Property(x => x.RecordedAt).HasDefaultValueSql(Now);
             Ck(e, "Status", In("Status", AttendanceStatus.All));
+            Ck(e, "ExcusedReason", "[Status] <> 'EXCUSED' OR ([Note] IS NOT NULL AND LEN([Note]) > 0)");
         });
 
         // ===== Nhóm F =====

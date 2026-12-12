@@ -186,6 +186,28 @@ public class DocumentLibraryTests(DatabaseFixture db, ApiTestHost host) : IClass
         history!.Select(h => h.Action).Should().ContainInOrder("DOC_PUBLISH", "DOC_APPROVE", "DOC_SUBMIT", "DOC_CREATE");
     }
 
+    [Fact(DisplayName = "QLĐT đăng ngay tài liệu của mình, không qua gửi duyệt; GV không được")]
+    public async Task Manager_publishes_document_now()
+    {
+        var token = Suffix();
+        var tm = await host.LoginAsync("qldt");
+        var gv = await host.LoginAsync("gv.minh");
+        var cat = await DocCategoryAsync(tm);
+        var d = await Ok<DocumentDetail>(await tm.PostAsync("/api/documents", DocForm($"Quy chế {token}", cat, "ALL")));
+        var now = await Ok<DocumentDetail>(await tm.PostAsync($"/api/documents/{d.DocumentId}/publish-now", null));
+        now.Status.Should().Be("PUBLISHED");
+        now.Versions.Should().ContainSingle(v => v.IsCurrent && v.Status == "APPROVED");
+        (await Library(await host.LoginAsync("nv.chi"), token))!.Items.Should().ContainSingle(x => x.DocumentId == d.DocumentId);
+        (await tm.GetFromJsonAsync<List<DocumentHistoryItem>>($"/api/documents/{d.DocumentId}/history"))!
+            .Should().Contain(h => h.Action == "DOC_APPROVE" && h.Note!.Contains("đăng ngay")).And.NotContain(h => h.Action == "DOC_SUBMIT");
+        await Status(await tm.PostAsync($"/api/documents/{d.DocumentId}/publish-now", null), HttpStatusCode.Conflict);
+
+        var mine = await Ok<DocumentDetail>(await gv.PostAsync("/api/documents", DocForm($"Ghi chú {token}", cat, "ALL")));
+        await Status(await gv.PostAsync($"/api/documents/{mine.DocumentId}/publish-now", null), HttpStatusCode.Forbidden);
+        await Ok<DocumentDetail>(await gv.PostAsync($"/api/documents/{mine.DocumentId}/submit", null));
+        await Status(await tm.PostAsync($"/api/documents/{mine.DocumentId}/publish-now", null), HttpStatusCode.Conflict);
+    }
+
     [Fact(DisplayName = "Phiên bản tài liệu: trả về, thay tệp, duyệt bản 2; hoạt động đã gắn bản 1 không đổi (AT-11)")]
     public async Task Document_versions_keep_history()
     {
@@ -230,7 +252,7 @@ public class DocumentLibraryTests(DatabaseFixture db, ApiTestHost host) : IClass
         approved.Versions.Should().OnlyContain(v => v.Status == "APPROVED");
         approved.Versions.Single(v => v.VersionNo == 1).UsageCount.Should().Be(1);
 
-        // Người xem nhận bản 2; hoạt động khóa học vẫn trỏ bản 1
+        // Người xem nhận bản 2; hoạt động khóa đào tạo vẫn trỏ bản 1
         (await FileText(await nv.GetAsync($"/api/documents/{doc.DocumentId}/file"))).Should().Be("v2-b");
         (await FileText(await gv.GetAsync($"/api/activities/{activity.ActivityId}/content"))).Should().Be("v1");
         var outline = await gv.GetFromJsonAsync<VersionOutline>($"/api/course-versions/{courseVersionId}/outline");

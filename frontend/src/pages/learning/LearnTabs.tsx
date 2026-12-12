@@ -23,7 +23,7 @@ function requirement(a: LearnActivity) {
     case 'DOCUMENT': return a.requireReadConfirm ? 'Đọc và bấm xác nhận' : 'Mở tài liệu'
     case 'QUIZ': return `Đạt từ ${a.passScore ?? 0}/100 điểm`
     case 'ASSIGNMENT': return `Được chấm từ ${a.passScore ?? 0}/100 điểm`
-    case 'SESSION': return a.requireAttendance ? 'Được điểm danh có mặt hoặc đi muộn' : 'Buổi học đã diễn ra'
+    case 'SESSION': return a.requireAttendance ? 'Được điểm danh có mặt' : 'Buổi học đã diễn ra'
     default: return ''
   }
 }
@@ -38,7 +38,7 @@ export function OverviewTab({ view, onOpen }: { view: LearnView; onOpen: Open })
   const text = (v?: string | null) => <Typography.Paragraph style={{ whiteSpace: 'pre-line', marginBottom: 0 }}>{v}</Typography.Paragraph>
   return (
     <div className="bravo-stack">
-      <Card size="small" title="Thông tin khóa học">
+      <Card size="small" title="Thông tin khóa đào tạo">
         <Descriptions size="small" column={{ xs: 1, md: 2, xl: 2, xxl: 2 }}>
           <Descriptions.Item label="Hình thức">{deliveryMode(e.deliveryMode)}</Descriptions.Item>
           <Descriptions.Item label="Phiên bản đang học">{e.versionNo}</Descriptions.Item>
@@ -47,7 +47,7 @@ export function OverviewTab({ view, onOpen }: { view: LearnView; onOpen: Open })
           <Descriptions.Item label="Ghi danh">{fmtDateTime(e.enrolledAt)} · {e.source === 'SELF' ? 'tự đăng ký' : 'được giao'}</Descriptions.Item>
           <Descriptions.Item label="Hạn hoàn thành"><DueDate date={e.dueDate} overdue={e.isOverdue} none="Không hạn" /></Descriptions.Item>
           {e.estimatedHours != null && <Descriptions.Item label="Thời lượng dự kiến">{Number(e.estimatedHours)} giờ</Descriptions.Item>}
-          {e.targetAudience && <Descriptions.Item label="Đối tượng">{e.targetAudience}</Descriptions.Item>}
+          {e.targetAudience && <Descriptions.Item label="Phù hợp với">{e.targetAudience}</Descriptions.Item>}
         </Descriptions>
       </Card>
       {e.objectives && <Card size="small" title="Mục tiêu">{text(e.objectives)}</Card>}
@@ -133,7 +133,7 @@ export function AssessmentTab({ view, onOpen }: { view: LearnView; onOpen: Open 
   return (
     <Card>
       <DataTable rowKey="activityId" columns={columns} dataSource={rows} pagination={false} scroll={{ x: 880 }}
-        locale={{ emptyText: 'Khóa học không có bài kiểm tra hay bài tập.' }} />
+        locale={{ emptyText: 'Khóa đào tạo không có bài kiểm tra hay bài tập.' }} />
     </Card>
   )
 }
@@ -178,7 +178,7 @@ export function ResultTab({ view }: { view: LearnView }) {
   ]
   return (
     <div className="bravo-stack">
-      <Card size="small" title="Kết quả khóa học">
+      <Card size="small" title="Kết quả khóa đào tạo">
         <Descriptions size="small" column={{ xs: 1, md: 2, xl: 2, xxl: 2 }}>
           <Descriptions.Item label="Trạng thái"><LabelTag map={ENROLLMENT_STATUS} code={e.status} /></Descriptions.Item>
           <Descriptions.Item label="Kết quả">{e.result ? <LabelTag map={RESULT_STATUS} code={e.result} /> : 'Chưa có'}</Descriptions.Item>

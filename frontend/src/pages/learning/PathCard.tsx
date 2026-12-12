@@ -19,7 +19,7 @@ export default function PathCard({ p }: { p: TaskPath }) {
   const columns: ColumnsType<TaskPathCourse> = [
     { title: 'STT', width: 56, align: 'right', render: (_, c) => c.sortOrder },
     {
-      title: 'Khóa học',
+      title: 'Khóa đào tạo',
       render: (_, c) => (
         <>
           {c.currentEnrollmentId ? <Link to={`/learn/${c.currentEnrollmentId}`}>{c.code} – {c.name}</Link> : <>{c.code} – {c.name}</>}

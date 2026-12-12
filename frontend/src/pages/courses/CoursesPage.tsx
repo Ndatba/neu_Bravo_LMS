@@ -21,7 +21,7 @@ import { pager, useListFilter } from '../../lib/listFilter'
 import { CategorySelect } from './CategoriesPage'
 
 /**
- * Danh sách khóa học. QLĐT thấy mọi khóa và tạo khóa mới; GV chỉ thấy khóa được phân công (máy chủ lọc).
+ * Danh sách khóa đào tạo. QLĐT thấy mọi khóa và tạo khóa mới; GV chỉ thấy khóa được phân công (máy chủ lọc).
  * Dùng cho cả /manage/courses và /teach/courses.
  */
 export default function CoursesPage() {
@@ -34,7 +34,7 @@ export default function CoursesPage() {
   const columns: ColumnsType<CourseListItem> = [
     { title: 'Mã', dataIndex: 'code', width: 100 },
     {
-      title: 'Tên khóa học',
+      title: 'Tên khóa đào tạo',
       render: (_, c) => (
         <>
           <Link to={`/courses/${c.courseId}`}>{c.name}</Link>
@@ -89,9 +89,9 @@ export default function CoursesPage() {
 
   return (
     <>
-      <PageHeader title={isTm ? 'Khóa học' : 'Khóa học phụ trách'}
-        actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo khóa học</Button>} />
-      {isTm && <RouteTabs label="Khóa học" tabs={COURSE_TABS} />}
+      <PageHeader title={isTm ? 'Khóa đào tạo' : 'Khóa đào tạo phụ trách'}
+        actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo khóa đào tạo</Button>} />
+      {isTm && <RouteTabs label="Khóa đào tạo" tabs={COURSE_TABS} />}
       <Card>
       <FilterBar active={active} onClear={clear} moreCount={countSet(filter.latestStatus, filter.instructorId) + (filter.hasPublished === undefined ? 0 : 1)}
         more={<>
@@ -105,7 +105,7 @@ export default function CoursesPage() {
           </FilterField>
           {isTm && <FilterField label="Giảng viên nội dung"><InstructorSelect none value={filter.instructorId} onChange={(v) => patch({ instructorId: v })} /></FilterField>}
         </>}>
-        <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" value={filter.q} onSearch={(q) => patch({ q })} />
+        <SearchBox label="Tìm khóa đào tạo" placeholder="Mã hoặc tên khóa" value={filter.q} onSearch={(q) => patch({ q })} />
         <CategorySelect style={{ width: 220 }} placeholder="Danh mục" value={filter.categoryId} onChange={(v) => patch({ categoryId: v })} />
         <Select placeholder="Hình thức" aria-label="Hình thức" allowClear style={{ width: 170 }} options={DELIVERY_OPTIONS} value={filter.deliveryMode}
           onChange={(v) => patch({ deliveryMode: v })} />
@@ -119,9 +119,9 @@ export default function CoursesPage() {
         columns={columns}
         dataSource={data?.items}
         scroll={{ x: 1100 }}
-        locale={emptyTable(active, clear, isTm ? 'Chưa có khóa học nào.' : 'Bạn chưa được phân công khóa học nào.', 'Không có khóa học phù hợp bộ lọc.')}
+        locale={emptyTable(active, clear, isTm ? 'Chưa có khóa đào tạo nào.' : 'Bạn chưa được phân công khóa đào tạo nào.', 'Không có khóa đào tạo phù hợp bộ lọc.')}
         onRow={(c) => ({ onDoubleClick: () => navigate(`/courses/${c.courseId}`) })}
-        pagination={pager(filter, data?.total, 'khóa học', setPage)}
+        pagination={pager(filter, data?.total, 'khóa đào tạo', setPage)}
       />
       </Card>
       {creating && <CreateCourseModal onClose={() => setCreating(false)} />}
@@ -135,7 +135,7 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const { message } = App.useApp()
   return (
-    <Modal open title="Tạo khóa học" okText="Tạo khóa học" onOk={form.submit} confirmLoading={create.isPending}
+    <Modal open title="Tạo khóa đào tạo" okText="Tạo khóa đào tạo" onOk={form.submit} confirmLoading={create.isPending}
       onCancel={onClose} destroyOnHidden width={640}>
       <Typography.Paragraph type="secondary">
         Khóa mới có phiên bản 1 ở trạng thái Nháp; chỉ ghi danh được sau khi xuất bản.
@@ -151,7 +151,7 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
           <Form.Item name="code" label="Mã khóa" rules={[{ required: true, max: 30 }]} style={{ width: 180, marginRight: 8 }}>
             <Input placeholder="VD: ERP-102" />
           </Form.Item>
-          <Form.Item name="name" label="Tên khóa học" rules={[{ required: true, max: 250 }]} style={{ flex: 1 }}>
+          <Form.Item name="name" label="Tên khóa đào tạo" rules={[{ required: true, max: 250 }]} style={{ flex: 1 }}>
             <Input />
           </Form.Item>
         </Space.Compact>
@@ -173,7 +173,7 @@ function CreateCourseModal({ onClose }: { onClose: () => void }) {
         </Space.Compact>
         <Form.Item name="description" label="Mô tả"><Input.TextArea rows={2} /></Form.Item>
         <Form.Item name="objectives" label="Mục tiêu"><Input.TextArea rows={2} /></Form.Item>
-        <Form.Item name="targetAudience" label="Đối tượng" rules={[{ max: 500 }]}><Input /></Form.Item>
+        <Form.Item name="targetAudience" label="Phù hợp với" extra="Chỉ để giới thiệu, không tự giao học. Học viên được chọn khi giao học hoặc mở đăng ký." rules={[{ max: 500 }]}><Input placeholder="Ví dụ: nhân viên triển khai mới" /></Form.Item>
       </Form>
     </Modal>
   )

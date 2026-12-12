@@ -30,7 +30,7 @@ import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
 export default function ClassesPage() {
   const isTm = useActiveRole() === 'TM'
   const { filter, patch, clear, active, setPage } = useListFilter<ClassFilter>({ page: 1, pageSize: 20 })
-  // Mở từ khóa học: tạo lớp cho phiên bản chọn sẵn
+  // Mở từ khóa đào tạo: tạo lớp cho phiên bản chọn sẵn
   const { state } = useLocation() as { state?: { create?: number | boolean } | null }
   const [creating, setCreating] = useState<number | boolean>(isTm && (state?.create ?? false))
   const { data, isFetching } = useClasses(filter)
@@ -72,7 +72,7 @@ export default function ClassesPage() {
           { label: 'Xem chi tiết', to: `/classes/${c.classId}` },
           (c.status === 'SCHEDULED' || c.status === 'IN_PROGRESS') && { label: 'Giao học cho lớp', to: `/manage/assign/new?kind=CLASS&classId=${c.classId}` },
           { label: 'Xem ghi danh', to: `/manage/enrollments?classId=${c.classId}` },
-          { label: 'Xem khóa học', to: `/courses/${c.courseId}` },
+          { label: 'Xem khóa đào tạo', to: `/courses/${c.courseId}` },
         ]} />
       ),
     }] : []),
@@ -120,7 +120,7 @@ interface CreateValues {
   forumEnabled: boolean
 }
 
-/** Tạo lớp từ phiên bản đang xuất bản của khóa học kết hợp (BR-01, BR-02). Lớp mới ở trạng thái Nháp cho tới khi đủ lịch. */
+/** Tạo lớp từ phiên bản đang xuất bản của khóa đào tạo kết hợp (BR-01, BR-02). Lớp mới ở trạng thái Nháp cho tới khi đủ lịch. */
 function CreateClassModal({ versionId, onClose, onCreated }: { versionId?: number; onClose: () => void; onCreated: (id: number) => void }) {
   const [form] = Form.useForm<CreateValues>()
   const { data: sources = [], isLoading } = useClassSources()
@@ -154,9 +154,9 @@ function CreateClassModal({ versionId, onClose, onCreated }: { versionId?: numbe
             onCreated(c.classId)
           },
         })}>
-        <Form.Item name="courseVersionId" label="Khóa học" rules={[{ required: true, message: 'Chọn khóa học' }]}
-          extra="Chỉ hiện khóa học kết hợp đang hoạt động và có phiên bản xuất bản. Khóa tự học không cần lớp.">
-          <Select showSearch loading={isLoading} optionFilterProp="label" placeholder="Chọn khóa học kết hợp"
+        <Form.Item name="courseVersionId" label="Khóa đào tạo" rules={[{ required: true, message: 'Chọn khóa đào tạo' }]}
+          extra="Chỉ hiện khóa đào tạo kết hợp đang hoạt động và có phiên bản xuất bản. Khóa tự học không cần lớp.">
+          <Select showSearch loading={isLoading} optionFilterProp="label" placeholder="Chọn khóa đào tạo kết hợp"
             options={sources.map((s) => ({
               value: s.courseVersionId,
               label: `${s.courseCode} – ${s.courseName} (bản ${s.versionNo}${s.openClassCount ? `, ${s.openClassCount} lớp chưa kết thúc` : ''})`,

@@ -283,7 +283,7 @@ public class ReportTests(DatabaseFixture db, ApiTestHost host) : IClassFixture<A
         var gv = await host.LoginAsync("gv.minh");
         await Ok<SessionAttendanceView>(await gv.PutAsJsonAsync($"/api/classes/{cls.ClassId}/sessions/{session.SessionId}/attendance",
             new SaveAttendanceRequest([new(ids[0], AttendanceStatus.Present, null), new(ids[1], AttendanceStatus.Absent, null),
-                new(ids[2], AttendanceStatus.Late, null)])));
+                new(ids[2], AttendanceStatus.Present, "Đi muộn")])));
         // Học viên 1 nộp bài, GV chấm 80; học viên 2 nộp, chưa chấm
         var assignId = await AssignmentActivityAsync(cls.CourseVersionId);
         foreach (var (u, eid) in new[] { (users[0], ids[0]), (users[1], ids[1]) })

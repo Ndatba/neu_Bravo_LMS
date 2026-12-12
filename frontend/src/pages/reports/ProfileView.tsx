@@ -25,7 +25,7 @@ export default function ProfileView({ userId }: { userId?: number }) {
   const { data, error, refetch } = useTrainingProfile(userId)
   const [view, setView] = useState<'valid' | 'done' | 'active' | 'closed' | 'excluded'>('valid')
   const [viewing, setViewing] = useState<number>()
-  // QLĐT xem hồ sơ người khác mở được chi tiết từng ghi danh; nhân viên mở trang học từ "Khóa học của tôi"
+  // QLĐT xem hồ sơ người khác mở được chi tiết từng ghi danh; nhân viên mở trang học từ "Khóa đào tạo của tôi"
   const canOpen = useActiveRole() === 'TM' && !!userId
   if (error) return <Alert type="error" showIcon message={error.message} action={<Button size="small" onClick={() => refetch()}>Thử lại</Button>} />
   if (!data) return <Card><Skeleton active /></Card>
@@ -38,7 +38,7 @@ export default function ProfileView({ userId }: { userId?: number }) {
   const excluded = data.enrollments.filter((e) => EXCLUDED.includes(e.status)).length
   const cols: ColumnsType<ProfileEnrollment> = [
     {
-      title: 'Khóa học',
+      title: 'Khóa đào tạo',
       width: 260,
       render: (_, e) => (
         <>
@@ -90,7 +90,7 @@ export default function ProfileView({ userId }: { userId?: number }) {
         <Col xs={12} md={4}><Statistic title="Giờ đã hoàn thành" value={Number(s.completedHours).toLocaleString('vi-VN')} /></Col>
       </Row>
       </Card>
-      <Card title="Lịch sử khóa học" extra={<Space><ExportButtons path={userId ? `/api/reports/learners/${userId}/profile/export` : '/api/my/profile/export'} /></Space>}>
+      <Card title="Lịch sử khóa đào tạo" extra={<Space><ExportButtons path={userId ? `/api/reports/learners/${userId}/profile/export` : '/api/my/profile/export'} /></Space>}>
       <FilterBar>
         <Segmented aria-label="Lọc lượt học" value={view} onChange={(v) => setView(v as typeof view)} options={[
           { value: 'valid', label: `Hợp lệ (${data.enrollments.length - excluded})` },

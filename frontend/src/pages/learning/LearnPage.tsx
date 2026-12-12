@@ -56,7 +56,7 @@ export default function LearnPage() {
   if (isLoading) return <Spin />
   if (error || !data)
     return <Result status="warning" title="Không mở được nội dung học" subTitle={(error as Error)?.message}
-      extra={<Button onClick={() => navigate('/my/courses')}>Về Khóa học của tôi</Button>} />
+      extra={<Button onClick={() => navigate('/my/courses')}>Về Khóa đào tạo của tôi</Button>} />
 
   const index = all.findIndex((a) => a.activityId === selectedId)
   const prev = all[index - 1]
@@ -74,14 +74,14 @@ export default function LearnPage() {
       {!wide && <Button icon={<MenuOutlined />} style={{ marginBottom: 12 }} onClick={() => setOutlineOpen(true)}>Mục lục</Button>}
       <div className="bravo-learn">
         {wide && (
-          <Card className="bravo-learn-outline" size="small" title="Nội dung khóa học" extra={<span className="bravo-sub">{all.filter(isDone).length}/{all.length} bài</span>}>
+          <Card className="bravo-learn-outline" size="small" title="Nội dung khóa đào tạo" extra={<span className="bravo-sub">{all.filter(isDone).length}/{all.length} bài</span>}>
             {outline}
           </Card>
         )}
         <div className="bravo-learn-main">
           {selected
             ? <ActivityPanel key={selected.activityId} view={data} activity={selected} />
-            : <Card><EmptyState kind="course" description="Khóa học chưa có hoạt động nào." /></Card>}
+            : <Card><EmptyState kind="course" description="Khóa đào tạo chưa có hoạt động nào." /></Card>}
           <nav className="bravo-learn-nav" aria-label="Chuyển bài">
             {prev ? (
               <Button size="large" icon={<LeftOutlined />} onClick={() => select(prev.activityId)}>
@@ -94,13 +94,13 @@ export default function LearnPage() {
               </Button>
             ) : (
               <Button size="large" className="is-next" type={data.enrollment.status === 'COMPLETED' ? 'primary' : 'default'} onClick={() => changeTab('result')}>
-                <span><small>Đã đến bài cuối</small>Xem kết quả khóa học</span><RightOutlined />
+                <span><small>Đã đến bài cuối</small>Xem kết quả khóa đào tạo</span><RightOutlined />
               </Button>
             )}
           </nav>
         </div>
       </div>
-      <Drawer title="Nội dung khóa học" placement="left" open={outlineOpen} onClose={() => setOutlineOpen(false)} width={320}
+      <Drawer title="Nội dung khóa đào tạo" placement="left" open={outlineOpen} onClose={() => setOutlineOpen(false)} width={320}
         styles={{ body: { padding: 8 } }}>
         {outline}
       </Drawer>
@@ -119,7 +119,7 @@ export default function LearnPage() {
     <div className="bravo-stack">
       <Header view={data} />
       {/* Rời tab thì gỡ nội dung: video dừng và lưu đoạn vừa xem, không phát ngầm */}
-      <Tabs className="bravo-route-tabs" aria-label="Các phần của khóa học" destroyOnHidden
+      <Tabs className="bravo-route-tabs" aria-label="Các phần của khóa đào tạo" destroyOnHidden
         activeKey={items.some((i) => i.key === tab) ? tab : 'content'} onChange={changeTab} items={items} />
     </div>
   )
@@ -129,10 +129,10 @@ function Header({ view }: { view: LearnView }) {
   const e = view.enrollment
   return (
     <>
-      <section className="bravo-learn-head" aria-label="Khóa học đang học">
+      <section className="bravo-learn-head" aria-label="Khóa đào tạo đang học">
       <PageHeader
         title={`${e.courseCode} – ${e.courseName}`}
-        back={{ label: 'Về Khóa học của tôi', path: '/my/courses' }}
+        back={{ label: 'Về Khóa đào tạo của tôi', path: '/my/courses' }}
         status={<LabelTag map={ENROLLMENT_STATUS} code={e.status} />}
         sub={<>
           {deliveryMode(e.deliveryMode)} · Phiên bản {e.versionNo}{e.classCode && ` · Lớp ${e.classCode} – ${e.className}`}
@@ -147,7 +147,7 @@ function Header({ view }: { view: LearnView }) {
         <div className="bravo-hero-label">{e.completedRequiredCount}/{e.requiredCount} hoạt động bắt buộc đã hoàn thành</div>
       </div>
       </section>
-        {e.status === 'COMPLETED' && <Alert type="success" showIcon message="Bạn đã hoàn thành khóa học. Bạn vẫn có thể xem lại nội dung." />}
+        {e.status === 'COMPLETED' && <Alert type="success" showIcon message="Bạn đã hoàn thành khóa đào tạo. Bạn vẫn có thể xem lại nội dung." />}
         {!e.canRecord && <Alert type="warning" showIcon message="Lượt học đã được chốt; nội dung chỉ để xem lại, tiến độ không được ghi thêm." />}
     </>
   )
@@ -204,7 +204,7 @@ function ActivityPanel({ view, activity: a }: { view: LearnView; activity: Learn
   const onState = useCallback((s: ActivityState) => {
     apply(s)
     if (s.courseCompleted)
-      modal.success({ title: 'Hoàn thành khóa học', content: `Bạn đã hoàn thành khóa ${view.enrollment.courseCode} – ${view.enrollment.courseName}.` })
+      modal.success({ title: 'Hoàn thành khóa đào tạo', content: `Bạn đã hoàn thành khóa ${view.enrollment.courseCode} – ${view.enrollment.courseName}.` })
   }, [apply, modal, view.enrollment.courseCode, view.enrollment.courseName])
 
   useEffect(() => {
@@ -343,7 +343,7 @@ function VideoActivity({ enrollmentId, a, canRecord, onState }: {
 
 const fmtSec = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
-/** Tài liệu: xem PDF ngay trên trang, tệp khác tải về; xác nhận đọc nếu khóa học yêu cầu (FR04-04). */
+/** Tài liệu: xem PDF ngay trên trang, tệp khác tải về; xác nhận đọc nếu khóa đào tạo yêu cầu (FR04-04). */
 function DocumentActivity({ enrollmentId, a, canRecord, onState }: {
   enrollmentId: number; a: LearnActivity; canRecord: boolean; onState: (s: ActivityState) => void
 }) {
@@ -493,7 +493,7 @@ function SessionActivity({ a }: { a: LearnActivity }) {
     <Space direction="vertical" style={{ width: '100%' }}>
       <Typography.Text type="secondary">
         {a.requireAttendance
-          ? 'Hoàn thành khi giảng viên ghi nhận bạn có mặt hoặc đi muộn ở một buổi của hoạt động này.'
+          ? 'Hoàn thành khi giảng viên ghi nhận bạn có mặt ở một buổi của hoạt động này.'
           : 'Buổi học không yêu cầu điểm danh; hoàn thành khi buổi đã diễn ra.'}
       </Typography.Text>
     <List size="small" dataSource={a.sessions} renderItem={(s) => (

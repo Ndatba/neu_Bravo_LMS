@@ -30,7 +30,7 @@ test('AD04 – học Self-paced đến khi hoàn thành', async ({ duLieu, dangN
   const mucLuc = (title: string) => page.getByRole('listitem').filter({ hasText: title }).first()
 
   await test.step('Mở khóa được giao; bài kiểm tra còn khóa vì chưa xem video', async () => {
-    await menu(page, 'Khóa học của tôi')
+    await menu(page, 'Khóa đào tạo của tôi')
     await page.getByRole('button', { name: 'Bắt đầu học' }).click()
     await expect(page.getByText('0/3 hoạt động bắt buộc đã hoàn thành')).toBeVisible()
     await mucLuc('Kiểm tra cuối khóa').click()
@@ -91,7 +91,7 @@ test('AD04 – học Self-paced đến khi hoàn thành', async ({ duLieu, dangN
     await lamBai(page, true)
     await expect(page.getByText('Bạn đã đạt bài kiểm tra')).toBeVisible()
     await page.getByRole('button', { name: 'Về trang học' }).click()
-    await expect(page.getByText('Bạn đã hoàn thành khóa học.')).toBeVisible()
+    await expect(page.getByText('Bạn đã hoàn thành khóa đào tạo.')).toBeVisible()
     await expect(page.getByText('3/3 hoạt động bắt buộc đã hoàn thành')).toBeVisible()
   })
 

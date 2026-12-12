@@ -29,7 +29,7 @@ function useGroups(count: WorkQueue | undefined, has: (g: GroupKey) => boolean):
   const line = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' · ')
   return [
     {
-      key: 'versionsPending', label: 'Phiên bản khóa học chờ duyệt', to: '/manage/reviews', error: versions.error, retry: versions.refetch, total: versions.data?.length,
+      key: 'versionsPending', label: 'Phiên bản khóa đào tạo chờ duyệt', to: '/manage/reviews', error: versions.error, retry: versions.refetch, total: versions.data?.length,
       items: versions.data?.map((v) => ({
         key: `v${v.courseVersionId}-${v.submittedAt}`, title: `${v.courseCode} – ${v.courseName}`, to: `/courses/${v.courseId}/versions/${v.courseVersionId}`,
         sub: line(`Bản ${v.versionNo}`, v.submittedBy, v.submittedAt && `gửi ${fmtDate(v.submittedAt)}`),

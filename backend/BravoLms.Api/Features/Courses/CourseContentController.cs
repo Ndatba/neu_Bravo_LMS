@@ -55,7 +55,7 @@ public record SaveActivityRequest(
 public record LibraryDocumentOption(int DocumentVersionId, string Title, int VersionNo, string FileName);
 
 /// <summary>
-/// FR02-04 Cấu trúc khóa học, FR02-05 Học liệu, FR02-06 Hình thức và hoàn thành.
+/// FR02-04 Cấu trúc khóa đào tạo, FR02-05 Học liệu, FR02-06 Hình thức và hoàn thành.
 /// Chỉ phiên bản Nháp được sửa (phiên bản đã gửi duyệt/xuất bản là bất biến). QLĐT hoặc GV phụ trách khóa.
 /// </summary>
 [ApiController]
@@ -370,7 +370,7 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
         if (prereqId == a.ActivityId) throw new BusinessException("Hoạt động không thể là tiên quyết của chính nó.");
         var chain = await db.LearningActivities.AsNoTracking().Where(x => x.CourseVersionId == a.CourseVersionId)
             .ToDictionaryAsync(x => x.ActivityId, x => x.PrerequisiteActivityId, ct);
-        if (!chain.ContainsKey(prereqId.Value)) throw new BusinessException("Hoạt động tiên quyết phải thuộc cùng phiên bản khóa học.");
+        if (!chain.ContainsKey(prereqId.Value)) throw new BusinessException("Hoạt động tiên quyết phải thuộc cùng phiên bản khóa đào tạo.");
         for (int? cur = prereqId, guard = 0; cur is not null && guard < 1000; guard++)
         {
             if (cur == a.ActivityId && a.ActivityId != 0) throw new BusinessException("Điều kiện tiên quyết tạo thành vòng lặp.");

@@ -85,12 +85,12 @@ export const RESULT_STATUS: StatusMap = {
 Object.assign(AUDIT_ACTIONS, {
   CATEGORY_CREATE: 'Tạo danh mục',
   CATEGORY_UPDATE: 'Sửa danh mục',
-  COURSE_CREATE: 'Tạo khóa học',
-  COURSE_UPDATE: 'Sửa khóa học',
+  COURSE_CREATE: 'Tạo khóa đào tạo',
+  COURSE_UPDATE: 'Sửa khóa đào tạo',
   INSTRUCTOR_ASSIGN: 'Phân công giảng viên',
   INSTRUCTOR_UNASSIGN: 'Bỏ phân công giảng viên',
 })
-Object.assign(ENTITY_TYPES, { Category: 'Danh mục', Course: 'Khóa học' })
+Object.assign(ENTITY_TYPES, { Category: 'Danh mục', Course: 'Khóa đào tạo' })
 
 Object.assign(AUDIT_ACTIONS, {
   VERSION_CREATE: 'Tạo phiên bản',
@@ -98,8 +98,8 @@ Object.assign(AUDIT_ACTIONS, {
   VERSION_RETURN: 'Yêu cầu chỉnh sửa',
   VERSION_PUBLISH: 'Xuất bản',
   VERSION_ARCHIVE: 'Lưu trữ phiên bản',
-  COURSE_ARCHIVE: 'Ngừng hoạt động khóa học',
-  COURSE_RESTORE: 'Khôi phục khóa học',
+  COURSE_ARCHIVE: 'Ngừng hoạt động khóa đào tạo',
+  COURSE_RESTORE: 'Khôi phục khóa đào tạo',
 })
 Object.assign(ENTITY_TYPES, { CourseVersion: 'Phiên bản khóa' })
 
@@ -111,7 +111,7 @@ export const QUESTION_TYPES: Record<string, string> = {
 
 // ───── Kho tài liệu (Sprint 4) ─────
 
-/** Trạng thái tài liệu (Documents.Status) — dùng chữ "công bố" thay cho "xuất bản" của khóa học. */
+/** Trạng thái tài liệu (Documents.Status) — dùng chữ "công bố" thay cho "xuất bản" của khóa đào tạo. */
 export const DOCUMENT_STATUS: StatusMap = {
   DRAFT: ['Nháp', 'default'],
   PENDING: ['Chờ duyệt', 'warning'],
@@ -265,7 +265,7 @@ Object.assign(ENTITY_TYPES, { TrainingAssignment: 'Giao học', Enrollment: 'Ghi
 
 Object.assign(AUDIT_ACTIONS, {
   ENROLLMENT_SELF: 'Tự đăng ký',
-  ENROLLMENT_COMPLETE: 'Hoàn thành khóa học',
+  ENROLLMENT_COMPLETE: 'Hoàn thành khóa đào tạo',
   ENROLLMENT_AUTO_CLOSE: 'Hệ thống kết thúc khóa, chưa đạt',
 })
 
@@ -289,7 +289,6 @@ Object.assign(AUDIT_ACTIONS, {
 // Sprint 9 — học Blended
 export const ATTENDANCE_STATUS: StatusMap = {
   PRESENT: ['Có mặt', 'success'],
-  LATE: ['Đi muộn', 'warning'],
   ABSENT: ['Vắng', 'error'],
   EXCUSED: ['Vắng có phép', 'default'],
 }

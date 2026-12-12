@@ -15,11 +15,11 @@ test('Điều hướng – chuyển vai trò và các màn của QLĐT', async (
     }
   })
 
-  await test.step('Danh mục là tab của mục Khóa học', async () => {
-    await menu(page, 'Khóa học')
-    await page.getByRole('tab', { name: 'Danh mục khóa học' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Danh mục khóa học' })).toBeVisible()
-    await expect(nav.locator('.ant-menu-item-selected')).toHaveText('Khóa học')
+  await test.step('Danh mục là tab của mục Khóa đào tạo', async () => {
+    await menu(page, 'Khóa đào tạo')
+    await page.getByRole('tab', { name: 'Danh mục khóa đào tạo' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Danh mục khóa đào tạo' })).toBeVisible()
+    await expect(nav.locator('.ant-menu-item-selected')).toHaveText('Khóa đào tạo')
   })
 
   await test.step('Chuyển sang Nhân viên: menu và quyền đổi theo', async () => {
@@ -27,7 +27,7 @@ test('Điều hướng – chuyển vai trò và các màn của QLĐT', async (
     await page.getByRole('menuitem', { name: cuoi('Nhân viên') }).click()
     await expect(nav.getByRole('menuitem')).toHaveCount(7)
     const tra = page.waitForResponse((r) => r.url().includes('/api/my/courses'))
-    await menu(page, 'Khóa học của tôi')
+    await menu(page, 'Khóa đào tạo của tôi')
     expect((await tra).request().headers()['x-active-role']).toBe('EMP')
   })
 

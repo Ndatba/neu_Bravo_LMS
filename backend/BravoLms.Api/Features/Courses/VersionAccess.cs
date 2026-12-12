@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BravoLms.Api.Features.Courses;
 
 /// <summary>
-/// Nạp phiên bản khóa học kèm kiểm tra phạm vi (QLĐT hoặc GV phụ trách) và khóa sửa:
+/// Nạp phiên bản khóa đào tạo kèm kiểm tra phạm vi (QLĐT hoặc GV phụ trách) và khóa sửa:
 /// chỉ phiên bản Nháp được sửa; phiên bản Chờ duyệt/Đã xuất bản/Lưu trữ là bất biến (409 VERSION_LOCKED).
 /// </summary>
 public class VersionAccess(AppDbContext db, ScopeService scope)

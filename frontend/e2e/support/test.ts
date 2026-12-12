@@ -38,7 +38,7 @@ export const test = base.extend<Fixtures, { duLieu: DuLieu }>({
 
 const moTrang = async (browser: Browser) => (await browser.newContext()).newPage()
 
-/** Tên đọc được của nút/mục menu có biểu tượng là "plus Tạo khóa học" → so phần cuối, phân biệt hoa thường. */
+/** Tên đọc được của nút/mục menu có biểu tượng là "plus Tạo khóa đào tạo" → so phần cuối, phân biệt hoa thường. */
 export const cuoi = (label: string) => new RegExp(`(^|\\s)${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`)
 
 /** Bấm mục menu bên trái. */

@@ -40,7 +40,7 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         if (await db.Courses.AnyAsync(c => codes.Contains(c.Code), ct))
         {
             var n = await AddHireDatesAsync(ct);
-            return "Dữ liệu trình diễn đã có (hoặc trùng mã khóa), không thêm khóa học."
+            return "Dữ liệu trình diễn đã có (hoặc trùng mã khóa), không thêm khóa đào tạo."
                    + (n > 0 ? $" Đã bổ sung ngày vào làm và nhân viên mới: {n} tài khoản." : "");
         }
 
@@ -52,7 +52,8 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         {
             // Mô tả người dùng đã tự viết thì giữ nguyên
             var c = await db.Courses.SingleOrDefaultAsync(x => x.Code == code, ct);
-            if (c is not null && (string.IsNullOrWhiteSpace(c.Description) || c.Description == $"Khóa học {c.Name}.")) c.Description = text;
+            if (c is not null && (string.IsNullOrWhiteSpace(c.Description) 
+                || c.Description == $"Khóa đào tạo {c.Name}." || c.Description == $"Khóa học {c.Name}.")) c.Description = text;
         }
 
         var staff = await AddStaffAsync(users, ct);
@@ -69,7 +70,7 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         db.AuditLogs.Add(new AuditLog { Action = "SEED", EntityType = "Database", Note = "Thêm dữ liệu trình diễn", CreatedAt = now });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
-        return $"Đã thêm {courses.Count} khóa học, {staff.Count} nhân viên, {docs.Count} tài liệu và lịch sử học tập mô phỏng.";
+        return $"Đã thêm {courses.Count} khóa đào tạo, {staff.Count} nhân viên, {docs.Count} tài liệu và lịch sử học tập mô phỏng.";
     }
 
     private static string PathOf(string file) => $"seed/demo/{file}.pdf";
@@ -148,7 +149,7 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         return count;
     }
 
-    // ───────── Tài liệu, khóa học ─────────
+    // ───────── Tài liệu, khóa đào tạo ─────────
 
     private async Task<Category> CategoryAsync(string type, string name, CancellationToken ct)
     {
@@ -159,7 +160,7 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         return c;
     }
 
-    /// <summary>Tài liệu đưa vào kho; trả phiên bản hiện hành theo tên tệp để hoạt động của khóa học dùng lại.</summary>
+    /// <summary>Tài liệu đưa vào kho; trả phiên bản hiện hành theo tên tệp để hoạt động của khóa đào tạo dùng lại.</summary>
     private async Task<Dictionary<string, DocumentVersion>> AddDocumentsAsync(Content spec, User author, User manager, CancellationToken ct)
     {
         var inCourses = spec.Courses.SelectMany(c => c.Modules).SelectMany(m => m.Activities).Where(a => a.Library).Select(a => a.Doc).ToHashSet();
@@ -522,10 +523,11 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
                 if (status != ClassStatus.Scheduled || i % 2 == 0) Complete(e, a, now.AddDays(-enrolledAgo + 1).AddHours(i));
             foreach (var s in sessions.Where(s => s.Status == SessionStatus.Done))
             {
-                var mark = fails && s == sessions[^1] ? AttendanceStatus.Absent : i % 5 == 3 ? AttendanceStatus.Late : AttendanceStatus.Present;
+                var mark = fails && s == sessions[^1] ? AttendanceStatus.Absent : AttendanceStatus.Present;
                 db.Attendances.Add(new Attendance
                 {
                     SessionId = s.SessionId, EnrollmentId = e.EnrollmentId, ClassId = cls.ClassId, Status = mark, RecordedBy = teacher.UserId, RecordedAt = s.EndTime,
+                    Note = mark == AttendanceStatus.Present && i % 5 == 3 ? "Đi muộn" : null,
                 });
                 if (mark != AttendanceStatus.Absent) Complete(e, acts.Single(a => a.ActivityId == s.ActivityId), s.EndTime);
             }

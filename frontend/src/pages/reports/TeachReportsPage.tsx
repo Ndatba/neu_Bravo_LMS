@@ -39,7 +39,7 @@ function SelfPacedReports() {
   const t = data?.totals
   const columns: ColumnsType<SelfPacedRow> = [
     {
-      title: 'Khóa học',
+      title: 'Khóa đào tạo',
       render: (_, r) => (r.courseId === 0 ? 'Tổng'
         : <>
           <Button type="link" className="bravo-inline-link" onClick={() => setCourseId(r.courseId)}>{r.courseCode} – {r.courseName}</Button>

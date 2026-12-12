@@ -3,7 +3,7 @@ import { BUOI_HOC, ngayVN, TAI_LIEU, type Khoa } from './support/api'
 import { chon, expect, hopThoai, menu, test, thongBao, xacNhan } from './support/test'
 
 // AD03: QLĐT mở đăng ký → nhân viên khám phá, đăng ký khóa Self-paced và chọn lớp Blended; lớp hết chỗ thì không đăng ký được.
-test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu, dangNhap }) => {
+test('AD03 – mở đăng ký và tự đăng ký khóa đào tạo', async ({ duLieu, dangNhap }) => {
   const gv = await duLieu.taiKhoan('INS', 'GV Lớp')
   const an = await duLieu.taiKhoan('EMP', 'NV An')
   const binh = await duLieu.taiKhoan('EMP', 'NV Bình')
@@ -12,11 +12,11 @@ test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu
   const lop = await duLieu.lop(blended, gv, 'Buổi đóng vai', { ngay: ngayVN(10), tu: '14:00', den: '17:00', capacity: 1 })
 
   const moKhoa = async (page: Page, khoa: Khoa) => {
-    await menu(page, 'Khám phá khóa học')
+    await menu(page, 'Khám phá khóa đào tạo')
     await page.getByPlaceholder('Tìm theo mã, tên, mô tả').fill(khoa.code)
     await page.getByPlaceholder('Tìm theo mã, tên, mô tả').press('Enter')
     await page.getByRole('heading', { name: khoa.name }).click()
-    await expect(page.getByText('Nội dung khóa học')).toBeVisible()
+    await expect(page.getByText('Nội dung khóa đào tạo')).toBeVisible()
   }
 
   const learner = await dangNhap(an)
@@ -36,7 +36,7 @@ test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu
       await form.getByRole('button', { name: 'Mở đăng ký' }).click()
       await expect(form).toBeHidden()
     }
-    await mo((form) => chon(form.getByLabel('Khóa học'), selfPaced.code, true))
+    await mo((form) => chon(form.getByLabel('Khóa đào tạo'), selfPaced.code, true))
     await expect(qldt.getByText(selfPaced.name)).toBeVisible()
     await mo(async (form) => {
       await form.getByRole('radio', { name: 'Lớp học' }).check()
@@ -73,7 +73,7 @@ test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu
   })
 
   await test.step('Khóa của tôi ghi nguồn "Tự đăng ký"', async () => {
-    await menu(learner, 'Khóa học của tôi')
+    await menu(learner, 'Khóa đào tạo của tôi')
     await expect(learner.getByText(selfPaced.name)).toBeVisible()
     await expect(learner.getByText(blended.name)).toBeVisible()
     await expect(learner.getByText('Tự đăng ký', { exact: true })).toHaveCount(2)

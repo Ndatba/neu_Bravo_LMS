@@ -90,7 +90,7 @@ public static class DevSeeder
         db.DocumentAccess.Add(new DocumentAccess { DocumentId = doc.DocumentId, DepartmentId = dTrienKhai.DepartmentId });
         await db.SaveChangesAsync(ct);
 
-        // ===== Khóa học =====
+        // ===== Khóa đào tạo =====
         var pending = new List<(Module Module, LearningActivity[] Activities)>();
         void Pending(Module m, params LearningActivity[] acts) => pending.Add((m, acts));
 
@@ -313,7 +313,7 @@ public static class DevSeeder
             var c = new Course
             {
                 Code = code, Name = name, CategoryId = cat.CategoryId, DeliveryMode = mode,
-                Description = $"Khóa học {name}.", Status = CourseStatus.Active, CreatedBy = qldt.UserId,
+                Description = $"Khóa đào tạo {name}.", Status = CourseStatus.Active, CreatedBy = qldt.UserId,
             };
             c.Versions.Add(new CourseVersion
             {

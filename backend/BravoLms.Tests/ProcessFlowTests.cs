@@ -234,7 +234,7 @@ public class ProcessFlowTests(DatabaseFixture db, ApiTestHost host) : IClassFixt
         (await Listed()).Should().BeFalse();
     }
 
-    [Fact(DisplayName = "Thông báo chấm bài: người chấm về trang Chấm bài, học viên về Khóa học của tôi")]
+    [Fact(DisplayName = "Thông báo chấm bài: người chấm về trang Chấm bài, học viên về Khóa đào tạo của tôi")]
     public async Task Grade_notification_links_by_recipient()
     {
         var title = $"Có bài nộp mới {Suffix()}";

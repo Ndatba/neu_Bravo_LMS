@@ -17,7 +17,7 @@ public record SaveCategoryRequest(
     [Required, MaxLength(200)] string Name,
     bool IsActive = true);
 
-/// <summary>FR02-01 Danh mục đào tạo (khóa học và tài liệu kho). Đọc: mọi người; ghi: QLĐT. Không xóa, chỉ ngừng dùng.</summary>
+/// <summary>FR02-01 Danh mục đào tạo (khóa đào tạo và tài liệu kho). Đọc: mọi người; ghi: QLĐT. Không xóa, chỉ ngừng dùng.</summary>
 [ApiController]
 [Route("api/categories")]
 [Authorize]

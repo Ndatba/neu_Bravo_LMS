@@ -61,7 +61,7 @@ CREATE VIEW dbo.vw_ClassAttendance AS
 SELECT e.ClassId, e.EnrollmentId, e.UserId,
        s.SessionId, s.ActivityId, s.StartTime, s.EndTime,
        a.Status AS AttendanceStatus,
-       CAST(CASE WHEN a.Status IN ('PRESENT', 'LATE') THEN 1 ELSE 0 END AS bit) AS IsAttended
+       CAST(CASE WHEN a.Status = 'PRESENT' THEN 1 ELSE 0 END AS bit) AS IsAttended
 FROM dbo.Enrollments e
 JOIN dbo.ClassSessions s       ON s.ClassId = e.ClassId AND s.Status <> 'CANCELLED'
 JOIN dbo.LearningActivities la ON la.ActivityId = s.ActivityId AND la.RequireAttendance = 1

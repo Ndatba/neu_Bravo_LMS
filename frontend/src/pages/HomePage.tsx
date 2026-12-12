@@ -95,15 +95,15 @@ function LearnerHome({ fullName }: { fullName: string }) {
       {mine.error ? <Card><BlockError error={mine.error} onRetry={() => mine.refetch()} /></Card>
         : !courses ? <Card><Skeleton active title={false} /></Card>
           : !first ? (
-            <Hero label="Học tiếp" title="Bạn chưa có khóa nào đang học" side={<Button type="primary" size="large" onClick={() => navigate('/explore')}>Khám phá khóa học</Button>}>
+            <Hero label="Học tiếp" title="Bạn chưa có khóa nào đang học" side={<Button type="primary" size="large" onClick={() => navigate('/explore')}>Khám phá khóa đào tạo</Button>}>
               Chọn một khóa đang mở đăng ký để bắt đầu.
             </Hero>
           ) : (
             <Hero label={first.status === 'NOT_STARTED' ? 'Bắt đầu học' : 'Học tiếp'} title={first.courseName}
               progress={{ done: first.completedRequiredCount, total: first.requiredCount }}
               side={<>
-                <Button type="primary" size="large" aria-label={`${(first.next && NEXT_ACTION[first.next.activityType]) ?? 'Mở khóa học'}: ${first.courseName}`}
-                  onClick={() => navigate(`/learn/${first.enrollmentId}`)}>{(first.next && NEXT_ACTION[first.next.activityType]) ?? 'Mở khóa học'}</Button>
+                <Button type="primary" size="large" aria-label={`${(first.next && NEXT_ACTION[first.next.activityType]) ?? 'Mở khóa đào tạo'}: ${first.courseName}`}
+                  onClick={() => navigate(`/learn/${first.enrollmentId}`)}>{(first.next && NEXT_ACTION[first.next.activityType]) ?? 'Mở khóa đào tạo'}</Button>
                 <span className={first.isOverdue ? 'bravo-hero-late' : 'bravo-hero-label'}>{first.dueDate ? `${first.isOverdue ? 'Đã quá hạn' : 'Hạn'} ${fmtDate(first.dueDate)}` : 'Không có hạn'}</span>
               </>}>
               {first.next ? `Bài kế tiếp: ${first.next.title}` : 'Không còn bài nào mở lúc này.'}

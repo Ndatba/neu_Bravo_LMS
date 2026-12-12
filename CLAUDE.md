@@ -7,9 +7,10 @@
 - **Đề tài khóa luận:** "Xây dựng ứng dụng web quản lý hoạt động đào tạo nội bộ tại Công ty Cổ phần Phần mềm BRAVO" (BRAVO LMS).
 - **Loại hệ thống:** Corporate LMS nội bộ, hỗ trợ **Self-paced** và **Blended learning**.
 - **4 tác nhân:** NV (Nhân viên), GV (Giảng viên), QLĐT (Quản lý đào tạo), QTH (Quản trị hệ thống).
-- **BFD 6 nhóm:** F01 Quản trị hệ thống, F02 Khóa học và kho tài liệu, F03 Tổ chức đào tạo, F04 Học tập và đánh giá, F05 Diễn đàn, F06 Báo cáo.
-- **5 quy trình (Activity Diagram):** AD01 Xây dựng và xuất bản khóa học, AD02 Tổ chức và phân công đào tạo, AD03 Đăng ký khóa học, AD04 Học Self-paced, AD05 Học Blended.
+- **BFD 6 nhóm:** F01 Quản trị hệ thống, F02 Khóa đào tạo và kho tài liệu, F03 Tổ chức đào tạo, F04 Học tập và đánh giá, F05 Diễn đàn, F06 Báo cáo.
+- **5 quy trình (Activity Diagram):** AD01 Xây dựng và xuất bản khóa đào tạo, AD02 Tổ chức và phân công đào tạo, AD03 Đăng ký khóa đào tạo, AD04 Học Self-paced, AD05 Học Blended.
 - **Người làm:** một người làm toàn bộ (phân tích, backend, frontend, kiểm thử).
+- **Cách gọi:** giao diện và tài liệu dùng "khóa đào tạo", không dùng "khóa học"; mã và tên bảng vẫn là `Course`.
 - **Ngôn ngữ làm việc:** tiếng Việt. Tài liệu viết tiếng Việt; tên bảng/cột/code tiếng Anh.
 
 ## 2. Bản đồ tệp
@@ -17,8 +18,8 @@
 | Tệp | Nội dung | Ghi chú |
 |---|---|---|
 | `tai-lieu-goc/BRAVO-LMS-Scope.md` | Phạm vi ban đầu | Chưa cập nhật theo 27 bảng (còn nhắc Roles, DocumentBookmarks ở phần gợi ý dữ liệu) — cố ý giữ nguyên |
-| `tai-lieu-goc/BRAVO-LMS-Dac-Ta-Yeu-Cau.md` | Đặc tả FR/NFR, BR-01→BR-16, AT-01→AT-15, chính sách PL-01→PL-07 (mục 2.4a) | **Bản 1.4**; thay đổi đánh dấu *(cập nhật 1.1)* → *(cập nhật 1.4)* |
-| `tai-lieu-goc/BRAVO-LMS-Mo-Ta-5-Quy-Trinh.md` | Mô tả AD01–AD05 | **Bản 1.4** |
+| `tai-lieu-goc/BRAVO-LMS-Dac-Ta-Yeu-Cau.md` | Đặc tả FR/NFR, BR-01→BR-16, AT-01→AT-15, chính sách PL-01→PL-07 (mục 2.4a) | **Bản 1.5**; thay đổi đánh dấu *(cập nhật 1.1)* → *(cập nhật 1.5)* |
+| `tai-lieu-goc/BRAVO-LMS-Mo-Ta-5-Quy-Trinh.md` | Mô tả AD01–AD05 | **Bản 1.5** |
 | `tai-lieu-goc/*.drawio` | BFD/Use Case (27 bảng), 5 Activity Diagram, 3 State Diagram, Use Case chuẩn UML | Người dùng tự vẽ/sửa trong draw.io |
 | `BRAVO-LMS-Thong-Nhat-Nghiep-Vu-27-Bang.md` | Nghiệp vụ bị loại (X-01→X-08), đơn giản hóa (S-01→S-13), chính sách cố định (3a), ghi danh dùng chung giữa chương trình (mục 4: P-01→P-04, T1→T4), ràng buộc C-01→C-10 | Tài liệu ưu tiên khi mâu thuẫn về dữ liệu/nghiệp vụ |
 | `BRAVO-LMS-Dac-Ta-CSDL-27-Bang.md` | **Đặc tả chi tiết 27 bảng**: cột, kiểu SQL Server, ràng buộc, 4 view báo cáo, đối chiếu BR, danh sách cột đã bỏ | Nguồn chuẩn để viết migration |
@@ -48,7 +49,7 @@
 | Nhóm | Bảng |
 |---|---|
 | Hệ thống và tổ chức (6) | Departments, Positions, Users, UserRoles, Notifications, AuditLogs |
-| Khóa học và đánh giá (7) | Categories, Courses, CourseVersions, Modules, LearningActivities, Questions, InstructorAssignments |
+| Khóa đào tạo và đánh giá (7) | Categories, Courses, CourseVersions, Modules, LearningActivities, Questions, InstructorAssignments |
 | Kho tài liệu (3) | Documents, DocumentVersions, DocumentAccess |
 | Tổ chức đào tạo (6) | LearningPaths, LearningPathCourses, TrainingAssignments, Classes, ClassSessions, Enrollments |
 | Học tập (4) | ActivityProgress, QuizAttempts, AssignmentSubmissions, Attendances |
@@ -58,7 +59,7 @@
 
 - Phân cấp: Course → CourseVersion → Module → LearningActivity. Phiên bản đã xuất bản không được sửa; mỗi khóa tối đa 1 phiên bản `PUBLISHED`.
 - Self-paced ghi danh thẳng vào phiên bản, không có lớp; Blended bắt buộc qua `Classes` đúng phiên bản (BR-02, khóa ngoại kép).
-- **Ghi danh thuộc về nhân viên + khóa học, không thuộc chương trình.** Tối đa 1 ghi danh đang hiệu lực mỗi (UserId, CourseId) — unique index có lọc (BR-15). Tiến độ chương trình tính theo nhân viên + khóa với `AcceptPriorResult` (BR-16). `Enrollments.TrainingAssignmentId` chỉ là nguồn tạo.
+- **Ghi danh thuộc về nhân viên + khóa đào tạo, không thuộc chương trình.** Tối đa 1 ghi danh đang hiệu lực mỗi (UserId, CourseId) — unique index có lọc (BR-15). Tiến độ chương trình tính theo nhân viên + khóa với `AcceptPriorResult` (BR-16). `Enrollments.TrainingAssignmentId` chỉ là nguồn tạo.
 - Khi giao học: xét T1 (chưa có → tạo mới), T2 (đang học → dùng chung), T3 (đã đạt → công nhận), T4 (trượt/hủy → tạo mới).
 - `TrainingAssignments` Mode `ASSIGN` = mỗi nhân viên một dòng (chốt danh sách lúc giao, chung `BatchId`); Mode `OPEN` = nhóm đối tượng được tự đăng ký.
 - Sức chứa lớp: `UPDATE Classes SET EnrolledCount += 1 WHERE EnrolledCount < Capacity` trong transaction.
@@ -81,12 +82,12 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 |---|---|---|
 | 0 | Khung API (cookie auth, antiforgery, ProblemDetails, AuditLogs), migration 27 bảng + FK kép + view, FE đăng nhập/menu | 11 |
 | 1 | F01 quản trị: tài khoản, vai trò, phòng ban/chức danh, nhật ký, hồ sơ | 28 |
-| 2 | Soạn khóa học: danh mục, khóa, phiên bản, chương, hoạt động, tải tệp | 38 |
+| 2 | Soạn khóa đào tạo: danh mục, khóa, phiên bản, chương, hoạt động, tải tệp | 38 |
 | 3 | Câu hỏi, gửi duyệt/trả về/xuất bản, thông báo → **AD01** | 60 |
 | 4 | Kho tài liệu: phạm vi xem, phiên bản, duyệt, tìm kiếm | 79 |
 | 5 | Chương trình đào tạo, lớp Blended, buổi học | 97 |
 | 6 | Giao học T1–T4, mở đăng ký, ghi danh → **AD02** | 113 |
-| 7 | Khám phá, tự đăng ký, Khóa học của tôi, Nhiệm vụ, trang học (video chặn tua, tiếp tục, xác nhận đọc) → **AD03** | 130 |
+| 7 | Khám phá, tự đăng ký, Khóa đào tạo của tôi, Nhiệm vụ, trang học (video chặn tua, tiếp tục, xác nhận đọc) → **AD03** | 130 |
 | 8 | Làm quiz (xáo đề, tự lưu, đồng hồ máy chủ, chống nộp trùng, hết giờ), nộp/chấm bài tập theo phạm vi GV, xét hoàn thành + thông báo → **AD04** | 149 |
 | 9 | Điểm danh (BR-08) → hoàn thành buổi học, ma trận theo dõi lớp, chốt kết quả lớp (CLOSED/FAILED), lịch tháng NV/GV/QLĐT, tiến độ chương trình cho QLĐT, nhắc hạn/nhắc buổi → **AD05** (đủ 5 quy trình) | 163 |
 | 10 | Diễn đàn chung khóa + riêng lớp: chủ đề/phản hồi + 1 tệp, sửa bài mình, chọn câu trả lời, ghim/ẩn (AuditLogs), chỉ đọc/tắt, người đã rời chỉ xem, thông báo phản hồi, AT-12 | 183 |
@@ -97,10 +98,11 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | + | Điều hướng theo vai trò đang dùng (`X-Active-Role`), sidebar riêng 4 vai trò; màn Kiểm duyệt, Quản lý ghi danh, Hồ sơ đào tạo, Chương trình của tôi; trang học 6 tab; GV theo dõi khóa Self-paced | 239 + 6 E2E |
 | + | Nâng cấp giao diện đợt 1: thanh trên trắng + ô tìm nhanh, Tổng quan NV/GV có khối việc kế tiếp và lịch (bỏ mục menu lịch), thẻ khóa có bìa | 239 + 6 E2E |
 | + | Nâng cấp 11 màn QLĐT (TM-01→11): bộ lọc trên đường dẫn, hàng việc cần xử lý, báo cáo xuất Excel/PDF theo mã BC-DT01→05, HS-DT01; nhãn "Tự học trực tuyến"/"Học kết hợp" | 243 + 7 E2E |
-| + | Giao diện có điểm nhấn đợt 1: trang học chế độ tập trung, tổng quan QLĐT/GV/QTH, bìa khóa học có họa tiết, lệnh `seed-demo` | 243 + 7 E2E |
+| + | Giao diện có điểm nhấn đợt 1: trang học chế độ tập trung, tổng quan QLĐT/GV/QTH, bìa khóa đào tạo có họa tiết, lệnh `seed-demo` | 243 + 7 E2E |
 | + | Nối liền 5 quy trình: hết lượt kiểm tra thì chốt điểm cao nhất (Self-paced tự kết thúc chưa đạt), khóa tiên quyết trong chương trình chặn thật, báo khi mở đăng ký, lớp quá ngày vào việc cần xử lý, thông báo chấm bài dẫn đúng trang; hướng dẫn `docs/huong-dan-5-quy-trinh.md` | 248 + 7 E2E |
 | + | Giao diện đợt 2: tổng quan QLĐT lưới 7/5 (lịch trái, việc cần xử lý mở/gập có nút Hoàn thành bên phải), bóng thẻ, đăng nhập, hình trạng thái rỗng, bảng thành thẻ trên điện thoại | 248 + 7 E2E |
 | + | Giao học: bảng chọn học viên lọc đồng thời phòng ban và chức danh, lọc nhân viên mới (`Users.HireDate`) và người chưa có nội dung, thêm bớt từng người kể cả ở bước xem trước | 250 + 7 E2E |
+| + | Điểm danh 3 trạng thái (vắng có phép kèm lý do), QLĐT "Đăng ngay" khóa và tài liệu, nhãn "Phù hợp với", đổi "khóa học" thành "khóa đào tạo" | 250 + 7 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
 - **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; bài tập không cho nộp lại bị chấm chưa đạt trong khóa Self-paced chưa tự kết thúc; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe.

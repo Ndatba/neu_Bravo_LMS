@@ -103,7 +103,7 @@ function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
         <RowActions name={`đợt ${b.contentCode}`} actions={[
           { label: 'Xem chi tiết đợt', onClick: () => setViewing({ id: b.batchId }) },
           { label: 'Xem ghi danh', to: enrollmentsOf(b) },
-          { label: b.contentType === 'PATH' ? 'Mở chương trình' : b.contentType === 'CLASS' ? 'Mở trang lớp' : 'Mở khóa học', to: contentPath(b) },
+          { label: b.contentType === 'PATH' ? 'Mở chương trình' : b.contentType === 'CLASS' ? 'Mở trang lớp' : 'Mở khóa đào tạo', to: contentPath(b) },
           b.activeCount > 0 && { label: isOpen ? 'Đóng đăng ký' : 'Hủy đợt giao', danger: true, onClick: () => setViewing({ id: b.batchId, cancel: true }) },
         ]} />
       ),
@@ -246,7 +246,7 @@ function OpenModal({ onClose, onDone }: { onClose: () => void; onDone: () => voi
             </Form.Item>
           )
           : (
-            <Form.Item name="courseId" label="Khóa học" rules={[{ required: true, message: 'Chọn khóa' }]}>
+            <Form.Item name="courseId" label="Khóa đào tạo" rules={[{ required: true, message: 'Chọn khóa' }]}>
               <Select showSearch optionFilterProp="label" placeholder="Chọn khóa tự học đã xuất bản"
                 options={options?.courses.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name} (bản ${c.versionNo})` }))} />
             </Form.Item>

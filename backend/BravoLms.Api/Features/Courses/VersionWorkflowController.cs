@@ -25,6 +25,7 @@ public record HistoryItem(DateTime At, string Action, int? VersionNo, string? Us
 /// <summary>
 /// AD01 — gửi duyệt, yêu cầu chỉnh sửa, xuất bản, phiên bản mới, ngừng công bố (FR02-07 → FR02-10).
 /// Nháp → Chờ duyệt (GV/QLĐT, phải qua bộ kiểm tra) → Nháp (QLĐT trả về, có phản hồi) hoặc Đã xuất bản (QLĐT).
+/// QLĐT được đăng thẳng từ Nháp (<see cref="PublishNow"/>).
 /// Xuất bản bản mới thì bản xuất bản cũ chuyển Lưu trữ; ghi danh cũ vẫn trỏ phiên bản cũ (BR-10).
 /// Lịch sử thao tác ghi AuditLogs (EntityType = CourseVersion), không lưu thành cột.
 /// </summary>
@@ -91,6 +92,23 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     public async Task<VersionSummary> Publish(int vid, ReviewDecisionRequest req, CancellationToken ct)
     {
         var v = await LoadPendingAsync(vid, ct);
+        return await PublishAsync(v, req.Note, null, ct);
+    }
+
+    /// <summary>
+    /// QLĐT đăng ngay phiên bản Nháp, không phải tự gửi rồi tự duyệt. Nội dung vẫn qua đúng bộ kiểm tra của bước gửi duyệt;
+    /// nhật ký ghi rõ là đăng ngay. Giảng viên vẫn phải gửi duyệt.
+    /// </summary>
+    [HttpPost("course-versions/{vid:int}/publish-now")]
+    [Authorize(Roles = RoleCodes.TrainingManager)]
+    public async Task<VersionSummary> PublishNow(int vid, CancellationToken ct)
+    {
+        var v = await access.LoadAsync(vid, forEdit: true, ct);
+        return await PublishAsync(v, null, "Đăng ngay, không qua gửi duyệt", ct);
+    }
+
+    private async Task<VersionSummary> PublishAsync(CourseVersion v, string? note, string? auditNote, CancellationToken ct)
+    {
         var course = await CourseOfAsync(v, ct);
         EnsureCourseActive(course);
         await EnsureValidAsync(v, ct);
@@ -107,11 +125,11 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
 
         v.Status = VersionStatus.Published;
         v.PublishedAt = DateTime.UtcNow;
-        v.ReviewNote = string.IsNullOrWhiteSpace(req.Note) ? null : req.Note.Trim();
-        audit.Log("VERSION_PUBLISH", Entity, vid, note: v.ReviewNote);
+        v.ReviewNote = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+        audit.Log("VERSION_PUBLISH", Entity, v.CourseVersionId, note: auditNote ?? v.ReviewNote);
         notifier.Send(await notifier.CourseInstructorsAsync(course.CourseId, ct), NotificationTypes.Publish,
             $"Khóa {course.Code} – {course.Name} (bản {v.VersionNo}) đã được xuất bản", v.ReviewNote,
-            NotificationRefs.CourseVersion, vid);
+            NotificationRefs.CourseVersion, v.CourseVersionId);
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
         return Summary(v);
@@ -126,7 +144,7 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     {
         await scope.EnsureCanManageCourseAsync(courseId, ct);
         var course = await db.Courses.SingleOrDefaultAsync(c => c.CourseId == courseId, ct)
-                     ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
+                     ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
         EnsureCourseActive(course);
         var versions = await db.CourseVersions.AsNoTracking().Where(x => x.CourseId == courseId).ToListAsync(ct);
         if (versions.Any(x => x.Status is VersionStatus.Draft or VersionStatus.Pending))
@@ -156,8 +174,8 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     public async Task<IActionResult> Archive(int courseId, ArchiveCourseRequest req, CancellationToken ct)
     {
         var c = await db.Courses.SingleOrDefaultAsync(x => x.CourseId == courseId, ct)
-                ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
-        if (c.Status == CourseStatus.Archived) throw new BusinessException("Khóa học đã ngừng hoạt động.");
+                ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
+        if (c.Status == CourseStatus.Archived) throw new BusinessException("Khóa đào tạo đã ngừng hoạt động.");
         c.Status = CourseStatus.Archived;
         audit.Log("COURSE_ARCHIVE", "Course", courseId, note: req.Reason.Trim());
         await db.SaveChangesAsync(ct);
@@ -169,8 +187,8 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     public async Task<IActionResult> Restore(int courseId, CancellationToken ct)
     {
         var c = await db.Courses.SingleOrDefaultAsync(x => x.CourseId == courseId, ct)
-                ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
-        if (c.Status != CourseStatus.Archived) throw new BusinessException("Khóa học đang hoạt động.");
+                ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
+        if (c.Status != CourseStatus.Archived) throw new BusinessException("Khóa đào tạo đang hoạt động.");
         c.Status = CourseStatus.Active;
         audit.Log("COURSE_RESTORE", "Course", courseId);
         await db.SaveChangesAsync(ct);
@@ -234,7 +252,7 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     private static void EnsureCourseActive(Course c)
     {
         if (c.Status == CourseStatus.Archived)
-            throw new BusinessException("Khóa học đã ngừng hoạt động; khôi phục khóa trước khi thao tác.", StatusCodes.Status409Conflict);
+            throw new BusinessException("Khóa đào tạo đã ngừng hoạt động; khôi phục khóa trước khi thao tác.", StatusCodes.Status409Conflict);
     }
 
     private async Task EnsureValidAsync(CourseVersion v, CancellationToken ct)

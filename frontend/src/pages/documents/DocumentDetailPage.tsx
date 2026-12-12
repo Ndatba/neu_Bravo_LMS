@@ -134,6 +134,16 @@ function Header({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionDto 
     onOk: () => act.submit.mutateAsync(undefined).then(() => message.success('Đã gửi duyệt')),
   })
 
+  const publishNow = () => modal.confirm({
+    title: `Đăng ngay bản ${open!.versionNo}?`,
+    content: (doc.status === 'UNPUBLISHED'
+      ? 'Bản này thành bản hiện hành, không qua bước chờ duyệt; tài liệu vẫn ngừng công bố cho tới khi bấm “Công bố lại”.'
+      : 'Bản này được công bố luôn trong kho, không qua bước chờ duyệt, và sau đó không sửa được nữa.')
+      + (doc.visibility === 'ALL' ? ' Mọi nhân viên đều xem được.' : ' Chỉ người trong phạm vi truy cập xem được.'),
+    okText: 'Đăng ngay',
+    onOk: () => act.publishNow.mutateAsync(undefined).then(() => message.success('Đã đăng')),
+  })
+
   return (
     <>
       <PageHeader
@@ -141,7 +151,8 @@ function Header({ doc, open }: { doc: DocumentDetail; open?: DocumentVersionDto 
         parents={[doc.canManage ? menuParent(role, '/manage/documents', '/documents') : ['Kho tài liệu', '/documents']]}
         status={(doc.canManage || doc.status !== 'PUBLISHED') && <LabelTag map={DOCUMENT_STATUS} code={doc.status} />}
         actions={doc.canManage && <HeaderActions actions={[
-          editable && { label: `Gửi duyệt bản ${open.versionNo}`, primary: true, loading: act.submit.isPending, onClick: submit },
+          editable && doc.canReview && { label: 'Đăng ngay', primary: true, loading: act.publishNow.isPending, onClick: publishNow },
+          editable && { label: `Gửi duyệt bản ${open.versionNo}`, primary: !doc.canReview, loading: act.submit.isPending, onClick: submit },
           pending && doc.canReview && {
             label: doc.status === 'DRAFT' || doc.status === 'PENDING' ? 'Duyệt và công bố' : `Duyệt bản ${open.versionNo}`,
             primary: true, onClick: () => setDialog('approve'),
@@ -211,13 +222,13 @@ function UploadVersionModal({ doc, replacing, onClose }: { doc: DocumentDetail; 
       onOk={() => {
         setProgress(0)
         act.uploadVersion.mutate({ file: file!, changeNote: note.trim() || undefined, onProgress: setProgress }, {
-          onSuccess: () => { message.success('Đã tải lên. Bấm “Gửi duyệt” khi sẵn sàng.'); onClose() },
+          onSuccess: () => { message.success(doc.canReview ? 'Đã tải lên. Bấm “Đăng ngay” khi sẵn sàng.' : 'Đã tải lên. Bấm “Gửi duyệt” khi sẵn sàng.'); onClose() },
           onSettled: () => setProgress(undefined),
         })
       }}>
       <Alert type="info" showIcon style={{ marginBottom: 12 }} message={replacing
-        ? 'Bản này chưa được duyệt nên chưa khóa học nào dùng; tệp cũ được thay thế.'
-        : 'Bản hiện hành vẫn được dùng cho tới khi bản mới được duyệt. Hoạt động khóa học đã gắn bản cũ giữ nguyên bản cũ.'} />
+        ? 'Bản này chưa được duyệt nên chưa khóa đào tạo nào dùng; tệp cũ được thay thế.'
+        : 'Bản hiện hành vẫn được dùng cho tới khi bản mới được duyệt. Hoạt động khóa đào tạo đã gắn bản cũ giữ nguyên bản cũ.'} />
       <Upload.Dragger accept={DOCUMENT_ACCEPT} maxCount={1} showUploadList={false} beforeUpload={(f) => { setFile(f); return false }}>
         <p className="ant-upload-drag-icon"><InboxOutlined /></p>
         <p>{file ? `Đã chọn: ${file.name}` : `Kéo thả hoặc bấm để chọn tệp (${DOCUMENT_ACCEPT.split(',').join(', ')})`}</p>
@@ -258,7 +269,7 @@ function NoteModal({ kind, doc, versionNo, onClose }: {
         <Alert type="info" showIcon style={{ marginBottom: 12 }}
           message={doc.status === 'UNPUBLISHED'
             ? 'Bản này thành bản hiện hành; tài liệu vẫn ngừng công bố cho tới khi bấm “Công bố lại”.'
-            : 'Bản này thành bản hiện hành trong kho. Phiên bản đã duyệt không sửa được; hoạt động khóa học đã gắn bản cũ giữ nguyên.'} />
+            : 'Bản này thành bản hiện hành trong kho. Phiên bản đã duyệt không sửa được; hoạt động khóa đào tạo đã gắn bản cũ giữ nguyên.'} />
       )}
       {kind === 'approve' && doc.visibility === 'RESTRICTED' && (
         <div style={{ marginBottom: 12 }}>Phạm vi: <AccessSummary visibility={doc.visibility} access={doc.access} /></div>

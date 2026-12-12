@@ -35,14 +35,14 @@ public class ForumService(AppDbContext db, ICurrentUser me)
     public async Task<BoardState> LoadAsync(int courseId, int? classId, CancellationToken ct)
     {
         var course = await db.Courses.SingleOrDefaultAsync(c => c.CourseId == courseId, ct)
-                     ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
+                     ?? throw new BusinessException("Không tìm thấy khóa đào tạo.", StatusCodes.Status404NotFound);
         Class? cls = null;
         if (classId is { } cid)
         {
             cls = await db.Classes.SingleOrDefaultAsync(c => c.ClassId == cid, ct)
                   ?? throw new BusinessException("Không tìm thấy lớp.", StatusCodes.Status404NotFound);
             if (cls.CourseId != courseId)
-                throw new BusinessException("Lớp không thuộc khóa học này.", StatusCodes.Status400BadRequest, "CLASS_COURSE_MISMATCH");
+                throw new BusinessException("Lớp không thuộc khóa đào tạo này.", StatusCodes.Status400BadRequest, "CLASS_COURSE_MISMATCH");
         }
         var m = await MembershipAsync(courseId, classId, ct);
         var access = ForumRules.Evaluate(m, cls?.ForumEnabled ?? course.ForumEnabled, cls?.ForumReadOnly ?? course.ForumReadOnly);

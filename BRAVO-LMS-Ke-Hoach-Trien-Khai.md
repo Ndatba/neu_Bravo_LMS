@@ -30,7 +30,7 @@ Trình duyệt (React SPA)
         ▼
 ASP.NET Core Web API (modular monolith, 1 tiến trình)
   ├── Identity, Organization, Audit, Notification
-  ├── Catalog (khóa học, phiên bản, hoạt động, câu hỏi)
+  ├── Catalog (khóa đào tạo, phiên bản, hoạt động, câu hỏi)
   ├── Documents
   ├── Training (chương trình, giao học, lớp, buổi, ghi danh)
   ├── Learning (tiến độ, quiz, bài nộp, điểm danh, xét hoàn thành)
@@ -147,7 +147,7 @@ e2e/  load/
 |---|---|---|---|---|
 | S0 | 1–2 | Chuẩn bị, khung dự án, migration | — | 27 bảng |
 | S1 | 3–4 | Đăng nhập, tài khoản, tổ chức, vai trò, nhật ký | — | Users, UserRoles, Departments, Positions, AuditLogs |
-| S2 | 5–6 | Danh mục, khóa học, phiên bản, chương, hoạt động, upload | — | Categories, Courses, CourseVersions, Modules, LearningActivities, InstructorAssignments |
+| S2 | 5–6 | Danh mục, khóa đào tạo, phiên bản, chương, hoạt động, upload | — | Categories, Courses, CourseVersions, Modules, LearningActivities, InstructorAssignments |
 | S3 | 7–8 | Câu hỏi quiz, gửi duyệt, xuất bản, phiên bản mới, thông báo | **AD01** | Questions, Notifications |
 | S4 | 9–10 | Kho tài liệu | — | Documents, DocumentVersions, DocumentAccess |
 | S5 | 11–12 | Chương trình, mở lớp, lịch buổi, phân công GV lớp | — | LearningPaths, LearningPathCourses, Classes, ClassSessions |
@@ -195,13 +195,13 @@ Như mục 3.2. **Demo:** đăng nhập bằng tài khoản seed, thấy menu đ
 
 **Demo:** QTH tạo nhân viên, gán vai trò GV; đăng nhập bằng 4 vai trò thấy 4 menu khác nhau.
 
-### S2 — Soạn khóa học (tuần 5–6)
+### S2 — Soạn khóa đào tạo (tuần 5–6)
 
 **FR:** FR02-01 → FR02-06.
 
 | Mảng | Công việc |
 |---|---|
-| BE | Danh mục khóa học (cây); CRUD khóa học; tự tạo phiên bản 1 ở trạng thái Nháp; CRUD chương và hoạt động 5 loại; đổi thứ tự; tiên quyết (cùng phiên bản, không vòng lặp) |
+| BE | Danh mục khóa đào tạo (cây); CRUD khóa đào tạo; tự tạo phiên bản 1 ở trạng thái Nháp; CRUD chương và hoạt động 5 loại; đổi thứ tự; tiên quyết (cùng phiên bản, không vòng lặp) |
 | BE | `FileStorage` (lưu ổ đĩa, tên tệp ngẫu nhiên, kiểm tra đuôi/kích thước theo cấu hình); upload học liệu; API phát tệp có Range và kiểm tra quyền |
 | BE | Phân công GV nội dung; GV chỉ sửa khóa mình phụ trách |
 | FE | Cây danh mục; danh sách khóa; form tạo khóa; **trình soạn khóa** (cây chương–hoạt động bên trái, form chi tiết bên phải); upload có thanh tiến độ; phân công GV |
@@ -237,7 +237,7 @@ Như mục 3.2. **Demo:** đăng nhập bằng tài khoản seed, thấy menu đ
 | Test | Test tài liệu `RESTRICTED` không tải được qua URL trực tiếp (AT-12) |
 | Làm gọn | Chỉ xem trước PDF; tệp Office tải về |
 
-**Demo:** GV đăng tài liệu "Quy trình triển khai ERP", QLĐT công bố cho Phòng Triển khai; nhân viên phòng khác không thấy; GV gắn tài liệu vào khóa học.
+**Demo:** GV đăng tài liệu "Quy trình triển khai ERP", QLĐT công bố cho Phòng Triển khai; nhân viên phòng khác không thấy; GV gắn tài liệu vào khóa đào tạo.
 
 ### S5 — Chương trình và lớp (tuần 11–12)
 
@@ -275,8 +275,8 @@ Như mục 3.2. **Demo:** đăng nhập bằng tài khoản seed, thấy menu đ
 | Mảng | Công việc |
 |---|---|
 | BE | Danh sách khóa/lớp đang mở cho người dùng hiện tại; đăng ký Self-paced; đăng ký lớp có giới hạn chỗ (transaction điều kiện) |
-| BE | Khóa học của tôi, nhiệm vụ được giao; mở nội dung theo phiên bản đã ghi danh; khóa/mở hoạt động theo tiên quyết; heartbeat video (chặn tua), vị trí tiếp tục, xác nhận đọc; `CompletionService` bản đầu (video, tài liệu) |
-| FE | Trang khám phá (lọc, chi tiết, chọn lớp, nút đăng ký chống bấm hai lần); khóa học của tôi; nhiệm vụ của tôi |
+| BE | Khóa đào tạo của tôi, nhiệm vụ được giao; mở nội dung theo phiên bản đã ghi danh; khóa/mở hoạt động theo tiên quyết; heartbeat video (chặn tua), vị trí tiếp tục, xác nhận đọc; `CompletionService` bản đầu (video, tài liệu) |
+| FE | Trang khám phá (lọc, chi tiết, chọn lớp, nút đăng ký chống bấm hai lần); khóa đào tạo của tôi; nhiệm vụ của tôi |
 | FE | **Trang học:** mục lục bên trái có biểu tượng trạng thái/khóa, khung nội dung (video, PDF, nút xác nhận đọc), thanh tiến độ; responsive từ 360 px |
 | Test | **k6: 50 người cùng đăng ký lớp còn 5 chỗ → đúng 5 ghi danh** (NFR-P03, AT-06); test tua video không được tính |
 
@@ -381,7 +381,7 @@ Các phần cắt được ghi vào chương "Hướng phát triển" của báo
 |---|---|---|:-:|
 | Đăng nhập, hồ sơ, đổi mật khẩu, thông báo | Mọi người | S1, S3 | 4 |
 | Quản trị tài khoản, tổ chức, vai trò, nhật ký | QTH | S1 | 5 |
-| Danh mục, khóa học, trình soạn khóa, câu hỏi, duyệt | QLĐT, GV | S2, S3 | 7 |
+| Danh mục, khóa đào tạo, trình soạn khóa, câu hỏi, duyệt | QLĐT, GV | S2, S3 | 7 |
 | Kho tài liệu | Mọi người | S4 | 4 |
 | Chương trình, lớp, buổi học, wizard giao học, ghi danh | QLĐT | S5, S6 | 6 |
 | Khám phá, khóa của tôi, nhiệm vụ, trang học, làm quiz, nộp bài | NV | S7, S8 | 7 |

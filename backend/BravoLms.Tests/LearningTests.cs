@@ -187,6 +187,40 @@ public class LearningTests(DatabaseFixture db, ApiTestHost host) : IClassFixture
         doneList.Should().ContainSingle(c => c.EnrollmentId == e && c.Result == EnrollmentResults.Passed && c.ProgressPercent == 100);
     }
 
+    /// <summary>
+    /// Trang học gửi các yêu cầu song song: rời video thì gửi nhịp cuối cùng lúc mở hoạt động kế tiếp. Không yêu cầu nào được báo
+    /// trùng và tiến độ ghi danh phải tính đủ cả hai hoạt động (lỗi do E2E AD04 phát hiện).
+    /// </summary>
+    [Fact]
+    public async Task Parallel_progress_requests_of_one_learner_are_serialized()
+    {
+        var tm = await host.LoginAsync("qldt");
+        var erp = await CourseIdAsync(tm, "ERP-101");
+        var (dept, users) = await NewTeamAsync(6);
+        await OpenAsync(tm, erp, null, dept);
+        foreach (var user in users)
+        {
+            var me = await host.LoginAsync(user);
+            var e = (await Ok<RegisterResult>(await me.PostAsJsonAsync("/api/catalog/register", new RegisterRequest(erp, null)))).EnrollmentId;
+            var view = (await me.GetFromJsonAsync<LearnView>($"/api/learn/{e}"))!;
+            var video = Act(view, ActivityTypes.Video).ActivityId;
+            var doc = Act(view, ActivityTypes.Document).ActivityId;
+
+            // Dòng tiến độ chưa có, nhiều yêu cầu cùng tạo
+            var opens = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => me.PostAsync($"/api/learn/{e}/activities/{video}/open", null)));
+            foreach (var r in opens) await Ok<ActivityState>(r);
+
+            // Nhịp cuối làm video hoàn thành cùng lúc với mở và xác nhận đọc tài liệu
+            await RewindAsync(e, video, 30, watched: 800);
+            var parallel = await Task.WhenAll(
+                Heartbeat(me, e, video, 800, 830, 830),
+                me.PostAsync($"/api/learn/{e}/activities/{doc}/open", null),
+                me.PostAsync($"/api/learn/{e}/activities/{doc}/confirm-read", null));
+            foreach (var r in parallel) await Ok<ActivityState>(r);
+            (await me.GetFromJsonAsync<LearnView>($"/api/learn/{e}"))!.Enrollment.ProgressPercent.Should().Be(66.67m);
+        }
+    }
+
     [Fact]
     public async Task Fifty_employees_register_concurrently_for_class_with_five_seats()
     {

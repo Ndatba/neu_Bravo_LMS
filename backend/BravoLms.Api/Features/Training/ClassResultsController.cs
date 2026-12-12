@@ -100,6 +100,7 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
         var now = Clock.UtcNowSeconds();
         var uid = scope.UserId;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockClassAsync(id, ct);
         var existing = await db.Attendances.Where(a => a.SessionId == sessionId && ids.Contains(a.EnrollmentId)).ToDictionaryAsync(a => a.EnrollmentId, ct);
         var changes = new List<object>();
         foreach (var item in req.Items)
@@ -267,6 +268,7 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
         var now = Clock.UtcNowSeconds();
         var uid = scope.UserId;
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockClassAsync(id, ct);
         var enrollments = await db.Enrollments
             .Where(e => e.ClassId == id && (EnrollmentStatus.Active.Contains(e.Status) || e.Status == EnrollmentStatus.Completed))
             .ToListAsync(ct);

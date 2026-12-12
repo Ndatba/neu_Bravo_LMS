@@ -41,6 +41,8 @@ public class SubmissionsController(AppDbContext db, LearningService learning, Fi
     public async Task<AssignmentOverview> Submit(int enrollmentId, int activityId, IFormFile file, CancellationToken ct)
     {
         var now = DateTime.UtcNow;
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(enrollmentId, ct);
         var s = await learning.LoadAsync(enrollmentId, ct);
         var a = AssignmentActivity(s, activityId);
         learning.ActivityFor(s, activityId, forWrite: true);
@@ -65,7 +67,11 @@ public class SubmissionsController(AppDbContext db, LearningService learning, Fi
         var graders = await db.InstructorAssignments
             .Where(x => x.CourseId == e.CourseId || (e.ClassId != null && x.ClassId == e.ClassId)).Select(x => x.UserId).ToListAsync(ct);
         notifier.Send(graders, NotificationTypes.Grade, $"Có bài nộp mới cần chấm: {a.Title}", null, NotificationRefs.Enrollment, e.EnrollmentId);
-        try { await db.SaveChangesAsync(ct); }
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
         catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
         {
             storage.Delete(stored.RelativePath);
@@ -171,6 +177,9 @@ public class GradingController(AppDbContext db, LearningService learning, ScopeS
         var feedback = string.IsNullOrWhiteSpace(req.Feedback) ? null : req.Feedback.Trim();
         if (feedback?.Length > 2000) throw new BusinessException("Nhận xét tối đa 2000 ký tự.", StatusCodes.Status400BadRequest);
         var sub = await InScopeAsync(submissionId, ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(sub.EnrollmentId, ct);
+        sub = await InScopeAsync(submissionId, ct); // đọc lại sau khi khóa: hai người có thể chấm cùng lúc
         var e = await db.Enrollments.SingleAsync(x => x.EnrollmentId == sub.EnrollmentId, ct);
         if (e.Status is EnrollmentStatus.Withdrawn or EnrollmentStatus.Cancelled)
             throw new BusinessException("Lượt ghi danh đã bị rút hoặc hủy, không chấm được.", StatusCodes.Status409Conflict, "ENROLLMENT_INACTIVE");
@@ -205,6 +214,7 @@ public class GradingController(AppDbContext db, LearningService learning, ScopeS
                 NotificationRefs.Enrollment, e.EnrollmentId);
         }
         await learning.SaveAsync(ct);
+        await tx.CommitAsync(ct);
         return (await Project(db.AssignmentSubmissions.Where(x => x.SubmissionId == submissionId), ct)).Single();
     }
 

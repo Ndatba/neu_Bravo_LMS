@@ -204,6 +204,9 @@ function VideoActivity({ enrollmentId, a, canRecord, onState }: {
   const seg = useRef<{ start: number; last: number } | null>(null)
   // Chỉ gửi nhịp sau khi video đã nạp và tua tới vị trí đã lưu — tránh ghi đè vị trí tiếp tục bằng 0
   const ready = useRef(false)
+  // Nhịp gửi lần lượt: máy chủ tính thời gian thực từ nhịp trước, nhịp tới sai thứ tự làm mất đoạn vừa xem
+  const queue = useRef<Promise<void>>(Promise.resolve())
+  const sentPosition = useRef<number>()
   const [failed, setFailed] = useState(false)
   const [saveError, setSaveError] = useState<string>()
   const p = a.progress
@@ -217,9 +220,15 @@ function VideoActivity({ enrollmentId, a, canRecord, onState }: {
     const s = seg.current
     if (!v || !canRecord || !ready.current) return
     const position = v.currentTime
-    const body = s && s.last > s.start ? { from: s.start, to: s.last, position } : { from: position, to: position, position }
+    const watched = s && s.last > s.start
+    // Hết video phát cả "pause" lẫn "ended": lần thứ hai không có gì mới thì không gửi
+    if (!watched && position === sentPosition.current) return
+    const body = watched ? { from: s.start, to: s.last, position } : { from: position, to: position, position }
     if (s) seg.current = { start: s.last, last: s.last }
-    learnApi.heartbeat(enrollmentId, a.activityId, body).then((r) => { setSaveError(undefined); onStateRef.current(r) })
+    sentPosition.current = position
+    queue.current = queue.current
+      .then(() => learnApi.heartbeat(enrollmentId, a.activityId, body))
+      .then((r) => { setSaveError(undefined); onStateRef.current(r) })
       .catch((e: ApiError) => setSaveError(e.message))
   }, [enrollmentId, a.activityId, canRecord])
 

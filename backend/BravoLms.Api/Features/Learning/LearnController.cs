@@ -103,6 +103,8 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
     [HttpPost("{enrollmentId:int}/activities/{activityId:int}/open")]
     public async Task<ActivityState> Open(int enrollmentId, int activityId, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(enrollmentId, ct);
         var s = await learning.LoadAsync(enrollmentId, ct);
         var a = learning.ActivityFor(s, activityId, forWrite: false);
         if (!LearningService.CanRecord(s.Enrollment.Status) || a.ActivityType == ActivityTypes.Session) return StateOf(s, a, false);
@@ -123,6 +125,8 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
     [HttpPost("{enrollmentId:int}/activities/{activityId:int}/heartbeat")]
     public async Task<ActivityState> Heartbeat(int enrollmentId, int activityId, HeartbeatRequest req, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(enrollmentId, ct);
         var s = await learning.LoadAsync(enrollmentId, ct);
         var a = learning.ActivityFor(s, activityId, forWrite: true);
         if (a.ActivityType != ActivityTypes.Video || a.VideoDurationSec is not > 0)
@@ -143,6 +147,8 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
     [HttpPost("{enrollmentId:int}/activities/{activityId:int}/confirm-read")]
     public async Task<ActivityState> ConfirmRead(int enrollmentId, int activityId, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(enrollmentId, ct);
         var s = await learning.LoadAsync(enrollmentId, ct);
         var a = learning.ActivityFor(s, activityId, forWrite: true);
         if (a.ActivityType != ActivityTypes.Document) throw new BusinessException("Chỉ xác nhận đọc cho hoạt động tài liệu.");
@@ -159,6 +165,7 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
         var wasCompleted = s.Enrollment.Status == EnrollmentStatus.Completed;
         await learning.RecomputeAsync(s, now, started: true, ct);
         await learning.SaveAsync(ct);
+        await db.Database.CommitTransactionAsync(ct);
         return StateOf(s, a, !wasCompleted && s.Enrollment.Status == EnrollmentStatus.Completed);
     }
 

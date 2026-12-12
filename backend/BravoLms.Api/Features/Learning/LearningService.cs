@@ -38,6 +38,23 @@ public class LearningService(AppDbContext db, ScopeService scope, AuditService a
     public static bool CanRecord(string status) =>
         status is EnrollmentStatus.NotStarted or EnrollmentStatus.InProgress or EnrollmentStatus.Completed;
 
+    /// <summary>
+    /// Khóa dòng ghi danh tới hết giao dịch để mọi lần ghi tiến độ của cùng một ghi danh chạy lần lượt. Trang học gửi các yêu cầu
+    /// song song (nhịp xem video cuối cùng khi rời video và lần mở hoạt động kế tiếp): nếu không khóa, cả hai cùng tạo dòng tiến độ,
+    /// hoặc mỗi bên tính <c>ProgressPercent</c> mà không thấy hoạt động bên kia vừa hoàn thành.
+    /// Gọi đầu giao dịch, khi chưa có thay đổi nào chờ lưu: thực thể đã đọc trước khi khóa bị bỏ theo dõi để đọc lại bản mới.
+    /// </summary>
+    public async Task LockAsync(int enrollmentId, CancellationToken ct)
+    {
+        await db.Database.ExecuteSqlAsync(
+            $"DECLARE @n int; SELECT @n = COUNT(*) FROM Enrollments WITH (UPDLOCK, ROWLOCK) WHERE EnrollmentId = {enrollmentId}", ct);
+        db.ChangeTracker.Clear();
+    }
+
+    /// <summary>Khóa mọi ghi danh của lớp trước khi ghi tiến độ cả lớp (điểm danh, chốt kết quả) — cùng thứ tự khóa với <see cref="LockAsync"/>.</summary>
+    public Task LockClassAsync(int classId, CancellationToken ct) => db.Database.ExecuteSqlAsync(
+        $"DECLARE @n int; SELECT @n = COUNT(*) FROM Enrollments WITH (UPDLOCK, ROWLOCK) WHERE ClassId = {classId}", ct);
+
     public async Task<LearningState> LoadAsync(int enrollmentId, CancellationToken ct)
     {
         var e = await db.Enrollments.SingleOrDefaultAsync(x => x.EnrollmentId == enrollmentId, ct)
@@ -156,7 +173,7 @@ public class LearningService(AppDbContext db, ScopeService scope, AuditService a
         return attended;
     }
 
-    /// <summary>Lưu; hai tab cùng tạo dòng tiến độ lần đầu → lỗi khóa chính, coi như thao tác trùng (409, tải lại).</summary>
+    /// <summary>Lưu; nếu vẫn trùng khóa chính dòng tiến độ (đường ghi chưa khóa ghi danh) → coi như thao tác trùng (409, tải lại).</summary>
     public async Task SaveAsync(CancellationToken ct)
     {
         try { await db.SaveChangesAsync(ct); }

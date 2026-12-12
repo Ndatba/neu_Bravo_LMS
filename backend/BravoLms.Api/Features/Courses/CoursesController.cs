@@ -227,7 +227,8 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
     {
         var query = db.Users.Where(u => u.Status == UserStatus.Active && u.Roles.Any(r => r.RoleCode == RoleCodes.Instructor));
         if (!string.IsNullOrWhiteSpace(q)) query = query.Where(u => u.FullName.Contains(q) || u.Username.Contains(q));
-        return await query.OrderBy(u => u.FullName).Take(50)
+        // Trả đủ danh sách: ô chọn trên giao diện lọc trong số đã tải, cắt bớt là không phân công được người phía sau
+        return await query.OrderBy(u => u.FullName)
             .Select(u => new InstructorDto(u.UserId, u.FullName, u.Username, false)).ToListAsync(ct);
     }
 

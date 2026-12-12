@@ -150,10 +150,18 @@ function TakeQuiz({ attempt, onBack }: { attempt: AttemptView; onBack: () => voi
           <Card title={`Câu ${index + 1}/${total}`} extra={<Tag>{QUESTION_TYPES[q.questionType] ?? q.questionType}</Tag>}>
             <Typography.Paragraph style={{ whiteSpace: 'pre-line', fontSize: 16 }}>{q.content}</Typography.Paragraph>
             {q.questionType === 'MULTIPLE' ? (
-              <Checkbox.Group value={answers[q.questionId] ?? []} onChange={(v) => choose(q.questionId, v as string[])}
-                style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                {q.options.map((o, i) => <Checkbox key={o.key} value={o.key}>{String.fromCharCode(97 + i)}. {o.text}</Checkbox>)}
-              </Checkbox.Group>
+              // Không dùng Checkbox.Group: bấm ngay khi câu vừa hiện thì nhóm bỏ qua lựa chọn nhưng ô vẫn hiện dấu tích
+              <div role="group" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {q.options.map((o, i) => {
+                  const selected = answers[q.questionId] ?? []
+                  return (
+                    <Checkbox key={`${q.questionId}-${o.key}`} checked={selected.includes(o.key)}
+                      onChange={(e) => choose(q.questionId, e.target.checked ? [...selected, o.key] : selected.filter((k) => k !== o.key))}>
+                      {String.fromCharCode(97 + i)}. {o.text}
+                    </Checkbox>
+                  )
+                })}
+              </div>
             ) : (
               <Radio.Group value={(answers[q.questionId] ?? [])[0]} onChange={(e) => choose(q.questionId, [e.target.value])}
                 style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>

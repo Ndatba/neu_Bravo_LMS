@@ -23,3 +23,7 @@ Thumbs.db
 # Tệp sao lưu tạm của draw.io
 *.drawio.bkp
 .$*
+
+# E2E (Playwright)
+backend/.e2e/
+frontend/e2e/ket-qua/

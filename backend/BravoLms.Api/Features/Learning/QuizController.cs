@@ -55,6 +55,8 @@ public class QuizController(AppDbContext db, LearningService learning, QuizServi
         var now = DateTime.UtcNow;
         await learning.LoadAsync(enrollmentId, ct);
         await quiz.ExpireOverdueAsync(now, enrollmentId, activityId, ct);
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(enrollmentId, ct);
         var s = await learning.LoadAsync(enrollmentId, ct);
         var a = QuizActivity(s, activityId);
         learning.ActivityFor(s, activityId, forWrite: true);
@@ -77,7 +79,11 @@ public class QuizController(AppDbContext db, LearningService learning, QuizServi
         p.LastAccessAt = now;
         if (p.Status == ProgressStatus.NotStarted) p.Status = ProgressStatus.InProgress;
         await learning.RecomputeAsync(s, now, started: true, ct);
-        try { await db.SaveChangesAsync(ct); }
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+        }
         catch (DbUpdateException ex) when (ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
         {
             throw new BusinessException("Lần làm vừa được tạo từ nơi khác; tải lại trang để tiếp tục.", StatusCodes.Status409Conflict, "ATTEMPT_NOT_ALLOWED");

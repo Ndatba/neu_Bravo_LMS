@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using BravoLms.Api.Common;
+using BravoLms.Api.Data.Entities;
+using BravoLms.Api.Domain;
 using BravoLms.Api.Features.Auth;
 using BravoLms.Api.Features.Courses;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 
 namespace BravoLms.Tests;
 
@@ -47,6 +50,26 @@ public class CourseAuthoringTests(DatabaseFixture db, ApiTestHost host) : IClass
         file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         content.Add(file, "file", name);
         return content;
+    }
+
+    [Fact(DisplayName = "Danh sách giảng viên để phân công không bị cắt khi có hơn 50 người")]
+    public async Task Instructor_candidates_are_not_truncated()
+    {
+        var code = Suffix().ToLowerInvariant();
+        await using (var ctx = _db.CreateContext())
+        {
+            var dept = await ctx.Departments.Select(d => d.DepartmentId).FirstAsync();
+            ctx.Users.AddRange(Enumerable.Range(1, 60).Select(i => new User
+            {
+                EmployeeCode = $"{code}{i:00}", Username = $"{code}.{i:00}", FullName = $"Zz Giảng viên {i:00}", Email = $"{code}.{i:00}@bravo.test",
+                DepartmentId = dept, PasswordHash = "x", PasswordChangedAt = DateTime.UtcNow,
+                Roles = [new UserRole { RoleCode = RoleCodes.Instructor, GrantedAt = DateTime.UtcNow }],
+            }));
+            await ctx.SaveChangesAsync();
+        }
+        var tm = await host.LoginAsync("qldt");
+        var list = (await tm.GetFromJsonAsync<List<InstructorDto>>("/api/courses/instructor-candidates"))!;
+        list.Count(i => i.Username.StartsWith($"{code}.")).Should().Be(60);
     }
 
     [Fact(DisplayName = "Demo S2: QLĐT tạo khóa, phân công GV; GV thêm 2 chương, 4 hoạt động")]

@@ -28,12 +28,12 @@ export function buildCategoryTree(list: CategoryDto[], exclude?: number): Node[]
 
 type CategoryType = 'COURSE' | 'DOCUMENT'
 
-/** Ô chọn danh mục (khóa học hoặc tài liệu) dạng cây. */
-export function CategorySelect(props: { value?: number; onChange?: (v?: number) => void; exclude?: number; style?: React.CSSProperties; placeholder?: string; type?: CategoryType }) {
+/** Ô chọn danh mục (khóa học hoặc tài liệu) dạng cây. `id` do Form.Item truyền vào để nhãn gắn đúng với ô. */
+export function CategorySelect(props: { id?: string; value?: number; onChange?: (v?: number) => void; exclude?: number; style?: React.CSSProperties; placeholder?: string; type?: CategoryType }) {
   const { data = [] } = useCategories(props.type ?? 'COURSE')
   const tree = useMemo(() => buildCategoryTree(data, props.exclude), [data, props.exclude])
   return (
-    <TreeSelect treeData={tree} allowClear showSearch treeNodeFilterProp="title" treeDefaultExpandAll
+    <TreeSelect id={props.id} treeData={tree} allowClear showSearch treeNodeFilterProp="title" treeDefaultExpandAll
       placeholder={props.placeholder ?? 'Chọn danh mục'} value={props.value} onChange={props.onChange} style={props.style} />
   )
 }

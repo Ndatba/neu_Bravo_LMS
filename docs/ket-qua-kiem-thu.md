@@ -1,4 +1,4 @@
-# BRAVO LMS — Kết quả kiểm thử (Sprint 12, 12/12/2026)
+# BRAVO LMS — Kết quả kiểm thử (Sprint 12 và E2E, 12/12/2026)
 
 > Môi trường: Windows 11, SQL Server 2022 Express, .NET 8, API và máy phát tải cùng một máy. Các ngưỡng hiệu năng, RPO/RTO là **đề xuất** trong đặc tả, không phải cam kết đã được BRAVO xác nhận.
 
@@ -6,12 +6,12 @@
 
 | Hạng mục | Kết quả |
 |---|---|
-| Test tự động backend (`dotnet test backend/BravoLms.sln`) | **233/233 đạt** (đơn vị + tích hợp trên SQL Server thật) |
+| Test tự động backend (`dotnet test backend/BravoLms.sln`) | **235/235 đạt** (đơn vị + tích hợp trên SQL Server thật) |
 | Kịch bản nghiệm thu AT-01 → AT-15 | **15/15 đạt** (mục 2): 14 bằng test tự động, AT-14 bằng thử khôi phục thủ công |
 | Tự kiểm tra bảo mật | Đạt (mục 3); sửa 2 điểm, bổ sung 4 lớp bảo vệ |
 | Thử sao lưu/khôi phục | Đạt (mục 4) |
 | Tải 100 người đồng thời (NFR-P01) | Đạt, p95 366 ms (mục 5) |
-| E2E tự động trên trình duyệt (Playwright) | **Chưa thực hiện** (mục 6) |
+| E2E tự động trên trình duyệt (Playwright) | **5/5 quy trình đạt**, chạy lặp 5 lần liên tiếp: 25/25 (mục 6) |
 
 ## 2. Kịch bản nghiệm thu
 
@@ -86,11 +86,35 @@ Cài mới cũng đã thử: CSDL trống → `migrate` → `create-admin` → c
 
 **Giới hạn:** dữ liệu nhỏ nên chưa chứng minh được hiệu năng với 10.000 lượt ghi danh (NFR-P02, NFR-P05). Ở Sprint 11, xuất chi tiết 10.000 dòng có lúc quá thời gian 30 giây khi chạy chung với test khác; **chưa xác định nguyên nhân gốc**.
 
-## 6. Chưa kiểm thử
+## 6. E2E trên trình duyệt (Playwright)
+
+`npm run e2e` trong `frontend` — Chrome thật, bản giao diện đã build do API phục vụ (có CSP), CSDL riêng `BravoLms27_E2E`, 3 kịch bản chạy song song. Dữ liệu nền (tài khoản, khóa có sẵn) tạo qua API; các bước của quy trình thao tác trên giao diện.
+
+| Quy trình | Kịch bản (`frontend/e2e`) | Kết quả |
+|---|---|---|
+| AD01 | `ad01-xay-dung-khoa-hoc`: tạo khóa, phân công GV, soạn nội dung, gửi duyệt, xuất bản | Đạt 5/5 lần |
+| AD02 | `ad02-to-chuc-phan-cong`: mở lớp, phân công GV, lập lịch, giao học | Đạt 5/5 lần |
+| AD03 | `ad03-dang-ky-khoa-hoc`: mở đăng ký, nhân viên tự đăng ký | Đạt 5/5 lần |
+| AD04 | `ad04-hoc-self-paced`: video, xác nhận đọc, quiz chưa đạt rồi đạt, hoàn thành khóa | Đạt 5/5 lần |
+| AD05 | `ad05-hoc-blended`: điểm danh, nộp và chấm bài, chốt kết quả lớp | Đạt 5/5 lần |
+
+**Lỗi sản phẩm E2E phát hiện, đã sửa:**
+
+| Lỗi | Ảnh hưởng | Cách sửa |
+|---|---|---|
+| Trang học gửi nhiều yêu cầu ghi tiến độ cùng lúc thì có yêu cầu bị từ chối (409) | Người học gặp báo lỗi khi mở hoặc xác nhận đọc | Khóa dòng ghi danh, các lần ghi của một người học xếp hàng; có test tích hợp tái hiện |
+| Hết video, trình duyệt gửi hai nhịp gần như đồng thời; nhịp tới sai thứ tự làm mất đoạn vừa xem | Xem hết video ngắn nhưng vẫn chưa hoàn thành | Giao diện gửi nhịp lần lượt, bỏ nhịp trùng |
+| Danh sách giảng viên để phân công bị cắt ở 50 người | Công ty có trên 50 GV thì không chọn được người phía sau | Trả đủ danh sách; có test tích hợp |
+| Câu nhiều lựa chọn: bấm ngay khi câu vừa hiện thì ô có dấu tích nhưng hệ thống không ghi nhận | Có thể mất câu trả lời | Ô chọn lấy trạng thái trực tiếp từ câu trả lời đang lưu |
+| Ô "Danh mục" không gắn với nhãn | Trình đọc màn hình không đọc được tên ô | Gắn lại nhãn |
+
+**Giới hạn:** chỉ phủ 5 luồng chính; chưa có E2E cho diễn đàn, báo cáo, quản trị, màn hình điện thoại và các trình duyệt khác. Job E2E trong CI chưa chạy thật vì repo chưa có remote.
+
+## 7. Chưa kiểm thử
 
 | Nội dung | Lý do |
 |---|---|
-| E2E tự động bằng Playwright | Chưa cài. Các luồng chính đã được thử tay trên trình duyệt ở từng sprint |
+| E2E cho diễn đàn, báo cáo, quản trị | Mới tự động hóa 5 quy trình AD01–AD05; phần còn lại dựa vào test tích hợp và thử tay ở từng sprint |
 | Cài đặt thật trên IIS, chạy tác vụ sao lưu theo lịch | Máy không có IIS; mới thử bằng Kestrel và chạy script bằng tay |
 | Kịch bản k6 `dang-ky-lop.js` | Máy không có k6; test tự động AT-06 kiểm tra cùng quy tắc |
 | Tìm kiếm full-text (`FREETEXT`) | SQL Server trên máy không cài Full-Text Search |

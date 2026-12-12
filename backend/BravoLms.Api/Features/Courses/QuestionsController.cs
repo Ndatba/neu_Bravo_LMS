@@ -127,7 +127,7 @@ public class QuestionsController(AppDbContext db, ScopeService scope, VersionAcc
         if (!string.IsNullOrWhiteSpace(q))
             query = query.Where(x => x.a.Title.Contains(q) || x.c.Code.Contains(q) || x.c.Name.Contains(q));
         return await query.Where(x => x.Count > 0)
-            .OrderBy(x => x.c.Code).ThenByDescending(x => x.v.VersionNo).ThenBy(x => x.a.Title).Take(50)
+            .OrderBy(x => x.c.Code).ThenByDescending(x => x.v.VersionNo).ThenBy(x => x.a.Title).Take(500)
             .Select(x => new QuizSource(x.a.ActivityId, x.a.Title, x.c.CourseId, x.c.Code, x.c.Name, x.v.VersionNo, x.v.Status, x.Count))
             .ToListAsync(ct);
     }

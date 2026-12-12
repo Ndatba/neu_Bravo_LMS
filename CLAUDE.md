@@ -28,12 +28,13 @@
 | `BRAVO-LMS-Ke-Hoach-Trien-Khai.md` | Đề xuất công nghệ + kế hoạch 13 sprint cho **một người** | Bản 1.1 |
 | `backend/` | ASP.NET Core 8: `BravoLms.Api` (entity, migration, SQL thuần, seed, API) + `BravoLms.Tests` | Hướng dẫn chạy, tài khoản mẫu: `README.md` |
 | `frontend/` | React + TS + Vite + Ant Design; menu theo vai trò ở `src/menu.tsx` | `npm run gen:api` sinh kiểu từ Swagger |
+| `frontend/e2e/` | E2E Playwright AD01–AD05: `npm run e2e` (tự build, API cổng 5090, CSDL `BravoLms27_E2E`) | Kết quả ở `e2e/ket-qua/`, không commit |
 | `README.md` | Cách chạy dự án, tài khoản và kịch bản dữ liệu mẫu | |
 | `docs/nhat-ky-sprint.md` | Chi tiết từng sprint (API, quy tắc, test, dữ liệu chạy thử) + nhật ký quyết định đầy đủ | Đọc khi làm tiếp phần liên quan |
 | `docs/huong-dan-cai-dat.md`, `huong-dan-su-dung.md`, `ket-qua-kiem-thu.md` | Cài đặt/sao lưu/khôi phục; sử dụng 4 vai trò; kết quả AT, bảo mật, tải | Sprint 12 |
 | `deploy/` | Script publish, quyền CSDL, sao lưu, khôi phục | `.ps1` phải lưu UTF-8 có BOM |
 | `tests/k6/` | Kịch bản tải: k6 và `tai-100-nguoi.mjs` (Node) | Máy chưa cài k6 |
-| `.github/workflows/ci.yml` | CI build/test backend + build frontend | Chưa có remote GitHub |
+| `.github/workflows/ci.yml` | CI build/test backend + build frontend + E2E | Chưa có remote GitHub |
 | `_backup-claude-md/` | CLAUDE.md đầy đủ trước khi rút gọn (sau Sprint 7) | Chỉ để tham chiếu |
 | `_backup-v1.0/` | Hai tài liệu gốc bản 1.0 | Chỉ để tham chiếu |
 | `_backup-29-bang/` | Bản 29 bảng, tài liệu gốc bản 1.1, kế hoạch nhóm 4 người | Chỉ để tham chiếu |
@@ -70,7 +71,7 @@
 
 SQL Server 2022 · ASP.NET Core 8 + EF Core 8 (modular monolith, 2 project `Api` + `Tests`) · cookie auth + antiforgery · `BackgroundService` · Serilog · ClosedXML · React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query + client sinh từ Swagger · xUnit, Playwright, k6. Chi tiết và lý do: `BRAVO-LMS-Ke-Hoach-Trien-Khai.md`.
 
-## 5. Trạng thái (cập nhật 12/12/2026, sau Sprint 12 — đủ 13 sprint)
+## 5. Trạng thái (cập nhật 12/12/2026, đủ 13 sprint + E2E)
 
 Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi sprint: `docs/nhat-ky-sprint.md` mục 1.
 
@@ -89,17 +90,19 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | 10 | Diễn đàn chung khóa + riêng lớp: chủ đề/phản hồi + 1 tệp, sửa bài mình, chọn câu trả lời, ghim/ẩn (AuditLogs), chỉ đọc/tắt, người đã rời chỉ xem, thông báo phản hồi, AT-12 | 183 |
 | 11 | Báo cáo đọc 4 view: dashboard KPI-01→06 (có tử/mẫu số), triển khai, kết quả (+ chi tiết khóa), phòng ban/chương trình, lớp (GV chỉ lớp mình), hồ sơ đào tạo `/my/profile`; xuất XLSX theo bộ lọc (ClosedXML, ghi AuditLogs); test so bộ dữ liệu kỳ vọng (AT-13) | 208 |
 | 12 | Kiểm tra chữ ký tệp, CSP + header, quét phân quyền mọi endpoint; `deploy/` (publish, quyền CSDL tối thiểu, sao lưu, khôi phục — đã thử thật); tài liệu cài đặt, sử dụng, kết quả AT-01→15; tải 100 người p95 366 ms (dữ liệu nhỏ) | 233 |
+| + | E2E Playwright 5 quy trình AD01–AD05; sửa 5 lỗi tìm thấy (ghi tiến độ song song, nhịp video, danh sách GV cắt ở 50, ô nhiều lựa chọn, nhãn danh mục) | 235 + 5 E2E |
 
-- [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** E2E Playwright, cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
-- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E Playwright AD04/AD05 và diễn đàn; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe; repo chưa có remote.
+- [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
+- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho diễn đàn/báo cáo/quản trị; job E2E trên CI chưa chạy thật; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe; repo chưa có remote.
 
-**Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
+**Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`, E2E `BravoLms27_E2E`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 
 **Lưu ý kỹ thuật:**
 - Tham số `[FromQuery]` kiểu lớp **không được đặt tên `q`** (hay trùng tên khóa trong query string): ASP.NET coi đó là tiền tố và bỏ qua mọi bộ lọc. Quy ước đặt tên `f`.
 - Sắp xếp (`OrderBy`) phải đặt **trước** khi `Select` sang record DTO, nếu không EF không dịch được.
 - Bản API cũ ở cổng 5080 (chạy code trước S4) đã dừng từ 12/12/2026 → build/test bình thường. Nếu có tiến trình khóa `bin/` thì build/test bằng `--artifacts-path <thư mục tạm>` và chạy thử ở cổng khác (cấu hình `api-build-tam`, `web-api-5081` trong `.claude/launch.json`, Vite đọc biến `API_TARGET`).
 - Mọi `DateTime` đọc từ CSDL mang `Kind = Utc` (bộ chuyển đổi trong `ConfigureConventions`) để JSON có `Z`; FE đọc giờ bằng `dayjs.utc`.
+- Thao tác mới ghi tiến độ/ghi danh của người học: mở giao dịch và gọi `LearningService.LockAsync` (theo lớp: `LockClassAsync`) **trước khi đọc**, nếu không các yêu cầu song song sẽ báo 409.
 - Endpoint công khai mới phải khai trong `SecurityTests.Anonymous`; tệp tải lên trong test phải có chữ ký đúng (dùng `TestFiles`).
 - Cấu hình chạy thử trong `.claude/launch.json`: `api` (cổng 5080) và `web` (Vite 5173).
 - thời điểm so với phiên đăng nhập (`PasswordChangedAt`) phải lưu bằng `Clock.UtcNowSeconds()` — cột `datetime2(0)` làm tròn lên giây sau, có thể tự đăng xuất người vừa đổi mật khẩu.

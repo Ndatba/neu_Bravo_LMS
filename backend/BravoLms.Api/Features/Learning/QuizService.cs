@@ -26,6 +26,7 @@ public class QuizService(AppDbContext db, LearningService learning)
         var grade = AssessmentRules.Grade(questions, AssessmentRules.ParseAnswers(attempt.AnswersJson));
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await learning.LockAsync(attempt.EnrollmentId, ct);
         var won = await db.QuizAttempts
             .Where(x => x.QuizAttemptId == attempt.QuizAttemptId && x.Status == AttemptStatus.InProgress)
             .ExecuteUpdateAsync(u => u

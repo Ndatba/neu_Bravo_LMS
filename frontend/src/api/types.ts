@@ -96,6 +96,7 @@ export type LearnActivity = S['LearnActivity']
 export type LearnModule = S['LearnModule']
 export type LearnEnrollment = S['LearnEnrollment']
 export type LearnProgress = S['LearnProgress']
+export type LearnSession = S['LearnSession']
 export type ActivityState = S['ActivityState']
 export type HeartbeatRequest = S['HeartbeatRequest']
 

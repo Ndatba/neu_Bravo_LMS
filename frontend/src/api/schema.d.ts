@@ -7930,6 +7930,16 @@ export interface components {
             dueOffsetDays?: number | null;
             requireAttendance: boolean;
             sessions: components["schemas"]["LearnSession"][];
+            assessment: components["schemas"]["LearnAssessment"];
+        };
+        LearnAssessment: {
+            /** Format: date */
+            dueDate?: string | null;
+            /** Format: int32 */
+            count: number;
+            /** Format: date-time */
+            lastAt?: string | null;
+            isWaiting: boolean;
         };
         LearnEnrollment: {
             /** Format: int32 */
@@ -7960,6 +7970,21 @@ export interface components {
             /** Format: int32 */
             completedRequiredCount: number;
             canRecord: boolean;
+            /** Format: date-time */
+            enrolledAt: string;
+            /** Format: double */
+            finalScore?: number | null;
+            /** Format: date-time */
+            finalizedAt?: string | null;
+            description?: string | null;
+            objectives?: string | null;
+            targetAudience?: string | null;
+            /** Format: double */
+            estimatedHours?: number | null;
+            /** Format: date */
+            classStart?: string | null;
+            /** Format: date */
+            classEnd?: string | null;
         };
         LearnModule: {
             /** Format: int32 */
@@ -7996,6 +8021,7 @@ export interface components {
             preparation?: string | null;
             status: string;
             attendanceStatus?: string | null;
+            instructorName: string;
         };
         LearnView: {
             enrollment: components["schemas"]["LearnEnrollment"];

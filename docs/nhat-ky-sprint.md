@@ -147,7 +147,11 @@
 - [x] **Điều hướng theo vai trò** (`docs/dac-ta-dieu-huong.md`), 12/12/2026:
   - API: middleware `ActiveRole` (header `X-Active-Role` chỉ thu hẹp quyền, vai trò không được cấp trả 403 `ROLE_NOT_GRANTED`); `GET /api/enrollments/{id}` (hoạt động, lần làm/nộp/điểm danh, chương trình, nhật ký); bộ lọc ghi danh thêm phòng ban (gồm con), hình thức, kết quả; `GET /api/reports/learners`.
   - Giao diện: sidebar 8/8/11/5 mục, chuyển vai trò trên thanh trên, trang tổng quan từng vai trò; danh mục, lịch đào tạo, tài liệu của tôi thành tab; tách Phòng ban và Chức danh; bỏ tab ghi danh ở trang giao học và tab hồ sơ ở báo cáo.
-  - Test: 238 (thêm `NavigationTests`), E2E 6 (thêm `dieu-huong.spec.ts`; AD01 duyệt ở Kiểm duyệt nội dung). Phần chưa làm: mục 11.3 của đặc tả.
+  - Test: 238 (thêm `NavigationTests`), E2E 6 (thêm `dieu-huong.spec.ts`; AD01 duyệt ở Kiểm duyệt nội dung). Phần chưa làm: mục 11.4 của đặc tả.
+- [x] **Trang học chia 6 tab** (NV-03), 12/12/2026:
+  - `GET /api/learn/{id}` trả thêm mục tiêu/mô tả, ngày ghi danh, thời gian lớp, điểm tổng, giảng viên từng buổi và `assessment` (hạn nộp, số lần, đang chờ chấm) của quiz/bài tập.
+  - Rời tab hoặc đổi hoạt động khi video đang phát: gửi nốt đoạn vừa xem bằng layout effect (trước đó đoạn dưới 10 giây có thể mất).
+  - Test: 238 (mở rộng kịch bản bài tập), E2E 6 (AD04, AD05 thêm bước kiểm các tab).
 
 ## 2. Nhật ký quyết định (đầy đủ)
 

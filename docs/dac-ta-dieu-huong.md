@@ -648,12 +648,15 @@ Giữ đường dẫn sẵn có vì thông báo đã gửi và liên kết cũ t
 - Mở liên kết thuộc vai trò khác mà tài khoản cũng có: tự chuyển vai trò và báo. Tài liệu, diễn đàn bị từ chối: gợi ý vai trò khác.
 - Lựa chọn nhớ theo từng thẻ trình duyệt.
 
-### 11.3. Chưa làm
+### 11.3. Trang học (NV-03)
+
+`/learn/:id?tab=` với `overview`, `content`, `sessions` (chỉ Blended), `assessment`, `forum`, `result`. Không có `tab` thì mở Nội dung học, để nút "Học tiếp" vào thẳng bài đang dở.
+
+### 11.4. Chưa làm
 
 | Mục | Nội dung | Ghi chú |
 |---|---|---|
 | NV-08, QL-10, QL-11 | Xuất PDF theo mẫu biểu | Đang có Excel; cần chốt mẫu và cách tạo PDF |
-| NV-03 | Chia trang học thành 6 tab | Nội dung đã có trên trang học hiện tại, chưa chia tab |
 | NV-04 | Mô tả, mục tiêu chương trình | API của nhân viên chưa trả về |
 | QL-01 | Bộ lọc, biểu đồ xu hướng trên trang tổng quan | Đang nằm ở Báo cáo thống kê |
 | QL-03 | Lịch sử duyệt gộp; người gửi và thời điểm gửi của tài liệu | Lịch sử xem ở từng khóa, từng tài liệu |

@@ -10,21 +10,26 @@ namespace BravoLms.Api.Features.Learning;
 public record LearnEnrollment(
     int EnrollmentId, int CourseId, string CourseCode, string CourseName, string DeliveryMode, int VersionNo,
     int? ClassId, string? ClassCode, string? ClassName, string Source, string Status, decimal ProgressPercent, DateOnly? DueDate,
-    bool IsOverdue, string? Result, DateTime? CompletedAt, int RequiredCount, int CompletedRequiredCount, bool CanRecord);
+    bool IsOverdue, string? Result, DateTime? CompletedAt, int RequiredCount, int CompletedRequiredCount, bool CanRecord,
+    DateTime EnrolledAt, decimal? FinalScore, DateTime? FinalizedAt, string? Description, string? Objectives, string? TargetAudience,
+    decimal? EstimatedHours, DateOnly? ClassStart, DateOnly? ClassEnd);
 
 public record LearnProgress(
     string Status, int? WatchedSeconds, decimal WatchPercent, int? LastPositionSec, DateTime? ReadConfirmedAt, decimal? BestScore,
     DateTime? LastAccessAt, DateTime? CompletedAt);
 
 public record LearnSession(int SessionId, DateTime StartTime, DateTime EndTime, string? Location, string? MeetingUrl, string? Preparation, string Status,
-    string? AttendanceStatus);
+    string? AttendanceStatus, string InstructorName);
+
+/// <summary>Tình trạng bài kiểm tra, bài tập: hạn nộp (chỉ bài tập), số lần làm/nộp, lần gần nhất, bài nộp mới nhất còn chờ chấm.</summary>
+public record LearnAssessment(DateOnly? DueDate, int Count, DateTime? LastAt, bool IsWaiting);
 
 public record LearnActivity(
     int ActivityId, int ModuleId, string Title, string? Description, string ActivityType, bool IsRequired, int? EstimatedMinutes,
     int? PrerequisiteActivityId, string? LockReason, LearnProgress Progress,
     bool HasFile, string? FileName, int? VideoDurationSec, byte? MinWatchPercent, bool RequireReadConfirm,
     decimal? PassScore, int? TimeLimitMinutes, int? MaxAttempts, string? Instructions, int? DueOffsetDays, bool RequireAttendance,
-    LearnSession[] Sessions);
+    LearnSession[] Sessions, LearnAssessment? Assessment);
 
 public record LearnModule(int ModuleId, string Title, LearnActivity[] Activities);
 
@@ -50,9 +55,9 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
     {
         var s = await learning.LoadAsync(enrollmentId, ct);
         var e = s.Enrollment;
-        var head = await db.Courses.Where(c => c.CourseId == e.CourseId).Select(c => new { c.Code, c.Name, c.DeliveryMode }).SingleAsync(ct);
-        var versionNo = await db.CourseVersions.Where(v => v.CourseVersionId == e.CourseVersionId).Select(v => v.VersionNo).SingleAsync(ct);
-        var cls = e.ClassId is { } cid ? await db.Classes.Where(c => c.ClassId == cid).Select(c => new { c.Code, c.Name }).SingleAsync(ct) : null;
+        var head = await db.Courses.Where(c => c.CourseId == e.CourseId).Select(c => new { c.Code, c.Name, c.DeliveryMode, c.Description, c.Objectives, c.TargetAudience }).SingleAsync(ct);
+        var version = await db.CourseVersions.Where(v => v.CourseVersionId == e.CourseVersionId).Select(v => new { v.VersionNo, v.EstimatedHours }).SingleAsync(ct);
+        var cls = e.ClassId is { } cid ? await db.Classes.Where(c => c.ClassId == cid).Select(c => new { c.Code, c.Name, c.StartDate, c.EndDate }).SingleAsync(ct) : null;
         var modules = await db.Modules.Where(m => m.CourseVersionId == e.CourseVersionId).OrderBy(m => m.SortOrder)
             .Select(m => new { m.ModuleId, m.Title }).ToListAsync(ct);
         var docVersionIds = s.Activities.Where(a => a.DocumentVersionId != null).Select(a => a.DocumentVersionId!.Value).ToArray();
@@ -64,6 +69,23 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
         var attendance = e.ClassId is not null
             ? await db.Attendances.Where(x => x.EnrollmentId == e.EnrollmentId).ToDictionaryAsync(x => x.SessionId, x => x.Status, ct)
             : new();
+
+        var instructorIds = sessions.Select(x => x.InstructorId).Distinct().ToArray();
+        var instructors = await db.Users.Where(u => instructorIds.Contains(u.UserId)).ToDictionaryAsync(u => u.UserId, u => u.FullName, ct);
+        var attempts = (await db.QuizAttempts.Where(x => x.EnrollmentId == e.EnrollmentId)
+            .Select(x => new { x.ActivityId, x.AttemptNo, At = x.SubmittedAt ?? x.StartedAt }).ToListAsync(ct)).ToLookup(x => x.ActivityId);
+        var submissions = (await db.AssignmentSubmissions.Where(x => x.EnrollmentId == e.EnrollmentId)
+            .Select(x => new { x.ActivityId, x.SubmissionNo, x.SubmittedAt, x.Status }).ToListAsync(ct)).ToLookup(x => x.ActivityId);
+
+        LearnAssessment? AssessmentOf(Data.Entities.LearningActivity a)
+        {
+            if (a.ActivityType == ActivityTypes.Quiz)
+                return new(null, attempts[a.ActivityId].Count(), attempts[a.ActivityId].MaxBy(x => x.AttemptNo)?.At, false);
+            if (a.ActivityType != ActivityTypes.Assignment) return null;
+            var last = submissions[a.ActivityId].MaxBy(x => x.SubmissionNo);
+            return new(AssessmentRules.AssignmentDue(a.DueOffsetDays, cls?.StartDate, ClassRules.Today(e.EnrolledAt)),
+                submissions[a.ActivityId].Count(), last?.SubmittedAt, last?.Status == SubmissionStatus.Submitted);
+        }
 
         var facts = s.Facts;
         var completed = s.Completed;
@@ -77,7 +99,8 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
             a.DueOffsetDays, a.RequireAttendance,
             sessions.Where(x => x.ActivityId == a.ActivityId)
                 .Select(x => new LearnSession(x.SessionId, x.StartTime, x.EndTime, x.Location, x.MeetingUrl, x.Preparation, x.Status,
-                    attendance.GetValueOrDefault(x.SessionId))).ToArray());
+                    attendance.GetValueOrDefault(x.SessionId), instructors.GetValueOrDefault(x.InstructorId, ""))).ToArray(),
+            AssessmentOf(a));
         var mapped = activities.Select(Map).ToList();
 
         // Tiếp tục học (FR04-05): hoạt động truy cập gần nhất chưa hoàn thành, nếu không thì hoạt động mở đầu tiên chưa hoàn thành
@@ -89,9 +112,11 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
         var required = s.Activities.Where(a => a.IsRequired).ToList();
         var today = ClassRules.Today(DateTime.UtcNow);
         return new LearnView(
-            new LearnEnrollment(e.EnrollmentId, e.CourseId, head.Code, head.Name, head.DeliveryMode, versionNo, e.ClassId, cls?.Code, cls?.Name,
+            new LearnEnrollment(e.EnrollmentId, e.CourseId, head.Code, head.Name, head.DeliveryMode, version.VersionNo, e.ClassId, cls?.Code, cls?.Name,
                 e.Source, e.Status, e.ProgressPercent, e.DueDate, EnrollmentRules.IsActive(e.Status) && e.DueDate is { } d && d < today,
-                e.Result, e.CompletedAt, required.Count, required.Count(a => completed.Contains(a.ActivityId)), LearningService.CanRecord(e.Status)),
+                e.Result, e.CompletedAt, required.Count, required.Count(a => completed.Contains(a.ActivityId)), LearningService.CanRecord(e.Status),
+                e.EnrolledAt, e.FinalScore, e.FinalizedAt, head.Description, head.Objectives, head.TargetAudience, version.EstimatedHours,
+                cls?.StartDate, cls?.EndDate),
             modules.Select(m => new LearnModule(m.ModuleId, m.Title, mapped.Where(a => a.ModuleId == m.ModuleId).ToArray())).ToArray(),
             resume);
     }

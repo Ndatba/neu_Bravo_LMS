@@ -34,6 +34,11 @@ test('AD05 – học Blended, điểm danh, chấm bài và chốt kết quả',
     await learner.locator('input[type=file]').setInputFiles(pdf('bai-lam.pdf'))
     await thongBao(learner, 'Đã nộp bài')
     await expect(learner.getByText('bai-lam.pdf')).toBeVisible()
+    await learner.getByRole('tab', { name: 'Lịch học' }).click()
+    await expect(learner.getByRole('tabpanel').getByText('Có mặt')).toBeVisible()
+    await learner.getByRole('tab', { name: 'Đánh giá' }).click()
+    await expect(learner.getByRole('row').filter({ hasText: 'Bài tập cấu hình' })).toContainText('Chờ chấm')
+    await learner.getByRole('tab', { name: 'Nội dung học' }).click()
   })
 
   const qldt = await dangNhap('qldt')

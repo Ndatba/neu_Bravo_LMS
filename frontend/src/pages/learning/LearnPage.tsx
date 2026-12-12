@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Typography, Upload,
+  Alert, App, Button, Card, Col, Descriptions, Drawer, Empty, Grid, List, Progress, Result, Row, Space, Spin, Tabs, Typography, Upload,
 } from 'antd'
 import {
   CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
@@ -11,7 +11,6 @@ import {
   learnApi, quizApi, submissionFileUrl, useApplyActivityState, useAssignment, useLearn, useQuiz, useSubmitAssignment,
 } from '../../api/learning'
 import type { ApiError } from '../../api/http'
-import { boardPath } from '../../api/forum'
 import type { ActivityState, LearnActivity, LearnView } from '../../api/types'
 import ActivityIcon from '../../components/ActivityIcon'
 import DueDate from '../../components/DueDate'
@@ -21,12 +20,14 @@ import StatusTag, { LabelTag } from '../../components/StatusTag'
 import { fmtRate, fmtScore } from '../../lib/format'
 import { ACTIVITY_TYPES, ATTEMPT_STATUS, ATTENDANCE_STATUS, ENROLLMENT_STATUS, SESSION_STATUS, SUBMISSION_STATUS, deliveryMode } from '../../lib/labels'
 import { fmtDate, fmtDateTime } from '../../lib/time'
+import { AssessmentTab, ForumTab, OverviewTab, ResultTab, SessionsTab } from './LearnTabs'
 
 const contentUrl = (activityId: number) => `/api/activities/${activityId}/content`
 const isPdf = (name?: string | null) => !!name && name.toLowerCase().endsWith('.pdf')
 
 /**
- * Trang học (AD04, FR04-02 → FR04-05, FR04-07): mục lục có trạng thái/khóa bên trái, nội dung bên phải, thanh tiến độ.
+ * Trang học (AD04, FR04-02 → FR04-05, FR04-07), 6 tab theo docs/dac-ta-dieu-huong.md NV-03. Tab nằm ở địa chỉ (?tab=);
+ * mặc định là Nội dung học để "Tiếp tục" vào thẳng bài: mục lục có trạng thái/khóa bên trái, nội dung bên phải.
  * Màn hình hẹp (< 992 px) mục lục nằm trong ngăn kéo. Tiến độ ghi theo từng hoạt động; mở lại trang tiếp tục đúng chỗ.
  */
 export default function LearnPage() {
@@ -43,6 +44,7 @@ export default function LearnPage() {
   const selected = all.find((a) => a.activityId === requested)
     ?? all.find((a) => a.activityId === data?.resumeActivityId) ?? all[0]
   const selectedId = selected?.activityId
+  const tab = params.get('tab') ?? 'content'
   const select = (id: number) => {
     setParams({ a: String(id) }, { replace: true })
     setOutlineOpen(false)
@@ -56,10 +58,15 @@ export default function LearnPage() {
   const index = all.findIndex((a) => a.activityId === selectedId)
   const outline = <Outline view={data} selectedId={selectedId} onSelect={select} />
   const wide = screens.lg
+  const changeTab = (key: string) => setParams((p) => {
+    if (key === 'content') p.delete('tab')
+    else p.set('tab', key)
+    return p
+  }, { replace: true })
 
-  return (
-    <div className="bravo-stack">
-      <Header view={data} onOutline={wide ? undefined : () => setOutlineOpen(true)} />
+  const content = (
+    <>
+      {!wide && <Button icon={<MenuOutlined />} style={{ marginBottom: 12 }} onClick={() => setOutlineOpen(true)}>Mục lục</Button>}
       <Row gutter={[16, 16]} wrap={!wide}>
         {wide && <Col flex="320px"><Card size="small" title="Nội dung khóa học" styles={{ body: { padding: 8 } }}>{outline}</Card></Col>}
         <Col flex={wide ? 'auto' : '100%'} style={{ minWidth: 0 }}>
@@ -76,13 +83,29 @@ export default function LearnPage() {
         styles={{ body: { padding: 8 } }}>
         {outline}
       </Drawer>
+    </>
+  )
+
+  const items = [
+    { key: 'overview', label: 'Tổng quan', children: <OverviewTab view={data} onOpen={select} /> },
+    { key: 'content', label: 'Nội dung học', children: content },
+    ...(data.enrollment.classId ? [{ key: 'sessions', label: 'Lịch học', children: <SessionsTab view={data} onOpen={select} /> }] : []),
+    { key: 'assessment', label: 'Đánh giá', children: <AssessmentTab view={data} onOpen={select} /> },
+    { key: 'forum', label: 'Diễn đàn', children: <ForumTab e={data.enrollment} /> },
+    { key: 'result', label: 'Kết quả', children: <ResultTab view={data} /> },
+  ]
+  return (
+    <div className="bravo-stack">
+      <Header view={data} />
+      {/* Rời tab thì gỡ nội dung: video dừng và lưu đoạn vừa xem, không phát ngầm */}
+      <Tabs className="bravo-route-tabs" aria-label="Các phần của khóa học" destroyOnHidden
+        activeKey={items.some((i) => i.key === tab) ? tab : 'content'} onChange={changeTab} items={items} />
     </div>
   )
 }
 
-function Header({ view, onOutline }: { view: LearnView; onOutline?: () => void }) {
+function Header({ view }: { view: LearnView }) {
   const e = view.enrollment
-  const navigate = useNavigate()
   return (
     <>
       <PageHeader
@@ -92,11 +115,6 @@ function Header({ view, onOutline }: { view: LearnView; onOutline?: () => void }
         sub={<>
           {deliveryMode(e.deliveryMode)} · Phiên bản {e.versionNo}{e.classCode && ` · Lớp ${e.classCode} – ${e.className}`}
           {' · '}{e.completedAt ? `Hoàn thành ${fmtDateTime(e.completedAt)}` : e.dueDate ? <>Hạn <DueDate date={e.dueDate} overdue={e.isOverdue} /></> : 'Không giới hạn thời gian'}
-        </>}
-        actions={<>
-          {onOutline && <Button icon={<MenuOutlined />} onClick={onOutline}>Mục lục</Button>}
-          <Button onClick={() => navigate(boardPath({ courseId: e.courseId }))}>Diễn đàn khóa</Button>
-          {e.classId && <Button onClick={() => navigate(boardPath({ courseId: e.courseId, classId: e.classId }))}>Diễn đàn lớp</Button>}
         </>}
       />
         <Space wrap>
@@ -235,8 +253,10 @@ function VideoActivity({ enrollmentId, a, canRecord, onState }: {
 
   useEffect(() => {
     const timer = window.setInterval(() => { if (ref.current && !ref.current.paused) flush() }, 10_000)
-    return () => { window.clearInterval(timer); flush() }
+    return () => window.clearInterval(timer)
   }, [flush])
+  // Rời hoạt động hoặc đổi tab khi đang phát: gửi nốt đoạn vừa xem. Phải là layout effect, effect thường chạy sau khi thẻ video đã gỡ
+  useLayoutEffect(() => () => flush(), [flush])
 
   const begin = () => { const t = ref.current!.currentTime; seg.current = { start: t, last: t } }
 

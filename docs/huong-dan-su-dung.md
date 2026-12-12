@@ -26,6 +26,8 @@ Một tài khoản có thể có nhiều vai trò. Mỗi lúc chỉ dùng một 
 Nếu bạn đang học một khóa mà được giao lại khóa đó qua chương trình khác, hệ thống dùng chung một lượt học; không phải học lại.
 
 ### Học
+Trang học có các tab: **Tổng quan** (mục tiêu, hạn, việc bắt buộc còn lại), **Nội dung học**, **Lịch học** (chỉ khóa Blended), **Đánh giá** (điểm, số lần làm, hạn nộp, bài chờ chấm), **Diễn đàn**, **Kết quả** (điều kiện đạt). Nút **Học tiếp** mở thẳng bài đang dở.
+
 | Nội dung | Cách hoàn thành |
 |---|---|
 | Video | Xem đủ tỷ lệ yêu cầu. Không tua vượt phần chưa xem; đóng trình duyệt rồi mở lại thì tiếp tục đúng chỗ |

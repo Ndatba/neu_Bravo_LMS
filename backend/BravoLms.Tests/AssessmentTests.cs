@@ -264,6 +264,12 @@ public class AssessmentTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
         ov = await Ok<AssignmentOverview>(await me.PostAsync(url, FileForm("bai-tap.pdf", "lan 1")));
         ov.Submissions.Should().ContainSingle(s => s.SubmissionNo == 1 && s.Status == SubmissionStatus.Submitted && !s.IsLate);
         var sub1 = ov.Submissions[0].SubmissionId;
+        // Trang học: tab Đánh giá thấy hạn, số lần nộp, đang chờ chấm; tab Lịch học thấy giảng viên
+        var view = (await me.GetFromJsonAsync<LearnView>($"/api/learn/{e}"))!;
+        Act(view, ActivityTypes.Assignment).Assessment.Should().Match<LearnAssessment>(x =>
+            x.DueDate == start.AddDays(7) && x.Count == 1 && x.IsWaiting && x.LastAt != null);
+        view.Modules.SelectMany(m => m.Activities).SelectMany(x => x.Sessions).Should().NotBeEmpty().And.OnlyContain(x => x.InstructorName != "");
+        view.Enrollment.ClassStart.Should().Be(start);
         (await (await me.GetAsync($"/api/learn/submissions/{sub1}/file")).Content.ReadAsStringAsync()).Should().Be("%PDF-1.4\nlan 1");
 
         // GV ngoài phạm vi (gv.lan phụ trách ERP/SQL) không thấy, không chấm được; GV lớp thì được
@@ -283,6 +289,7 @@ public class AssessmentTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
         // 60 < 70: chưa đạt; học viên thấy điểm, nhận xét; nộp lại (AllowResubmit)
         ov = (await me.GetFromJsonAsync<AssignmentOverview>(url))!;
         ov.Should().Match<AssignmentOverview>(o => o.BestScore == 60 && !o.Passed && o.SubmitBlock == null);
+        Act((await me.GetFromJsonAsync<LearnView>($"/api/learn/{e}"))!, ActivityTypes.Assignment).Assessment!.IsWaiting.Should().BeFalse();
         ov.Submissions.Single().Feedback.Should().Be("Thiếu phiếu nhập thứ 3");
         ov = await Ok<AssignmentOverview>(await me.PostAsync(url, FileForm("bai-tap-v2.pdf", "lan 2")));
         var sub2 = ov.Submissions.Single(s => s.SubmissionNo == 2).SubmissionId;

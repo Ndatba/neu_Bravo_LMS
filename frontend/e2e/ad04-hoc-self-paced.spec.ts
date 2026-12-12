@@ -50,6 +50,16 @@ test('AD04 – học Self-paced đến khi hoàn thành', async ({ duLieu, dangN
     await expect(page.getByText('0/3 hoạt động bắt buộc đã hoàn thành')).toBeVisible()
   })
 
+  await test.step('Đổi tab khi đang phát: đoạn vừa xem vẫn được lưu', async () => {
+    await page.locator('video').evaluate(async (v: HTMLVideoElement) => { v.muted = true; v.currentTime = 0; await v.play() })
+    await expect.poll(() => page.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(1)
+    const saved = page.waitForResponse((r) => r.url().endsWith('/heartbeat') && JSON.parse(r.request().postData()!).to > 1)
+    await page.getByRole('tab', { name: 'Tổng quan' }).click()
+    expect((await saved).ok()).toBe(true)
+    await expect(page.locator('video')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Video giới thiệu' }).click()
+  })
+
   await test.step('Xem hết video → hoàn thành hoạt động', async () => {
     await page.locator('video').evaluate(async (v: HTMLVideoElement) => {
       v.muted = true
@@ -83,6 +93,16 @@ test('AD04 – học Self-paced đến khi hoàn thành', async ({ duLieu, dangN
     await page.getByRole('button', { name: 'Về trang học' }).click()
     await expect(page.getByText('Bạn đã hoàn thành khóa học.')).toBeVisible()
     await expect(page.getByText('3/3 hoạt động bắt buộc đã hoàn thành')).toBeVisible()
+  })
+
+  await test.step('Các tab: không có lịch học ở khóa Self-paced, đánh giá và kết quả đúng', async () => {
+    await expect(page.getByRole('tab', { name: 'Lịch học' })).toHaveCount(0)
+    await page.getByRole('tab', { name: 'Đánh giá' }).click()
+    await expect(page.getByRole('row').filter({ hasText: 'Kiểm tra cuối khóa' })).toContainText(/2\/3 lần.*100.*Đạt/)
+    await page.getByRole('tab', { name: 'Kết quả' }).click()
+    await expect(page.getByText('Điều kiện đạt (3/3)')).toBeVisible()
+    await page.getByRole('tab', { name: 'Tổng quan' }).click()
+    await expect(page.getByText('Bạn đã xong mọi hoạt động bắt buộc.')).toBeVisible()
   })
 
   await test.step('Hồ sơ đào tạo ghi nhận kết quả', async () => {

@@ -36,7 +36,7 @@
 | `docs/huong-dan-cai-dat.md`, `huong-dan-su-dung.md`, `ket-qua-kiem-thu.md` | Cài đặt/sao lưu/khôi phục; sử dụng 4 vai trò; kết quả AT, bảo mật, tải | Sprint 12 |
 | `deploy/` | Script publish, quyền CSDL, sao lưu, khôi phục | `.ps1` phải lưu UTF-8 có BOM |
 | `tests/k6/` | Kịch bản tải: k6 và `tai-100-nguoi.mjs` (Node) | Máy chưa cài k6 |
-| `.github/workflows/ci.yml` | CI build/test backend + build frontend + E2E | Chưa có remote GitHub |
+| `.github/workflows/ci.yml` | CI build/test backend + build frontend + E2E | Chạy trên GitHub khi push |
 | `_backup-claude-md/` | CLAUDE.md đầy đủ trước khi rút gọn (sau Sprint 7) | Chỉ để tham chiếu |
 | `_backup-v1.0/` | Hai tài liệu gốc bản 1.0 | Chỉ để tham chiếu |
 | `_backup-29-bang/` | Bản 29 bảng, tài liệu gốc bản 1.1, kế hoạch nhóm 4 người | Chỉ để tham chiếu |
@@ -99,7 +99,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | + | Nâng cấp 11 màn QLĐT (TM-01→11): bộ lọc trên đường dẫn, hàng việc cần xử lý, báo cáo xuất Excel/PDF theo mã BC-DT01→05, HS-DT01; nhãn "Tự học trực tuyến"/"Học kết hợp" | 243 + 7 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
-- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; job E2E trên CI chưa chạy thật; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe; repo chưa có remote.
+- **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; job E2E trên CI chưa chạy thật; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; tiên quyết khóa trong chương trình chỉ nhắc, chưa chặn; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe.
 
 **Môi trường máy hiện tại:** SQL Server 2022 **Express** `.\SQLEXPRESS` (Windows auth), **không có Full-Text Search**, không có Docker. CSDL phát triển `BravoLms27_Dev`, kiểm thử `BravoLms27_Test`, E2E `BravoLms27_E2E`. **Không đụng** các CSDL cũ trên máy (`BravoLMS`, `BravoLms_Cu`, `BravoLearningDemo`, `BravoLMS_Test_*` — của dự án trước, khác thiết kế). API cổng 5080, Vite 5173.
 
@@ -135,5 +135,5 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 - Khi đổi thiết kế CSDL: cập nhật **đồng bộ** đặc tả CSDL, tài liệu thống nhất nghiệp vụ, tài liệu gốc (đánh dấu *(cập nhật x.y)*), `erd/gen_erd.py`, rồi xuất lại cả 2 sơ đồ.
 - Trước khi ghi đè tài liệu lớn, sao lưu bản cũ vào thư mục `_backup-...`.
 - Các con số tải, SLA, chính sách mặc định trong tài liệu là **đề xuất**, không phải quy định đã được BRAVO xác nhận; giữ câu lưu ý đó.
-- **Chạy xong một sprint thì tự commit** lên nhánh hiện tại (người dùng đồng ý ngày 12/12/2026): build + toàn bộ test đạt, cập nhật CLAUDE.md và `docs/nhat-ky-sprint.md`, không đưa `.claude/` vào commit, không push (chưa có remote).
+- **Chạy xong một sprint thì tự commit** lên nhánh hiện tại (người dùng đồng ý ngày 12/12/2026): build + toàn bộ test đạt, cập nhật CLAUDE.md và `docs/nhat-ky-sprint.md`, không đưa `.claude/` vào commit. **Không thêm dòng `Co-Authored-By` hay ghi công công cụ vào commit/PR**: tác giả chỉ là người dùng. Remote `origin` = https://github.com/Ndatba/neu_Bravo_LMS.git, chỉ push khi người dùng yêu cầu.
 - Chạy thử trên trình duyệt chỉ cho phần giao diện mới/khó; phần nghiệp vụ dựa vào test tích hợp. Mỗi sprint nên mở phiên mới.

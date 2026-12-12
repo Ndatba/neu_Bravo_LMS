@@ -78,8 +78,8 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 
 ### Tổ chức đào tạo
 1. **Chương trình đào tạo** → **Tạo chương trình**: thêm khóa theo thứ tự, đánh dấu bắt buộc và tiên quyết, rồi **Áp dụng chương trình**. Chương trình đã giao thì không đổi được danh sách khóa.
-2. **Lớp đào tạo** → **Mở lớp**: chọn khóa, ngày, sức chứa → phân công giảng viên → **Thêm buổi học**. Lớp tự chuyển sang *Đã lập lịch* khi đủ buổi.
-3. **Phân công đào tạo**:
+2. **Lớp đào tạo** → **Tạo lớp**: chọn khóa, ngày, sức chứa → phân công giảng viên → **Thêm buổi học**. Lớp tự chuyển sang *Đã lập lịch* khi đủ buổi.
+3. **Triển khai đào tạo**:
    - **Giao học**: chọn nội dung → đối tượng (toàn công ty, phòng ban, chức danh, cá nhân) → hạn → xem trước. Bước xem trước cho biết ai được ghi danh mới, ai dùng chung lượt đang học, ai được công nhận kết quả cũ. Chọn phòng ban là gồm cả phòng ban con.
    - **Mở đăng ký**: cho nhóm đối tượng tự đăng ký trong khoảng thời gian.
 4. Kết thúc lớp → tab **Theo dõi và kết quả** → **Chốt kết quả**. Phải chấm xong các bài còn chờ.
@@ -89,7 +89,11 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 Rút học, hủy ghi danh, hủy lớp, hủy buổi đều bắt buộc ghi lý do và được lưu vào nhật ký.
 
 ### Báo cáo
-**Báo cáo thống kê** gồm Tổng quan, Triển khai, Kết quả học tập, Phòng ban, Chương trình đào tạo, Lớp. Lọc theo kỳ, phòng ban, khóa, hình thức; tệp Excel xuất ra theo đúng bộ lọc đang chọn. Dấu "—" nghĩa là chưa có dữ liệu để tính tỷ lệ, không phải 0%.
+**Báo cáo thống kê** gồm Tổng quan, Triển khai, Kết quả học tập, Phòng ban, Chương trình đào tạo, Lớp. Lọc theo kỳ, phòng ban, khóa, hình thức; tệp Excel xuất ra theo đúng bộ lọc đang chọn. Dấu "—" nghĩa là chưa có dữ liệu để tính tỷ lệ, không phải 0%. Ô lọc bị mờ là ô không áp dụng cho tab đang xem.
+
+- **Xuất Excel**: chọn chỉ số tổng hợp hoặc kèm chi tiết từng ghi danh; hộp thoại báo trước kỳ, phạm vi và số dòng.
+- **Xuất PDF**: trình duyệt mở hộp in, chọn máy in **Lưu dưới dạng PDF** (Save as PDF). Giữ lề mặc định và khổ A4. Quá 2.000 dòng chi tiết thì dùng Excel.
+- Bấm tên khóa, phòng ban hoặc đợt giao trong bảng để mở danh sách ghi danh tương ứng.
 
 ## 5. Quản trị hệ thống
 

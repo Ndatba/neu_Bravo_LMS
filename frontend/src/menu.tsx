@@ -69,19 +69,19 @@ export const MENU: Record<RoleCode, MenuGroup[]> = {
       label: 'Tổ chức đào tạo',
       items: [
         { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined />, also: ['/paths'] }, // QL-05
-        { path: '/manage/assign', label: 'Phân công đào tạo', icon: <SendOutlined /> }, // QL-06
+        { path: '/manage/assign', label: 'Triển khai đào tạo', icon: <SendOutlined /> }, // QL-06
         { path: '/manage/classes', label: 'Lớp đào tạo', icon: <ScheduleOutlined />, also: ['/manage/schedule', '/classes'] }, // QL-07
         { path: '/manage/enrollments', label: 'Quản lý ghi danh', icon: <SolutionOutlined /> }, // QL-08
       ],
     },
     {
-      label: 'Theo dõi và đánh giá',
+      label: 'Theo dõi và báo cáo',
       items: [
-        FORUM, // QL-09
         { path: '/manage/profiles', label: 'Hồ sơ đào tạo', icon: <IdcardOutlined /> }, // QL-10
         { path: '/manage/reports', label: 'Báo cáo thống kê', icon: <BarChartOutlined /> }, // QL-11
       ],
     },
+    { label: 'Tương tác', items: [FORUM] }, // QL-09
   ],
   ADM: [
     home(), // QT-01

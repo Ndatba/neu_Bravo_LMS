@@ -21,6 +21,10 @@ export function FileIcon({ mime, name }: { mime?: string | null; name?: string |
   return <FileOutlined style={style} aria-label="Tệp" />
 }
 
+/** Loại tệp viết tắt theo đuôi tệp: PDF, DOCX, XLSX, PPTX. */
+export const fileType = (name?: string | null) => (name?.includes('.') ? name.split('.').pop()!.toUpperCase() : '')
+export const FILE_TYPE_OPTIONS = DOCUMENT_ACCEPT.split(',').map((x) => ({ value: x.slice(1), label: x.slice(1).toUpperCase() }))
+
 export const isPdf = (name?: string | null) => !!name && name.toLowerCase().endsWith('.pdf')
 
 /** Phiên bản đang mở (chưa kết thúc duyệt) — tối đa một. */

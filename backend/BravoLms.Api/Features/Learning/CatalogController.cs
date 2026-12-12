@@ -71,7 +71,7 @@ public class CatalogController(AppDbContext db, ScopeService scope, LearningServ
     public async Task<CatalogDetail> Detail(int courseId, CancellationToken ct)
     {
         var item = (await ItemsAsync(courseId, ct)).SingleOrDefault()
-                   ?? throw new BusinessException("Khóa học không tồn tại hoặc chưa được công bố.", StatusCodes.Status404NotFound);
+                   ?? throw new BusinessException("Khóa học không tồn tại hoặc chưa được xuất bản.", StatusCodes.Status404NotFound);
         var course = await db.Courses.AsNoTracking().SingleAsync(c => c.CourseId == courseId, ct);
         var version = await PublishedVersionAsync(courseId, ct);
         var modules = await db.Modules.Where(m => m.CourseVersionId == version.CourseVersionId).OrderBy(m => m.SortOrder)
@@ -128,7 +128,7 @@ public class CatalogController(AppDbContext db, ScopeService scope, LearningServ
         var uid = scope.UserId;
         var course = await db.Courses.AsNoTracking().SingleOrDefaultAsync(c => c.CourseId == req.CourseId, ct)
                      ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
-        if (course.Status != CourseStatus.Active) throw new BusinessException("Khóa học đã ngừng công bố.", code: "COURSE_ARCHIVED");
+        if (course.Status != CourseStatus.Active) throw new BusinessException("Khóa học đã ngừng hoạt động.", code: "COURSE_ARCHIVED");
         if (await db.Enrollments.AnyAsync(e => e.UserId == uid && e.CourseId == course.CourseId
                                                && (e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress), ct))
             throw AlreadyEnrolled();
@@ -141,7 +141,7 @@ public class CatalogController(AppDbContext db, ScopeService scope, LearningServ
         DateOnly? due;
         if (course.DeliveryMode == DeliveryModes.SelfPaced)
         {
-            if (req.ClassId is not null) throw new BusinessException("Khóa Self-paced không đăng ký theo lớp (BR-02).");
+            if (req.ClassId is not null) throw new BusinessException("Khóa tự học trực tuyến không đăng ký theo lớp (BR-02).");
             var version = await PublishedVersionAsync(course.CourseId, ct);
             var courseVersionIds = await db.CourseVersions.Where(v => v.CourseId == course.CourseId).Select(v => v.CourseVersionId).ToListAsync(ct);
             row = open.Where(t => t.CourseVersionId is { } v && courseVersionIds.Contains(v)).OrderBy(t => t.TrainingAssignmentId).FirstOrDefault()
@@ -151,7 +151,7 @@ public class CatalogController(AppDbContext db, ScopeService scope, LearningServ
         }
         else
         {
-            if (req.ClassId is not { } classId) throw new BusinessException("Chọn lớp để đăng ký khóa Blended (BR-02).", code: "CLASS_REQUIRED");
+            if (req.ClassId is not { } classId) throw new BusinessException("Chọn lớp để đăng ký khóa học kết hợp (BR-02).", code: "CLASS_REQUIRED");
             cls = await db.Classes.AsNoTracking().SingleOrDefaultAsync(c => c.ClassId == classId, ct)
                   ?? throw new BusinessException("Không tìm thấy lớp.", StatusCodes.Status404NotFound);
             if (cls.CourseId != course.CourseId) throw new BusinessException("Lớp không thuộc khóa học đã chọn.");

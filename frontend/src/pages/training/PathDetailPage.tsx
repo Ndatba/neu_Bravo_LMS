@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Alert, App, Button, Card, Descriptions, Form, Input, InputNumber, Modal, Result, Select, Space, Spin, Switch, Table,
   Tooltip, Typography,
@@ -40,6 +40,7 @@ function InfoCard({ path }: { path: PathDetail }) {
   const act = usePathActions(path.learningPathId)
   const { message, modal } = App.useApp()
   const [editing, setEditing] = useState(false)
+  const navigate = useNavigate()
   const archived = path.status === 'ARCHIVED'
 
   const activate = () => act.activate.mutate(undefined, {
@@ -64,6 +65,7 @@ function InfoCard({ path }: { path: PathDetail }) {
             label: archived ? 'Áp dụng lại' : 'Áp dụng chương trình', primary: true, loading: act.activate.isPending,
             disabled: path.activationIssues.length > 0, onClick: activate,
           },
+          path.status === 'ACTIVE' && { label: 'Giao chương trình', primary: true, onClick: () => navigate(`/manage/assign/new?kind=PATH&pathId=${path.learningPathId}`) },
           { label: 'Sửa thông tin', icon: <EditOutlined />, disabled: archived, onClick: () => setEditing(true) },
           !archived && { label: 'Ngừng áp dụng', danger: true, onClick: archive },
         ]} />}
@@ -74,9 +76,13 @@ function InfoCard({ path }: { path: PathDetail }) {
       )}
       <Card>
       <Descriptions size="small" column={{ xs: 1, md: 3 }}>
-        <Descriptions.Item label="Hạn mặc định">{path.defaultDurationDays ? `${path.defaultDurationDays} ngày` : 'Không đặt'}</Descriptions.Item>
+        <Descriptions.Item label="Thời hạn mặc định">{path.defaultDurationDays ? `${path.defaultDurationDays} ngày` : 'Không đặt'}</Descriptions.Item>
         <Descriptions.Item label="Số khóa">{path.courses.length} ({path.courses.filter((c) => c.isRequired).length} bắt buộc)</Descriptions.Item>
-        <Descriptions.Item label="Đã giao">{path.assignedCount} nhân viên</Descriptions.Item>
+        <Descriptions.Item label="Triển khai">
+          {path.assignedCount ? `${path.assignedCount} nhân viên được giao · ` : 'Chưa giao cho ai · '}
+          <Link to={`/manage/assign?q=${encodeURIComponent(path.code)}`}>Đợt giao</Link>
+          {path.assignedCount > 0 && <>{' · '}<Link to={`/manage/enrollments?learningPathId=${path.learningPathId}`}>Ghi danh</Link></>}
+        </Descriptions.Item>
         {path.description && (
           <Descriptions.Item label="Mô tả" span={3}>
             <Typography.Paragraph style={{ whiteSpace: 'pre-line', margin: 0 }}>{path.description}</Typography.Paragraph>
@@ -102,7 +108,7 @@ function EditPathModal({ path, onClose }: { path: PathDetail; onClose: () => voi
           { onSuccess: () => { message.success('Đã lưu'); onClose() } })}>
         <Form.Item label="Mã chương trình"><Input value={path.code} disabled /></Form.Item>
         <Form.Item name="name" label="Tên chương trình" rules={[{ required: true, whitespace: true, max: 250 }]}><Input /></Form.Item>
-        <Form.Item name="defaultDurationDays" label="Hạn hoàn thành mặc định (ngày)"><InputNumber min={1} max={3650} style={{ width: 200 }} /></Form.Item>
+        <Form.Item name="defaultDurationDays" label="Thời hạn mặc định (ngày)"><InputNumber min={1} max={3650} style={{ width: 200 }} /></Form.Item>
         <Form.Item name="description" label="Mô tả, mục tiêu"><Input.TextArea rows={4} /></Form.Item>
       </Form>
     </Modal>

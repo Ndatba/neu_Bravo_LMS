@@ -11,11 +11,25 @@ namespace BravoLms.Api.Features.Documents;
 
 /// <summary>Bộ lọc kho/quản lý tài liệu. Tham số [FromQuery] đặt tên <c>f</c> (xem lưu ý kỹ thuật trong CLAUDE.md).</summary>
 public record DocumentFilter(string? Q = null, int? CategoryId = null, string? Status = null, bool PendingReview = false,
-    int Page = 1, int PageSize = 20);
+    string? Visibility = null, string? Format = null, string? OpenStatus = null, int Page = 1, int PageSize = 20);
 
 public record DocumentListItem(int DocumentId, string Title, string? Description, string? Keywords, int CategoryId,
     string CategoryName, string Visibility, string Status, int? CurrentVersionNo, string? FileName, string? MimeType,
-    long? FileSizeBytes, DateTime? CurrentUploadedAt, string? OwnerName, int? OpenVersionNo, string? OpenVersionStatus);
+    long? FileSizeBytes, DateTime? CurrentUploadedAt, string? OwnerName, int? OpenVersionNo, string? OpenVersionStatus)
+{
+    /// <summary>Tệp của phiên bản đang soạn/chờ duyệt (chỉ ở danh sách quản lý).</summary>
+    public string? OpenFileName { get; init; }
+    /// <summary>Người tải phiên bản hiện hành (khác người tạo tài liệu khi bản mới do người khác tải).</summary>
+    public string? CurrentUploaderName { get; init; }
+    /// <summary>Lần gửi duyệt gần nhất của bản đang chờ (AuditLogs <c>DOC_SUBMIT</c>).</summary>
+    public DateTime? SubmittedAt { get; init; }
+    public string? SubmittedByName { get; init; }
+    /// <summary>Lần công bố hoặc duyệt bản hiện hành gần nhất (AuditLogs); null = chưa từng công bố.</summary>
+    public DateTime? PublishedAt { get; init; }
+    /// <summary>Phòng ban và mã vai trò được xem khi phạm vi là giới hạn.</summary>
+    public string[] AccessDepartments { get; init; } = [];
+    public string[] AccessRoles { get; init; } = [];
+}
 
 public record AccessEntry(int? DepartmentId, string? DepartmentName, string? RoleCode);
 
@@ -97,9 +111,53 @@ public class DocumentsController(AppDbContext db, DocumentPolicy policy, Documen
         if (!string.IsNullOrEmpty(f.Status)) q = q.Where(d => d.Status == f.Status);
         if (f.PendingReview)
             q = q.Where(d => db.DocumentVersions.Any(x => x.DocumentId == d.DocumentId && x.Status == DocumentVersionStatus.Pending));
+        if (!string.IsNullOrEmpty(f.Visibility)) q = q.Where(d => d.Visibility == f.Visibility);
+        if (f.OpenStatus == "NONE")
+            q = q.Where(d => !db.DocumentVersions.Any(x => x.DocumentId == d.DocumentId && DocumentRules.OpenVersion.Contains(x.Status)));
+        else if (!string.IsNullOrEmpty(f.OpenStatus))
+            q = q.Where(d => db.DocumentVersions.Any(x => x.DocumentId == d.DocumentId && x.Status == f.OpenStatus));
         q = await FilterAsync(q, f, ct);
-        return await Project(q.OrderByDescending(d => d.UpdatedAt ?? d.CreatedAt), includeOpen: true)
-            .ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
+        // Hàng chờ duyệt: bản chờ lâu nhất lên đầu; danh sách quản lý: mới cập nhật lên đầu
+        var sorted = f.PendingReview
+            ? q.OrderBy(d => db.AuditLogs.Where(l => l.EntityType == Entity && l.EntityId == d.DocumentId && l.Action == "DOC_SUBMIT")
+                .Max(l => (DateTime?)l.CreatedAt)).ThenBy(d => d.DocumentId)
+            : q.OrderByDescending(d => d.UpdatedAt ?? d.CreatedAt).ThenByDescending(d => d.DocumentId);
+        var page = await Project(sorted, includeOpen: true).ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
+        return new PagedResult<DocumentListItem>(await EnrichAsync(page.Items, ct), page.Total, page.Page, page.PageSize);
+    }
+
+    /// <summary>Bổ sung mốc gửi duyệt/công bố (từ AuditLogs) và phạm vi truy cập cho một trang danh sách quản lý.</summary>
+    private async Task<List<DocumentListItem>> EnrichAsync(IReadOnlyList<DocumentListItem> items, CancellationToken ct)
+    {
+        var ids = items.Select(i => i.DocumentId).ToArray();
+        var entityIds = ids.Select(i => (long)i).ToArray();
+        string[] actions = ["DOC_SUBMIT", "DOC_PUBLISH", "DOC_APPROVE"];
+        var logs = await db.AuditLogs
+            .Where(l => l.EntityType == Entity && l.EntityId != null && entityIds.Contains(l.EntityId.Value) && actions.Contains(l.Action))
+            .OrderBy(l => l.AuditLogId)
+            .Select(l => new
+            {
+                Id = l.EntityId!.Value, Act = l.Action, l.CreatedAt,
+                Name = db.Users.Where(u => u.UserId == l.UserId).Select(u => u.FullName).FirstOrDefault(),
+            }).ToListAsync(ct);
+        var access = await db.DocumentAccess.Where(a => ids.Contains(a.DocumentId))
+            .Select(a => new
+            {
+                a.DocumentId, a.RoleCode,
+                Dept = db.Departments.Where(x => x.DepartmentId == a.DepartmentId).Select(x => x.Name).FirstOrDefault(),
+            }).ToListAsync(ct);
+        return items.Select(i =>
+        {
+            var submit = i.OpenVersionStatus == DocumentVersionStatus.Pending
+                ? logs.LastOrDefault(l => l.Id == i.DocumentId && l.Act == "DOC_SUBMIT") : null;
+            var publish = i.CurrentVersionNo is null ? null : logs.LastOrDefault(l => l.Id == i.DocumentId && l.Act != "DOC_SUBMIT");
+            return i with
+            {
+                SubmittedAt = submit?.CreatedAt, SubmittedByName = submit?.Name, PublishedAt = publish?.CreatedAt,
+                AccessDepartments = access.Where(a => a.DocumentId == i.DocumentId && a.Dept != null).Select(a => a.Dept!).Order().ToArray(),
+                AccessRoles = access.Where(a => a.DocumentId == i.DocumentId && a.RoleCode != null).Select(a => a.RoleCode!).Order().ToArray(),
+            };
+        }).ToList();
     }
 
     /// <summary>Chi tiết. Người xem thường chỉ thấy phiên bản hiện hành; người quản lý thấy mọi phiên bản và phạm vi truy cập.</summary>
@@ -379,6 +437,14 @@ public class DocumentsController(AppDbContext db, DocumentPolicy policy, Documen
             var list = ids.ToList();
             q = q.Where(d => list.Contains(d.CategoryId));
         }
+        // Định dạng theo tệp của phiên bản hiện hành; tài liệu chưa công bố xét tệp mới nhất
+        if (!string.IsNullOrEmpty(f.Format))
+        {
+            var ext = "." + f.Format.Trim().TrimStart('.').ToLowerInvariant();
+            q = q.Where(d => db.DocumentVersions.Where(x => x.DocumentId == d.DocumentId)
+                .OrderByDescending(x => x.DocumentVersionId == d.CurrentVersionId).ThenByDescending(x => x.VersionNo)
+                .Select(x => x.FileName).First().EndsWith(ext));
+        }
         return await search.ApplyAsync(q, f.Q, ct);
     }
 
@@ -394,7 +460,12 @@ public class DocumentsController(AppDbContext db, DocumentPolicy policy, Documen
             cur == null ? null : cur.VersionNo, cur == null ? null : cur.FileName, cur == null ? null : cur.MimeType,
             cur == null ? null : cur.FileSizeBytes, cur == null ? null : cur.UploadedAt,
             db.Users.Where(u => u.UserId == d.CreatedBy).Select(u => u.FullName).FirstOrDefault(),
-            open == null ? null : open.VersionNo, open == null ? null : open.Status);
+            open == null ? null : open.VersionNo, open == null ? null : open.Status)
+        {
+            OpenFileName = open == null ? null : open.FileName,
+            CurrentUploaderName = !includeOpen || cur == null ? null
+                : db.Users.Where(u => u.UserId == cur.UploadedBy).Select(u => u.FullName).FirstOrDefault(),
+        };
 
     private async Task<DocumentDetail> DetailAsync(Document d, bool canManage, CancellationToken ct)
     {

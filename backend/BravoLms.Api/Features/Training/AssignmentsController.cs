@@ -47,7 +47,18 @@ public record OpenRequest(int? CourseId, int? ClassId, [Required] string TargetT
 // ───────── đợt giao/mở ─────────
 public record BatchListItem(Guid BatchId, string Mode, string ContentType, int ContentId, string ContentCode, string ContentName,
     string? TargetLabel, int RowCount, int ActiveCount, DateOnly? DueDate, DateTime? OpenFrom, DateTime? OpenUntil,
-    bool IsOpenNow, DateTime CreatedAt, string? CreatedByName);
+    bool IsOpenNow, DateTime CreatedAt, string? CreatedByName)
+{
+    /// <summary>
+    /// Trạng thái suy ra của đợt: giao học <c>ACTIVE</c>/<c>CANCELLED</c>; mở đăng ký <c>UPCOMING</c>/<c>OPEN</c>/<c>CLOSED</c>/<c>CANCELLED</c>.
+    /// </summary>
+    public string State { get; init; } = "";
+    /// <summary>Mở đăng ký: số lượt tự đăng ký còn hợp lệ qua đợt này (AuditLogs <c>ENROLLMENT_SELF</c>).</summary>
+    public int RegisteredCount { get; init; }
+    /// <summary>Đợt của lớp: sức chứa và số chỗ đã dùng; null = không giới hạn hoặc không phải lớp.</summary>
+    public int? Capacity { get; init; }
+    public int? SeatsLeft { get; init; }
+}
 public record BatchEnrollmentDto(int EnrollmentId, string CourseCode, string? ClassCode, string Status, decimal ProgressPercent);
 public record BatchRowDto(int TrainingAssignmentId, string TargetType, int? TargetId, string TargetName, string? DepartmentName,
     string Status, BatchEnrollmentDto[] Enrollments);
@@ -59,6 +70,13 @@ public class BatchFilter
     public int PageSize { get; set; } = 20;
     public string? Mode { get; set; }
     public string? Q { get; set; }
+    /// <summary><c>COURSE</c>, <c>CLASS</c> hoặc <c>PATH</c>.</summary>
+    public string? ContentType { get; set; }
+    /// <summary>Trạng thái suy ra, xem <see cref="BatchListItem.State"/>.</summary>
+    public string? State { get; set; }
+    /// <summary>Ngày tạo đợt theo giờ Việt Nam, tính trọn hai đầu.</summary>
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
 }
 
 public record CancelBatchRequest([Required, MaxLength(500)] string Reason);
@@ -70,7 +88,7 @@ public record CancelBatchRequest([Required, MaxLength(500)] string Reason);
 [ApiController]
 [Route("api/assignments")]
 [Authorize(Roles = RoleCodes.TrainingManager)]
-public class AssignmentsController(AppDbContext db, AuditService audit, Notifier notifier) : ControllerBase
+public class AssignmentsController(AppDbContext db, AuditService audit, Notifier notifier, Reports.ReportService reports) : ControllerBase
 {
     private const string Entity = "TrainingAssignment";
     private static readonly string[] EnrollableClassStatuses = [ClassStatus.Scheduled, ClassStatus.InProgress];
@@ -210,7 +228,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
     [HttpPost("open")]
     public async Task<BatchListItem> Open(OpenRequest req, CancellationToken ct)
     {
-        if ((req.CourseId is null) == (req.ClassId is null)) throw new BusinessException("Chọn một khóa Self-paced hoặc một lớp Blended.");
+        if ((req.CourseId is null) == (req.ClassId is null)) throw new BusinessException("Chọn một khóa tự học trực tuyến hoặc một lớp học kết hợp.");
         if (req.TargetType == TargetTypes.User) throw new BusinessException("Mở đăng ký theo toàn công ty, phòng ban hoặc chức danh; giao cá nhân hãy dùng Giao học.");
         var now = DateTime.UtcNow;
         // cột datetime2(0) làm tròn lên giây — cắt trước để "mở từ bây giờ" có hiệu lực ngay
@@ -255,15 +273,57 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
             var kw = f.Q.Trim();
             query = query.Where(b => b.ContentCode.Contains(kw) || b.ContentName.Contains(kw) || (b.TargetLabel != null && b.TargetLabel.Contains(kw)));
         }
+        query = f.ContentType switch
+        {
+            "PATH" => query.Where(b => b.LearningPathId != null),
+            "CLASS" => query.Where(b => b.ClassId != null),
+            "COURSE" => query.Where(b => b.CourseVersionId != null),
+            _ => query,
+        };
+        var now = DateTime.UtcNow;
+        query = f.State switch
+        {
+            "CANCELLED" => query.Where(b => b.ActiveCount == 0),
+            "ACTIVE" => query.Where(b => b.ActiveCount > 0),
+            "UPCOMING" => query.Where(b => b.ActiveCount > 0 && b.OpenFrom > now),
+            "CLOSED" => query.Where(b => b.ActiveCount > 0 && b.OpenUntil <= now),
+            "OPEN" => query.Where(b => b.ActiveCount > 0 && (b.OpenFrom == null || b.OpenFrom <= now) && (b.OpenUntil == null || b.OpenUntil > now)),
+            _ => query,
+        };
+        if (f.From is { } || f.To is { })
+        {
+            var (from, to) = Reports.ReportService.Period(f.From, f.To);
+            if (from is { } a) query = query.Where(b => b.CreatedAt >= a);
+            if (to is { } z) query = query.Where(b => b.CreatedAt < z);
+        }
         var page = await query.OrderByDescending(b => b.CreatedAt).ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
-        return new PagedResult<BatchListItem>(page.Items.Select(ToItem).ToList(), page.Total, page.Page, page.PageSize);
+        return new PagedResult<BatchListItem>(await WithSeatsAsync(page.Items.ToList(), ct), page.Total, page.Page, page.PageSize);
+    }
+
+    /// <summary>Bổ sung số chỗ của lớp và số lượt đã tự đăng ký qua từng đợt mở.</summary>
+    private async Task<List<BatchListItem>> WithSeatsAsync(List<BatchRow> rows, CancellationToken ct)
+    {
+        var classIds = rows.Where(r => r.ClassId != null).Select(r => r.ClassId!.Value).Distinct().ToArray();
+        var seats = await db.Classes.Where(c => classIds.Contains(c.ClassId)).Select(c => new { c.ClassId, c.Capacity, c.EnrolledCount })
+            .ToDictionaryAsync(c => c.ClassId, ct);
+        var open = rows.Where(r => r.Mode == AssignmentModes.Open).Select(r => r.BatchId).ToHashSet();
+        var registered = await reports.RegistrationsAsync(open, null, ct);
+        return rows.Select(r =>
+        {
+            var s = r.ClassId is { } id ? seats.GetValueOrDefault(id) : null;
+            return ToItem(r) with
+            {
+                RegisteredCount = registered.GetValueOrDefault(r.BatchId).Total, Capacity = s?.Capacity,
+                SeatsLeft = s?.Capacity is { } cap ? Math.Max(0, cap - s.EnrolledCount) : null,
+            };
+        }).ToList();
     }
 
     /// <summary>Chi tiết một đợt: từng dòng giao (nhân viên hoặc nhóm đối tượng) và ghi danh do dòng đó tạo ra.</summary>
     [HttpGet("batches/{batchId:guid}")]
     public async Task<BatchDetail> Batch(Guid batchId, CancellationToken ct)
     {
-        var head = (await BatchesQuery(b => b.BatchId == batchId).ToListAsync(ct)).Select(ToItem).SingleOrDefault()
+        var head = (await WithSeatsAsync(await BatchesQuery(b => b.BatchId == batchId).ToListAsync(ct), ct)).SingleOrDefault()
                    ?? throw new BusinessException("Không tìm thấy đợt giao.", StatusCodes.Status404NotFound);
         var rows = await db.TrainingAssignments.Where(t => t.BatchId == batchId)
             .OrderBy(t => t.TrainingAssignmentId)
@@ -370,7 +430,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
     private async Task<Plan> BuildPlanAsync(AssignRequest req, CancellationToken ct)
     {
         var chosen = new[] { req.CourseId, req.ClassId, req.LearningPathId }.Count(x => x is not null);
-        if (chosen != 1) throw new BusinessException("Chọn đúng một nội dung: khóa Self-paced, lớp Blended hoặc chương trình.");
+        if (chosen != 1) throw new BusinessException("Chọn đúng một nội dung: khóa tự học trực tuyến, lớp học kết hợp hoặc chương trình.");
         var today = ClassRules.Today(DateTime.UtcNow);
         var plan = new Plan();
 
@@ -433,7 +493,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
                 }
                 else
                 {
-                    if (i.IsRequired) plan.Issues.Add($"Chọn lớp cho khóa Blended {i.Code}.");
+                    if (i.IsRequired) plan.Issues.Add($"Chọn lớp cho khóa học kết hợp {i.Code}.");
                     plan.Courses.Add(new PlanCourse { CourseId = i.CourseId, Code = i.Code, Name = i.Name, DeliveryMode = i.DeliveryMode,
                         IsRequired = i.IsRequired, AcceptPriorResult = i.AcceptPriorResult });
                 }
@@ -524,8 +584,8 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         var course = await db.Courses.SingleOrDefaultAsync(c => c.CourseId == courseId, ct)
                      ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
         if (course.DeliveryMode != DeliveryModes.SelfPaced)
-            throw new BusinessException("Khóa Blended được giao/mở qua một lớp cụ thể (BR-02).", code: "NOT_SELF_PACED");
-        if (course.Status != CourseStatus.Active) throw new BusinessException($"Khóa {course.Code} đã ngừng công bố.", code: "COURSE_ARCHIVED");
+            throw new BusinessException("Khóa học kết hợp được giao/mở qua một lớp cụ thể (BR-02).", code: "NOT_SELF_PACED");
+        if (course.Status != CourseStatus.Active) throw new BusinessException($"Khóa {course.Code} đã ngừng hoạt động.", code: "COURSE_ARCHIVED");
         var versionId = await db.CourseVersions.Where(v => v.CourseId == courseId && v.Status == VersionStatus.Published)
                             .Select(v => (int?)v.CourseVersionId).FirstOrDefaultAsync(ct)
                         ?? throw new BusinessException($"Khóa {course.Code} chưa có phiên bản xuất bản (BR-01).", code: "VERSION_NOT_PUBLISHED");
@@ -541,7 +601,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         if (!EnrollableClassStatuses.Contains(c.Status))
             throw new BusinessException($"Lớp {c.Code} chưa lập lịch xong hoặc đã kết thúc/hủy, chưa nhận học viên.", code: "CLASS_NOT_OPEN");
         if (!await db.Courses.AnyAsync(x => x.CourseId == c.CourseId && x.Status == CourseStatus.Active, ct))
-            throw new BusinessException("Khóa học của lớp đã ngừng công bố.", code: "COURSE_ARCHIVED");
+            throw new BusinessException("Khóa học của lớp đã ngừng hoạt động.", code: "COURSE_ARCHIVED");
         return c;
     }
 
@@ -660,7 +720,10 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         var openNow = b.Mode == AssignmentModes.Open && b.ActiveCount > 0 && EnrollmentRules.IsOpenAt(b.OpenFrom, b.OpenUntil, DateTime.UtcNow);
         var label = b.Mode == AssignmentModes.Open && b.RowCount > 1 ? b.TargetLabel + $" (+{b.RowCount - 1})" : b.TargetLabel;
         return new BatchListItem(b.BatchId, b.Mode, type, id, b.ContentCode, b.ContentName, label, b.RowCount, b.ActiveCount,
-            b.DueDate, b.OpenFrom, b.OpenUntil, openNow, b.CreatedAt, b.CreatedByName);
+            b.DueDate, b.OpenFrom, b.OpenUntil, openNow, b.CreatedAt, b.CreatedByName)
+        {
+            State = EnrollmentRules.BatchState(b.Mode, b.ActiveCount, b.OpenFrom, b.OpenUntil, DateTime.UtcNow),
+        };
     }
 
     private static string Cut(string s, int max) => s.Length <= max ? s : s[..(max - 1)] + "…";

@@ -66,7 +66,7 @@ export default function ForumBoardPage() {
         sub={boardKind(b) + (b.kind === 'CLASS' ? ` · Khóa ${b.courseCode} – ${b.courseName}` : '')}
         actions={<Button type="primary" icon={<PlusOutlined />} disabled={!b.canPost} onClick={() => setCreating(true)}>Tạo chủ đề</Button>} />
       {!b.canPost && b.postBlock && <Alert type="info" showIcon message={b.postBlock} />}
-      {b.canConfigure && <Card size="small"><BoardSettings board={b} /></Card>}
+      {b.canConfigure && <Card size="small" id="cai-dat"><BoardSettings board={b} /></Card>}
 
       <Card>
         <FilterBar active={active} onClear={clear}>

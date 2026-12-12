@@ -83,12 +83,12 @@ public static class SubmitRules
 
         var sessions = activities.Count(a => a.ActivityType == ActivityTypes.Session);
         if (deliveryMode == DeliveryModes.SelfPaced && sessions > 0)
-            issues.Add(new("Khóa Self-paced không được có hoạt động buổi học."));
+            issues.Add(new("Khóa tự học trực tuyến không được có hoạt động buổi học."));
         if (deliveryMode == DeliveryModes.Blended)
         {
-            if (sessions == 0) issues.Add(new("Khóa Blended cần ít nhất một buổi học trực tiếp/trực tuyến."));
+            if (sessions == 0) issues.Add(new("Khóa học kết hợp cần ít nhất một buổi học trực tiếp/trực tuyến."));
             if (activities.Count > 0 && activities.All(a => a.ActivityType == ActivityTypes.Session))
-                issues.Add(new("Khóa Blended cần có cả hoạt động tự học."));
+                issues.Add(new("Khóa học kết hợp cần có cả hoạt động tự học."));
         }
 
         foreach (var a in activities)

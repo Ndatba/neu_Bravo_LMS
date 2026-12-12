@@ -8,11 +8,14 @@ import type { CourseListItem, CreateCourseRequest } from '../../api/types'
 import { useActiveRole } from '../../auth/activeRole'
 import { COURSE_TABS } from '../../lib/sections'
 import RouteTabs from '../../components/RouteTabs'
-import FilterBar, { SearchBox } from '../../components/FilterBar'
+import { emptyTable } from '../../components/EmptyTable'
+import FilterBar, { FilterField, SearchBox, countSet } from '../../components/FilterBar'
+import { InstructorSelect } from '../../components/FilterSelects'
 import PageHeader from '../../components/PageHeader'
+import RowActions from '../../components/RowActions'
 import { LabelTag } from '../../components/StatusTag'
-import { instructorNames } from '../../lib/format'
-import { COURSE_STATUS, DELIVERY_HINT, DELIVERY_OPTIONS, VERSION_STATUS, deliveryMode } from '../../lib/labels'
+import { instructorNames, shortInstructors } from '../../lib/format'
+import { COURSE_STATUS, DELIVERY_HINT, DELIVERY_OPTIONS, VERSION_STATUS, deliveryMode, optionsOf } from '../../lib/labels'
 import { pager, useListFilter } from '../../lib/listFilter'
 import { CategorySelect } from './CategoriesPage'
 
@@ -28,7 +31,7 @@ export default function CoursesPage() {
   const isTm = useActiveRole() === 'TM'
 
   const columns: ColumnsType<CourseListItem> = [
-    { title: 'Mã', dataIndex: 'code', width: 110 },
+    { title: 'Mã', dataIndex: 'code', width: 100 },
     {
       title: 'Tên khóa học',
       render: (_, c) => (
@@ -38,19 +41,49 @@ export default function CoursesPage() {
         </>
       ),
     },
-    { title: 'Hình thức', dataIndex: 'deliveryMode', width: 110, render: deliveryMode },
+    { title: 'Hình thức', dataIndex: 'deliveryMode', width: 140, render: deliveryMode },
     {
       title: 'Phiên bản mới nhất',
       width: 170,
       render: (_, c) => <Space size={8}>{`v${c.latestVersionNo}`}<LabelTag map={VERSION_STATUS} code={c.latestVersionStatus} /></Space>,
     },
-    { title: 'Đang xuất bản', width: 120, render: (_, c) => (c.publishedVersionNo ? `v${c.publishedVersionNo}` : '—') },
     {
-      title: 'Giảng viên',
-      responsive: ['lg'],
-      render: (_, c) => instructorNames(c.instructors),
+      title: 'Phiên bản xuất bản', width: 110,
+      render: (_, c) => (c.publishedVersionId
+        ? <Link to={`/courses/${c.courseId}/versions/${c.publishedVersionId}`}>v{c.publishedVersionNo}</Link>
+        : <span className="bravo-sub">Chưa có</span>),
     },
-    { title: 'Trạng thái', dataIndex: 'status', width: 140, render: (v) => <LabelTag map={COURSE_STATUS} code={v} />, responsive: ['xl'] },
+    {
+      title: 'Giảng viên nội dung', width: 150,
+      render: (_, c) => <span title={instructorNames(c.instructors)} className={c.instructors.length ? undefined : 'bravo-sub'}>{shortInstructors(c.instructors)}</span>,
+    },
+    { title: 'Trạng thái khóa', dataIndex: 'status', width: 140, render: (v) => <LabelTag map={COURSE_STATUS} code={v} /> },
+    ...(isTm ? [{
+      title: 'Thao tác', width: 88, align: 'right' as const, fixed: 'right' as const,
+      render: (_: unknown, c: CourseListItem) => {
+        const live = c.status === 'ACTIVE'
+        const to = `/courses/${c.courseId}`
+        const working = c.latestVersionStatus === 'DRAFT' || c.latestVersionStatus === 'PENDING'
+        const selfPaced = c.deliveryMode === 'SELF_PACED'
+        return (
+          <RowActions name={c.code} actions={[
+            { label: 'Xem chi tiết', to },
+            working && { label: c.latestVersionStatus === 'DRAFT' ? `Soạn nội dung v${c.latestVersionNo}` : `Xem duyệt v${c.latestVersionNo}`, to: `${to}/versions/${c.latestVersionId}` },
+            { label: 'Sửa thông tin', to, state: { dialog: 'info' } },
+            { label: 'Phân công giảng viên', to, state: { dialog: 'instructors' } },
+            !working && live && { label: 'Tạo phiên bản mới', to, state: { dialog: 'version' } },
+            live && !!c.publishedVersionId && (selfPaced
+              ? { label: 'Giao học', to: `/manage/assign/new?kind=COURSE&courseId=${c.courseId}` }
+              : { label: 'Tạo lớp', to: '/manage/classes', state: { create: c.publishedVersionId } }),
+            { label: 'Xem ghi danh', to: `/manage/enrollments?courseId=${c.courseId}` },
+            !selfPaced && { label: 'Xem lớp', to: `/manage/classes?courseId=${c.courseId}` },
+            live
+              ? { label: 'Ngừng hoạt động', danger: true, to, state: { dialog: 'archive' } }
+              : { label: 'Khôi phục hoạt động', to },
+          ]} />
+        )
+      },
+    }] : []),
   ]
 
   return (
@@ -59,11 +92,24 @@ export default function CoursesPage() {
         actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo khóa học</Button>} />
       {isTm && <RouteTabs label="Khóa học" tabs={COURSE_TABS} />}
       <Card>
-      <FilterBar active={active} onClear={clear}>
+      <FilterBar active={active} onClear={clear} moreCount={countSet(filter.latestStatus, filter.instructorId) + (filter.hasPublished === undefined ? 0 : 1)}
+        more={<>
+          <FilterField label="Phiên bản mới nhất">
+            <Select allowClear aria-label="Trạng thái phiên bản mới nhất" placeholder="Mọi trạng thái" options={optionsOf(VERSION_STATUS)} value={filter.latestStatus}
+              onChange={(v) => patch({ latestStatus: v })} />
+          </FilterField>
+          <FilterField label="Phiên bản xuất bản">
+            <Select allowClear aria-label="Phiên bản xuất bản" placeholder="Tất cả" options={[{ value: true, label: 'Đã có' }, { value: false, label: 'Chưa có' }]} value={filter.hasPublished}
+              onChange={(v) => patch({ hasPublished: v })} />
+          </FilterField>
+          {isTm && <FilterField label="Giảng viên nội dung"><InstructorSelect none value={filter.instructorId} onChange={(v) => patch({ instructorId: v })} /></FilterField>}
+        </>}>
         <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" value={filter.q} onSearch={(q) => patch({ q })} />
         <CategorySelect style={{ width: 220 }} placeholder="Danh mục" value={filter.categoryId} onChange={(v) => patch({ categoryId: v })} />
-        <Select placeholder="Hình thức" aria-label="Hình thức" allowClear style={{ width: 150 }} options={DELIVERY_OPTIONS} value={filter.deliveryMode}
+        <Select placeholder="Hình thức" aria-label="Hình thức" allowClear style={{ width: 170 }} options={DELIVERY_OPTIONS} value={filter.deliveryMode}
           onChange={(v) => patch({ deliveryMode: v })} />
+        <Select placeholder="Trạng thái khóa" aria-label="Trạng thái khóa" allowClear style={{ width: 170 }} options={optionsOf(COURSE_STATUS)} value={filter.status}
+          onChange={(v) => patch({ status: v })} />
       </FilterBar>
       <Table
         rowKey="courseId"
@@ -71,8 +117,8 @@ export default function CoursesPage() {
         loading={isFetching}
         columns={columns}
         dataSource={data?.items}
-        scroll={{ x: 900 }}
-        locale={{ emptyText: active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào.' }}
+        scroll={{ x: 1100 }}
+        locale={emptyTable(active, clear, isTm ? 'Chưa có khóa học nào.' : 'Bạn chưa được phân công khóa học nào.', 'Không có khóa học phù hợp bộ lọc.')}
         onRow={(c) => ({ onDoubleClick: () => navigate(`/courses/${c.courseId}`) })}
         pagination={pager(filter, data?.total, 'khóa học', setPage)}
       />

@@ -88,7 +88,7 @@ Cài mới cũng đã thử: CSDL trống → `migrate` → `create-admin` → c
 
 ## 6. E2E trên trình duyệt (Playwright)
 
-`npm run e2e` trong `frontend` — Chrome thật, bản giao diện đã build do API phục vụ (có CSP), CSDL riêng `BravoLms27_E2E`, 3 kịch bản chạy song song. Dữ liệu nền (tài khoản, khóa có sẵn) tạo qua API; các bước của quy trình thao tác trên giao diện.
+`npm run e2e` trong `frontend` — Chrome thật, bản giao diện đã build do API phục vụ (có CSP), CSDL riêng `BravoLms27_E2E`, các kịch bản chạy lần lượt (máy 16 GB chạy song song thì thiếu bộ nhớ). Dữ liệu nền (tài khoản, khóa có sẵn) tạo qua API; các bước của quy trình thao tác trên giao diện.
 
 | Quy trình | Kịch bản (`frontend/e2e`) | Kết quả |
 |---|---|---|
@@ -97,6 +97,8 @@ Cài mới cũng đã thử: CSDL trống → `migrate` → `create-admin` → c
 | AD03 | `ad03-dang-ky-khoa-hoc`: mở đăng ký, nhân viên tự đăng ký | Đạt 5/5 lần |
 | AD04 | `ad04-hoc-self-paced`: video, xác nhận đọc, quiz chưa đạt rồi đạt, hoàn thành khóa | Đạt 5/5 lần |
 | AD05 | `ad05-hoc-blended`: điểm danh, nộp và chấm bài, chốt kết quả lớp | Đạt 5/5 lần |
+| Điều hướng | `dieu-huong`: chuyển vai trò, các màn của QLĐT | Đạt (bổ sung sau) |
+| Báo cáo QLĐT | `qldt-bao-cao`: hàng việc, bộ lọc, xuất Excel và PDF, diễn đàn, hồ sơ | Đạt (bổ sung sau) |
 
 **Lỗi sản phẩm E2E phát hiện, đã sửa:**
 
@@ -108,13 +110,13 @@ Cài mới cũng đã thử: CSDL trống → `migrate` → `create-admin` → c
 | Câu nhiều lựa chọn: bấm ngay khi câu vừa hiện thì ô có dấu tích nhưng hệ thống không ghi nhận | Có thể mất câu trả lời | Ô chọn lấy trạng thái trực tiếp từ câu trả lời đang lưu |
 | Ô "Danh mục" không gắn với nhãn | Trình đọc màn hình không đọc được tên ô | Gắn lại nhãn |
 
-**Giới hạn:** chỉ phủ 5 luồng chính; chưa có E2E cho diễn đàn, báo cáo, quản trị, màn hình điện thoại và các trình duyệt khác. Job E2E trong CI chưa chạy thật vì repo chưa có remote.
+**Giới hạn:** phủ 5 luồng chính, điều hướng và báo cáo của QLĐT; chưa có E2E cho thao tác trong diễn đàn, quản trị, màn hình điện thoại và các trình duyệt khác. Job E2E trong CI chưa chạy thật vì repo chưa có remote.
 
 ## 7. Chưa kiểm thử
 
 | Nội dung | Lý do |
 |---|---|
-| E2E cho diễn đàn, báo cáo, quản trị | Mới tự động hóa 5 quy trình AD01–AD05; phần còn lại dựa vào test tích hợp và thử tay ở từng sprint |
+| E2E cho thao tác trong diễn đàn, quản trị | Mới tự động hóa 5 quy trình AD01–AD05, điều hướng và báo cáo của QLĐT; phần còn lại dựa vào test tích hợp và thử tay ở từng sprint |
 | Cài đặt thật trên IIS, chạy tác vụ sao lưu theo lịch | Máy không có IIS; mới thử bằng Kestrel và chạy script bằng tay |
 | Kịch bản k6 `dang-ky-lop.js` | Máy không có k6; test tự động AT-06 kiểm tra cùng quy tắc |
 | Tìm kiếm full-text (`FREETEXT`) | SQL Server trên máy không cài Full-Text Search |

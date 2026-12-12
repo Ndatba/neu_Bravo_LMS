@@ -295,7 +295,7 @@ public class CourseContentController(AppDbContext db, ScopeService scope, FileSt
         var v = await db.CourseVersions.Include(x => x.Course).SingleAsync(x => x.CourseVersionId == a.CourseVersionId, ct);
         // FR02-06: Self-paced không có buổi học đồng bộ
         if (r.ActivityType == ActivityTypes.Session && v.Course!.DeliveryMode != DeliveryModes.Blended)
-            throw new BusinessException("Khóa Self-paced không có hoạt động buổi học.");
+            throw new BusinessException("Khóa tự học trực tuyến không có hoạt động buổi học.");
 
         var previousDocumentVersionId = a.DocumentVersionId;
         a.Title = r.Title.Trim();

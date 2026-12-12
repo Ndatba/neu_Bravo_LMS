@@ -1,0 +1,38 @@
+/* Bản in báo cáo (BC-DT01 → 05, HS-DT01). Chỉ hiện khi in; khi đó ẩn toàn bộ ứng dụng. */
+.bravo-print-root { display: none; }
+
+@media print {
+  body:has(> .bravo-print-root) > :not(.bravo-print-root) { display: none !important; }
+  html:has(.bravo-print-root), body:has(> .bravo-print-root) { height: auto !important; min-width: 0 !important; overflow: visible !important; background: #fff !important; }
+  .bravo-print-root { display: block; color: #101828; font: 9.5pt/1.4 'Segoe UI', Arial, sans-serif; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .bravo-print-root section.is-wide { page: wide; }
+  .bravo-print-root header { display: flex; justify-content: space-between; gap: 12mm; padding-bottom: 3mm; border-bottom: 1.5pt solid #0f766e; font-size: 8.5pt; }
+  .bravo-print-root header img { display: block; height: 9mm; margin-bottom: 1mm; }
+  .bravo-print-root header > :last-child { text-align: right; }
+  .bravo-print-root h1 { margin: 6mm 0 1mm; font-size: 15pt; line-height: 1.3; text-align: center; text-transform: uppercase; }
+  .bravo-print-root .print-period { margin: 0 0 4mm; text-align: center; font-style: italic; }
+  .bravo-print-root h2 { margin: 0 0 3mm; font-size: 12pt; break-after: avoid; }
+  .bravo-print-root h3 { margin: 5mm 0 2mm; font-size: 10.5pt; color: #0f5f59; break-after: avoid; }
+  .bravo-print-root dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 8mm; margin: 0; }
+  .bravo-print-root dl > div { display: flex; gap: 2mm; }
+  .bravo-print-root dt { flex: none; color: #475467; }
+  .bravo-print-root dt::after { content: ':'; }
+  .bravo-print-root dd { margin: 0; }
+  .bravo-print-root table { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+  .bravo-print-root thead { display: table-header-group; }
+  .bravo-print-root tr { break-inside: avoid; }
+  .bravo-print-root th, .bravo-print-root td { padding: 1.2mm 1.6mm; border: 0.5pt solid #98a2b3; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+  .bravo-print-root th { background: #e6f4f2; font-weight: 600; }
+  .bravo-print-root .is-num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bravo-print-root td.is-num { white-space: nowrap; }
+  .bravo-print-root .print-date { white-space: nowrap; }
+  .bravo-print-root .print-code { overflow-wrap: anywhere; }
+  .bravo-print-root .is-wide table { font-size: 7.5pt; }
+  .bravo-print-root .is-wide table.is-dense { font-size: 7pt; }
+  .bravo-print-root .is-dense th, .bravo-print-root .is-dense td { padding: 1mm; }
+  .bravo-print-root tr.is-total td { font-weight: 700; background: #f2f4f7; }
+  .bravo-print-root .print-notes { margin-top: 5mm; font-size: 8.5pt; }
+  .bravo-print-root .print-notes ul { margin: 1mm 0 0; padding-left: 5mm; }
+  .bravo-print-root .print-sign { display: flex; justify-content: space-around; margin-top: 8mm; min-height: 32mm; text-align: center; break-inside: avoid; }
+  .bravo-print-root .print-sign span { display: block; font-size: 8pt; font-style: italic; color: #475467; }
+}

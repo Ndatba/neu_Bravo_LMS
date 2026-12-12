@@ -9,7 +9,7 @@ Hệ thống quản lý đào tạo nội bộ — khóa luận tốt nghiệp. 
 | `backend/BravoLms.Api` | ASP.NET Core 8 Web API (modular monolith). `Data/Entities` 27 bảng, `Data/Migrations` migration EF Core, `Data/Sql` SQL thuần (khóa ngoại kép, 4 view, full-text), `Data/Seed` dữ liệu mẫu, `Features/*` chức năng theo nhóm, `Common` hạ tầng dùng chung |
 | `backend/BravoLms.Tests` | Kiểm thử tích hợp chạy trên SQL Server thật (CSDL `BravoLms27_Test`, tạo lại mỗi lần chạy) |
 | `frontend` | React 18 + TypeScript + Vite + Ant Design 5 + TanStack Query. Kiểu dữ liệu API sinh từ Swagger (`src/api/schema.d.ts`) |
-| `frontend/e2e` | Kịch bản E2E Playwright cho AD01–AD05 |
+| `frontend/e2e` | Kịch bản E2E Playwright cho AD01–AD05, điều hướng và báo cáo của QLĐT |
 | `deploy/` | Script đóng gói, cấp quyền CSDL, sao lưu, khôi phục |
 | `docs/` | [Cài đặt và vận hành](docs/huong-dan-cai-dat.md), [hướng dẫn sử dụng](docs/huong-dan-su-dung.md), [kết quả kiểm thử](docs/ket-qua-kiem-thu.md), nhật ký sprint |
 | `.github/workflows/ci.yml` | CI: build + test backend (SQL Server trong container), lint + build frontend, E2E 5 quy trình |
@@ -29,7 +29,7 @@ Yêu cầu: .NET SDK 8, Node 20+, SQL Server 2022 (bản Express đủ dùng), c
    ```
    Mở http://localhost:5173 (Vite chuyển tiếp `/api` sang cổng 5080; đổi đích bằng biến môi trường `API_TARGET`, ví dụ `API_TARGET=http://localhost:5081`).
 3. **Kiểm thử**: `dotnet test backend/BravoLms.sln`
-   **E2E trên trình duyệt** (5 quy trình AD01–AD05, khoảng 2–3 phút, cần Chrome cài sẵn):
+   **E2E trên trình duyệt** (7 kịch bản, khoảng 3–4 phút, cần Chrome cài sẵn):
    ```powershell
    cd frontend; npm run e2e
    ```

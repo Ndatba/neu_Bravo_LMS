@@ -157,7 +157,7 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     {
         var c = await db.Courses.SingleOrDefaultAsync(x => x.CourseId == courseId, ct)
                 ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
-        if (c.Status == CourseStatus.Archived) throw new BusinessException("Khóa học đã ngừng công bố.");
+        if (c.Status == CourseStatus.Archived) throw new BusinessException("Khóa học đã ngừng hoạt động.");
         c.Status = CourseStatus.Archived;
         audit.Log("COURSE_ARCHIVE", "Course", courseId, note: req.Reason.Trim());
         await db.SaveChangesAsync(ct);
@@ -170,7 +170,7 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     {
         var c = await db.Courses.SingleOrDefaultAsync(x => x.CourseId == courseId, ct)
                 ?? throw new BusinessException("Không tìm thấy khóa học.", StatusCodes.Status404NotFound);
-        if (c.Status != CourseStatus.Archived) throw new BusinessException("Khóa học đang được công bố.");
+        if (c.Status != CourseStatus.Archived) throw new BusinessException("Khóa học đang hoạt động.");
         c.Status = CourseStatus.Active;
         audit.Log("COURSE_RESTORE", "Course", courseId);
         await db.SaveChangesAsync(ct);
@@ -234,7 +234,7 @@ public class VersionWorkflowController(AppDbContext db, ScopeService scope, Vers
     private static void EnsureCourseActive(Course c)
     {
         if (c.Status == CourseStatus.Archived)
-            throw new BusinessException("Khóa học đã ngừng công bố; khôi phục khóa trước khi thao tác.", StatusCodes.Status409Conflict);
+            throw new BusinessException("Khóa học đã ngừng hoạt động; khôi phục khóa trước khi thao tác.", StatusCodes.Status409Conflict);
     }
 
     private async Task EnsureValidAsync(CourseVersion v, CancellationToken ct)

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Alert, App, Button, Card, DatePicker, Form, Radio, Select, Space, Steps, Table, Tooltip, Typography,
 } from 'antd'
@@ -31,12 +31,23 @@ const STEP_FIELDS: (keyof Values)[][] = [
   ['dueDate', 'classes'],
 ]
 
+/** Nội dung chọn sẵn khi mở từ danh sách chương trình, khóa, lớp: `?kind=PATH&pathId=3`. */
+function fromUrl(p: URLSearchParams): Partial<Values> {
+  const id = (k: string) => Number(p.get(k)) || undefined
+  const kind = p.get('kind')
+  return kind === 'COURSE' ? { kind, courseId: id('courseId') }
+    : kind === 'CLASS' ? { kind, classId: id('classId') }
+      : { kind: 'PATH', pathId: id('pathId') }
+}
+
 /**
- * AD02 — trình giao học 4 bước: nội dung → đối tượng → hạn (và lớp cho khóa Blended) → xem trước T1–T4 rồi xác nhận.
+ * AD02 — trình giao học 4 bước: nội dung → đối tượng → hạn (và lớp cho khóa học kết hợp) → xem trước T1–T4 rồi xác nhận.
  * Danh sách nhân viên được chốt ngay khi xác nhận (FR03-02); máy chủ tính lại đúng kế hoạch đã xem trước.
  */
 export default function AssignWizard() {
   const [form] = Form.useForm<Values>()
+  const [params] = useSearchParams()
+  const [initial] = useState(() => fromUrl(params))
   const [step, setStep] = useState(0)
   const [preview, setPreview] = useState<AssignPreview>()
   const [previewError, setPreviewError] = useState<string>()
@@ -58,6 +69,23 @@ export default function AssignWizard() {
   const path = options?.paths.find((p) => p.learningPathId === pathId)
   const cls = options?.classes.find((c) => c.classId === classId)
   const blended = useMemo(() => path?.courses.filter((c) => c.deliveryMode === 'BLENDED') ?? [], [path])
+
+  const choosePath = (id?: number) => {
+    const days = options?.paths.find((p) => p.learningPathId === id)?.defaultDurationDays
+    form.setFieldValue('dueDate', days ? dayjs().add(days, 'day') : null)
+    form.setFieldValue('classes', {})
+  }
+  // Nội dung chọn sẵn phải còn giao được; nếu không thì bỏ chọn và nói rõ
+  useEffect(() => {
+    if (!options) return
+    const ok = initial.pathId ? options.paths.some((p) => p.learningPathId === initial.pathId)
+      : initial.courseId ? options.courses.some((c) => c.courseId === initial.courseId)
+        : initial.classId ? options.classes.some((c) => c.classId === initial.classId) : true
+    if (!ok) {
+      form.setFieldsValue({ pathId: undefined, courseId: undefined, classId: undefined })
+      message.warning('Nội dung vừa chọn hiện chưa giao được (chưa xuất bản, chưa áp dụng hoặc lớp chưa lập lịch). Hãy chọn nội dung khác.')
+    } else if (initial.pathId) choosePath(initial.pathId)
+  }, [options]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toRequest = (v: Values): AssignRequest => ({
     courseId: v.kind === 'COURSE' ? v.courseId : null,
@@ -92,35 +120,31 @@ export default function AssignWizard() {
 
   return (
     <>
-    <PageHeader title="Giao học" parents={[['Phân công đào tạo', '/manage/assign']]} />
+    <PageHeader title="Giao học" parents={[['Triển khai đào tạo', '/manage/assign']]} />
     <Card>
       <Steps current={step} style={{ marginBottom: 24 }} items={[
         { title: 'Nội dung' }, { title: 'Đối tượng' }, { title: 'Hạn và lớp' }, { title: 'Xem trước và xác nhận' },
       ]} />
-      <Form form={form} layout="vertical" style={{ maxWidth: 760 }} initialValues={{ kind: 'PATH', targetType: 'DEPARTMENT' }}
+      <Form form={form} layout="vertical" style={{ maxWidth: 760 }} initialValues={{ ...initial, targetType: 'DEPARTMENT' }}
         onValuesChange={() => setPreview(undefined)}>
         {/* Bước 1 — nội dung */}
         <div style={show(0)}>
           <Form.Item name="kind" label="Giao">
             <Radio.Group optionType="button" options={[
-              { value: 'PATH', label: 'Chương trình' }, { value: 'COURSE', label: 'Khóa Self-paced' }, { value: 'CLASS', label: 'Lớp Blended' },
+              { value: 'PATH', label: 'Chương trình' }, { value: 'COURSE', label: 'Khóa tự học' }, { value: 'CLASS', label: 'Lớp học' },
             ]} />
           </Form.Item>
           {kind === 'PATH' && (
             <>
               <Form.Item name="pathId" label="Chương trình đang áp dụng" rules={[{ required: true, message: 'Chọn chương trình' }]}>
                 <Select showSearch optionFilterProp="label" placeholder="Chọn chương trình"
-                  onChange={(id) => {
-                    const days = options?.paths.find((p) => p.learningPathId === id)?.defaultDurationDays
-                    form.setFieldValue('dueDate', days ? dayjs().add(days, 'day') : null)
-                    form.setFieldValue('classes', {})
-                  }}
+                  onChange={choosePath}
                   options={options?.paths.map((p) => ({ value: p.learningPathId, label: `${p.code} – ${p.name}` }))} />
               </Form.Item>
               {path && (
                 <Typography.Paragraph type="secondary">
                   {path.courses.length} khóa: {path.courses.map((c) => {
-                    const note = [c.deliveryMode === 'BLENDED' && 'Blended', !c.isRequired && 'tự chọn'].filter(Boolean).join(', ')
+                    const note = [c.deliveryMode === 'BLENDED' && 'học theo lớp', !c.isRequired && 'tự chọn'].filter(Boolean).join(', ')
                     return c.code + (note && ` (${note})`)
                   }).join(' · ')}
                 </Typography.Paragraph>
@@ -128,8 +152,8 @@ export default function AssignWizard() {
             </>
           )}
           {kind === 'COURSE' && (
-            <Form.Item name="courseId" label="Khóa Self-paced đã xuất bản" rules={[{ required: true, message: 'Chọn khóa' }]}
-              extra="Khóa Blended được giao qua một lớp cụ thể.">
+            <Form.Item name="courseId" label="Khóa tự học đã xuất bản" rules={[{ required: true, message: 'Chọn khóa' }]}
+              extra="Khóa học kết hợp được giao qua một lớp cụ thể.">
               <Select showSearch optionFilterProp="label" placeholder="Chọn khóa"
                 options={options?.courses.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name} (bản ${c.versionNo})` }))} />
             </Form.Item>
@@ -179,9 +203,9 @@ export default function AssignWizard() {
           </Form.Item>
           {kind === 'PATH' && blended.map((c) => (
             <Form.Item key={c.courseId} name={['classes', String(c.courseId)]}
-              label={`Lớp cho khóa Blended ${c.code} – ${c.name}${c.isRequired ? '' : ' (tự chọn, có thể bỏ trống)'}`}
+              label={`Lớp cho khóa ${c.code} – ${c.name}${c.isRequired ? '' : ' (tự chọn, có thể bỏ trống)'}`}
               rules={c.isRequired ? [{ required: true, message: 'Chọn lớp cho khóa bắt buộc' }] : []}>
-              <Select allowClear placeholder="Chọn lớp" notFoundContent="Khóa chưa có lớp nào đang nhận học viên, hãy mở lớp trước"
+              <Select allowClear placeholder="Chọn lớp" notFoundContent="Khóa chưa có lớp nào đang nhận học viên, hãy tạo lớp trước"
                 options={options?.classes.filter((k) => k.courseId === c.courseId).map((k) => ({ value: k.classId, label: classLabel(k) }))} />
             </Form.Item>
           ))}
@@ -193,7 +217,7 @@ export default function AssignWizard() {
       {step === 3 && preview && <PreviewView preview={preview} />}
 
       <Space style={{ marginTop: 16 }}>
-        {step > 0 && <Button onClick={() => setStep(step - 1)}>Quay lại</Button>}
+        {step > 0 ? <Button onClick={() => setStep(step - 1)}>Quay lại</Button> : <Button onClick={() => navigate('/manage/assign')}>Hủy</Button>}
         {step < 3 && <Button type="primary" onClick={next} loading={previewM.isPending}>{step === 2 ? 'Xem trước' : 'Tiếp'}</Button>}
         {step === 3 && preview && (
           <Button type="primary" onClick={confirm} loading={assign.isPending}

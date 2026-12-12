@@ -1,30 +1,35 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Button, Card, Col, Row, Skeleton, Typography } from 'antd'
-import { CheckCircleFilled, PlayCircleFilled } from '@ant-design/icons'
+import { Button, Card, Col, Row, Select, Skeleton, Typography } from 'antd'
+import { CheckCircleFilled, LeftOutlined, PlayCircleFilled, RightOutlined } from '@ant-design/icons'
 import { useAuditLogs, useDepartments, usePositions, useUsers } from '../api/admin'
 import { useMe } from '../api/auth'
 import { useSchedule } from '../api/blended'
-import { useCourses, usePendingReviews } from '../api/courses'
-import { useManagedDocuments } from '../api/documents'
+import { useCourses } from '../api/courses'
 import { useGrading, useMyCourses, useMyTasks } from '../api/learning'
-import { useDashboard } from '../api/reports'
+import { useDashboard, useWorkQueue, type ReportFilter } from '../api/reports'
 import { useClasses } from '../api/training'
-import type { MyCourseItem, ScheduleEvent, TaskPath, TaskPathCourse } from '../api/types'
+import type { MyCourseItem, ScheduleEvent, TaskPath, TaskPathCourse, WorkQueue } from '../api/types'
 import { useActiveRole } from '../auth/activeRole'
 import { ROLES, type RoleCode } from '../auth/roles'
 import DueDate from '../components/DueDate'
+import FilterBar from '../components/FilterBar'
 import { Hero, SessionRow, useHashScroll } from '../components/home'
 import { KpiRow } from '../components/KpiCard'
+import { DepartmentSelect } from '../components/OrgSelects'
 import PageHeader from '../components/PageHeader'
+import PeriodSelect, { periods } from '../components/PeriodSelect'
 import StatRow from '../components/StatRow'
 import TaskList from '../components/TaskList'
-import { callName, fmtRate } from '../lib/format'
-import { AUDIT_ACTIONS, deliveryMode } from '../lib/labels'
+import { qs } from '../api/http'
+import { callName, fmtNumber, fmtRate } from '../lib/format'
+import { AUDIT_ACTIONS, DELIVERY_OPTIONS, deliveryMode } from '../lib/labels'
+import { useListFilter } from '../lib/listFilter'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../lib/time'
 import { byUrgency } from './learning/PathCard'
 import ScheduleCard from './learning/ScheduleCard'
 import { EventDrawer, EventList, MonthGrid, groupByDay, useMonth } from './learning/scheduleEvents'
+import { StatusBreakdown, periodText } from './reports/shared'
 
 /** Tổng quan của vai trò đang dùng (NV-01, GV-01, QL-01, QT-01): việc kế tiếp, việc đang chờ và lịch. */
 export default function HomePage() {
@@ -38,8 +43,7 @@ export default function HomePage() {
     <div className="bravo-stack">
       <PageHeader title={role === 'TM' ? 'Tổng quan đào tạo' : 'Tổng quan'} sub={[`Xin chào, ${me.fullName}`, me.departmentName].filter(Boolean).join(' · ')}
         actions={role === 'TM' ? <>
-          <Button onClick={() => navigate('/manage/classes')}>Lớp đào tạo</Button>
-          <Button onClick={() => navigate('/manage/courses')}>Khóa học</Button>
+          <Button onClick={() => navigate('/manage/classes', { state: { create: true } })}>Tạo lớp</Button>
           <Button type="primary" onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
         </> : <Button onClick={() => navigate('/admin/audit')}>Xem nhật ký</Button>} />
       {role === 'TM' ? <ManagerHome /> : <AdminHome />}
@@ -244,48 +248,87 @@ function TeacherHome({ fullName }: { fullName: string }) {
 
 // ───────── Quản lý đào tạo ─────────
 
+/** Việc đang chờ, tính tại thời điểm xem; mỗi dòng mở danh sách đã lọc đúng điều kiện đếm. */
+const QUEUE: [key: keyof WorkQueue, label: string, to: string][] = [
+  ['versionsPending', 'Phiên bản khóa học chờ duyệt', '/manage/reviews'],
+  ['documentsPending', 'Phiên bản tài liệu chờ duyệt', '/manage/reviews?tab=documents'],
+  ['classesDraft', 'Lớp nháp, chưa công bố lịch', '/manage/classes?status=DRAFT'],
+  ['classesToFinalize', 'Lớp đã hết lịch, cần chốt kết quả', '/manage/classes?needsFinalize=true'],
+  ['enrollmentsOverdue', 'Lượt ghi danh quá hạn chưa hoàn thành', '/manage/enrollments?overdue=true'],
+]
+
 function ManagerHome() {
-  const reviews = usePendingReviews()
-  const docs = useManagedDocuments({ page: 1, pageSize: 5, pendingReview: true })
-  const dashboard = useDashboard({})
-  const drafts = useClasses({ page: 1, pageSize: 5, status: 'DRAFT' })
+  const month = periods().month
+  const { filter, patch, clear, active } = useListFilter<ReportFilter & { page?: number }>({ from: month.from, to: month.to })
+  const { from, to, departmentId, deliveryMode: mode } = filter
+  const scope = { from, to, departmentId, deliveryMode: mode }
+  const dashboard = useDashboard(scope)
+  const queue = useWorkQueue()
   return (
-    <TwoColumns
+    <>
+      <div>
+        <FilterBar active={active} onClear={clear}>
+          <PeriodSelect from={from} to={to} onChange={(a, b) => patch({ from: a, to: b })} />
+          <DepartmentSelect aria-label="Phòng ban" placeholder="Phòng ban" allowClear style={{ width: 200 }} value={departmentId} onChange={(v) => patch({ departmentId: v })} />
+          <Select aria-label="Hình thức học" placeholder="Hình thức học" allowClear style={{ width: 180 }} options={DELIVERY_OPTIONS} value={mode} onChange={(v) => patch({ deliveryMode: v })} />
+        </FilterBar>
+        <div className="bravo-sub">
+          {periodText(scope)}. Bộ lọc áp dụng cho sáu chỉ số và tình hình học tập, không áp dụng cho việc cần xử lý và lịch.
+          {mode && ' Tỷ lệ hoàn thành chương trình không tách theo hình thức học.'}
+        </div>
+      </div>
+      <KpiRow kpis={dashboard.data?.kpis} error={dashboard.error} onRetry={() => dashboard.refetch()} />
+      <TwoColumns
         main={<>
-          <TaskList title="Khóa học chờ duyệt" all="/manage/reviews" empty="Không có phiên bản nào chờ duyệt." error={reviews.error} onRetry={() => reviews.refetch()}
-            items={reviews.data?.map((r) => ({
-              key: r.courseVersionId, title: `${r.courseCode} – ${r.courseName}`, to: `/courses/${r.courseId}/versions/${r.courseVersionId}`, action: 'Xem để duyệt',
-              context: `Phiên bản ${r.versionNo}${r.submittedBy ? ` · ${r.submittedBy}` : ''}${r.submittedAt ? ` gửi ${fmtDateTime(r.submittedAt)}` : ''}`,
-            }))} />
-          <TaskList title="Tài liệu chờ duyệt" all="/manage/reviews?tab=documents" empty="Không có tài liệu nào chờ duyệt." total={docs.data?.total} error={docs.error} onRetry={() => docs.refetch()}
-            items={docs.data?.items.map((d) => ({
-              key: d.documentId, title: d.title, to: `/documents/${d.documentId}`, action: 'Xem để duyệt',
-              context: [d.categoryName, d.openVersionNo && `phiên bản ${d.openVersionNo}`, d.ownerName].filter(Boolean).join(' · '),
-            }))} />
-          <TaskList title="Lớp chưa đủ lịch" all="/manage/classes?status=DRAFT" empty="Không có lớp nháp nào." total={drafts.data?.total} error={drafts.error} onRetry={() => drafts.refetch()}
-            items={drafts.data?.items.map((c) => ({
-              key: c.classId, title: `${c.code} – ${c.name}`, to: `/classes/${c.classId}`, action: 'Lập lịch',
-              context: `${c.courseCode} · ${fmtDate(c.startDate)} – ${fmtDate(c.endDate)} · ${c.sessionCount} buổi`,
-            }))} />
-          <KpiRow half kpis={dashboard.data?.kpis} error={dashboard.error} onRetry={() => dashboard.refetch()} />
+          <Card size="small" title="Công việc cần xử lý">
+            {queue.error ? <BlockError error={queue.error} onRetry={() => queue.refetch()} />
+              : !queue.data ? <Skeleton active title={false} paragraph={{ rows: 5 }} /> : (
+                <ul className="bravo-queue">
+                  {QUEUE.map(([key, label, href]) => (
+                    <li key={key} className={queue.data[key] ? undefined : 'is-zero'}>
+                      <Link to={href}>{label}</Link><strong>{fmtNumber(queue.data[key])}</strong>
+                    </li>
+                  ))}
+                </ul>
+              )}
+          </Card>
+          <Card size="small" title="Tình hình học tập" extra={<Link to={`/manage/reports${qs(scope)}`}>Xem báo cáo</Link>}>
+            {dashboard.data ? <StatusBreakdown data={dashboard.data} /> : !dashboard.error && <Skeleton active title={false} />}
+          </Card>
         </>}
         side={<MonthSide />}
       />
+    </>
   )
 }
 
-/** Lịch tháng thu gọn của mọi lớp, kèm danh sách buổi của ngày đang chọn. */
+/** Lịch tháng thu gọn của mọi lớp, buổi học của ngày đang chọn và các buổi trong 7 ngày tới. */
 function MonthSide() {
-  const { month, selected, from, to, select } = useMonth()
+  const { month, selected, from, to, select, go, goToday } = useMonth()
   const { data = [], isFetching, error, refetch } = useSchedule(from, to, true)
+  const now = dayjs().tz(APP_TZ)
+  const ahead = useSchedule(now.format('YYYY-MM-DD'), now.add(7, 'day').format('YYYY-MM-DD'), true)
+  const coming = ahead.data?.filter((e) => e.kind === 'SESSION' && e.status === 'PLANNED' && dayjs.utc(e.endTime).isAfter(now)) ?? []
   const [open, setOpen] = useState<ScheduleEvent | null>(null)
   return (
-    <Card size="small" title={`Lịch đào tạo tháng ${month.format('MM/YYYY')}`} extra={<Link to="/manage/schedule">Mở lịch</Link>}>
+    <Card size="small" title="Lịch đào tạo" extra={<Link to="/manage/schedule">Mở lịch</Link>}>
       {error ? <BlockError error={error} onRetry={() => refetch()} /> : (
         <>
+          <div className="bravo-list-line" style={{ alignItems: 'center', marginBottom: 8 }}>
+            <strong>Tháng {month.format('MM/YYYY')}</strong>
+            <span className="bravo-nowrap">
+              <Button type="text" size="small" icon={<LeftOutlined />} aria-label="Tháng trước" onClick={() => go(month.subtract(1, 'month'))} />
+              <Button type="text" size="small" onClick={goToday}>Hôm nay</Button>
+              <Button type="text" size="small" icon={<RightOutlined />} aria-label="Tháng sau" onClick={() => go(month.add(1, 'month'))} />
+            </span>
+          </div>
           <MonthGrid compact month={month} selected={selected} events={data} loading={isFetching} onSelect={select} />
-          <Typography.Title level={3} className="bravo-card-title" style={{ textTransform: 'capitalize', marginTop: 12 }}>{selected.format('dddd, DD/MM')}</Typography.Title>
+          <Typography.Title level={3} className="bravo-card-title" style={{ marginTop: 12 }}>{selected.format('dddd, DD/MM').replace(/^./, (c) => c.toUpperCase())}</Typography.Title>
           <EventList items={groupByDay(data).get(selected.format('YYYY-MM-DD')) ?? []} onOpen={setOpen} empty="Không có buổi học trong ngày." />
+          <Typography.Title level={3} className="bravo-card-title" style={{ marginTop: 12 }}>7 ngày tới</Typography.Title>
+          {ahead.error ? <BlockError error={ahead.error} onRetry={() => ahead.refetch()} />
+            : <EventList showDate items={coming.slice(0, 5)} onOpen={setOpen} empty={ahead.isLoading ? 'Đang tải…' : 'Không có buổi học nào.'} />}
+          {coming.length > 5 && <Link to="/manage/schedule">Xem thêm {coming.length - 5} buổi</Link>}
         </>
       )}
       <EventDrawer e={open} onClose={() => setOpen(null)} />

@@ -7,6 +7,13 @@ export const fmtNumber = (v?: number | null) => (v == null ? '—' : v.toLocaleS
 export const instructorNames = (list: readonly { fullName: string; isPrimary: boolean }[]) =>
   list.map((i) => i.fullName + (i.isPrimary ? ' (chính)' : '')).join(', ') || '—'
 
+/** Giảng viên rút gọn cho ô bảng: "Nguyễn Thị Lan +2" (giảng viên chính đứng trước); không có ai → "Chưa phân công". */
+export function shortInstructors(list: readonly { fullName: string; isPrimary: boolean }[]) {
+  const [first] = [...list].sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+  if (!first) return 'Chưa phân công'
+  return list.length > 1 ? `${first.fullName} +${list.length - 1}` : first.fullName
+}
+
 /** Tên gọi tiếng Việt từ họ tên: bỏ họ và chữ đệm "Văn", "Thị" ("Phạm Minh An" → "Minh An", "Lê Văn Minh" → "Minh"). */
 export function callName(fullName: string) {
   const [, ...given] = fullName.trim().split(/\s+/)

@@ -28,7 +28,7 @@ test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu
 
   await test.step('QLĐT mở đăng ký khóa và lớp cho toàn công ty', async () => {
     const qldt = await dangNhap('qldt')
-    await menu(qldt, 'Phân công đào tạo')
+    await menu(qldt, 'Triển khai đào tạo')
     const mo = async (chonNoiDung: (form: ReturnType<typeof hopThoai>) => Promise<void>) => {
       await qldt.getByRole('button', { name: 'Mở đăng ký' }).click()
       const form = hopThoai(qldt, 'Mở tự đăng ký')
@@ -39,7 +39,7 @@ test('AD03 – mở đăng ký và tự đăng ký khóa học', async ({ duLieu
     await mo((form) => chon(form.getByLabel('Khóa học'), selfPaced.code, true))
     await expect(qldt.getByText(selfPaced.name)).toBeVisible()
     await mo(async (form) => {
-      await form.getByRole('radio', { name: 'Lớp Blended' }).check()
+      await form.getByRole('radio', { name: 'Lớp học' }).check()
       await chon(form.getByRole('combobox', { name: 'Lớp' }), lop.code, true)
     })
     await expect(qldt.getByText(lop.code)).toBeVisible()

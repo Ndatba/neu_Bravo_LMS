@@ -175,7 +175,7 @@ public class AssignmentTests(DatabaseFixture db, ApiTestHost host) : IClassFixtu
             .Should().Contain("NOT_SELF_PACED");
         var path = await ActivePathAsync(tm, new PathCourseItem(tk));
         var noClass = await Ok<AssignPreview>(await Preview(tm, new AssignRequest(null, null, path.LearningPathId, TargetTypes.User, [lan], null, null)));
-        noClass.Issues.Should().Contain(i => i.Contains("Chọn lớp cho khóa Blended TK-201"));
+        noClass.Issues.Should().Contain(i => i.Contains("Chọn lớp cho khóa học kết hợp TK-201"));
 
         // Lớp Nháp chưa nhận học viên
         var tkSource = (await tm.GetFromJsonAsync<List<ClassSource>>("/api/classes/sources"))!.Single(s => s.CourseCode == "TK-201");

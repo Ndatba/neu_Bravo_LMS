@@ -15,6 +15,9 @@ public static class ReportRules
     /// <summary>Tối đa số dòng một lần xuất XLSX (NFR-P02 thử với 10.000 dòng).</summary>
     public const int MaxExportRows = 50_000;
 
+    /// <summary>Tối đa số dòng một bản in PDF; nhiều hơn thì dùng Excel hoặc thu hẹp bộ lọc.</summary>
+    public const int MaxPrintRows = 2_000;
+
     public static bool IsValid(string status) =>
         status is not (EnrollmentStatus.Withdrawn or EnrollmentStatus.Cancelled);
 
@@ -61,7 +64,7 @@ public static class ReportRules
         EnrollmentStatus.NotStarted => "Chưa bắt đầu",
         EnrollmentStatus.InProgress => "Đang học",
         EnrollmentStatus.Completed => "Hoàn thành",
-        EnrollmentStatus.Closed => "Đã chốt — chưa đạt",
+        EnrollmentStatus.Closed => "Đã chốt, chưa đạt",
         EnrollmentStatus.Withdrawn => "Rút học",
         EnrollmentStatus.Cancelled => "Đã hủy",
         _ => status,
@@ -74,5 +77,15 @@ public static class ReportRules
         _ => null,
     };
 
-    public static string ModeLabel(string mode) => mode == DeliveryModes.Blended ? "Blended" : "Self-paced";
+    public static string ClassStatusLabel(string status) => status switch
+    {
+        ClassStatus.Draft => "Nháp, chưa đủ lịch",
+        ClassStatus.Scheduled => "Đã lập lịch",
+        ClassStatus.InProgress => "Đang diễn ra",
+        ClassStatus.Completed => "Đã kết thúc",
+        ClassStatus.Cancelled => "Đã hủy",
+        _ => status,
+    };
+
+    public static string ModeLabel(string mode) => mode == DeliveryModes.Blended ? "Học kết hợp" : "Tự học trực tuyến";
 }

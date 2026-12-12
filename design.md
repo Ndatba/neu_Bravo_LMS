@@ -410,7 +410,7 @@ Thành phần quan trọng nhất của hệ thống.
 | | |
 |---|---|
 | Hình thức | Góc phải dưới bảng, cách 16. Tổng số kèm đơn vị ở đầu cụm: "128 lớp". Trang hiện tại viền và chữ teal |
-| Cách dùng | Mặc định 20 dòng, chọn được 10/20/50/100. Ẩn khi dữ liệu cố định dưới 10 dòng |
+| Cách dùng | Mặc định 20 dòng, chọn được 20/50/100. Ẩn khi dữ liệu cố định dưới 10 dòng |
 | Hành vi | Đổi bộ lọc thì về trang 1; sửa xong một dòng thì **giữ nguyên trang** |
 | Tránh | Cuộn vô hạn; tải toàn bộ rồi chia trang tại chỗ với danh sách lớn |
 
@@ -419,7 +419,7 @@ Thành phần quan trọng nhất của hệ thống.
 | | |
 |---|---|
 | Hình thức | Một hàng trên bảng, cách nhau 12, tự xuống dòng; cách bảng 12. Không có khung riêng |
-| Thứ tự | Tìm kiếm, kỳ thời gian, phòng ban, khóa học, các ô khác, nút "Xóa lọc" (chỉ hiện khi đang lọc) |
+| Thứ tự | Tìm kiếm, kỳ thời gian, phòng ban, khóa học, các ô khác, nút "Xóa bộ lọc" (chỉ hiện khi đang lọc) |
 | Cách dùng | Có hiệu lực ngay khi chọn, không có nút "Áp dụng". Tối đa 5 ô; thừa thì đưa vào "Lọc thêm" |
 | Giữ trạng thái | Nên lưu bộ lọc trên URL (`?status=…&page=2`) để quay lại đúng chỗ (NFR-U07). Không đưa dữ liệu cá nhân như tên, email vào URL |
 | Xuất Excel | Nút phụ ở cuối hàng lọc, xuất theo đúng bộ lọc đang xem |
@@ -569,7 +569,7 @@ Lỗi từ API đã có trình báo chung trong `src/lib/queryClient.tsx`; màn 
 | Tình huống | Nội dung |
 |---|---|
 | Chưa có dữ liệu | Nói rõ và chỉ bước tiếp: "Chưa có lớp nào." + nút "Mở lớp" nếu có quyền |
-| Lọc không ra | "Không có lớp phù hợp bộ lọc." + "Xóa lọc" |
+| Lọc không ra | "Không có lớp phù hợp bộ lọc." + "Xóa bộ lọc" |
 | Không còn việc | "Không có bài chờ chấm." Không chúc mừng |
 
 Dùng `Empty.PRESENTED_IMAGE_SIMPLE` trong vùng lớn; trong thẻ nhỏ chỉ một dòng chữ phụ. Lề dọc 32–48. Không dùng hình minh họa riêng. Không để chữ mặc định "Trống".
@@ -781,7 +781,8 @@ Danh sách chủ đề: tiêu đề, người đăng, số phản hồi, hoạt 
 | Gửi duyệt, yêu cầu sửa, xuất bản (khóa), công bố (tài liệu) | Submit, reject, publish |
 | Hoàn thành (tiến độ), Đạt / Không đạt (kết quả) | Passed, fail, trượt |
 | Nhân viên (người), học viên (người trong một lớp/khóa) | User, học sinh |
-| Self-paced, Blended ở mọi chỗ; giải thích tiếng Việt một lần ở biểu mẫu tạo khóa (NFR-U01) | Chỗ "Tự học", chỗ "Self-paced" |
+| Tự học trực tuyến, Học kết hợp (nhãn từ `deliveryMode` trong `lib/labels.ts`); tài liệu thiết kế vẫn dùng Self-paced, Blended | "Self-paced", "Blended" trên màn hình |
+| Lớp hết lịch là "Đã kết thúc"; ghi danh chốt chưa đạt là "Đã chốt, chưa đạt" | "Hoàn thành" cho cả lớp và người học |
 | Hủy (hành động nghiệp vụ), Đóng (tắt hộp thoại) | "Hủy" cho cả hai |
 
 Chỉ viết hoa chữ cái đầu câu, không viết hoa từng từ. Câu lỗi nêu việc cần làm, không đổ lỗi.
@@ -1248,7 +1249,7 @@ import { bravoTheme } from './theme/theme'
 | Tệp | Việc |
 |---|---|
 | `components/PageHeader.tsx` | Breadcrumb, `h1`, trạng thái, nút (8.3, 8.4) |
-| `components/FilterBar.tsx` | Hàng lọc, "Xóa lọc", chỗ cho nút xuất (8.13) |
+| `components/FilterBar.tsx` | Hàng lọc, "Lọc thêm", "Xóa bộ lọc", chỗ cho nút xuất (8.13) |
 | `components/HeaderActions.tsx` | Nút của trang chi tiết: 1 nút chính, 2 nút phụ, còn lại vào "Thao tác khác" (8.4) |
 | `components/DueDate.tsx` | Hạn và chữ "quá hạn n ngày" (8.15) |
 | `lib/listFilter.ts` | Bộ lọc, phân trang lưu trên URL (8.12, 8.13) |

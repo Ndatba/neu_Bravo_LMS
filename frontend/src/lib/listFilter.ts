@@ -8,7 +8,7 @@ export const lastSearch = new Map<string, string>()
 interface Paged { page?: number; pageSize?: number }
 
 const parse = (key: string, raw: string): unknown =>
-  key === 'q' || key === 'keyword' ? raw : raw === 'true' ? true : /^\d+$/.test(raw) ? Number(raw) : raw
+  key === 'q' || key === 'keyword' ? raw : raw === 'true' ? true : raw === 'false' ? false : /^\d+$/.test(raw) ? Number(raw) : raw
 
 /**
  * Bộ lọc của danh sách lưu trên URL: tải lại trang, quay lại bằng trình duyệt hay breadcrumb đều giữ nguyên bộ lọc và trang.
@@ -47,9 +47,9 @@ export function useListFilter<T extends Paged>(defaults: T) {
   }
 }
 
-/** Phân trang chuẩn (design.md 8.12): tổng số kèm đơn vị, chọn 10/20/50/100 dòng. */
+/** Phân trang chuẩn (design.md 8.12): khoảng đang xem trên tổng số kèm đơn vị, chọn 20/50/100 dòng. */
 export const pager = (f: Paged, total: number | undefined, unit: string, onChange: (page: number, pageSize: number) => void): TablePaginationConfig => ({
   current: f.page, pageSize: f.pageSize, total, onChange,
-  showSizeChanger: true, pageSizeOptions: [10, 20, 50, 100],
-  showTotal: (t) => `${t.toLocaleString('vi-VN')} ${unit}`,
+  showSizeChanger: true, pageSizeOptions: [20, 50, 100],
+  showTotal: (t, [a, b]) => (t === 0 ? `0 ${unit}` : `Hiển thị ${a}–${b} trên ${t.toLocaleString('vi-VN')} ${unit}`),
 })

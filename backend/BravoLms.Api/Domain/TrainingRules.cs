@@ -50,7 +50,7 @@ public static partial class PathRules
         if (!courses.Any(c => c.IsRequired)) issues.Add("Chương trình cần ít nhất một khóa bắt buộc.");
         foreach (var c in courses)
         {
-            if (c.CourseStatus != CourseStatus.Active) issues.Add($"Khóa {c.Code} đã ngừng công bố.");
+            if (c.CourseStatus != CourseStatus.Active) issues.Add($"Khóa {c.Code} đã ngừng hoạt động.");
             else if (!c.HasPublishedVersion) issues.Add($"Khóa {c.Code} chưa có phiên bản xuất bản.");
         }
         return issues;

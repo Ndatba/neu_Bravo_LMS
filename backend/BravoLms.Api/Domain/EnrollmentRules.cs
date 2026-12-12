@@ -65,6 +65,14 @@ public static class EnrollmentRules
     /// <summary>Mở đăng ký: còn trong khoảng thời gian mở (thời điểm UTC; <c>until</c> null = không giới hạn).</summary>
     public static bool IsOpenAt(DateTime? from, DateTime? until, DateTime nowUtc) =>
         (from is null || from <= nowUtc) && (until is null || nowUtc < until);
+
+    /// <summary>
+    /// Trạng thái suy ra của một đợt giao/mở đăng ký: giao học <c>ACTIVE</c>/<c>CANCELLED</c>; mở đăng ký <c>UPCOMING</c>/<c>OPEN</c>/
+    /// <c>CLOSED</c>/<c>CANCELLED</c>. Đợt còn ít nhất một dòng hiệu lực thì chưa coi là đã hủy.
+    /// </summary>
+    public static string BatchState(string mode, int activeRows, DateTime? from, DateTime? until, DateTime nowUtc) =>
+        activeRows == 0 ? "CANCELLED" : mode == AssignmentModes.Assign ? "ACTIVE"
+        : IsOpenAt(from, until, nowUtc) ? "OPEN" : from > nowUtc ? "UPCOMING" : "CLOSED";
 }
 
 /// <summary>Quy tắc chọn đối tượng giao học.</summary>

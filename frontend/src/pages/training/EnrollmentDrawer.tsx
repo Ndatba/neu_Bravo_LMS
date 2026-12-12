@@ -50,7 +50,7 @@ export default function EnrollmentDrawer({ id, onClose }: { id?: number; onClose
               { key: 'user', label: 'Nhân viên', children: isTm ? <Link to={`/manage/profiles/${e.userId}`}>{e.employeeCode} – {e.fullName}</Link> : `${e.employeeCode} – ${e.fullName}` },
               { key: 'org', label: 'Đơn vị', children: [e.departmentName, e.positionName].filter(Boolean).join(' · ') || '—' },
               { key: 'course', label: 'Khóa học', children: `${e.courseCode} – ${e.courseName} (phiên bản ${e.versionNo})` },
-              { key: 'class', label: 'Lớp', children: e.classId ? <Link to={`/classes/${e.classId}`}>{e.classCode}</Link> : 'Không có (Self-paced)' },
+              { key: 'class', label: 'Lớp', children: e.classId ? <Link to={`/classes/${e.classId}`}>{e.classCode}</Link> : 'Không có (tự học)' },
               { key: 'source', label: 'Nguồn', children: e.sourceLabel },
               { key: 'at', label: 'Ghi danh lúc', children: fmtDateTime(e.enrolledAt) },
               { key: 'due', label: 'Hạn', children: <DueDate date={e.dueDate} overdue={e.isOverdue} none="Không hạn" /> },

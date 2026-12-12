@@ -40,6 +40,15 @@ public class ClassFilter
     public string? Q { get; set; }
     public int? CourseId { get; set; }
     public string? Status { get; set; }
+    /// <summary>Khoảng thời gian: lớp có ngày học giao với khoảng này.</summary>
+    public DateOnly? From { get; set; }
+    public DateOnly? To { get; set; }
+    /// <summary>Giảng viên phụ trách lớp; <c>0</c> = lớp chưa phân công giảng viên.</summary>
+    public int? InstructorId { get; set; }
+    /// <summary><c>AVAILABLE</c> còn chỗ, <c>FULL</c> đã đầy, <c>UNLIMITED</c> không giới hạn.</summary>
+    public string? Seats { get; set; }
+    /// <summary>Lớp đã kết thúc nhưng chưa chốt kết quả.</summary>
+    public bool NeedsFinalize { get; set; }
 }
 
 public record CreateClassRequest(
@@ -95,9 +104,27 @@ public class ClassesController(AppDbContext db, ScopeService scope, AuditService
         }
         if (f.CourseId is { } cid) query = query.Where(c => c.CourseId == cid);
         if (!string.IsNullOrWhiteSpace(f.Status)) query = query.Where(c => c.Status == f.Status);
+        if (f.From is { } from) query = query.Where(c => c.EndDate >= from);
+        if (f.To is { } to) query = query.Where(c => c.StartDate <= to);
+        if (f.InstructorId is { } ins)
+            query = ins == 0
+                ? query.Where(c => !db.InstructorAssignments.Any(a => a.ClassId == c.ClassId))
+                : query.Where(c => db.InstructorAssignments.Any(a => a.ClassId == c.ClassId && a.UserId == ins));
+        query = f.Seats switch
+        {
+            "AVAILABLE" => query.Where(c => c.Capacity == null || c.EnrolledCount < c.Capacity),
+            "FULL" => query.Where(c => c.Capacity != null && c.EnrolledCount >= c.Capacity),
+            "UNLIMITED" => query.Where(c => c.Capacity == null),
+            _ => query,
+        };
+        if (f.NeedsFinalize) query = NeedsFinalize(db, query);
         var now = DateTime.UtcNow;
+        // Lớp còn hoạt động trước, buổi sắp tới gần nhất lên đầu; lớp đã kết thúc/hủy xếp theo ngày mới nhất
         var page = await query
             .OrderBy(c => c.Status == ClassStatus.Completed || c.Status == ClassStatus.Cancelled)
+            .ThenBy(c => db.ClassSessions.Any(s => s.ClassId == c.ClassId && s.Status == SessionStatus.Planned && s.StartTime >= now) ? 0 : 1)
+            .ThenBy(c => db.ClassSessions.Where(s => s.ClassId == c.ClassId && s.Status == SessionStatus.Planned && s.StartTime >= now)
+                .Min(s => (DateTime?)s.StartTime))
             .ThenByDescending(c => c.StartDate).ThenBy(c => c.Code)
             .Select(c => new
             {
@@ -118,6 +145,11 @@ public class ClassesController(AppDbContext db, ScopeService scope, AuditService
                 i.Status, i.SessionCount, i.NextSessionAt, instructors.GetValueOrDefault(i.ClassId, []))).ToList(),
             page.Total, page.Page, page.PageSize);
     }
+
+    /// <summary>Lớp đã kết thúc mà chưa có bản ghi chốt kết quả (AuditLogs <c>CLASS_FINALIZE</c>) — dùng chung với bảng việc cần xử lý.</summary>
+    internal static IQueryable<Class> NeedsFinalize(AppDbContext db, IQueryable<Class> classes) =>
+        classes.Where(c => c.Status == ClassStatus.Completed
+                           && !db.AuditLogs.Any(l => l.EntityType == Entity && l.Action == ClassResultsController.FinalizeAction && l.EntityId == c.ClassId));
 
     /// <summary>Phiên bản đang xuất bản của các khóa Blended đang công bố — chỉ những phiên bản này mới mở lớp được (BR-01, AT-03).</summary>
     [HttpGet("sources")]
@@ -166,11 +198,11 @@ public class ClassesController(AppDbContext db, ScopeService scope, AuditService
         var version = await db.CourseVersions.Include(v => v.Course).SingleOrDefaultAsync(v => v.CourseVersionId == req.CourseVersionId, ct)
                       ?? throw new BusinessException("Không tìm thấy phiên bản khóa học.", StatusCodes.Status404NotFound);
         if (version.Course!.DeliveryMode != DeliveryModes.Blended)
-            throw new BusinessException("Khóa Self-paced học thẳng theo phiên bản, không mở lớp.", code: "NOT_BLENDED");
+            throw new BusinessException("Khóa tự học trực tuyến học thẳng theo phiên bản, không mở lớp.", code: "NOT_BLENDED");
         if (version.Status != VersionStatus.Published)
             throw new BusinessException("Chỉ mở lớp từ phiên bản đang xuất bản (BR-01).", code: "VERSION_NOT_PUBLISHED");
         if (version.Course.Status != CourseStatus.Active)
-            throw new BusinessException("Khóa học đã ngừng công bố, không mở lớp mới được.", code: "COURSE_ARCHIVED");
+            throw new BusinessException("Khóa học đã ngừng hoạt động, không mở lớp mới được.", code: "COURSE_ARCHIVED");
 
         var code = req.Code.Trim().ToUpperInvariant();
         if (!PathRules.IsValidCode(code)) throw new BusinessException("Mã lớp chỉ gồm chữ in hoa không dấu, số và các dấu . _ -");

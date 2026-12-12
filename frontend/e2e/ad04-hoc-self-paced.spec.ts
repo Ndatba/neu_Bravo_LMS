@@ -113,11 +113,11 @@ test('AD04 – học Self-paced đến khi hoàn thành', async ({ duLieu, dangN
   await test.step('Giảng viên phụ trách thấy học viên và báo cáo khóa', async () => {
     const teacher = await dangNhap(gv)
     await menu(teacher, 'Báo cáo')
-    await teacher.getByRole('tab', { name: 'Khóa Self-paced' }).click()
+    await teacher.getByRole('tab', { name: 'Khóa tự học' }).click()
     await teacher.getByRole('link', { name: `Học viên khóa ${khoa.code}` }).click()
     const row = teacher.getByRole('row').filter({ hasText: an.fullName })
     await expect(row).toContainText('Đạt')
-    await expect(teacher.getByRole('button', { name: /Rút hoặc hủy/ })).toHaveCount(0)
+    await expect(teacher.getByRole('button', { name: /Thao tác.*ghi danh/ })).toHaveCount(0)
     await row.getByRole('button', { name: an.fullName }).click()
     await expect(teacher.getByRole('dialog').getByText(/Lần 2:.*100 điểm/)).toBeVisible()
   })

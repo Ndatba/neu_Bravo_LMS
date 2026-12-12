@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const work = path.join(root, 'backend', '.e2e')
 const web = path.join(work, 'web')
+const project = path.join(root, 'backend', 'BravoLms.Api')
+// Chạy thẳng tệp vừa build: `dotnet run --artifacts-path` build vào đây nhưng vẫn chạy bản cũ trong bin/ của dự án
+const build = path.join(work, 'build')
 const BASE = 'http://localhost:5090'
 const env = process.env
 
@@ -23,7 +26,7 @@ export default defineConfig({
   outputDir: './e2e/ket-qua/chi-tiet',
   timeout: 120_000,
   expect: { timeout: 10_000 },
-  workers: env.CI ? 2 : 3,
+  workers: 1, // máy 16 GB: chạy song song làm Windows thiếu bộ nhớ, SQL Server co lại và mọi truy vấn chờ 10–20 giây
   fullyParallel: true,
   forbidOnly: !!env.CI,
   retries: 0, // kịch bản chập chờn phải sửa, không che bằng chạy lại
@@ -40,7 +43,7 @@ export default defineConfig({
   },
   // Build giao diện rồi cho API phục vụ luôn, giống bản triển khai (một cổng, có header CSP)
   webServer: {
-    command: `npx vite build --outDir "${web}" --logLevel warn && dotnet run --project "${path.join(root, 'backend', 'BravoLms.Api')}" --no-launch-profile --artifacts-path "${path.join(work, 'build')}"`,
+    command: `npx vite build --outDir "${web}" --logLevel warn && dotnet build "${project}" --artifacts-path "${build}" -v quiet && dotnet "${path.join(build, 'bin', 'BravoLms.Api', 'debug', 'BravoLms.Api.dll')}" --contentRoot "${project}"`,
     url: `${BASE}/api/health`,
     timeout: 300_000,
     reuseExistingServer: false, // luôn chạy mã nguồn hiện tại

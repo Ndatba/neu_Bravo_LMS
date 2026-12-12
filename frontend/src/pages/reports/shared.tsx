@@ -1,74 +1,48 @@
-import { useState } from 'react'
-import { App, Button, DatePicker, Select } from 'antd'
-import { DownloadOutlined } from '@ant-design/icons'
-import type { Dayjs } from 'dayjs'
-import dayjs from '../../lib/time'
-import { useCourses } from '../../api/courses'
-import { downloadReport, type ReportFilter } from '../../api/reports'
-import FilterBar from '../../components/FilterBar'
-import { DepartmentSelect } from '../../components/OrgSelects'
-import { DELIVERY_OPTIONS } from '../../lib/labels'
+import type { ReactNode } from 'react'
+import { Tooltip } from 'antd'
+import type { DashboardView } from '../../api/types'
+import { LabelTag } from '../../components/StatusTag'
+import { RateBar } from '../../components/charts'
+import { fmtNumber } from '../../lib/format'
+import { ENROLLMENT_STATUS } from '../../lib/labels'
+import { fmtDate } from '../../lib/time'
 
-/** Nút xuất XLSX theo đúng bộ lọc đang hiển thị (FR06-06). */
-export function ExportButton({ path, params, label = 'Xuất Excel' }: { path: string; params?: object; label?: string }) {
-  const { message } = App.useApp()
-  const [busy, setBusy] = useState(false)
-  return (
-    <Button icon={<DownloadOutlined />} loading={busy}
-      onClick={async () => {
-        setBusy(true)
-        try {
-          await downloadReport(path, params)
-        } catch (e) {
-          message.error((e as Error).message)
-        } finally {
-          setBusy(false)
-        }
-      }}>
-      {label}
-    </Button>
-  )
+/** Kỳ báo cáo viết bằng chữ. */
+export const periodText = (f: { from?: string; to?: string }) =>
+  (f.from && f.to ? `Kỳ ${fmtDate(f.from)} – ${fmtDate(f.to)}` : f.from ? `Từ ${fmtDate(f.from)}` : f.to ? `Đến ${fmtDate(f.to)}` : 'Toàn bộ thời gian')
+
+/** Bỏ nhãn "Kỳ:", "Phạm vi:" đứng đầu dòng thông tin của bản xuất khi chỗ hiển thị đã có nhãn. */
+export const withoutLabel = (line: string) => line.replace(/^(Kỳ|Phạm vi): ?/, '').replace(/^./, (c) => c.toUpperCase())
+
+/** Ô lọc không áp dụng cho báo cáo đang xem: khóa lại và nói rõ lý do, không bỏ qua ngầm. */
+export function MaybeOff({ reason, children }: { reason?: string; children: ReactNode }) {
+  return reason ? <Tooltip title={reason}><span>{children}</span></Tooltip> : <>{children}</>
 }
 
-const PRESETS: { label: string; value: [Dayjs, Dayjs] }[] = [
-  { label: 'Tháng này', value: [dayjs().startOf('month'), dayjs().endOf('month')] },
-  { label: 'Tháng trước', value: [dayjs().subtract(1, 'month').startOf('month'), dayjs().subtract(1, 'month').endOf('month')] },
-  { label: 'Quý này', value: [dayjs().startOf('month').subtract(dayjs().month() % 3, 'month'), dayjs().endOf('month')] },
-  { label: 'Năm nay', value: [dayjs().startOf('year'), dayjs().endOf('year')] },
-  { label: '12 tháng gần nhất', value: [dayjs().subtract(11, 'month').startOf('month'), dayjs()] },
-]
-
-/** Bộ lọc chung một hàng phía trên báo cáo: kỳ, phòng ban (gồm phòng con), khóa học, hình thức. */
-export function ReportFilterBar({ value, onChange, course = true, mode = true }: {
-  value: ReportFilter
-  onChange: (f: ReportFilter) => void
-  course?: boolean
-  mode?: boolean
-}) {
-  const { data: courses } = useCourses({ page: 1, pageSize: 200 })
-  const set = (p: Partial<ReportFilter>) => onChange({ ...value, ...p })
+/**
+ * Tình hình học tập: mỗi lượt thuộc đúng một trạng thái; kết quả đạt/không đạt và quá hạn ghi riêng bên dưới vì không cộng vào tổng.
+ */
+export function StatusBreakdown({ data }: { data: DashboardView }) {
+  const total = data.enrollments
+  const kpi = (code: string) => data.kpis.find((k) => k.code === code)
+  const result = kpi('KPI-03'), overdue = kpi('KPI-04')
+  if (!total) return <div className="bravo-sub" style={{ paddingBlock: 12 }}>Chưa có ghi danh trong phạm vi đã chọn.</div>
   return (
-    <FilterBar active={Object.values(value).some((v) => v != null)} onClear={() => onChange({})}>
-      <DatePicker.RangePicker
-        format="DD/MM/YYYY"
-        presets={PRESETS}
-        placeholder={['Từ ngày', 'Đến ngày']}
-        value={value.from && value.to ? [dayjs(value.from), dayjs(value.to)] : null}
-        onChange={(r) => set({ from: r?.[0]?.format('YYYY-MM-DD'), to: r?.[1]?.format('YYYY-MM-DD') })}
-      />
-      <DepartmentSelect style={{ width: 240 }} placeholder="Mọi phòng ban" aria-label="Phòng ban" value={value.departmentId}
-        onChange={(v) => set({ departmentId: v as number | undefined })} />
-      {course && (
-        <Select allowClear showSearch optionFilterProp="label" style={{ width: 260 }} placeholder="Mọi khóa học" aria-label="Khóa học" value={value.courseId}
-          onChange={(v) => set({ courseId: v })}
-          options={(courses?.items ?? []).map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name}` }))} />
-      )}
-      {mode && (
-        <Select allowClear style={{ width: 170 }} placeholder="Mọi hình thức" aria-label="Hình thức" value={value.deliveryMode}
-          onChange={(v) => set({ deliveryMode: v })}
-          options={DELIVERY_OPTIONS} />
-      )}
-    </FilterBar>
+    <>
+      <ul className="bravo-breakdown">
+        {data.statuses.map((s) => (
+          <li key={s.status}>
+            <LabelTag map={ENROLLMENT_STATUS} code={s.status} />
+            <RateBar value={Math.round((s.count * 1000) / total) / 10} width={140} />
+            <span className="bravo-nowrap">{fmtNumber(s.count)} lượt</span>
+          </li>
+        ))}
+      </ul>
+      <div className="bravo-sub" style={{ marginTop: 12 }}>
+        {result && (result.denominator ? `Kết quả: ${fmtNumber(result.numerator)} đạt, ${fmtNumber(result.denominator - result.numerator)} không đạt trên ${fmtNumber(result.denominator)} lượt đã có kết quả. ` : 'Chưa có lượt nào có kết quả. ')}
+        {!!overdue?.numerator && `${fmtNumber(overdue.numerator)} lượt quá hạn nằm trong nhóm chưa bắt đầu và đang học.`}
+      </div>
+    </>
   )
 }
 

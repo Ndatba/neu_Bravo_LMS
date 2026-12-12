@@ -162,6 +162,14 @@
   - Khám phá, Khóa học của tôi: thẻ có bìa màu theo danh mục.
   - API: `GET /api/my/courses` trả thêm danh mục, số bài bắt buộc, bài kế tiếp (`LearningRules.NextActivity`, dùng chung với trang học).
   - Test: 239 (mở rộng), E2E 6 (thêm bước lịch ở Tổng quan và ô tìm nhanh). **Đợt 2 chưa làm:** trang học, các bảng quản lý, tổng quan QLĐT và QTH.
+- [x] **Nâng cấp 11 màn của QLĐT** (TM-01 → TM-11 theo tài liệu nhận xét giao diện QLĐT), 12/12/2026:
+  - Chung: bộ lọc, trang và tab nằm trên đường dẫn; "Lọc thêm" cho ô ít dùng; phân trang 20/50/100 có "Hiển thị x–y trên z"; thao tác hàng gom vào menu (`RowActions`), danh sách trống có nút "Xóa bộ lọc" (`EmptyTable`); ở 1440 các cột chính hiện đủ, chỉ báo cáo Lớp còn cuộn ngang.
+  - Tổng quan: bộ lọc kỳ (mặc định tháng này), phòng ban, hình thức; hàng "Công việc cần xử lý" (`GET /api/reports/work-queue`) mở đúng danh sách có cùng số lượng; lịch tháng và 7 ngày tới.
+  - Báo cáo: 6 tab, ô lọc không áp dụng thì mờ và nêu lý do; thêm bảng theo đợt giao/mở đăng ký, theo hình thức; số liệu dẫn tới danh sách ghi danh tương ứng. Xuất Excel và PDF theo mã BC-DT01 → BC-DT05, HS-DT01, có hộp xem trước (`ReportExports`, `printReport.tsx`).
+  - Diễn đàn: bảng có số chủ đề, hoạt động gần nhất, trạng thái. Hồ sơ đào tạo: tiêu đề nhóm cột, lọc theo tình trạng, sắp xếp.
+  - Lỗi sửa kèm: kết thúc lớp khi đang ở tab Theo dõi thì nút "Chốt kết quả" vẫn khóa tới khi tải lại; KPI-05 không trả số khi lọc khóa tự học trực tuyến.
+  - Test: 243 (thêm `ManagerScreensTests`), E2E 7 (thêm `qldt-bao-cao.spec.ts`: hàng việc, bộ lọc, tải Excel, dựng 3 bản PDF và kiểm bảng không rộng hơn khổ A4). Chụp 19 màn ở 1024, 1280, 1440, 1920: không tràn trang, không lỗi console.
+  - E2E: `dotnet run --artifacts-path` chạy nhầm bản API cũ trong `bin/`, nay build rồi chạy thẳng tệp dll. Chạy song song làm Windows thiếu bộ nhớ, SQL Server tự co lại và mọi truy vấn (dù chỉ xin 1 MB) chờ `RESOURCE_SEMAPHORE` 10–20 giây nên kịch bản quá hạn. Chạy tuần tự đỡ hơn nhưng chưa hết: với mã cuối cùng, từng kịch bản đều đạt nhưng chưa có lượt nào đạt trọn 7/7 (hai lượt 7/7 là trước khi chỉnh bề rộng cột và bản in).
 
 ## 2. Nhật ký quyết định (đầy đủ)
 
@@ -188,3 +196,4 @@
 | 12/12/2026 | Điều hướng: giữ đường dẫn cũ thay cho `/employee/…`, `/training/…` của đặc tả vì thông báo và liên kết cũ trỏ vào; vai trò đang dùng áp cả ở máy chủ, không chỉ ẩn menu |
 | 12/12/2026 | GV phụ trách nội dung xem được học viên khóa **Self-paced** của mình; khóa Blended phải được phân công lớp mới xem được học viên lớp đó |
 | 12/12/2026 | Giao diện: lịch học và lịch giảng dạy nằm trong trang Tổng quan, không còn mục menu riêng; `/schedule`, `/my/schedule`, `/teach/schedule` chuyển tới `/#lich` vì thông báo cũ trỏ vào |
+| 12/12/2026 | Màn QLĐT: trên giao diện gọi là "Tự học trực tuyến" và "Học kết hợp" (mã `SELF_PACED`, `BLENDED` giữ nguyên); "Phân công đào tạo" đổi thành "Triển khai đào tạo"; tab Triển khai xuất thành Phụ lục 1 của BC-DT01 vì tài liệu chỉ có năm mã. PDF in bằng trình duyệt thay vì thêm thư viện, tối đa 2.000 dòng chi tiết |

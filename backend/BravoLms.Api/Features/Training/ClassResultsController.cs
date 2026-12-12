@@ -46,7 +46,7 @@ public class ClassResultsController(AppDbContext db, ScopeService scope, AuditSe
     : ControllerBase
 {
     private const string Entity = "Class";
-    private const string FinalizeAction = "CLASS_FINALIZE";
+    internal const string FinalizeAction = "CLASS_FINALIZE";
 
     // ───────── Điểm danh ─────────
 

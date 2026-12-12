@@ -72,7 +72,7 @@ public class ContentRulesTests
     [Fact(DisplayName = "Gửi duyệt: Self-paced không có buổi học; Blended cần buổi học và hoạt động tự học")]
     public void Delivery_mode_rules()
     {
-        Check(DeliveryModes.SelfPaced, A("VIDEO", 1), A("SESSION", 2)).Should().ContainSingle(i => i.Message.Contains("Self-paced"));
+        Check(DeliveryModes.SelfPaced, A("VIDEO", 1), A("SESSION", 2)).Should().ContainSingle(i => i.Message.Contains("tự học trực tuyến"));
         Check(DeliveryModes.Blended, A("VIDEO", 1)).Should().ContainSingle(i => i.Message.Contains("buổi học"));
         Check(DeliveryModes.Blended, A("SESSION", 1)).Should().ContainSingle(i => i.Message.Contains("tự học"));
         Check(DeliveryModes.Blended, A("SESSION", 1), A("QUIZ", 2)).Should().BeEmpty();

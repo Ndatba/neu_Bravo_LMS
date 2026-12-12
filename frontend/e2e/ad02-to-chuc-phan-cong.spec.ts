@@ -14,16 +14,16 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
   const start = ngayVN(7)
   const qldt = await dangNhap('qldt')
 
-  await test.step('Mở lớp', async () => {
+  await test.step('Tạo lớp', async () => {
     await menu(qldt, 'Lớp đào tạo')
-    await qldt.getByRole('button', { name: 'Mở lớp' }).click()
-    const form = hopThoai(qldt, 'Mở lớp Blended')
+    await qldt.getByRole('button', { name: 'Tạo lớp' }).click()
+    const form = hopThoai(qldt, 'Tạo lớp')
     await chon(form.getByLabel('Khóa học'), blended.code, true)
     await form.getByLabel('Mã lớp').fill(classCode)
     await nhapNgay(form.getByPlaceholder('Ngày bắt đầu'), ddmmyyyy(start))
     await nhapNgay(form.getByPlaceholder('Ngày kết thúc'), ddmmyyyy(ngayVN(14)))
     await form.getByLabel('Sức chứa').fill('10')
-    await form.getByRole('button', { name: 'Mở lớp' }).click()
+    await form.getByRole('button', { name: 'Tạo lớp' }).click()
     await expect(qldt).toHaveURL(/\/classes\/\d+$/)
     await expect(qldt.getByText('Nháp – chưa đủ lịch')).toBeVisible()
   })
@@ -52,7 +52,7 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
 
   /** Trình giao học từ đầu tới bước xem trước. */
   const giao = async (loai: string, o: string, ma: string, nguoi: string[]) => {
-    await menu(qldt, 'Phân công đào tạo')
+    await menu(qldt, 'Triển khai đào tạo')
     await qldt.getByRole('button', { name: 'Giao học' }).click()
     await qldt.locator('#kind').getByText(loai, { exact: true }).click()
     await chon(qldt.getByLabel(o), ma, true)
@@ -64,7 +64,7 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
   }
 
   await test.step('Giao lớp Blended cho hai nhân viên', async () => {
-    await giao('Lớp Blended', 'Lớp đang nhận học viên', classCode, [an.username, binh.username])
+    await giao('Lớp học', 'Lớp đang nhận học viên', classCode, [an.username, binh.username])
     await expect(qldt.getByText('Tạo mới: 2')).toBeVisible()
     await expect(qldt.getByText(`Lớp ${classCode}: cần 2 chỗ, còn 10`)).toBeVisible()
     await qldt.getByRole('button', { name: 'Xác nhận giao cho 2 nhân viên' }).click()
@@ -73,7 +73,7 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
 
   await test.step('Giao khóa Self-paced; giao lần hai thì dùng chung ghi danh (BR-15)', async () => {
     const confirm = async (nguoi: string[], summary: string) => {
-      await giao('Khóa Self-paced', 'Khóa Self-paced đã xuất bản', selfPaced.code, nguoi)
+      await giao('Khóa tự học', 'Khóa tự học đã xuất bản', selfPaced.code, nguoi)
       await qldt.getByRole('button', { name: /^Xác nhận giao cho/ }).click()
       await thongBao(qldt, summary)
     }

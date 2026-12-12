@@ -25,7 +25,7 @@ export default function TeachReportsPage() {
         onChange={(k) => setParams(k === 'classes' ? {} : { tab: k }, { replace: true })}
         items={[
           { key: 'classes', label: 'Lớp', children: <ClassReports /> },
-          { key: 'self-paced', label: 'Khóa Self-paced', children: <SelfPacedReports /> },
+          { key: 'self-paced', label: 'Khóa tự học', children: <SelfPacedReports /> },
         ]} />
     </>
   )
@@ -74,7 +74,7 @@ function SelfPacedReports() {
         </FilterBar>
         <Table size="small" rowKey="courseId" loading={isFetching} columns={columns} pagination={false} scroll={{ x: 1030 }}
           dataSource={data?.rows.length ? [...data.rows, data.totals] : []} rowClassName={(r) => totalRowClass(r.courseId === 0)}
-          locale={{ emptyText: 'Bạn chưa được phân công khóa Self-paced nào.' }} />
+          locale={{ emptyText: 'Bạn chưa được phân công khóa tự học nào.' }} />
       </Card>
       <CourseResultDrawer courseId={courseId} filter={filter} canExport={false} onClose={() => setCourseId(undefined)} />
     </div>

@@ -13,6 +13,11 @@ export interface DocumentFilter {
   categoryId?: number
   status?: string
   pendingReview?: boolean
+  visibility?: string
+  /** Đuôi tệp: pdf, docx, xlsx, pptx. */
+  format?: string
+  /** Bản đang xử lý: NONE, DRAFT, PENDING, REJECTED. */
+  openStatus?: string
 }
 
 /** Kho: tài liệu đã công bố mà người dùng được xem (máy chủ lọc theo phạm vi). */

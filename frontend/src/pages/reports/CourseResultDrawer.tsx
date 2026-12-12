@@ -1,4 +1,4 @@
-import { Col, Drawer, Row, Skeleton, Statistic, Table, Typography } from 'antd'
+import { Col, Drawer, Row, Skeleton, Space, Statistic, Table, Typography } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { useCourseResult, type ReportFilter } from '../../api/reports'
 import type { ActivityResultRow, CourseResultLearner } from '../../api/types'
@@ -6,9 +6,9 @@ import { LabelTag } from '../../components/StatusTag'
 import { fmtRate, fmtScore } from '../../lib/format'
 import { ENROLLMENT_STATUS } from '../../lib/labels'
 import { fmtDateTime } from '../../lib/time'
-import { ExportButton } from './shared'
+import ExportButtons from './ExportButtons'
 
-/** Kết quả một khóa: số liệu chung, từng quiz/bài tập, từng học viên. GV mở được khóa Self-paced phụ trách nhưng không có nút xuất. */
+/** Kết quả một khóa: số liệu chung, từng quiz/bài tập, từng học viên. GV mở được khóa tự học phụ trách nhưng không có nút xuất. */
 export default function CourseResultDrawer({ courseId, filter, onClose, canExport = true }: {
   courseId?: number; filter: ReportFilter; onClose: () => void; canExport?: boolean
 }) {
@@ -34,7 +34,7 @@ export default function CourseResultDrawer({ courseId, filter, onClose, canExpor
   return (
     <Drawer open={!!courseId} onClose={onClose} width="min(960px, 100vw)" destroyOnHidden
       title={data ? `Kết quả khóa ${data.courseCode} – ${data.courseName}` : 'Kết quả khóa học'}
-      extra={canExport && courseId && <ExportButton path={`/api/reports/results/courses/${courseId}/export`} params={filter} />}>
+      extra={canExport && courseId && <Space><ExportButtons path={`/api/reports/results/courses/${courseId}/export`} params={filter} /></Space>}>
       {isLoading || !data ? <Skeleton active /> : (
         <div className="bravo-stack">
           <Row gutter={[16, 16]}>

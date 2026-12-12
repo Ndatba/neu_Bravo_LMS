@@ -13,7 +13,7 @@ public record InstructorDto(int UserId, string FullName, string Username, bool I
 
 public record CourseListItem(int CourseId, string Code, string Name, int CategoryId, string CategoryName,
     string DeliveryMode, string Status, int? PublishedVersionNo, int LatestVersionId, int LatestVersionNo,
-    string LatestVersionStatus, InstructorDto[] Instructors);
+    string LatestVersionStatus, InstructorDto[] Instructors, int? PublishedVersionId);
 
 public record VersionSummary(int CourseVersionId, int VersionNo, string Status, decimal? EstimatedHours,
     int? DefaultCompletionDays, string? ChangeNote, string? ReviewNote, DateTime? PublishedAt, DateTime CreatedAt);
@@ -31,6 +31,12 @@ public class CourseQuery
     public int? CategoryId { get; set; }
     public string? DeliveryMode { get; set; }
     public string? Status { get; set; }
+    /// <summary>Trạng thái của phiên bản mới nhất (Nháp/Chờ duyệt/Đã xuất bản…).</summary>
+    public string? LatestStatus { get; set; }
+    /// <summary>Đã có (hoặc chưa có) phiên bản đang xuất bản.</summary>
+    public bool? HasPublished { get; set; }
+    /// <summary>Giảng viên phụ trách nội dung khóa; <c>0</c> = khóa chưa phân công giảng viên.</summary>
+    public int? InstructorId { get; set; }
 }
 
 public record CreateCourseRequest(
@@ -78,21 +84,29 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
         if (f.CategoryId is { } cat) query = query.Where(c => c.CategoryId == cat);
         if (!string.IsNullOrWhiteSpace(f.DeliveryMode)) query = query.Where(c => c.DeliveryMode == f.DeliveryMode);
         if (!string.IsNullOrWhiteSpace(f.Status)) query = query.Where(c => c.Status == f.Status);
+        if (!string.IsNullOrWhiteSpace(f.LatestStatus))
+            query = query.Where(c => c.Versions.OrderByDescending(v => v.VersionNo).Select(v => v.Status).First() == f.LatestStatus);
+        if (f.HasPublished is { } has)
+            query = query.Where(c => c.Versions.Any(v => v.Status == VersionStatus.Published) == has);
+        if (f.InstructorId is { } ins)
+            query = ins == 0
+                ? query.Where(c => !db.InstructorAssignments.Any(a => a.CourseId == c.CourseId && a.ClassId == null))
+                : query.Where(c => db.InstructorAssignments.Any(a => a.CourseId == c.CourseId && a.ClassId == null && a.UserId == ins));
 
         var rows = query.OrderBy(c => c.Code).Select(c => new
         {
             c.CourseId, c.Code, c.Name, c.CategoryId,
             CategoryName = db.Categories.Where(x => x.CategoryId == c.CategoryId).Select(x => x.Name).First(),
             c.DeliveryMode, c.Status,
-            Published = c.Versions.Where(v => v.Status == VersionStatus.Published).Select(v => (int?)v.VersionNo).FirstOrDefault(),
+            Published = c.Versions.Where(v => v.Status == VersionStatus.Published).Select(v => new { v.CourseVersionId, v.VersionNo }).FirstOrDefault(),
             Latest = c.Versions.OrderByDescending(v => v.VersionNo).Select(v => new { v.CourseVersionId, v.VersionNo, v.Status }).First(),
         });
         var page = await rows.ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
         var instructors = await InstructorsOf(page.Items.Select(i => i.CourseId).ToArray(), ct);
         return new PagedResult<CourseListItem>(
             page.Items.Select(i => new CourseListItem(i.CourseId, i.Code, i.Name, i.CategoryId, i.CategoryName, i.DeliveryMode,
-                i.Status, i.Published, i.Latest.CourseVersionId, i.Latest.VersionNo, i.Latest.Status,
-                instructors.GetValueOrDefault(i.CourseId, []))).ToList(),
+                i.Status, i.Published?.VersionNo, i.Latest.CourseVersionId, i.Latest.VersionNo, i.Latest.Status,
+                instructors.GetValueOrDefault(i.CourseId, []), i.Published?.CourseVersionId)).ToList(),
             page.Total, page.Page, page.PageSize);
     }
 
@@ -155,7 +169,7 @@ public class CoursesController(AppDbContext db, ScopeService scope, AuditService
             if (req.DeliveryMode == DeliveryModes.SelfPaced
                 && await db.LearningActivities.AnyAsync(a => a.ActivityType == ActivityTypes.Session
                                                              && c.Versions.Select(v => v.CourseVersionId).Contains(a.CourseVersionId), ct))
-                throw new BusinessException("Khóa còn hoạt động buổi học; xóa các buổi học trước khi chuyển sang Self-paced.");
+                throw new BusinessException("Khóa còn hoạt động buổi học; xóa các buổi học trước khi chuyển sang Tự học trực tuyến.");
         }
 
         var before = new { c.Name, c.CategoryId, c.DeliveryMode };

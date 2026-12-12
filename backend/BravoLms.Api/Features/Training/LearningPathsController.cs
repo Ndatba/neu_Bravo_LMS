@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace BravoLms.Api.Features.Training;
 
 public record PathListItem(int LearningPathId, string Code, string Name, string Status, int? DefaultDurationDays,
-    int CourseCount, int RequiredCount, int AssignedCount);
+    int CourseCount, int RequiredCount, int AssignedCount, DateTime? LastAssignedAt);
 
 public record PathCourseDto(int CourseId, string Code, string Name, string DeliveryMode, string CourseStatus,
     int? PublishedVersionNo, int SortOrder, bool IsRequired, int? PrerequisiteCourseId, bool AcceptPriorResult);
@@ -24,6 +24,8 @@ public class PathFilter
     public int PageSize { get; set; } = 20;
     public string? Q { get; set; }
     public string? Status { get; set; }
+    /// <summary>Đã (hoặc chưa) giao cho nhân viên nào.</summary>
+    public bool? Deployed { get; set; }
 }
 
 public record CreatePathRequest(
@@ -87,11 +89,18 @@ public class LearningPathsController(AppDbContext db, AuditService audit) : Cont
             query = query.Where(p => p.Code.Contains(kw) || p.Name.Contains(kw));
         }
         if (!string.IsNullOrWhiteSpace(f.Status)) query = query.Where(p => p.Status == f.Status);
+        if (f.Deployed is { } deployed)
+            query = query.Where(p => db.TrainingAssignments.Any(t => t.LearningPathId == p.LearningPathId
+                                                                     && t.Mode == AssignmentModes.Assign && t.Status == AssignmentStatus.Active) == deployed);
         return await query.OrderBy(p => p.Status == PathStatus.Archived).ThenBy(p => p.Code)
             .Select(p => new PathListItem(p.LearningPathId, p.Code, p.Name, p.Status, p.DefaultDurationDays,
                 db.LearningPathCourses.Count(c => c.LearningPathId == p.LearningPathId),
                 db.LearningPathCourses.Count(c => c.LearningPathId == p.LearningPathId && c.IsRequired),
-                db.TrainingAssignments.Count(t => t.LearningPathId == p.LearningPathId && t.Status == AssignmentStatus.Active)))
+                // Số nhân viên đang được giao (mỗi người tối đa một dòng hiệu lực — UX_TrainingAssignments_OneActivePathPerUser)
+                db.TrainingAssignments.Where(t => t.LearningPathId == p.LearningPathId && t.Mode == AssignmentModes.Assign
+                                                  && t.Status == AssignmentStatus.Active).Select(t => t.TargetId).Distinct().Count(),
+                db.TrainingAssignments.Where(t => t.LearningPathId == p.LearningPathId && t.Status == AssignmentStatus.Active)
+                    .Max(t => (DateTime?)t.CreatedAt)))
             .ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
     }
 
@@ -167,7 +176,7 @@ public class LearningPathsController(AppDbContext db, AuditService audit) : Cont
         var error = PathRules.ValidateCourses(items, courses.ToDictionary(c => c.Key, c => c.Value.Code));
         if (error is not null) throw new BusinessException(error);
         var archived = courses.Values.FirstOrDefault(c => c.Status != CourseStatus.Active);
-        if (archived is not null) throw new BusinessException($"Khóa {archived.Code} đã ngừng công bố, không thêm vào chương trình được.");
+        if (archived is not null) throw new BusinessException($"Khóa {archived.Code} đã ngừng hoạt động, không thêm vào chương trình được.");
 
         // Hai bước để không vướng khóa ngoại kép (LearningPathId, PrerequisiteCourseId): bỏ tiên quyết + xóa khóa bị loại, rồi ghi lại
         await using var tx = await db.Database.BeginTransactionAsync(ct);
@@ -278,7 +287,8 @@ public class LearningPathsController(AppDbContext db, AuditService audit) : Cont
         ?? throw new BusinessException("Không tìm thấy chương trình đào tạo.", StatusCodes.Status404NotFound);
 
     private Task<int> AssignedCountAsync(int id, CancellationToken ct) =>
-        db.TrainingAssignments.CountAsync(t => t.LearningPathId == id && t.Status == AssignmentStatus.Active, ct);
+        db.TrainingAssignments.Where(t => t.LearningPathId == id && t.Mode == AssignmentModes.Assign && t.Status == AssignmentStatus.Active)
+            .Select(t => t.TargetId).Distinct().CountAsync(ct);
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
 }

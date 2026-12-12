@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   App, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Switch, Table,
 } from 'antd'
@@ -11,22 +11,27 @@ import { useActiveRole } from '../../auth/activeRole'
 import RouteTabs from '../../components/RouteTabs'
 import { CLASS_TABS } from '../../lib/sections'
 import type { ClassListItem } from '../../api/types'
-import FilterBar, { SearchBox } from '../../components/FilterBar'
+import { emptyTable } from '../../components/EmptyTable'
+import FilterBar, { FilterField, SearchBox, countSet } from '../../components/FilterBar'
+import { CourseSelect, DateRange, InstructorSelect } from '../../components/FilterSelects'
 import PageHeader from '../../components/PageHeader'
+import RowActions from '../../components/RowActions'
 import { LabelTag } from '../../components/StatusTag'
-import { instructorNames } from '../../lib/format'
-import { CLASS_STATUS } from '../../lib/labels'
+import { instructorNames, shortInstructors } from '../../lib/format'
+import { CLASS_STATUS, optionsOf } from '../../lib/labels'
 import { pager, useListFilter } from '../../lib/listFilter'
 import dayjs, { APP_TZ, fmtDate, fmtDateTime } from '../../lib/time'
 
 /**
- * FR03-03: danh sách lớp Blended. QLĐT (/manage/classes) thấy mọi lớp và mở lớp mới;
+ * FR03-03: danh sách lớp học. QLĐT (/manage/classes) thấy mọi lớp và tạo lớp mới;
  * GV (/teach/classes) thấy lớp mình được phân công.
  */
 export default function ClassesPage() {
   const isTm = useActiveRole() === 'TM'
   const { filter, patch, clear, active, setPage } = useListFilter<ClassFilter>({ page: 1, pageSize: 20 })
-  const [creating, setCreating] = useState(false)
+  // Mở từ khóa học: tạo lớp cho phiên bản chọn sẵn
+  const { state } = useLocation() as { state?: { create?: number | boolean } | null }
+  const [creating, setCreating] = useState<number | boolean>(isTm && (state?.create ?? false))
   const { data, isFetching } = useClasses(filter)
   const navigate = useNavigate()
 
@@ -41,40 +46,66 @@ export default function ClassesPage() {
       ),
     },
     { title: 'Thời gian', width: 200, render: (_, c) => `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}` },
-    { title: 'Học viên', width: 100, align: 'right', render: (_, c) => (c.capacity ? `${c.enrolledCount}/${c.capacity}` : `${c.enrolledCount}`) },
     {
-      title: 'Buổi học', width: 190, responsive: ['lg'],
+      title: 'Học viên / sức chứa', width: 110, align: 'right',
+      render: (_, c) => <>{c.enrolledCount}{c.capacity ? `/${c.capacity}` : ''}<div className="bravo-sub">{!c.capacity ? 'Không giới hạn' : c.enrolledCount >= c.capacity ? 'Đã đầy' : `Còn ${c.capacity - c.enrolledCount} chỗ`}</div></>,
+    },
+    {
+      title: 'Buổi học', width: 190,
       render: (_, c) => (
         <>
           {c.sessionCount} buổi
-          {c.nextSessionAt && <div className="bravo-sub">Tiếp theo {fmtDateTime(c.nextSessionAt)}</div>}
+          <div className="bravo-sub">{c.nextSessionAt ? `Tiếp theo ${fmtDateTime(c.nextSessionAt)}` : c.sessionCount ? 'Không còn buổi sắp tới' : 'Chưa lập lịch'}</div>
         </>
       ),
     },
     {
-      title: 'Giảng viên', width: 200, responsive: ['xl'],
-      render: (_, c) => instructorNames(c.instructors),
+      title: 'Giảng viên lớp', width: 140,
+      render: (_, c) => <span title={instructorNames(c.instructors)} className={c.instructors.length ? undefined : 'bravo-sub'}>{shortInstructors(c.instructors)}</span>,
     },
     { title: 'Trạng thái', width: 170, render: (_, c) => <LabelTag map={CLASS_STATUS} code={c.status} /> },
+    ...(isTm ? [{
+      title: 'Thao tác', width: 88, align: 'right' as const, fixed: 'right' as const,
+      render: (_: unknown, c: ClassListItem) => (
+        <RowActions name={c.code} actions={[
+          { label: 'Xem chi tiết', to: `/classes/${c.classId}` },
+          (c.status === 'SCHEDULED' || c.status === 'IN_PROGRESS') && { label: 'Giao học cho lớp', to: `/manage/assign/new?kind=CLASS&classId=${c.classId}` },
+          { label: 'Xem ghi danh', to: `/manage/enrollments?classId=${c.classId}` },
+          { label: 'Xem khóa học', to: `/courses/${c.courseId}` },
+        ]} />
+      ),
+    }] : []),
   ]
 
   return (
     <>
       <PageHeader title={isTm ? 'Lớp đào tạo' : 'Lớp đào tạo phụ trách'}
-        actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Mở lớp</Button>} />
+        actions={isTm && <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Tạo lớp</Button>} />
       {isTm && <RouteTabs label="Lớp đào tạo" tabs={CLASS_TABS} />}
       <Card>
-      <FilterBar active={active} onClear={clear}>
+      <FilterBar active={active} onClear={clear} moreCount={countSet(filter.seats, filter.instructorId, filter.needsFinalize)} more={<>
+        {isTm && <FilterField label="Giảng viên lớp"><InstructorSelect value={filter.instructorId} onChange={(v) => patch({ instructorId: v })} /></FilterField>}
+        <FilterField label="Tình trạng chỗ">
+          <Select allowClear aria-label="Tình trạng chỗ" placeholder="Tất cả" value={filter.seats} onChange={(v) => patch({ seats: v })}
+            options={[{ value: 'AVAILABLE', label: 'Còn chỗ' }, { value: 'FULL', label: 'Đã đầy' }, { value: 'UNLIMITED', label: 'Không giới hạn' }]} />
+        </FilterField>
+        <Space size={8}>
+          <Switch size="small" checked={!!filter.needsFinalize} onChange={(v) => patch({ needsFinalize: v || undefined })} aria-label="Cần chốt kết quả" />
+          Cần chốt kết quả
+        </Space>
+      </>}>
         <SearchBox label="Tìm lớp" placeholder="Mã hoặc tên lớp" value={filter.q} onSearch={(q) => patch({ q })} />
         <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 200 }} value={filter.status} onChange={(v) => patch({ status: v })}
-          options={Object.entries(CLASS_STATUS).map(([value, [label]]) => ({ value, label }))} />
+          options={optionsOf(CLASS_STATUS)} />
+        {isTm && <CourseSelect deliveryMode="BLENDED" value={filter.courseId} onChange={(v) => patch({ courseId: v })} />}
+        <DateRange label="Thời gian lớp" from={filter.from} to={filter.to} onChange={(from, to) => patch({ from, to })} />
       </FilterBar>
       <Table rowKey="classId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        scroll={{ x: 800 }}
-        locale={{ emptyText: active ? 'Không có lớp phù hợp bộ lọc.' : isTm ? 'Chưa có lớp nào.' : 'Bạn chưa được phân công lớp nào.' }}
+        scroll={{ x: 1100 }}
+        locale={emptyTable(active, clear, isTm ? 'Chưa có lớp nào.' : 'Bạn chưa được phân công lớp nào.', 'Không có lớp phù hợp bộ lọc.')}
         pagination={pager(filter, data?.total, 'lớp', setPage)} />
       </Card>
-      {creating && <CreateClassModal onClose={() => setCreating(false)} onCreated={(id) => navigate(`/classes/${id}`)} />}
+      {creating !== false && <CreateClassModal versionId={typeof creating === 'number' ? creating : undefined} onClose={() => setCreating(false)} onCreated={(id) => navigate(`/classes/${id}`)} />}
     </>
   )
 }
@@ -88,16 +119,27 @@ interface CreateValues {
   forumEnabled: boolean
 }
 
-/** Mở lớp từ phiên bản đang xuất bản của khóa Blended (BR-01, BR-02). Lớp mới ở trạng thái Nháp cho tới khi đủ lịch. */
-function CreateClassModal({ onClose, onCreated }: { onClose: () => void; onCreated: (id: number) => void }) {
+/** Tạo lớp từ phiên bản đang xuất bản của khóa học kết hợp (BR-01, BR-02). Lớp mới ở trạng thái Nháp cho tới khi đủ lịch. */
+function CreateClassModal({ versionId, onClose, onCreated }: { versionId?: number; onClose: () => void; onCreated: (id: number) => void }) {
   const [form] = Form.useForm<CreateValues>()
   const { data: sources = [], isLoading } = useClassSources()
   const create = useCreateClass()
   const { message } = App.useApp()
   const today = dayjs().tz(APP_TZ).startOf('day')
+  const fillFrom = (vid?: number) => {
+    const s = sources.find((x) => x.courseVersionId === vid)
+    if (s && !form.getFieldValue('code')) form.setFieldValue('code', `${s.courseCode}-${today.format('YYYY')}-`)
+    if (s && !form.getFieldValue('name')) form.setFieldValue('name', s.courseName)
+  }
+  useEffect(() => {
+    if (versionId && sources.some((s) => s.courseVersionId === versionId)) {
+      form.setFieldValue('courseVersionId', versionId)
+      fillFrom(versionId)
+    }
+  }, [versionId, sources]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <Modal open width={600} title="Mở lớp Blended" okText="Mở lớp" onOk={form.submit}
+    <Modal open width={600} title="Tạo lớp" okText="Tạo lớp" onOk={form.submit}
       confirmLoading={create.isPending} onCancel={onClose} destroyOnHidden>
       <Form form={form} layout="vertical" initialValues={{ forumEnabled: true }}
         onFinish={(v) => create.mutate({
@@ -106,23 +148,19 @@ function CreateClassModal({ onClose, onCreated }: { onClose: () => void; onCreat
           capacity: v.capacity ?? null, forumEnabled: v.forumEnabled,
         }, {
           onSuccess: (c) => {
-            message.success('Đã mở lớp. Phân công giảng viên và lập lịch buổi học để lớp chuyển "Đã lập lịch".')
+            message.success('Đã tạo lớp. Phân công giảng viên và lập lịch buổi học để lớp chuyển "Đã lập lịch".')
             onClose()
             onCreated(c.classId)
           },
         })}>
         <Form.Item name="courseVersionId" label="Khóa học" rules={[{ required: true, message: 'Chọn khóa học' }]}
-          extra="Chỉ hiện khóa Blended đang công bố có phiên bản xuất bản.">
-          <Select showSearch loading={isLoading} optionFilterProp="label" placeholder="Chọn khóa Blended"
+          extra="Chỉ hiện khóa học kết hợp đang hoạt động và có phiên bản xuất bản. Khóa tự học không cần lớp.">
+          <Select showSearch loading={isLoading} optionFilterProp="label" placeholder="Chọn khóa học kết hợp"
             options={sources.map((s) => ({
               value: s.courseVersionId,
-              label: `${s.courseCode} – ${s.courseName} (bản ${s.versionNo}${s.openClassCount ? `, ${s.openClassCount} lớp đang mở` : ''})`,
+              label: `${s.courseCode} – ${s.courseName} (bản ${s.versionNo}${s.openClassCount ? `, ${s.openClassCount} lớp chưa kết thúc` : ''})`,
             }))}
-            onChange={(vid: number) => {
-              const s = sources.find((x) => x.courseVersionId === vid)
-              if (s && !form.getFieldValue('code')) form.setFieldValue('code', `${s.courseCode}-${today.format('YYYY')}-`)
-              if (s && !form.getFieldValue('name')) form.setFieldValue('name', s.courseName)
-            }} />
+            onChange={fillFrom} />
         </Form.Item>
         <Form.Item name="code" label="Mã lớp" rules={[{ required: true, whitespace: true, max: 30 },
           { pattern: /^[A-Za-z0-9][A-Za-z0-9._-]*$/, message: 'Mã không dấu, không khoảng trắng' }]}

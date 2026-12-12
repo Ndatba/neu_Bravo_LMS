@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Alert, App, Button, Card, DatePicker, Descriptions, Form, Input, InputNumber, Modal, Radio, Result, Select, Space, Spin,
   Switch, Table, Tabs, TimePicker, Timeline, Tooltip, Typography,
@@ -25,13 +25,14 @@ import AttendanceTab from './AttendanceTab'
 import TrackingTab from './TrackingTab'
 
 /**
- * Chi tiết lớp Blended (FR03-03, FR03-04, FR03-11): thông tin lớp, giảng viên lớp, lịch buổi học, kết thúc/hủy lớp.
+ * Chi tiết lớp học (FR03-03, FR03-04, FR03-11): thông tin lớp, giảng viên lớp, lịch buổi học, kết thúc/hủy lớp.
  * S9: điểm danh (GV lớp, QLĐT), theo dõi học viên × hoạt động, chốt kết quả (QLĐT). QLĐT quản lý lớp; GV được phân công
  * điểm danh và theo dõi.
  */
 export default function ClassDetailPage() {
   const id = Number(useParams().id)
   const { data: cls, error, isLoading } = useClass(id)
+  const [params, setParams] = useSearchParams()
 
   if (isLoading) return <Spin style={{ display: 'block', margin: 48 }} />
   if (error || !cls) {
@@ -45,7 +46,7 @@ export default function ClassDetailPage() {
     <div className="bravo-stack">
       <InfoCard cls={cls} />
       <Card>
-        <Tabs items={[
+        <Tabs activeKey={params.get('tab') ?? 'sessions'} onChange={(k) => setParams(k === 'sessions' ? {} : { tab: k }, { replace: true })} items={[
           { key: 'sessions', label: `Lịch buổi học (${cls.sessions.filter((s) => s.status !== 'CANCELLED').length})`, children: <Sessions cls={cls} /> },
           { key: 'attendance', label: 'Điểm danh', children: <AttendanceTab cls={cls} />, disabled: cls.status === 'DRAFT' },
           { key: 'tracking', label: 'Theo dõi và kết quả', children: <TrackingTab cls={cls} /> },
@@ -64,6 +65,7 @@ export default function ClassDetailPage() {
 function InfoCard({ cls }: { cls: ClassDetail }) {
   const [dialog, setDialog] = useState<'edit' | 'cancel' | null>(null)
   const act = useClassActions(cls.classId)
+  const navigate = useNavigate()
   const { message, modal } = App.useApp()
   const missing = cls.sessionActivities.filter((a) => a.isRequired && a.scheduledCount === 0)
 
@@ -82,6 +84,7 @@ function InfoCard({ cls }: { cls: ClassDetail }) {
         status={<LabelTag map={CLASS_STATUS} code={cls.status} />}
         actions={cls.canManage && <HeaderActions actions={[
           cls.canComplete && { label: 'Kết thúc lớp', primary: true, onClick: complete },
+          (cls.status === 'SCHEDULED' || cls.status === 'IN_PROGRESS') && { label: 'Giao học', icon: <PlusOutlined />, onClick: () => navigate(`/manage/assign/new?kind=CLASS&classId=${cls.classId}`) },
           { label: 'Sửa thông tin', icon: <EditOutlined />, disabled: !cls.isOpen, onClick: () => setDialog('edit') },
           cls.isOpen && { label: 'Hủy lớp', danger: true, onClick: () => setDialog('cancel') },
         ]} />}

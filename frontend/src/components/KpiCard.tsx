@@ -34,14 +34,12 @@ export default function KpiCard({ k }: { k: KpiValue }) {
 }
 
 /** Hàng KPI: 6 thẻ từ 1600, 3 thẻ ở 1366, 2 ở sm, 1 ở xs; tự xử lý đang tải và lỗi. */
-export function KpiRow({ kpis, error, onRetry, half }: {
+export function KpiRow({ kpis, error, onRetry }: {
   kpis?: KpiValue[]
   error?: Error | null
   onRetry: () => void
-  /** Đặt trong cột hẹp: giữ 3 thẻ mỗi hàng ở mọi cỡ lớn. */
-  half?: boolean
 }) {
-  const size = { xs: 24, sm: 12, xl: 8, xxl: half ? 8 : 4 }
+  const size = { xs: 24, sm: 12, xl: 8, xxl: 4 }
   if (error) return <Alert type="error" showIcon message={`Không tải được chỉ số: ${error.message}`} action={<Button size="small" onClick={onRetry}>Thử lại</Button>} />
   return (
     <Row gutter={[16, 16]}>

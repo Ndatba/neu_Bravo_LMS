@@ -1,21 +1,24 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Space, Table, Upload } from 'antd'
+import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Space, Table, Tooltip, Upload } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { InboxOutlined, PlusOutlined } from '@ant-design/icons'
-import { useCreateDocument, useManagedDocuments, type CreateDocumentValues, type DocumentFilter } from '../../api/documents'
+import { documentFileUrl, useCreateDocument, useManagedDocuments, type CreateDocumentValues, type DocumentFilter } from '../../api/documents'
 import { useActiveRole } from '../../auth/activeRole'
+import { roleNames } from '../../auth/roles'
 import RouteTabs from '../../components/RouteTabs'
 import { documentTabs } from '../../lib/sections'
 import type { DocumentListItem } from '../../api/types'
 import { fmtDateTime } from '../../lib/time'
-import { DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS } from '../../lib/labels'
+import { DOCUMENT_STATUS, DOCUMENT_VERSION_STATUS, optionsOf } from '../../lib/labels'
 import { pager, useListFilter } from '../../lib/listFilter'
-import FilterBar, { SearchBox } from '../../components/FilterBar'
+import { emptyTable } from '../../components/EmptyTable'
+import FilterBar, { FilterField, SearchBox, countSet } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
+import RowActions from '../../components/RowActions'
 import { LabelTag } from '../../components/StatusTag'
 import { CategorySelect } from '../courses/CategoriesPage'
-import { AccessFields, DOCUMENT_ACCEPT, FileIcon } from './shared'
+import { AccessFields, DOCUMENT_ACCEPT, FILE_TYPE_OPTIONS, FileIcon, fileType } from './shared'
 
 /**
  * Quản lý tài liệu (FR02-11, FR02-12): QLĐT thấy mọi tài liệu, có bộ lọc "Chờ duyệt"; GV thấy tài liệu mình đăng.
@@ -38,20 +41,41 @@ export default function ManageDocumentsPage() {
           <FileIcon mime={d.mimeType} name={d.fileName} />
           <div>
             <Link to={`/documents/${d.documentId}`}>{d.title}</Link>
-            <div className="bravo-sub">{d.categoryName}</div>
+            <div className="bravo-sub">{[d.categoryName, fileType(d.fileName ?? d.openFileName)].filter(Boolean).join(' · ')}</div>
           </div>
         </Space>
       ),
     },
-    { title: 'Bản hiện hành', width: 120, render: (_, d) => (d.currentVersionNo ? `Bản ${d.currentVersionNo}` : '—') },
     {
-      title: 'Bản đang xử lý', width: 190,
-      render: (_, d) => (d.openVersionNo ? <Space size={8}>Bản {d.openVersionNo}<LabelTag map={DOCUMENT_VERSION_STATUS} code={d.openVersionStatus} /></Space> : '—'),
+      title: 'Bản hiện hành', width: 150,
+      render: (_, d) => (d.currentVersionNo
+        ? <>v{d.currentVersionNo}{d.currentUploaderName && <div className="bravo-sub">{d.currentUploaderName} tải lên</div>}</>
+        : <span className="bravo-sub">Chưa công bố</span>),
     },
-    ...(isTm ? [{ title: 'Người đăng', dataIndex: 'ownerName', width: 170, responsive: ['lg' as const] }] : []),
-    { title: 'Cập nhật bản hiện hành', width: 170, responsive: ['xl'], render: (_, d) => fmtDateTime(d.currentUploadedAt) || '—' },
+    {
+      title: 'Bản đang xử lý', width: 160,
+      render: (_, d) => (d.openVersionNo ? <Space size={8}>v{d.openVersionNo}<LabelTag map={DOCUMENT_VERSION_STATUS} code={d.openVersionStatus} /></Space>
+        : <span className="bravo-sub">Không có</span>),
+    },
+    { title: 'Phạm vi', width: 120, render: (_, d) => <Scope d={d} /> },
+    {
+      title: 'Công bố bản hiện hành', width: 160,
+      render: (_, d) => fmtDateTime(d.publishedAt) || (d.currentUploadedAt
+        ? <Tooltip title="Không có bản ghi công bố; hiển thị thời điểm tải tệp">Tải lên {fmtDateTime(d.currentUploadedAt)}</Tooltip> : '—'),
+    },
     { title: 'Trạng thái', width: 140, render: (_, d) => <LabelTag map={DOCUMENT_STATUS} code={d.status} /> },
+    {
+      title: 'Thao tác', width: 88, align: 'right', fixed: 'right',
+      render: (_, d) => (
+        <RowActions name={d.title} actions={[
+          { label: 'Xem chi tiết', to: `/documents/${d.documentId}` },
+          isTm && d.openVersionStatus === 'PENDING' && { label: `Xem duyệt v${d.openVersionNo}`, to: `/documents/${d.documentId}` },
+          !!d.currentVersionNo && { label: 'Tải bản hiện hành', onClick: () => window.location.assign(documentFileUrl(d.documentId, { download: true })) },
+        ]} />
+      ),
+    },
   ]
+  const toggles = [{ value: 'all', label: 'Tất cả' }, { value: 'pending', label: `Chờ duyệt (${pendingCount})` }]
 
   return (
     <>
@@ -59,31 +83,48 @@ export default function ManageDocumentsPage() {
         actions={<Button type="primary" icon={<PlusOutlined />} onClick={() => setCreating(true)}>Đăng tài liệu</Button>} />
       <RouteTabs label="Kho tài liệu" tabs={documentTabs(role) ?? []} />
       <Card>
-      <FilterBar active={active} onClear={clear}>
+      <FilterBar active={active} onClear={clear} moreCount={countSet(filter.format, filter.openStatus)} more={<>
+        <FilterField label="Định dạng tệp">
+          <Select allowClear aria-label="Định dạng tệp" placeholder="Mọi định dạng" options={FILE_TYPE_OPTIONS} value={filter.format} onChange={(v) => patch({ format: v })} />
+        </FilterField>
+        <FilterField label="Bản đang xử lý">
+          <Select allowClear aria-label="Bản đang xử lý" placeholder="Tất cả" value={filter.openStatus} onChange={(v) => patch({ openStatus: v })}
+            options={[{ value: 'NONE', label: 'Không có' }, ...optionsOf(DOCUMENT_VERSION_STATUS).filter((o) => o.value !== 'APPROVED')]} />
+        </FilterField>
+      </>}>
         {isTm && (
           <Segmented
             value={filter.pendingReview ? 'pending' : 'all'}
             onChange={(v) => patch({ pendingReview: v === 'pending' || undefined })}
-            options={[{ value: 'all', label: 'Tất cả' }, { value: 'pending', label: `Chờ duyệt (${pendingCount})` }]}
+            options={toggles}
           />
         )}
         <SearchBox label="Tìm tài liệu" placeholder="Tiêu đề, từ khóa, mô tả" value={filter.q} onSearch={(q) => patch({ q })} />
         <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 170 }} value={filter.status}
           onChange={(v) => patch({ status: v })}
-          options={Object.entries(DOCUMENT_STATUS).map(([value, [label]]) => ({ value, label }))} />
+          options={optionsOf(DOCUMENT_STATUS)} />
         <CategorySelect type="DOCUMENT" placeholder="Danh mục" style={{ width: 220 }}
           value={filter.categoryId} onChange={(v) => patch({ categoryId: v ?? undefined })} />
+        <Select allowClear aria-label="Phạm vi" placeholder="Phạm vi" style={{ width: 150 }} value={filter.visibility} onChange={(v) => patch({ visibility: v })}
+          options={[{ value: 'ALL', label: 'Toàn nội bộ' }, { value: 'RESTRICTED', label: 'Giới hạn' }]} />
       </FilterBar>
       <Table
         rowKey="documentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        scroll={{ x: 800 }}
-        locale={{ emptyText: active ? 'Không có tài liệu phù hợp bộ lọc.' : 'Chưa có tài liệu nào.' }}
+        scroll={{ x: 1100 }}
+        locale={emptyTable(active, clear, 'Chưa có tài liệu nào.', 'Không có tài liệu phù hợp bộ lọc.')}
         pagination={pager(filter, data?.total, 'tài liệu', setPage)}
       />
       </Card>
       {creating && <CreateDocumentModal onClose={() => setCreating(false)} onCreated={(id) => navigate(`/documents/${id}`)} />}
     </>
   )
+}
+
+/** Phạm vi xem: toàn nội bộ, hoặc giới hạn kèm danh sách phòng ban, vai trò khi rê chuột hoặc chọn bằng bàn phím. */
+function Scope({ d }: { d: DocumentListItem }) {
+  if (d.visibility === 'ALL') return <>Toàn nội bộ</>
+  const detail = [d.accessDepartments.length && `Phòng ban: ${d.accessDepartments.join(', ')}`, d.accessRoles.length && `Vai trò: ${roleNames(d.accessRoles)}`].filter(Boolean).join('. ')
+  return <Tooltip trigger={['hover', 'focus']} title={detail || 'Chưa chọn phòng ban, vai trò nào'}><span tabIndex={0} className="bravo-hint">Giới hạn</span></Tooltip>
 }
 
 /** Đăng tài liệu mới: tệp bản 1 + thông tin + phạm vi đề xuất. Lưu ở trạng thái Nháp, chưa gửi duyệt. */

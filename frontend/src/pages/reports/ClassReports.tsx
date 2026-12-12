@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Button, Card, Col, DatePicker, Drawer, Row, Select, Skeleton, Space, Statistic, Table } from 'antd'
+import { Button, Card, Col, Drawer, Row, Select, Skeleton, Space, Statistic, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
-import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
+import { fmtDate, fmtDateTime } from '../../lib/time'
 import { useClassReport, useClassReports, type ClassReportFilter } from '../../api/reports'
 import type { ClassLearnerRow, ClassReportRow } from '../../api/types'
+import { emptyTable } from '../../components/EmptyTable'
 import FilterBar from '../../components/FilterBar'
+import { DateRange } from '../../components/FilterSelects'
 import { LabelTag } from '../../components/StatusTag'
 import { RateBar } from '../../components/charts'
 import { fmtRate, fmtScore } from '../../lib/format'
-import { CLASS_STATUS, ENROLLMENT_STATUS } from '../../lib/labels'
-import { ExportButton } from './shared'
+import { CLASS_STATUS, ENROLLMENT_STATUS, optionsOf } from '../../lib/labels'
+import ExportButtons from './ExportButtons'
 
 /**
  * FR06-04 Báo cáo lớp: QLĐT mọi lớp (tab trong /manage/reports), GV lớp được phân công (tab trong /teach/reports — máy chủ lọc phạm vi).
@@ -18,43 +20,52 @@ import { ExportButton } from './shared'
  */
 export default function ClassReports() {
   const [filter, setFilter] = useState<ClassReportFilter>({})
+  const active = Object.values(filter).some((v) => v != null)
+  return (
+    <Card>
+      <FilterBar active={active} onClear={() => setFilter({})} extra={<Space><ExportButtons path="/api/reports/classes/export" params={filter} detail="chi tiết học viên" /></Space>}>
+        <DateRange label="Lớp diễn ra trong khoảng" from={filter.from} to={filter.to} onChange={(from, to) => setFilter({ ...filter, from, to })} />
+        <Select allowClear style={{ width: 180 }} placeholder="Mọi trạng thái" aria-label="Trạng thái" value={filter.status}
+          onChange={(v) => setFilter({ ...filter, status: v })} options={optionsOf(CLASS_STATUS)} />
+      </FilterBar>
+      <ClassReportTable filter={filter} onClear={() => setFilter({})} />
+    </Card>
+  )
+}
+
+/** Bảng lớp theo bộ lọc, bấm tên để xem từng học viên. */
+export function ClassReportTable({ filter, onClear }: { filter: ClassReportFilter; onClear: () => void }) {
   const [classId, setClassId] = useState<number>()
   const { data = [], isFetching } = useClassReports(filter)
   const columns: ColumnsType<ClassReportRow> = [
     {
-      title: 'Lớp',
+      title: 'Lớp', width: 260, fixed: 'left',
       render: (_, c) => (
         <>
           <Button type="link" className="bravo-inline-link" onClick={() => setClassId(c.classId)}>{c.classCode} – {c.className}</Button>
-          <div className="bravo-sub">{c.courseCode} – {c.courseName}</div>
+          <div className="bravo-sub">{c.courseCode} – {c.courseName} · bản {c.versionNo}</div>
         </>
       ),
     },
     { title: 'Trạng thái', width: 130, render: (_, c) => <LabelTag map={CLASS_STATUS} code={c.status} /> },
-    { title: 'Thời gian', width: 190, render: (_, c) => `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}` },
-    { title: 'Học viên', align: 'right', render: (_, c) => (c.capacity ? `${c.learners}/${c.capacity}` : c.learners) },
+    { title: 'Thời gian', width: 110, render: (_, c) => `${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}` },
+    { title: 'Giảng viên', width: 130, dataIndex: 'instructors', render: (v: string) => v || <span className="bravo-sub">Chưa phân công</span> },
+    { title: 'Buổi học', dataIndex: 'sessionCount', align: 'right' },
+    { title: 'Học viên / sức chứa', align: 'right', render: (_, c) => (c.capacity ? `${c.learners}/${c.capacity}` : <>{c.learners}<div className="bravo-sub">Không giới hạn</div></>) },
     { title: 'Hoàn thành', dataIndex: 'completed', align: 'right' },
-    { title: 'Không đạt', dataIndex: 'closed', align: 'right' },
-    { title: 'Tham dự', width: 170, render: (_, c) => <RateBar value={c.attendanceRate} width={60} /> },
+    { title: 'Đã chốt, chưa đạt', dataIndex: 'closed', align: 'right' },
+    { title: 'Tham dự', width: 130, render: (_, c) => <RateBar value={c.attendanceRate} width={50} /> },
     { title: 'Điểm TB', dataIndex: 'averageScore', align: 'right', render: fmtScore },
     { title: 'Chờ chấm', dataIndex: 'pendingGrading', align: 'right' },
-    { title: 'Tỷ lệ hoàn thành', width: 170, render: (_, c) => <RateBar value={c.completionRate} width={60} /> },
+    { title: 'Tỷ lệ hoàn thành', width: 130, render: (_, c) => <RateBar value={c.completionRate} width={50} /> },
   ]
-  const active = Object.values(filter).some((v) => v != null)
   return (
-    <Card>
-      <FilterBar active={active} onClear={() => setFilter({})} extra={<ExportButton path="/api/reports/classes/export" params={filter} />}>
-        <DatePicker.RangePicker format="DD/MM/YYYY" placeholder={['Lớp diễn ra từ', 'đến']}
-          value={filter.from && filter.to ? [dayjs(filter.from), dayjs(filter.to)] : null}
-          onChange={(r) => setFilter({ ...filter, from: r?.[0]?.format('YYYY-MM-DD'), to: r?.[1]?.format('YYYY-MM-DD') })} />
-        <Select allowClear style={{ width: 180 }} placeholder="Mọi trạng thái" aria-label="Trạng thái" value={filter.status}
-          onChange={(v) => setFilter({ ...filter, status: v })}
-          options={Object.entries(CLASS_STATUS).map(([value, [label]]) => ({ value, label }))} />
-      </FilterBar>
-      <Table size="small" rowKey="classId" loading={isFetching} dataSource={data} columns={columns} scroll={{ x: 1150 }}
-        pagination={{ pageSize: 20, hideOnSinglePage: true }} locale={{ emptyText: active ? 'Không có lớp phù hợp bộ lọc.' : 'Chưa có lớp nào.' }} />
+    <>
+      <Table size="small" rowKey="classId" loading={isFetching} dataSource={data} columns={columns} scroll={{ x: 1260 }}
+        pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }}
+        locale={emptyTable(Object.values(filter).some((v) => v != null), onClear, 'Chưa có lớp nào.', 'Không có lớp phù hợp bộ lọc.')} />
       <ClassReportDrawer classId={classId} onClose={() => setClassId(undefined)} />
-    </Card>
+    </>
   )
 }
 
@@ -79,7 +90,7 @@ function ClassReportDrawer({ classId, onClose }: { classId?: number; onClose: ()
       extra={classId && (
         <Space>
           <Link to={`/classes/${classId}`}>Mở trang lớp</Link>
-          <ExportButton path={`/api/reports/classes/${classId}/export`} />
+          <ExportButtons path={`/api/reports/classes/${classId}/export`} />
         </Space>
       )}>
       {isLoading || !data || !s ? <Skeleton active /> : (

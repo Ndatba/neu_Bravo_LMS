@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api, ApiError, qs } from './http'
 import type {
-  ClassReportDetail, ClassReportRow, CourseResultDetail, DashboardView, DepartmentReport, DeploymentReport, LearnerRow, Paged, PathReport,
-  ResultReport, SelfPacedReport, TrainingProfile,
+  BatchReportRow, ClassReportDetail, ClassReportRow, CourseResultDetail, DashboardView, DepartmentReport, DeploymentReport, LearnerRow, Paged, PathReport,
+  PrintReport, ResultReport, SelfPacedReport, TrainingProfile, WorkQueue,
 } from './types'
 
 /** Bộ lọc báo cáo (FR06-01 → 03). Ngày dạng YYYY-MM-DD theo giờ Việt Nam. */
@@ -21,6 +21,7 @@ export interface ClassReportFilter {
   to?: string
   courseId?: number
   status?: string
+  instructorId?: number
 }
 
 export interface LearnerFilter {
@@ -31,7 +32,10 @@ export interface LearnerFilter {
   positionId?: number
   from?: string
   to?: string
+  /** ANY, NONE (chưa có lượt học), NOT_STARTED, PASSED, FAILED, OVERDUE. */
   has?: string
+  /** OVERDUE, TOTAL, NAME. */
+  sort?: string
 }
 
 const opts = { placeholderData: keepPreviousData, staleTime: 30_000 }
@@ -42,6 +46,16 @@ export function useLearnerList(f: LearnerFilter) {
 
 export function useDashboard(f: ReportFilter) {
   return useQuery({ queryKey: ['reports', 'dashboard', f], queryFn: () => api<DashboardView>(`/api/reports/dashboard${qs(f)}`), ...opts })
+}
+
+/** Số việc đang chờ QLĐT xử lý, tính tại thời điểm xem. */
+export function useWorkQueue() {
+  return useQuery({ queryKey: ['reports', 'work-queue'], queryFn: () => api<WorkQueue>('/api/reports/work-queue') })
+}
+
+/** Các đợt giao học, mở đăng ký tạo trong kỳ. */
+export function useBatchReport(f: ReportFilter) {
+  return useQuery({ queryKey: ['reports', 'batches', f], queryFn: () => api<BatchReportRow[]>(`/api/reports/deployment/batches${qs(f)}`), ...opts })
 }
 
 export function useDeploymentReport(f: ReportFilter, enabled = true) {
@@ -98,6 +112,18 @@ export function useTrainingProfile(userId?: number) {
     queryFn: () => api<TrainingProfile>(userId ? `/api/reports/learners/${userId}/profile` : '/api/my/profile'),
   })
 }
+
+/** Thông tin bản xuất (mã biểu mẫu, kỳ, phạm vi, số dòng) để xác nhận trước khi tạo tệp; không ghi nhật ký. */
+export function useExportPreview(path: string, params: object) {
+  return useQuery({
+    queryKey: ['reports', 'export-preview', path, params],
+    queryFn: () => api<PrintReport>(`${path}${qs({ ...params, format: 'preview' })}`),
+    placeholderData: keepPreviousData, staleTime: 0, gcTime: 0, retry: false,
+  })
+}
+
+/** Dữ liệu đầy đủ đã định dạng để in PDF (có ghi nhật ký xuất). */
+export const fetchPrintReport = (path: string, params: object) => api<PrintReport>(`${path}${qs({ ...params, format: 'pdf' })}`)
 
 /**
  * Tải tệp XLSX từ API (GET, gửi cookie phiên). Lỗi máy chủ trả ProblemDetails → ném ApiError để hiển thị thông báo.

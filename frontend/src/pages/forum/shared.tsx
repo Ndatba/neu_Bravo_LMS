@@ -21,6 +21,9 @@ export function boardTitle(b: Pick<ForumBoard, 'courseCode' | 'courseName' | 'cl
 /** Loại diễn đàn và quyền của tôi, viết bằng chữ thường. */
 export const boardKind = (b: ForumBoard) => (b.kind === 'CLASS' ? 'Diễn đàn lớp' : 'Diễn đàn chung của khóa') + (b.canModerate ? ' · bạn điều hành' : '')
 
+export type BoardState = 'OPEN' | 'READONLY' | 'OFF'
+export const boardState = (b: ForumBoard): BoardState => (!b.enabled ? 'OFF' : b.readOnly ? 'READONLY' : 'OPEN')
+
 /** Trạng thái diễn đàn: đang mở, chỉ đọc, đã tắt. */
 export function BoardStatus({ board }: { board: ForumBoard }) {
   if (!board.enabled) return <StatusTag>Đã tắt</StatusTag>

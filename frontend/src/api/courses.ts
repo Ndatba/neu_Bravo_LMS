@@ -34,6 +34,11 @@ export interface CourseFilter {
   categoryId?: number
   deliveryMode?: string
   status?: string
+  /** Trạng thái phiên bản mới nhất. */
+  latestStatus?: string
+  hasPublished?: boolean
+  /** 0 = khóa chưa phân công giảng viên. */
+  instructorId?: number
 }
 
 export function useCourses(f: CourseFilter) {

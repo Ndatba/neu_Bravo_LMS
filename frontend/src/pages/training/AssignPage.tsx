@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   App, Button, Card, DatePicker, Descriptions, Drawer, Form, Modal, Radio, Select, Space, Table, Tabs, Typography,
 } from 'antd'
@@ -10,15 +10,19 @@ import { useDepartments, usePositions } from '../../api/admin'
 import { useAssignOptions, useBatch, useBatches, useCancelBatch, useOpenRegistration, type BatchFilter } from '../../api/training'
 import type { BatchListItem } from '../../api/types'
 import ReasonModal from '../../components/ReasonModal'
+import { emptyTable } from '../../components/EmptyTable'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
+import { DateRange } from '../../components/FilterSelects'
 import PageHeader from '../../components/PageHeader'
-import StatusTag, { LabelTag } from '../../components/StatusTag'
+import RowActions from '../../components/RowActions'
+import { LabelTag } from '../../components/StatusTag'
 import { pager, useListFilter } from '../../lib/listFilter'
-import { CONTENT_TYPES, ENROLLMENT_STATUS } from '../../lib/labels'
+import { BATCH_STATE, CONTENT_TYPES, ENROLLMENT_STATUS } from '../../lib/labels'
+import { fmtNumber } from '../../lib/format'
 import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
 
 /**
- * AD02 — trang Giao học / mở đăng ký (QLĐT): các đợt giao học (FR03-02, FR03-09), các đợt mở tự đăng ký (FR03-05).
+ * AD02 — trang Triển khai đào tạo (QLĐT): các đợt giao học (FR03-02, FR03-09), các đợt mở tự đăng ký (FR03-05).
  * Danh sách ghi danh nằm ở trang Quản lý ghi danh.
  */
 export default function AssignPage() {
@@ -26,16 +30,18 @@ export default function AssignPage() {
   const tab = params.get('tab') ?? 'assign'
   const navigate = useNavigate()
   const [opening, setOpening] = useState(false)
+  const assign = <Button key="assign" type={tab === 'open' ? 'default' : 'primary'} icon={<PlusOutlined />} onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
+  const open = <Button key="open" type={tab === 'open' ? 'primary' : 'default'} icon={<UnlockOutlined />} onClick={() => setOpening(true)}>Mở đăng ký</Button>
   return (
     <>
-      <PageHeader title="Phân công đào tạo" actions={<>
-        <Button icon={<UnlockOutlined />} onClick={() => setOpening(true)}>Mở đăng ký</Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate('/manage/assign/new')}>Giao học</Button>
-      </>} />
+      <PageHeader title="Triển khai đào tạo" sub={tab === 'open'
+        ? 'Nhân viên thuộc đối tượng tự đăng ký trong thời gian mở; hệ thống không tự ghi danh.'
+        : 'Danh sách nhân viên được chốt lúc giao; người vào phòng ban sau đó cần giao bổ sung.'}
+        actions={tab === 'open' ? [assign, open] : [open, assign]} />
       <Card>
       <Tabs activeKey={tab} onChange={(k) => setParams({ tab: k }, { replace: true })} destroyOnHidden items={[
         { key: 'assign', label: 'Đợt giao học', children: <Batches mode="ASSIGN" /> },
-        { key: 'open', label: 'Mở tự đăng ký', children: <Batches mode="OPEN" /> },
+        { key: 'open', label: 'Đợt mở đăng ký', children: <Batches mode="OPEN" /> },
       ]} />
       </Card>
       {opening && <OpenModal onClose={() => setOpening(false)} onDone={() => setParams({ tab: 'open' }, { replace: true })} />}
@@ -43,11 +49,18 @@ export default function AssignPage() {
   )
 }
 
+/** Ghi danh của một đợt. Đợt mở đăng ký không gắn với từng ghi danh tự đăng ký nên lọc theo nội dung và nguồn. */
+const enrollmentsOf = (b: BatchListItem) => (b.mode === 'OPEN'
+  ? `/manage/enrollments?source=SELF&${b.contentType === 'CLASS' ? 'classId' : 'courseId'}=${b.contentId}`
+  : `/manage/enrollments?batchId=${b.batchId}`)
+
+const contentPath = (b: BatchListItem) => `/${b.contentType === 'PATH' ? 'paths' : b.contentType === 'CLASS' ? 'classes' : 'courses'}/${b.contentId}`
+
 function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
   const { filter: f, patch, clear, active, setPage } = useListFilter<BatchFilter>({ page: 1, pageSize: 20 })
   const filter = { ...f, mode }
   const { data, isFetching } = useBatches(filter)
-  const [viewing, setViewing] = useState<string>()
+  const [viewing, setViewing] = useState<{ id: string; cancel?: boolean }>()
   const isOpen = mode === 'OPEN'
 
   const columns: ColumnsType<BatchListItem> = [
@@ -55,56 +68,75 @@ function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
       title: 'Nội dung',
       render: (_, b) => (
         <>
-          <Button type="link" className="bravo-inline-link" onClick={() => setViewing(b.batchId)}>{b.contentCode}</Button> – {b.contentName}
+          <Button type="link" className="bravo-inline-link" onClick={() => setViewing({ id: b.batchId })}>{b.contentCode}</Button> – {b.contentName}
           <div className="bravo-sub">{CONTENT_TYPES[b.contentType]}</div>
         </>
       ),
     },
-    { title: 'Đối tượng', width: 220, render: (_, b) => b.targetLabel },
+    { title: isOpen ? 'Được phép đăng ký' : 'Đối tượng', width: 180, render: (_, b) => <span className="bravo-clamp-2" title={b.targetLabel ?? undefined}>{b.targetLabel}</span> },
     ...(isOpen
-      ? [{
-        title: 'Thời gian mở', width: 220,
-        render: (_: unknown, b: BatchListItem) => `${fmtDateTime(b.openFrom)} – ${b.openUntil ? fmtDateTime(b.openUntil) : 'không hạn'}`,
-      }]
+      ? [
+        {
+          title: 'Thời gian mở đăng ký', width: 170,
+          render: (_: unknown, b: BatchListItem) => <>Từ {fmtDateTime(b.openFrom) || 'lúc tạo'}<div>{b.openUntil ? `đến ${fmtDateTime(b.openUntil)}` : 'không giới hạn'}</div></>,
+        },
+        { title: 'Lượt đăng ký', width: 90, align: 'right' as const, render: (_: unknown, b: BatchListItem) => fmtNumber(b.registeredCount) },
+        {
+          title: 'Chỗ còn lại', width: 115, align: 'right' as const,
+          render: (_: unknown, b: BatchListItem) => (b.contentType !== 'CLASS' ? <span className="bravo-sub">Không áp dụng</span>
+            : b.capacity == null ? 'Không giới hạn' : `${b.seatsLeft}/${b.capacity}`),
+        },
+      ]
       : [
-        { title: 'Số người', width: 100, align: 'right' as const, render: (_: unknown, b: BatchListItem) => b.rowCount },
-        { title: 'Hạn', width: 120, render: (_: unknown, b: BatchListItem) => (b.dueDate ? fmtDate(b.dueDate) : '—') },
+        { title: 'Số người được giao', width: 110, align: 'right' as const, render: (_: unknown, b: BatchListItem) => fmtNumber(b.rowCount) },
+        { title: 'Hạn hoàn thành', width: 140, render: (_: unknown, b: BatchListItem) => fmtDate(b.dueDate) || <span className="bravo-sub">Không hạn</span> },
       ]),
     {
-      title: 'Người tạo', width: 190, responsive: ['lg'],
+      title: isOpen ? 'Người tạo, ngày tạo' : 'Người tạo, ngày giao', width: 150,
+      render: (_, b) => <>{b.createdByName}<div className="bravo-sub">{fmtDateTime(b.createdAt)}</div></>,
+    },
+    { title: 'Trạng thái', width: 130, render: (_, b) => <LabelTag map={BATCH_STATE} code={b.state} /> },
+    {
+      title: 'Thao tác', width: 88, align: 'right', fixed: 'right',
       render: (_, b) => (
-        <>
-          {b.createdByName}
-          <div className="bravo-sub">{fmtDateTime(b.createdAt)}</div>
-        </>
+        <RowActions name={`đợt ${b.contentCode}`} actions={[
+          { label: 'Xem chi tiết đợt', onClick: () => setViewing({ id: b.batchId }) },
+          { label: 'Xem ghi danh', to: enrollmentsOf(b) },
+          { label: b.contentType === 'PATH' ? 'Mở chương trình' : b.contentType === 'CLASS' ? 'Mở trang lớp' : 'Mở khóa học', to: contentPath(b) },
+          b.activeCount > 0 && { label: isOpen ? 'Đóng đăng ký' : 'Hủy đợt giao', danger: true, onClick: () => setViewing({ id: b.batchId, cancel: true }) },
+        ]} />
       ),
     },
-    {
-      title: 'Trạng thái', width: 160,
-      render: (_, b) => b.activeCount === 0 ? <StatusTag>Đã hủy</StatusTag>
-        : isOpen ? (b.isOpenNow ? <StatusTag tone="success">Đang mở</StatusTag> : <StatusTag>Ngoài thời gian mở</StatusTag>)
-          : <StatusTag tone="success">Hiệu lực</StatusTag>,
-    },
   ]
+  const states = isOpen ? ['UPCOMING', 'OPEN', 'CLOSED', 'CANCELLED'] : ['ACTIVE', 'CANCELLED']
+  const types = isOpen ? ['COURSE', 'CLASS'] : ['PATH', 'COURSE', 'CLASS']
   return (
     <>
       <FilterBar active={active} onClear={clear}>
-        <SearchBox label="Tìm đợt" placeholder="Nội dung hoặc đối tượng" width={280} value={filter.q} onSearch={(q) => patch({ q })} />
+        <SearchBox label="Tìm đợt" placeholder="Nội dung hoặc đối tượng" width={240} value={filter.q} onSearch={(q) => patch({ q })} />
+        <Select allowClear aria-label="Loại nội dung" placeholder="Loại nội dung" style={{ width: 160 }} value={filter.contentType} onChange={(v) => patch({ contentType: v })}
+          options={types.map((value) => ({ value, label: CONTENT_TYPES[value] }))} />
+        <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 150 }} value={filter.state} onChange={(v) => patch({ state: v })}
+          options={states.map((value) => ({ value, label: BATCH_STATE[value][0] }))} />
+        <Space size={8}>
+          <span className="bravo-sub">Ngày tạo</span>
+          <DateRange label="Ngày tạo" from={filter.from} to={filter.to} onChange={(from, to) => patch({ from, to })} />
+        </Space>
       </FilterBar>
       <Table rowKey="batchId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
-        scroll={{ x: 900 }}
-        locale={{ emptyText: active ? 'Không có đợt phù hợp bộ lọc.' : isOpen ? 'Chưa mở đăng ký nội dung nào.' : 'Chưa có đợt giao học nào.' }}
+        scroll={{ x: 1100 }}
+        locale={emptyTable(active, clear, isOpen ? 'Chưa mở đăng ký nội dung nào.' : 'Chưa có đợt giao học nào.', 'Không có đợt phù hợp bộ lọc.')}
         pagination={pager(filter, data?.total, 'đợt', setPage)} />
-      {viewing && <BatchDrawer batchId={viewing} onClose={() => setViewing(undefined)} />}
+      {viewing && <BatchDrawer batchId={viewing.id} cancelNow={viewing.cancel} onClose={() => setViewing(undefined)} />}
     </>
   )
 }
 
-function BatchDrawer({ batchId, onClose }: { batchId: string; onClose: () => void }) {
+function BatchDrawer({ batchId, cancelNow, onClose }: { batchId: string; cancelNow?: boolean; onClose: () => void }) {
   const { data } = useBatch(batchId)
   const cancel = useCancelBatch()
   const { message } = App.useApp()
-  const [confirming, setConfirming] = useState(false)
+  const [confirming, setConfirming] = useState(!!cancelNow)
   const b = data?.batch
   const isOpen = b?.mode === 'OPEN'
   return (
@@ -117,9 +149,16 @@ function BatchDrawer({ batchId, onClose }: { batchId: string; onClose: () => voi
           <Descriptions size="small" column={{ xs: 1, sm: 2 }} style={{ marginBottom: 16 }} items={[
             { label: 'Loại', children: `${isOpen ? 'Mở tự đăng ký' : 'Giao học'} · ${CONTENT_TYPES[b.contentType]}` },
             { label: 'Đối tượng', children: b.targetLabel },
-            isOpen
-              ? { label: 'Thời gian mở', children: `${fmtDateTime(b.openFrom)} – ${b.openUntil ? fmtDateTime(b.openUntil) : 'không hạn'}` }
-              : { label: 'Hạn hoàn thành', children: b.dueDate ? fmtDate(b.dueDate) : 'Không đặt' },
+            { label: 'Trạng thái', children: <LabelTag map={BATCH_STATE} code={b.state} /> },
+            ...(isOpen ? [
+              { label: 'Thời gian mở đăng ký', children: `${fmtDateTime(b.openFrom)} – ${b.openUntil ? fmtDateTime(b.openUntil) : 'không giới hạn'}` },
+              { label: 'Lượt đăng ký', children: fmtNumber(b.registeredCount) },
+              ...(b.contentType === 'CLASS' ? [{ label: 'Chỗ còn lại', children: b.capacity == null ? 'Không giới hạn' : `${b.seatsLeft}/${b.capacity}` }] : []),
+            ] : [
+              { label: 'Số người được giao', children: fmtNumber(b.rowCount) },
+              { label: 'Hạn hoàn thành', children: fmtDate(b.dueDate) || 'Không hạn' },
+            ]),
+            { label: 'Ghi danh', children: <Link to={enrollmentsOf(b)}>Xem danh sách ghi danh</Link> },
             { label: 'Tạo bởi', children: `${b.createdByName ?? ''} · ${fmtDateTime(b.createdAt)}` },
           ]} />
           <Table rowKey="trainingAssignmentId" size="small" pagination={{ pageSize: 50, hideOnSinglePage: true }} dataSource={data.rows}
@@ -167,7 +206,7 @@ interface OpenValues {
   range?: [Dayjs | null, Dayjs | null]
 }
 
-/** FR03-05: mở tự đăng ký khóa Self-paced hoặc lớp Blended cho toàn công ty / phòng ban / chức danh. */
+/** FR03-05: mở tự đăng ký khóa tự học hoặc lớp học cho toàn công ty / phòng ban / chức danh. */
 function OpenModal({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const [form] = Form.useForm<OpenValues>()
   const kind = Form.useWatch('kind', form)
@@ -192,7 +231,7 @@ function OpenModal({ onClose, onDone }: { onClose: () => void; onDone: () => voi
       onCancel={onClose} destroyOnHidden width={600}>
       <Form form={form} layout="vertical" initialValues={{ kind: 'COURSE', targetType: 'ALL' }} onFinish={submit}>
         <Form.Item name="kind" label="Nội dung">
-          <Radio.Group options={[{ value: 'COURSE', label: 'Khóa Self-paced' }, { value: 'CLASS', label: 'Lớp Blended' }]} />
+          <Radio.Group options={[{ value: 'COURSE', label: 'Khóa tự học' }, { value: 'CLASS', label: 'Lớp học' }]} />
         </Form.Item>
         {kind === 'CLASS'
           ? (
@@ -207,7 +246,7 @@ function OpenModal({ onClose, onDone }: { onClose: () => void; onDone: () => voi
           )
           : (
             <Form.Item name="courseId" label="Khóa học" rules={[{ required: true, message: 'Chọn khóa' }]}>
-              <Select showSearch optionFilterProp="label" placeholder="Chọn khóa Self-paced đã xuất bản"
+              <Select showSearch optionFilterProp="label" placeholder="Chọn khóa tự học đã xuất bản"
                 options={options?.courses.map((c) => ({ value: c.courseId, label: `${c.code} – ${c.name} (bản ${c.versionNo})` }))} />
             </Form.Item>
           )}

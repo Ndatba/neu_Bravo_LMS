@@ -1,23 +1,44 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Input } from 'antd'
+import { Button, Input, Popover } from 'antd'
+import { FilterOutlined } from '@ant-design/icons'
 
-/** Hàng bộ lọc phía trên bảng (design.md 8.13): có hiệu lực ngay, "Xóa lọc" chỉ hiện khi đang lọc, nút xuất ở cuối hàng. */
-export default function FilterBar({ active, onClear, extra, children }: {
+/**
+ * Hàng bộ lọc phía trên bảng (design.md 8.13): 2–4 điều kiện hay dùng hiện sẵn, phần còn lại trong "Lọc thêm" (nút ghi số điều kiện
+ * đang bật). Có hiệu lực ngay; "Xóa bộ lọc" chỉ hiện khi đang lọc.
+ */
+export default function FilterBar({ active, onClear, more, moreCount = 0, extra, children }: {
   active?: boolean
   onClear?: () => void
+  /** Điều kiện ít dùng: các `FilterField`. */
+  more?: ReactNode
+  /** Số điều kiện trong `more` đang có giá trị. */
+  moreCount?: number
   extra?: ReactNode
   children: ReactNode
 }) {
   return (
-    <div className="bravo-filter-bar">
+    <div className="bravo-filter-bar" role="search">
       {children}
-      {active && onClear && <Button type="text" onClick={onClear}>Xóa lọc</Button>}
+      {more && (
+        <Popover trigger="click" placement="bottomRight" content={<div className="bravo-filter-more">{more}</div>}>
+          <Button icon={<FilterOutlined />}>Lọc thêm{moreCount > 0 && ` (${moreCount})`}</Button>
+        </Popover>
+      )}
+      {active && onClear && <Button type="text" onClick={onClear}>Xóa bộ lọc</Button>}
       {extra && <div style={{ marginInlineStart: 'auto' }}>{extra}</div>}
     </div>
   )
 }
 
-/** Ô tìm kiếm của bộ lọc (design.md 8.9): tìm khi Enter hoặc bấm nút; giá trị đi theo bộ lọc để "Xóa lọc" xóa được cả ô. */
+/** Một điều kiện trong "Lọc thêm": nhãn nằm trên ô nhập. */
+export function FilterField({ label, children }: { label: string; children: ReactNode }) {
+  return <div><div className="bravo-sub">{label}</div>{children}</div>
+}
+
+/** Đếm số điều kiện đang có giá trị. */
+export const countSet = (...values: unknown[]) => values.filter((v) => v != null && v !== '' && v !== false).length
+
+/** Ô tìm kiếm của bộ lọc (design.md 8.9): tìm khi Enter hoặc bấm nút; giá trị đi theo bộ lọc để "Xóa bộ lọc" xóa được cả ô. */
 export function SearchBox({ value = '', onSearch, placeholder, label, width = 260 }: {
   value?: string
   onSearch: (q?: string) => void

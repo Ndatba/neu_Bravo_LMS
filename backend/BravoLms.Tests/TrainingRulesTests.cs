@@ -41,7 +41,7 @@ public class TrainingRulesTests
             new("A", CourseStatus.Active, true, true),
             new("B", CourseStatus.Active, false, false),
             new("C", CourseStatus.Archived, true, false),
-        ]).Should().BeEquivalentTo("Khóa B chưa có phiên bản xuất bản.", "Khóa C đã ngừng công bố.");
+        ]).Should().BeEquivalentTo("Khóa B chưa có phiên bản xuất bản.", "Khóa C đã ngừng hoạt động.");
         PathRules.ActivationIssues([new("A", CourseStatus.Active, true, true)]).Should().BeEmpty();
     }
 

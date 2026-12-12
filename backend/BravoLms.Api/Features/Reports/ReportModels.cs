@@ -27,13 +27,29 @@ public class LearnerFilter
     public int? PositionId { get; set; }
     public DateOnly? From { get; set; }
     public DateOnly? To { get; set; }
-    /// <summary><c>PASSED</c>, <c>FAILED</c> hoặc <c>OVERDUE</c>: chỉ người có ít nhất một lượt như vậy trong kỳ.</summary>
+    /// <summary>
+    /// <c>ANY</c> có lượt học, <c>NONE</c> chưa có lượt học; <c>NOT_STARTED</c>, <c>PASSED</c>, <c>FAILED</c>, <c>OVERDUE</c>:
+    /// chỉ người có ít nhất một lượt như vậy trong kỳ.
+    /// </summary>
     public string? Has { get; set; }
+    /// <summary><c>OVERDUE</c>, <c>TOTAL</c>, <c>NAME</c>; mặc định theo mã nhân viên.</summary>
+    public string? Sort { get; set; }
+}
+
+/// <summary>Cách xuất: <c>xlsx</c> (mặc định) trả tệp Excel; <c>pdf</c> trả dữ liệu đã định dạng để in; <c>preview</c> chỉ trả thông tin và số dòng.</summary>
+public class ExportOptions
+{
+    public string? Format { get; set; }
+    /// <summary>Kèm phần chi tiết (với báo cáo có hỗ trợ).</summary>
+    public bool Detail { get; set; }
 }
 
 /// <summary>Một nhân viên và số lượt ghi danh hợp lệ (không tính Rút/Hủy) theo kết quả.</summary>
 public record LearnerRow(int UserId, string EmployeeCode, string FullName, string? DepartmentName, string? PositionName,
-    int Total, int InProgress, int Completed, int Passed, int Failed, int Overdue);
+    int Total, int InProgress, int Completed, int Passed, int Failed, int Overdue, int NotStarted, int Closed);
+
+/// <summary>Số việc đang chờ QLĐT xử lý (tính tại thời điểm xem, không theo kỳ).</summary>
+public record WorkQueue(int VersionsPending, int DocumentsPending, int ClassesDraft, int ClassesToFinalize, int EnrollmentsOverdue);
 
 // ───────── Dòng đọc từ view ─────────
 
@@ -122,8 +138,12 @@ public record TopCourse(int CourseId, string CourseCode, string CourseName, int 
 
 public record StatusSlice(string Status, string Label, int Count);
 
+/// <summary>Tổng hợp theo hình thức học (biểu mẫu BC-DT01).</summary>
+public record ModeRow(string DeliveryMode, int Learners, int Total, int Completed, int Closed, int Overdue, int Evaluated, int Passed,
+    decimal? CompletionRate, decimal? PassRate);
+
 public record DashboardView(int Enrollments, int Learners, KpiValue[] Kpis, StatusSlice[] Statuses, MonthPoint[] Months,
-    TopCourse[] TopCourses, DepartmentRow[] Departments);
+    TopCourse[] TopCourses, DepartmentRow[] Departments, ModeRow[] Modes);
 
 // ───────── FR06-01 Báo cáo triển khai ─────────
 
@@ -132,6 +152,14 @@ public record DeploymentRow(int CourseId, string CourseCode, string CourseName, 
     decimal? CompletionRate, decimal? OverdueRate);
 
 public record DeploymentReport(DeploymentRow[] Rows, DeploymentRow Totals);
+
+/// <summary>
+/// Một đợt giao học hoặc mở đăng ký trong kỳ (theo ngày tạo đợt). <c>People</c> = nhân viên được giao còn hiệu lực (đợt mở đăng ký: null);
+/// <c>Enrollments</c> = lượt ghi danh hợp lệ do đợt tạo ra, hoặc lượt tự đăng ký qua đợt mở.
+/// </summary>
+public record BatchReportRow(Guid BatchId, string Mode, string ContentType, string ContentCode, string ContentName, string? TargetLabel,
+    string State, DateTime CreatedAt, DateOnly? DueDate, DateTime? OpenFrom, DateTime? OpenUntil, int? People, int Enrollments, int Completed,
+    decimal? CompletionRate);
 
 /// <summary>Dòng chi tiết ghi danh (xuất XLSX theo bộ lọc).</summary>
 public record EnrollmentDetailRow(int EnrollmentId, string EmployeeCode, string FullName, string? DepartmentName, string? PositionName,
@@ -158,12 +186,17 @@ public record CourseResultDetail(int CourseId, string CourseCode, string CourseN
 // ───────── FR06-03 Phòng ban và chương trình ─────────
 
 public record DepartmentRow(int DepartmentId, string DepartmentCode, string DepartmentName, int Learners, int Total, int Completed,
-    int Overdue, decimal? CompletionRate, int PathAssigned, int PathCompleted, int PathOverdue, decimal? PathCompletionRate);
+    int Overdue, decimal? CompletionRate, int PathAssigned, int PathCompleted, int PathOverdue, decimal? PathCompletionRate,
+    int Evaluated, int Passed);
 
 public record DepartmentReport(DepartmentRow[] Rows, DepartmentRow Totals);
 
 public record PathRow(int LearningPathId, string Code, string Name, string Status, int RequiredCourses, int Assigned, int Completed,
     int InProgress, int Overdue, decimal? CompletionRate);
+
+/// <summary>Một lượt giao chương trình cho một nhân viên.</summary>
+public record PathAssignmentDetailRow(int TrainingAssignmentId, string PathCode, string PathName, string EmployeeCode, string FullName,
+    string? DepartmentName, DateTime AssignedAt, DateOnly? DueDate, int RequiredCount, int PassedRequired, string State);
 
 public record PathReport(PathRow[] Rows, PathRow Totals);
 
@@ -175,12 +208,13 @@ public class ClassReportFilter
     public DateOnly? To { get; set; }
     public int? CourseId { get; set; }
     public string? Status { get; set; }
+    public int? InstructorId { get; set; }
 }
 
 public record ClassReportRow(int ClassId, string ClassCode, string ClassName, string CourseCode, string CourseName, string Status,
     DateOnly StartDate, DateOnly EndDate, int? Capacity, int Learners, int Completed, int Closed, int Active,
     int AttendanceRequired, int AttendanceAttended, decimal? AttendanceRate, decimal? AverageScore, int PendingGrading,
-    decimal? CompletionRate);
+    decimal? CompletionRate, int VersionNo, int SessionCount, string Instructors);
 
 public record ClassLearnerRow(int EnrollmentId, string EmployeeCode, string FullName, string? DepartmentName, string Status,
     string? Result, decimal ProgressPercent, int SessionsRequired, int SessionsAttended, int SessionsAbsent, decimal? AttendanceRate,
@@ -188,7 +222,7 @@ public record ClassLearnerRow(int EnrollmentId, string EmployeeCode, string Full
 
 public record ClassReportDetail(ClassReportRow Summary, ClassLearnerRow[] Learners);
 
-/// <summary>Bộ lọc báo cáo khóa Self-paced; kỳ tính theo ngày ghi danh.</summary>
+/// <summary>Bộ lọc báo cáo khóa tự học; kỳ tính theo ngày ghi danh.</summary>
 public class SelfPacedFilter
 {
     public DateOnly? From { get; set; }

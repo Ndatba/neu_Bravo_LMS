@@ -57,7 +57,7 @@ export default function LibraryPage() {
 
   return (
     <>
-      <PageHeader title="Kho tài liệu" />
+      <PageHeader title="Kho tài liệu" sub={tabs && 'Tra cứu: chỉ hiện tài liệu đã công bố mà bạn được xem, như nhân viên nhìn thấy. Bản nháp và bản chờ duyệt nằm ở tab quản lý.'} />
       {tabs && <RouteTabs label="Kho tài liệu" tabs={tabs} />}
       <Card>
       <FilterBar active={active} onClear={clear}>

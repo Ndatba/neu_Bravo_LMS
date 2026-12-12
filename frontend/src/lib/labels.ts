@@ -40,7 +40,7 @@ export const ACTIVITY_TYPES: Record<string, string> = {
   DOCUMENT: 'Tài liệu',
   QUIZ: 'Bài kiểm tra (quiz)',
   ASSIGNMENT: 'Bài tập',
-  SESSION: 'Buổi học (Blended)',
+  SESSION: 'Buổi học',
 }
 
 export const VERSION_STATUS: StatusMap = {
@@ -51,17 +51,17 @@ export const VERSION_STATUS: StatusMap = {
 }
 
 export const DELIVERY_OPTIONS = [
-  { value: 'SELF_PACED', label: 'Self-paced' },
-  { value: 'BLENDED', label: 'Blended' },
+  { value: 'SELF_PACED', label: 'Tự học trực tuyến' },
+  { value: 'BLENDED', label: 'Học kết hợp' },
 ]
-export const DELIVERY_HINT = 'Self-paced: tự học theo tiến độ riêng. Blended: học theo lớp, có buổi học.'
+export const DELIVERY_HINT = 'Tự học trực tuyến: học theo tiến độ riêng. Học kết hợp: học theo lớp, có buổi học với giảng viên.'
 /** Hình thức học viết bằng chữ thường, không dùng nhãn màu. */
 export const deliveryMode = (code?: string | null) => DELIVERY_OPTIONS.find((o) => o.value === code)?.label ?? code ?? '—'
 
 /** Courses.Status */
 export const COURSE_STATUS: StatusMap = {
-  ACTIVE: ['Đang công bố', 'success'],
-  ARCHIVED: ['Ngừng công bố', 'default'],
+  ACTIVE: ['Hoạt động', 'success'],
+  ARCHIVED: ['Ngừng hoạt động', 'default'],
 }
 
 /** Users.Status */
@@ -98,8 +98,8 @@ Object.assign(AUDIT_ACTIONS, {
   VERSION_RETURN: 'Yêu cầu chỉnh sửa',
   VERSION_PUBLISH: 'Xuất bản',
   VERSION_ARCHIVE: 'Lưu trữ phiên bản',
-  COURSE_ARCHIVE: 'Ngừng công bố khóa',
-  COURSE_RESTORE: 'Khôi phục khóa',
+  COURSE_ARCHIVE: 'Ngừng hoạt động khóa học',
+  COURSE_RESTORE: 'Khôi phục khóa học',
 })
 Object.assign(ENTITY_TYPES, { CourseVersion: 'Phiên bản khóa' })
 
@@ -128,8 +128,8 @@ export const DOCUMENT_VERSION_STATUS: StatusMap = {
 }
 
 export const VISIBILITY_LABELS: Record<string, string> = {
-  ALL: 'Toàn công ty',
-  RESTRICTED: 'Giới hạn theo phòng ban / vai trò',
+  ALL: 'Toàn nội bộ',
+  RESTRICTED: 'Giới hạn theo phòng ban, vai trò',
 }
 
 /** Dung lượng tệp dễ đọc. */
@@ -183,7 +183,7 @@ Object.assign(AUDIT_ACTIONS, {
   PATH_ACTIVATE: 'Áp dụng chương trình',
   PATH_ARCHIVE: 'Ngừng áp dụng chương trình',
   PATH_RESTORE: 'Áp dụng lại chương trình',
-  CLASS_CREATE: 'Mở lớp',
+  CLASS_CREATE: 'Tạo lớp',
   CLASS_UPDATE: 'Sửa thông tin lớp',
   CLASS_SCHEDULED: 'Lớp đủ lịch – Đã lập lịch',
   CLASS_UNSCHEDULED: 'Lớp thiếu lịch – về Nháp',
@@ -199,11 +199,12 @@ Object.assign(ENTITY_TYPES, { LearningPath: 'Chương trình', Class: 'Lớp' })
 
 // ───── Giao học và ghi danh (Sprint 6) ─────
 
+/** Trạng thái học của ghi danh. Kết quả Đạt/Không đạt là cột riêng (`RESULT_STATUS`); "quá hạn" là cờ tính toán, không phải trạng thái. */
 export const ENROLLMENT_STATUS: StatusMap = {
   NOT_STARTED: ['Chưa bắt đầu', 'default'],
   IN_PROGRESS: ['Đang học', 'processing'],
   COMPLETED: ['Hoàn thành', 'success'],
-  CLOSED: ['Không đạt', 'error'],
+  CLOSED: ['Đã chốt, chưa đạt', 'error'],
   WITHDRAWN: ['Đã rút', 'default'],
   CANCELLED: ['Đã hủy', 'default'],
 }
@@ -225,10 +226,25 @@ export const TARGET_TYPES: Record<string, string> = {
 }
 
 export const CONTENT_TYPES: Record<string, string> = {
-  COURSE: 'Khóa Self-paced',
-  CLASS: 'Lớp Blended',
+  COURSE: 'Khóa tự học',
+  CLASS: 'Lớp học',
   PATH: 'Chương trình',
 }
+
+/** Trạng thái suy ra của đợt giao học và đợt mở đăng ký (`BatchListItem.state`). */
+export const BATCH_STATE: StatusMap = {
+  ACTIVE: ['Đang áp dụng', 'success'],
+  UPCOMING: ['Sắp mở', 'default'],
+  OPEN: ['Đang mở', 'success'],
+  CLOSED: ['Đã đóng', 'default'],
+  CANCELLED: ['Đã hủy', 'default'],
+}
+
+/** Nguồn ghi danh (Enrollments.Source). */
+export const ENROLLMENT_SOURCES: Record<string, string> = { ASSIGNED: 'Được giao', SELF: 'Tự đăng ký' }
+
+/** Lựa chọn của ô lọc lấy từ bảng nhãn. */
+export const optionsOf = (map: StatusMap) => Object.entries(map).map(([value, [label]]) => ({ value, label }))
 
 Object.assign(AUDIT_ACTIONS, {
   ASSIGN_CREATE: 'Giao học',

@@ -13,7 +13,12 @@ public record EnrollmentListItem(int EnrollmentId, int UserId, string FullName, 
     int CourseId, string CourseCode, string CourseName, int VersionNo, int? ClassId, string? ClassCode,
     string Source, int? TrainingAssignmentId, Guid? BatchId, string? SourceLabel,
     DateTime EnrolledAt, DateTime? StartedAt, DateOnly? DueDate, string Status, decimal ProgressPercent,
-    DateTime? CompletedAt, string? Result, bool IsOverdue, string EmployeeCode, string? PositionName, decimal? FinalScore);
+    DateTime? CompletedAt, string? Result, bool IsOverdue, string EmployeeCode, string? PositionName, decimal? FinalScore)
+{
+    /// <summary>Hoạt động bắt buộc đã hoàn thành / tổng hoạt động bắt buộc của phiên bản đang học (cùng cách tính với tiến độ).</summary>
+    public int DoneActivities { get; init; }
+    public int TotalActivities { get; init; }
+}
 
 /// <summary>Một lần làm quiz, nộp bài hoặc điểm danh. <c>Status</c> là mã trạng thái của bảng nguồn.</summary>
 public record EnrollmentRecord(DateTime? At, int? No, decimal? Score, string Status);
@@ -34,8 +39,18 @@ public class EnrollmentFilter
     public string? Status { get; set; }
     public string? Source { get; set; }
     public bool? Overdue { get; set; }
+    /// <summary><c>PASSED</c>, <c>FAILED</c> hoặc <c>NONE</c> (chưa có kết quả).</summary>
     public string? Result { get; set; }
     public string? DeliveryMode { get; set; }
+    /// <summary>Ngày ghi danh (giờ VN, tính trọn hai đầu).</summary>
+    public DateOnly? EnrolledFrom { get; set; }
+    public DateOnly? EnrolledTo { get; set; }
+    public DateOnly? DueFrom { get; set; }
+    public DateOnly? DueTo { get; set; }
+    /// <summary>Ghi danh do một đợt giao học tạo ra.</summary>
+    public Guid? BatchId { get; set; }
+    /// <summary>Chỉ ghi danh thuộc các khóa của chương trình, của người được giao chương trình.</summary>
+    public int? LearningPathId { get; set; }
     /// <summary>Gồm cả phòng ban con (như giao học và báo cáo).</summary>
     public int? DepartmentId { get; set; }
 }
@@ -70,14 +85,34 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
         if (f.CourseId is { } courseId) query = query.Where(e => e.CourseId == courseId);
         if (f.ClassId is { } classId) query = query.Where(e => e.ClassId == classId);
         if (!string.IsNullOrWhiteSpace(f.Status))
-            query = f.Status == "ACTIVE"
-                ? query.Where(e => e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress)
-                : query.Where(e => e.Status == f.Status);
+            query = f.Status switch
+            {
+                "ACTIVE" => query.Where(e => e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress),
+                // Hợp lệ = không tính Rút học/Hủy, cùng định nghĩa với báo cáo
+                "VALID" => query.Where(e => e.Status != EnrollmentStatus.Withdrawn && e.Status != EnrollmentStatus.Cancelled),
+                "EXCLUDED" => query.Where(e => e.Status == EnrollmentStatus.Withdrawn || e.Status == EnrollmentStatus.Cancelled),
+                _ => query.Where(e => e.Status == f.Status),
+            };
         if (!string.IsNullOrWhiteSpace(f.Source)) query = query.Where(e => e.Source == f.Source);
         if (f.Overdue == true)
             query = query.Where(e => (e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress)
                                      && e.DueDate != null && e.DueDate < today);
-        if (!string.IsNullOrWhiteSpace(f.Result)) query = query.Where(e => e.Result == f.Result);
+        if (f.Result == "NONE") query = query.Where(e => e.Result == null);
+        else if (!string.IsNullOrWhiteSpace(f.Result)) query = query.Where(e => e.Result == f.Result);
+        if (f.EnrolledFrom is not null || f.EnrolledTo is not null)
+        {
+            var (from, to) = Reports.ReportService.Period(f.EnrolledFrom, f.EnrolledTo);
+            if (from is { } a) query = query.Where(e => e.EnrolledAt >= a);
+            if (to is { } b) query = query.Where(e => e.EnrolledAt < b);
+        }
+        if (f.DueFrom is { } dueFrom) query = query.Where(e => e.DueDate >= dueFrom);
+        if (f.DueTo is { } dueTo) query = query.Where(e => e.DueDate <= dueTo);
+        if (f.BatchId is { } batch)
+            query = query.Where(e => db.TrainingAssignments.Any(t => t.TrainingAssignmentId == e.TrainingAssignmentId && t.BatchId == batch));
+        if (f.LearningPathId is { } pathId)
+            query = query.Where(e => db.LearningPathCourses.Any(x => x.LearningPathId == pathId && x.CourseId == e.CourseId)
+                                     && db.TrainingAssignments.Any(t => t.LearningPathId == pathId && t.Mode == AssignmentModes.Assign
+                                                                        && t.Status == AssignmentStatus.Active && t.TargetId == e.UserId));
         if (!string.IsNullOrWhiteSpace(f.DeliveryMode))
             query = query.Where(e => db.Courses.Any(c => c.CourseId == e.CourseId && c.DeliveryMode == f.DeliveryMode));
         if (f.DepartmentId is { } departmentId)
@@ -118,6 +153,9 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
                         IsClass = t.ClassId != null,
                     }).FirstOrDefault(),
                 e.EnrolledAt, e.StartedAt, e.DueDate, e.Status, e.ProgressPercent, e.CompletedAt, e.Result, e.FinalScore,
+                Total = db.LearningActivities.Count(a => a.CourseVersionId == e.CourseVersionId && a.IsRequired),
+                Done = db.ActivityProgress.Count(p => p.EnrollmentId == e.EnrollmentId && p.Status == ProgressStatus.Completed
+                                                      && db.LearningActivities.Any(a => a.ActivityId == p.ActivityId && a.IsRequired)),
             })
             .ToPagedAsync(paging, ct);
 
@@ -127,7 +165,7 @@ public class EnrollmentsController(AppDbContext db, ScopeService scope, AuditSer
                 e.Ta is null ? "Tự đăng ký" : e.Ta.PathCode is { } code ? $"Chương trình {code}" : e.Ta.IsClass ? "Giao lớp" : "Giao khóa",
                 e.EnrolledAt, e.StartedAt, e.DueDate, e.Status, e.ProgressPercent, e.CompletedAt, e.Result,
                 EnrollmentRules.IsActive(e.Status) && e.DueDate is { } d && d < today,
-                e.User.EmployeeCode, e.User.Pos, e.FinalScore)).ToList(),
+                e.User.EmployeeCode, e.User.Pos, e.FinalScore) { DoneActivities = e.Done, TotalActivities = e.Total }).ToList(),
             page.Total, page.Page, page.PageSize);
     }
 

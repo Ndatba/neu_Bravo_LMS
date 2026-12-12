@@ -654,13 +654,19 @@ Khác bản đề xuất: Lịch học (NV-05) và Lịch giảng dạy (GV-05) 
 
 `/learn/:id?tab=` với `overview`, `content`, `sessions` (chỉ Blended), `assessment`, `forum`, `result`. Không có `tab` thì mở Nội dung học, để nút "Học tiếp" vào thẳng bài đang dở.
 
-### 11.4. Chưa làm
+### 11.4. Bộ lọc trên đường dẫn và xuất báo cáo
+
+- Danh sách của QLĐT giữ bộ lọc trên đường dẫn, nên mỗi dòng ở "Công việc cần xử lý" và mỗi số trong báo cáo mở đúng danh sách tương ứng.
+- Mã biểu mẫu: `BC-DT01` Tổng quan (Triển khai là Phụ lục 1), `BC-DT02` Kết quả theo khóa, `BC-DT03` Phòng ban, `BC-DT04` Chương trình, `BC-DT05` Lớp, `HS-DT01` Hồ sơ cá nhân.
+- Excel và PDF lấy cùng một tập dữ liệu từ máy chủ (`ReportExports`), có hộp xem trước số dòng. PDF in bằng trình duyệt ("Lưu dưới dạng PDF"), tối đa 2.000 dòng chi tiết; nhiều hơn thì dùng Excel.
+
+### 11.5. Chưa làm
 
 | Mục | Nội dung | Ghi chú |
 |---|---|---|
-| NV-08, QL-10, QL-11 | Xuất PDF theo mẫu biểu | Đang có Excel; cần chốt mẫu và cách tạo PDF |
 | NV-04 | Mô tả, mục tiêu chương trình | API của nhân viên chưa trả về |
-| QL-01 | Bộ lọc, biểu đồ xu hướng trên trang tổng quan | Đang nằm ở Báo cáo thống kê |
+| QL-01 | Biểu đồ xu hướng trên trang tổng quan | Nằm ở Báo cáo thống kê; trang tổng quan đã có bộ lọc kỳ, phòng ban, hình thức |
+| QL-11 | Báo cáo BC-DT02 lọc theo phiên bản và lớp, BC-DT03 lọc theo chức danh | Lọc được theo kỳ, phòng ban, khóa, hình thức |
 | QL-03 | Lịch sử duyệt gộp; người gửi và thời điểm gửi của tài liệu | Lịch sử xem ở từng khóa, từng tài liệu |
 | QL-08 | Lọc theo phiên bản, chức danh, kỳ; chốt kết quả từng ghi danh Self-paced | Chốt kết quả cần thống nhất nghiệp vụ |
 | GV-02 | Chia trang chi tiết khóa thành đủ 6 tab | Đã có tab Thông tin và phiên bản, Học viên (chỉ khóa Self-paced) |

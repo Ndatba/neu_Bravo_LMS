@@ -1,24 +1,37 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Card, Space, Switch, Table } from 'antd'
+import { Card, Select, Table } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import { boardPath, useForumBoards } from '../../api/forum'
 import type { ForumBoard } from '../../api/types'
 import { useActiveRole } from '../../auth/activeRole'
+import { emptyTable } from '../../components/EmptyTable'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
+import RowActions from '../../components/RowActions'
+import { useListFilter } from '../../lib/listFilter'
 import { fmtDateTime } from '../../lib/time'
-import { BoardStatus, boardKind, boardTitle } from './shared'
+import { BoardStatus, boardState, boardTitle } from './shared'
+
+interface Filter {
+  page?: number
+  keyword?: string
+  /** all: mọi diễn đàn; mine: khóa, lớp tôi học hoặc phụ trách. */
+  scope?: string
+  kind?: string
+  state?: string
+}
 
 /**
- * FR05-02: danh sách diễn đàn người dùng tham gia — diễn đàn chung của khóa đã ghi danh/phụ trách và diễn đàn riêng của lớp.
- * QLĐT bật "Tất cả diễn đàn" để xem và cấu hình mọi diễn đàn.
+ * FR05-02: danh sách diễn đàn — diễn đàn chung của khóa và diễn đàn riêng của lớp, hoạt động gần nhất đứng trước.
+ * Người học và giảng viên thấy diễn đàn mình tham gia; QLĐT thấy mọi diễn đàn, kể cả đang tắt, để cấu hình.
  */
 export default function ForumBoardsPage() {
   const isManager = useActiveRole() === 'TM'
-  const [keyword, setKeyword] = useState<string>()
-  const [all, setAll] = useState(isManager)
-  const { data, isFetching } = useForumBoards(keyword ?? '', all && isManager)
+  const { filter, patch, clear, active } = useListFilter<Filter>({ scope: 'all' })
+  const { data, isFetching } = useForumBoards(filter.keyword ?? '', isManager && filter.scope !== 'mine')
+  const rows = (data ?? [])
+    .filter((b) => (!filter.kind || b.kind === filter.kind) && (!filter.state || boardState(b) === filter.state))
+    .sort((a, b) => (b.lastActivityAt ?? '').localeCompare(a.lastActivityAt ?? '') || boardTitle(a).localeCompare(boardTitle(b), 'vi'))
 
   const columns: ColumnsType<ForumBoard> = [
     {
@@ -26,31 +39,47 @@ export default function ForumBoardsPage() {
       render: (_, b) => (
         <>
           <Link to={boardPath(b)}>{boardTitle(b)}</Link>
-          <div className="bravo-sub">{boardKind(b)}{b.kind === 'CLASS' && ` · ${b.courseCode} – ${b.courseName}`}</div>
+          {b.kind === 'CLASS' && <div className="bravo-sub">{b.courseCode} – {b.courseName}</div>}
         </>
       ),
     },
-    { title: 'Chủ đề', width: 90, align: 'right', render: (_, b) => b.topicCount },
-    { title: 'Hoạt động cuối', width: 160, render: (_, b) => fmtDateTime(b.lastActivityAt) || '—' },
+    { title: 'Loại', width: 150, render: (_, b) => (b.kind === 'CLASS' ? 'Riêng lớp' : 'Chung khóa học') },
+    { title: 'Số chủ đề', width: 100, align: 'right', render: (_, b) => b.topicCount },
+    { title: 'Hoạt động gần nhất', width: 180, render: (_, b) => fmtDateTime(b.lastActivityAt) || <span className="bravo-sub">Chưa có thảo luận</span> },
     { title: 'Trạng thái', width: 130, render: (_, b) => <BoardStatus board={b} /> },
+    ...(isManager ? [{
+      title: 'Thao tác', width: 88, align: 'right' as const, fixed: 'right' as const,
+      render: (_: unknown, b: ForumBoard) => (
+        <RowActions name={`diễn đàn ${b.classCode ?? b.courseCode}`} actions={[
+          { label: 'Mở diễn đàn', to: boardPath(b) },
+          b.canConfigure && { label: 'Cài đặt diễn đàn', to: `${boardPath(b)}#cai-dat` },
+          b.classId ? { label: 'Xem lớp', to: `/classes/${b.classId}` } : { label: 'Xem khóa học', to: `/courses/${b.courseId}` },
+        ]} />
+      ),
+    }] : []),
   ]
 
   return (
     <>
-      <PageHeader title="Diễn đàn" />
+      <PageHeader title="Diễn đàn" sub={isManager ? 'Quản lý thảo luận theo khóa học và lớp đào tạo. Mỗi khóa, mỗi lớp có tối đa một diễn đàn.' : undefined} />
       <Card>
-        <FilterBar active={!!keyword} onClear={() => setKeyword(undefined)}>
-          <SearchBox label="Tìm diễn đàn" placeholder="Mã, tên khóa hoặc lớp" value={keyword} onSearch={setKeyword} />
+        <FilterBar active={active} onClear={clear}>
+          <SearchBox label="Tìm diễn đàn" placeholder="Mã, tên khóa hoặc lớp" value={filter.keyword} onSearch={(keyword) => patch({ keyword })} />
           {isManager && (
-            <Space size={8}>
-              <Switch id="all-boards" checked={all} onChange={setAll} />
-              <label htmlFor="all-boards">Tất cả diễn đàn</label>
-            </Space>
+            <Select aria-label="Phạm vi" style={{ width: 200 }} value={filter.scope} onChange={(scope) => patch({ scope })}
+              options={[{ value: 'all', label: 'Tất cả diễn đàn' }, { value: 'mine', label: 'Tôi đang tham gia' }]} />
           )}
+          <Select allowClear aria-label="Loại diễn đàn" placeholder="Loại diễn đàn" style={{ width: 170 }} value={filter.kind} onChange={(kind) => patch({ kind })}
+            options={[{ value: 'COURSE', label: 'Chung khóa học' }, { value: 'CLASS', label: 'Riêng lớp' }]} />
+          <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 150 }} value={filter.state} onChange={(state) => patch({ state })}
+            options={[{ value: 'OPEN', label: 'Đang mở' }, { value: 'READONLY', label: 'Chỉ đọc' }, ...(isManager ? [{ value: 'OFF', label: 'Đã tắt' }] : [])]} />
         </FilterBar>
-        <Table rowKey={(b) => `${b.courseId}-${b.classId ?? 0}`} size="middle" loading={isFetching} columns={columns} dataSource={data} scroll={{ x: 640 }}
-          locale={{ emptyText: keyword ? 'Không có diễn đàn phù hợp bộ lọc.' : 'Bạn chưa tham gia diễn đàn nào. Diễn đàn mở khi bạn học hoặc dạy một khóa, lớp.' }}
-          pagination={{ pageSize: 20, showSizeChanger: false, hideOnSinglePage: true }} />
+        <Table rowKey={(b) => `${b.courseId}-${b.classId ?? 0}`} size="middle" loading={isFetching} columns={columns} dataSource={rows} scroll={{ x: isManager ? 960 : 860 }}
+          locale={emptyTable(active, clear, isManager ? 'Chưa có diễn đàn nào.' : 'Bạn chưa tham gia diễn đàn nào. Diễn đàn mở khi bạn học hoặc dạy một khóa, lớp.', 'Không có diễn đàn phù hợp bộ lọc.')}
+          pagination={{
+            defaultPageSize: 20, pageSizeOptions: [20, 50, 100], showSizeChanger: true,
+            showTotal: (t, [a, b]) => (t ? `Hiển thị ${a}–${b} trên ${t} diễn đàn` : '0 diễn đàn'),
+          }} />
       </Card>
     </>
   )

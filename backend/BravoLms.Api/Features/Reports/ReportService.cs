@@ -45,7 +45,7 @@ public class ReportService(AppDbContext db)
         return OrgRules.WithDescendants(parentOf, [id]).ToArray();
     }
 
-    private static (DateTime? From, DateTime? To) Period(DateOnly? from, DateOnly? to)
+    internal static (DateTime? From, DateTime? To) Period(DateOnly? from, DateOnly? to)
     {
         try { return ReportRules.Period(from, to); }
         catch (ArgumentException ex) { throw new BusinessException(ex.Message, code: "PERIOD_INVALID"); }
@@ -64,10 +64,23 @@ public class ReportService(AppDbContext db)
         }
         if (await DepartmentScopeAsync(f.DepartmentId, ct) is { } depts) q = q.Where(u => EF.Constant(depts).Contains(u.DepartmentId));
         if (f.PositionId is { } pos) q = q.Where(u => u.PositionId == pos);
-        if (f.Has == "OVERDUE") q = q.Where(u => valid.Any(r => r.UserId == u.UserId && r.IsOverdue));
-        else if (!string.IsNullOrWhiteSpace(f.Has)) q = q.Where(u => valid.Any(r => r.UserId == u.UserId && r.Result == f.Has));
-
-        var page = await q.OrderBy(u => u.EmployeeCode)
+        q = f.Has switch
+        {
+            null or "" => q,
+            "ANY" => q.Where(u => valid.Any(r => r.UserId == u.UserId)),
+            "NONE" => q.Where(u => !valid.Any(r => r.UserId == u.UserId)),
+            "OVERDUE" => q.Where(u => valid.Any(r => r.UserId == u.UserId && r.IsOverdue)),
+            EnrollmentStatus.NotStarted => q.Where(u => valid.Any(r => r.UserId == u.UserId && r.Status == EnrollmentStatus.NotStarted)),
+            _ => q.Where(u => valid.Any(r => r.UserId == u.UserId && r.Result == f.Has)),
+        };
+        var sorted = f.Sort switch
+        {
+            "OVERDUE" => q.OrderByDescending(u => valid.Count(r => r.UserId == u.UserId && r.IsOverdue)).ThenBy(u => u.EmployeeCode),
+            "TOTAL" => q.OrderByDescending(u => valid.Count(r => r.UserId == u.UserId)).ThenBy(u => u.EmployeeCode),
+            "NAME" => q.OrderBy(u => u.FullName).ThenBy(u => u.EmployeeCode),
+            _ => q.OrderBy(u => u.EmployeeCode),
+        };
+        var page = await sorted
             .Select(u => new { u.UserId, u.EmployeeCode, u.FullName, Dept = u.Department!.Name, Pos = u.Position!.Name })
             .ToPagedAsync(new PageQuery(f.Page, f.PageSize), ct);
         var ids = page.Items.Select(u => u.UserId).ToArray();
@@ -80,12 +93,14 @@ public class ReportService(AppDbContext db)
                 Passed = g.Count(r => r.Result == EnrollmentResults.Passed),
                 Failed = g.Count(r => r.Result == EnrollmentResults.Failed),
                 Overdue = g.Count(r => r.IsOverdue),
+                NotStarted = g.Count(r => r.Status == EnrollmentStatus.NotStarted),
+                Closed = g.Count(r => r.Status == EnrollmentStatus.Closed),
             }).ToDictionaryAsync(x => x.UserId, ct);
         return new PagedResult<LearnerRow>(page.Items.Select(u =>
         {
             var c = counts.GetValueOrDefault(u.UserId);
             return new LearnerRow(u.UserId, u.EmployeeCode, u.FullName, u.Dept, u.Pos, c?.Total ?? 0, c?.InProgress ?? 0,
-                c?.Completed ?? 0, c?.Passed ?? 0, c?.Failed ?? 0, c?.Overdue ?? 0);
+                c?.Completed ?? 0, c?.Passed ?? 0, c?.Failed ?? 0, c?.Overdue ?? 0, c?.NotStarted ?? 0, c?.Closed ?? 0);
         }).ToList(), page.Total, page.Page, page.PageSize);
     }
 
@@ -149,10 +164,99 @@ public class ReportService(AppDbContext db)
         return new DeploymentReport(rows, totals);
     }
 
-    /// <summary>Chi tiết ghi danh theo bộ lọc (để xuất XLSX) — kể cả Rút/Hủy, có cột trạng thái để người dùng tự lọc.</summary>
-    public async Task<List<EnrollmentDetailRow>> EnrollmentDetailsAsync(ReportFilter f, CancellationToken ct)
+    /// <summary>
+    /// Các đợt giao học và mở đăng ký tạo trong kỳ. Lọc phòng ban: đợt giao chỉ tính người thuộc phòng ban; đợt mở chỉ giữ đợt có đối tượng
+    /// là toàn công ty, chức danh hoặc chính phòng ban đó. Lọc khóa/hình thức theo nội dung của đợt; chương trình khớp khi có chứa khóa.
+    /// </summary>
+    public async Task<BatchReportRow[]> BatchesAsync(ReportFilter f, CancellationToken ct)
     {
-        var q = await EnrollmentsAsync(f, ct);
+        var (from, to) = Period(f.From, f.To);
+        var depts = await DepartmentScopeAsync(f.DepartmentId, ct);
+        var q = db.TrainingAssignments.AsNoTracking();
+        if (from is { } a) q = q.Where(t => t.CreatedAt >= a);
+        if (to is { } b) q = q.Where(t => t.CreatedAt < b);
+        if (f.ClassId is { } classId) q = q.Where(t => t.ClassId == classId);
+        if (f.LearningPathId is { } pathId) q = q.Where(t => t.LearningPathId == pathId);
+        if (f.CourseId is { } courseId)
+            q = q.Where(t => db.CourseVersions.Any(v => v.CourseVersionId == t.CourseVersionId && v.CourseId == courseId)
+                             || db.Classes.Any(c => c.ClassId == t.ClassId && c.CourseId == courseId)
+                             || db.LearningPathCourses.Any(x => x.LearningPathId == t.LearningPathId && x.CourseId == courseId));
+        if (f.DeliveryMode == DeliveryModes.SelfPaced) q = q.Where(t => t.ClassId == null);
+        else if (f.DeliveryMode == DeliveryModes.Blended) q = q.Where(t => t.CourseVersionId == null);
+        if (depts is not null)
+            q = q.Where(t => t.Mode == AssignmentModes.Assign
+                ? db.Users.Any(u => u.UserId == t.TargetId && EF.Constant(depts).Contains(u.DepartmentId))
+                : t.TargetType != TargetTypes.Department || (t.TargetId != null && EF.Constant(depts).Contains(t.TargetId.Value)));
+
+        var rows = await q.OrderBy(t => t.TrainingAssignmentId).Select(t => new
+        {
+            t.TrainingAssignmentId, t.BatchId, t.Mode, t.Status, t.TargetId, t.TargetLabel, t.CreatedAt, t.DueDate, t.OpenFrom, t.OpenUntil,
+            Type = t.LearningPathId != null ? "PATH" : t.ClassId != null ? "CLASS" : "COURSE",
+            Code = t.LearningPathId != null ? db.LearningPaths.Where(p => p.LearningPathId == t.LearningPathId).Select(p => p.Code).First()
+                : t.ClassId != null ? db.Classes.Where(c => c.ClassId == t.ClassId).Select(c => c.Code).First()
+                : db.CourseVersions.Where(v => v.CourseVersionId == t.CourseVersionId).Select(v => v.Course!.Code).First(),
+            Name = t.LearningPathId != null ? db.LearningPaths.Where(p => p.LearningPathId == t.LearningPathId).Select(p => p.Name).First()
+                : t.ClassId != null ? db.Classes.Where(c => c.ClassId == t.ClassId).Select(c => c.Name).First()
+                : db.CourseVersions.Where(v => v.CourseVersionId == t.CourseVersionId).Select(v => v.Course!.Name).First(),
+        }).ToListAsync(ct);
+
+        var created = await (from t in q
+                             join e in db.Enrollments on t.TrainingAssignmentId equals e.TrainingAssignmentId
+                             where e.Status != W && e.Status != C
+                             group e by t.BatchId into g
+                             select new { BatchId = g.Key, Total = g.Count(), Completed = g.Count(e => e.Status == EnrollmentStatus.Completed) })
+            .ToDictionaryAsync(x => x.BatchId, ct);
+        var self = await RegistrationsAsync(rows.Where(r => r.Mode == AssignmentModes.Open).Select(r => r.BatchId).ToHashSet(), depts, ct);
+        var now = DateTime.UtcNow;
+        return rows.GroupBy(r => r.BatchId).Select(g =>
+        {
+            var x = g.First();
+            var open = x.Mode == AssignmentModes.Open;
+            var active = g.Where(r => r.Status == AssignmentStatus.Active).ToList();
+            var (total, completed) = open ? self.GetValueOrDefault(x.BatchId)
+                : created.GetValueOrDefault(x.BatchId) is { } c ? (c.Total, c.Completed) : (0, 0);
+            var extra = g.Select(r => r.TargetLabel).Distinct().Count() - 1;
+            return new BatchReportRow(x.BatchId, x.Mode, x.Type, x.Code, x.Name, extra > 0 ? $"{x.TargetLabel} (+{extra})" : x.TargetLabel,
+                EnrollmentRules.BatchState(x.Mode, active.Count, x.OpenFrom, x.OpenUntil, now), Utc(x.CreatedAt), x.DueDate,
+                UtcN(x.OpenFrom), UtcN(x.OpenUntil), open ? null : active.Select(r => r.TargetId).Distinct().Count(), total, completed,
+                ReportRules.Rate(completed, total));
+        }).OrderByDescending(r => r.CreatedAt).ToArray();
+    }
+
+    /// <summary>
+    /// Lượt tự đăng ký còn hợp lệ theo đợt mở. Ghi danh <c>SELF</c> không gắn <c>TrainingAssignmentId</c>; đợt mở đã dùng được ghi trong
+    /// AuditLogs <c>ENROLLMENT_SELF</c> lúc đăng ký nên đọc lại từ đó.
+    /// </summary>
+    public async Task<Dictionary<Guid, (int Total, int Completed)>> RegistrationsAsync(IReadOnlySet<Guid> batches, int[]? depts, CancellationToken ct)
+    {
+        if (batches.Count == 0) return [];
+        var ids = batches.ToArray();
+        var open = db.TrainingAssignments.Where(t => ids.Contains(t.BatchId));
+        var logs = await (from e in db.Enrollments
+                          where e.Source == EnrollmentSources.Self && e.Status != W && e.Status != C
+                                && open.Any(t => e.ClassId != null ? t.ClassId == e.ClassId : t.CourseVersionId == e.CourseVersionId)
+                                && (depts == null || db.Users.Any(u => u.UserId == e.UserId && EF.Constant(depts).Contains(u.DepartmentId)))
+                          join l in db.AuditLogs on (long?)e.EnrollmentId equals l.EntityId
+                          where l.EntityType == "Enrollment" && l.Action == "ENROLLMENT_SELF" && l.DataJson != null
+                          select new { l.DataJson, Completed = e.Status == EnrollmentStatus.Completed }).ToListAsync(ct);
+        return logs.Select(l => new { Batch = BatchOf(l.DataJson!), l.Completed }).Where(l => l.Batch is { } id && batches.Contains(id))
+            .GroupBy(l => l.Batch!.Value).ToDictionary(g => g.Key, g => (g.Count(), g.Count(l => l.Completed)));
+    }
+
+    private static Guid? BatchOf(string json)
+    {
+        using var doc = System.Text.Json.JsonDocument.Parse(json);
+        foreach (var p in doc.RootElement.EnumerateObject())
+            if (p.Name.Equals("batchId", StringComparison.OrdinalIgnoreCase) && p.Value.TryGetGuid(out var id)) return id;
+        return null;
+    }
+
+    /// <summary>Chi tiết ghi danh theo bộ lọc (để xuất XLSX) — kể cả Rút/Hủy, có cột trạng thái để người dùng tự lọc.</summary>
+    public async Task<List<EnrollmentDetailRow>> EnrollmentDetailsAsync(ReportFilter f, CancellationToken ct) =>
+        await EnrollmentDetailsAsync(await EnrollmentsAsync(f, ct), ct);
+
+    public async Task<List<EnrollmentDetailRow>> EnrollmentDetailsAsync(IQueryable<EnrollmentStatusRow> q, CancellationToken ct)
+    {
         // JOIN thay cho truy vấn con từng dòng: xuất 10.000 dòng trong vài giây (NFR-P02)
         var rows = await (
                 from r in q
@@ -303,6 +407,8 @@ public class ReportService(AppDbContext db)
                 Total = g.Count(r => r.Status != W && r.Status != C),
                 Completed = g.Count(r => r.Status == EnrollmentStatus.Completed),
                 Overdue = g.Count(r => r.IsOverdue),
+                Passed = g.Count(r => r.Status != W && r.Status != C && r.Result == EnrollmentResults.Passed),
+                Evaluated = g.Count(r => r.Status != W && r.Status != C && r.Result != null),
             })
             .ToListAsync(ct);
         var depts = await DepartmentScopeAsync(f.DepartmentId, ct);
@@ -318,12 +424,14 @@ public class ReportService(AppDbContext db)
             var p = pathByDept.GetValueOrDefault(id) ?? [];
             int pc = p.Count(x => x.IsCompleted);
             return new DepartmentRow(id, names[id].Code, names[id].Name, g?.Learners ?? 0, g?.Total ?? 0, g?.Completed ?? 0, g?.Overdue ?? 0,
-                ReportRules.Rate(g?.Completed ?? 0, g?.Total ?? 0), p.Count, pc, p.Count(x => x.IsOverdue), ReportRules.Rate(pc, p.Count));
+                ReportRules.Rate(g?.Completed ?? 0, g?.Total ?? 0), p.Count, pc, p.Count(x => x.IsOverdue), ReportRules.Rate(pc, p.Count),
+                g?.Evaluated ?? 0, g?.Passed ?? 0);
         }).OrderBy(r => r.DepartmentName).ToArray();
         var learners = await q.Where(r => r.Status != W && r.Status != C).Select(r => r.UserId).Distinct().CountAsync(ct);
         int total = rows.Sum(r => r.Total), completed = rows.Sum(r => r.Completed), pathDone = paths.Count(p => p.IsCompleted);
         var totals = new DepartmentRow(0, "", "Tổng", learners, total, completed, rows.Sum(r => r.Overdue), ReportRules.Rate(completed, total),
-            paths.Count, pathDone, paths.Count(p => p.IsOverdue), ReportRules.Rate(pathDone, paths.Count));
+            paths.Count, pathDone, paths.Count(p => p.IsOverdue), ReportRules.Rate(pathDone, paths.Count),
+            rows.Sum(r => r.Evaluated), rows.Sum(r => r.Passed));
         return new DepartmentReport(rows, totals);
     }
 
@@ -351,6 +459,22 @@ public class ReportService(AppDbContext db)
             ReportRules.Rate(allDone, all)));
     }
 
+    /// <summary>Từng lượt giao chương trình (phần chi tiết của BC-DT04), cùng tập với <see cref="PathsAsync"/>.</summary>
+    public async Task<PathAssignmentDetailRow[]> PathAssignmentDetailsAsync(ReportFilter f, CancellationToken ct)
+    {
+        var stats = await PathAssignmentsAsync(f.From, f.To, await DepartmentScopeAsync(f.DepartmentId, ct), f.LearningPathId, ct);
+        var userIds = stats.Select(s => s.UserId).Distinct().ToArray();
+        var pathIds = stats.Select(s => s.LearningPathId).Distinct().ToArray();
+        var users = await db.Users.Where(u => userIds.Contains(u.UserId))
+            .Select(u => new { u.UserId, u.EmployeeCode, u.FullName, Dept = u.Department!.Name }).ToDictionaryAsync(u => u.UserId, ct);
+        var paths = await db.LearningPaths.Where(p => pathIds.Contains(p.LearningPathId)).Select(p => new { p.LearningPathId, p.Code, p.Name })
+            .ToDictionaryAsync(p => p.LearningPathId, ct);
+        return stats.Select(s => new PathAssignmentDetailRow(s.TrainingAssignmentId, paths[s.LearningPathId].Code, paths[s.LearningPathId].Name,
+                users[s.UserId].EmployeeCode, users[s.UserId].FullName, users[s.UserId].Dept, s.AssignedAt, s.DueDate, s.RequiredCount,
+                s.PassedRequired, s.IsCompleted ? "Hoàn thành" : s.IsOverdue ? "Quá hạn" : "Đang thực hiện"))
+            .OrderBy(r => r.PathCode).ThenBy(r => r.FullName).ThenBy(r => r.TrainingAssignmentId).ToArray();
+    }
+
     // ───────── FR06-04 ─────────
 
     /// <summary>Thống kê lớp: ghi danh hợp lệ, hoàn thành, chốt chưa đạt, tham dự (buổi đã bắt đầu — KPI-05), điểm TB, bài chờ chấm.</summary>
@@ -361,9 +485,16 @@ public class ReportService(AppDbContext db)
             {
                 c.ClassId, c.Code, c.Name, c.Status, c.StartDate, c.EndDate, c.Capacity,
                 Course = db.Courses.Where(x => x.CourseId == c.CourseId).Select(x => new { x.Code, x.Name }).First(),
+                VersionNo = db.CourseVersions.Where(v => v.CourseVersionId == c.CourseVersionId).Select(v => v.VersionNo).First(),
+                Sessions = db.ClassSessions.Count(s => s.ClassId == c.ClassId && s.Status != SessionStatus.Cancelled),
             })
             .ToListAsync(ct);
         var ids = list.Select(c => c.ClassId).ToArray();
+        var teachers = (await db.InstructorAssignments.Where(x => x.ClassId != null && ids.Contains(x.ClassId.Value))
+                .OrderByDescending(x => x.IsPrimary)
+                .Select(x => new { ClassId = x.ClassId!.Value, Name = db.Users.Where(u => u.UserId == x.UserId).Select(u => u.FullName).First() })
+                .ToListAsync(ct))
+            .ToLookup(x => x.ClassId, x => x.Name);
         var now = DateTime.UtcNow;
         var enr = await EnrollmentView().Where(r => r.ClassId != null && ids.Contains(r.ClassId.Value) && r.Status != W && r.Status != C)
             .GroupBy(r => r.ClassId!.Value)
@@ -392,7 +523,7 @@ public class ReportService(AppDbContext db)
             return new ClassReportRow(c.ClassId, c.Code, c.Name, c.Course.Code, c.Course.Name, c.Status, c.StartDate, c.EndDate, c.Capacity,
                 learners, completed, closed, learners - completed - closed, a?.Required ?? 0, a?.Attended ?? 0,
                 ReportRules.Rate(a?.Attended ?? 0, a?.Required ?? 0), Round(e?.Average), pending.GetValueOrDefault(c.ClassId),
-                ReportRules.Rate(completed, learners));
+                ReportRules.Rate(completed, learners), c.VersionNo, c.Sessions, string.Join(", ", teachers[c.ClassId]));
         }).OrderByDescending(c => c.StartDate).ThenBy(c => c.ClassCode).ToList();
     }
 
@@ -561,6 +692,7 @@ public class ReportService(AppDbContext db)
         var depts = await DepartmentScopeAsync(f.DepartmentId, ct);
         if (depts is not null) att = att.Where(a => db.Users.Any(u => u.UserId == a.UserId && EF.Constant(depts).Contains(u.DepartmentId)));
         if (f.ClassId is { } cid) att = att.Where(a => a.ClassId == cid);
+        if (f.DeliveryMode == DeliveryModes.SelfPaced) att = att.Where(a => false); // điểm danh chỉ có ở khóa học kết hợp
         if (f.CourseId is { } courseId) att = att.Where(a => db.Classes.Any(c => c.ClassId == a.ClassId && c.CourseId == courseId));
         var attRequired = await att.CountAsync(ct);
         var attended = await att.CountAsync(a => a.IsAttended, ct);
@@ -627,7 +759,31 @@ public class ReportService(AppDbContext db)
             .Where(c => c.Total > 0).OrderByDescending(c => c.Total).ThenBy(c => c.CourseCode).Take(5).ToArray();
         var departments = (await DepartmentsAsync(f, ct)).Rows.Where(d => d.Total > 0).OrderByDescending(d => d.Total).Take(8).ToArray();
 
-        return new DashboardView(t.Total, t.Learners, kpis, statuses, months.ToArray(), top, departments);
+        var modeLearners = await q.Where(r => r.Status != W && r.Status != C).GroupBy(r => r.DeliveryMode)
+            .Select(g => new { g.Key, Count = g.Select(r => r.UserId).Distinct().Count() }).ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+        var modes = DeliveryModes.All.Select(m =>
+        {
+            var d = deployment.Rows.Where(r => r.DeliveryMode == m).ToArray();
+            var s = results.Rows.Where(r => r.DeliveryMode == m).ToArray();
+            int total = d.Sum(r => r.Total), completed = d.Sum(r => r.Completed), evaluated = s.Sum(r => r.Evaluated), passed = s.Sum(r => r.Passed);
+            return new ModeRow(m, modeLearners.GetValueOrDefault(m), total, completed, d.Sum(r => r.Closed), d.Sum(r => r.Overdue), evaluated,
+                passed, ReportRules.Rate(completed, total), ReportRules.Rate(passed, evaluated));
+        }).ToArray();
+
+        return new DashboardView(t.Total, t.Learners, kpis, statuses, months.ToArray(), top, departments, modes);
+    }
+
+    /// <summary>Việc cần QLĐT xử lý. Mỗi số khớp với danh sách mở ra từ dòng tương ứng ở trang Tổng quan.</summary>
+    public async Task<WorkQueue> WorkQueueAsync(CancellationToken ct)
+    {
+        var today = ClassRules.Today(DateTime.UtcNow);
+        return new WorkQueue(
+            await db.CourseVersions.CountAsync(v => v.Status == VersionStatus.Pending, ct),
+            await db.DocumentVersions.CountAsync(v => v.Status == DocumentVersionStatus.Pending, ct),
+            await db.Classes.CountAsync(c => c.Status == ClassStatus.Draft, ct),
+            await Training.ClassesController.NeedsFinalize(db, db.Classes).CountAsync(ct),
+            await db.Enrollments.CountAsync(e => (e.Status == EnrollmentStatus.NotStarted || e.Status == EnrollmentStatus.InProgress)
+                                                 && e.DueDate != null && e.DueDate < today, ct));
     }
 
     // ───────── tiện ích ─────────

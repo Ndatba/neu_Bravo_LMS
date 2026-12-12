@@ -134,6 +134,8 @@ a:focus-visible,
 .bravo-page-header-title h1.ant-typography { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; overflow-wrap: anywhere; }
 .bravo-page-header-actions { display: flex; flex-wrap: wrap; gap: var(--bravo-space-2); }
 .bravo-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--bravo-space-3); margin-bottom: var(--bravo-space-3); }
+.bravo-filter-more { display: grid; gap: var(--bravo-space-3); width: min(280px, 80vw); }
+.bravo-filter-more .ant-select, .bravo-filter-more .ant-picker { width: 100% !important; }
 .bravo-filter-bar .ant-segmented { max-width: 100%; overflow-x: auto; }
 @media (max-width: 575px) {
   .bravo-filter-bar > .ant-select, .bravo-filter-bar > .ant-picker, .bravo-filter-bar > .bravo-search { width: 100% !important; }
@@ -142,6 +144,8 @@ a:focus-visible,
 /* Chữ phụ và tiện ích nhỏ dùng trong ô bảng */
 .bravo-sub { color: var(--bravo-text-secondary); font-size: 12px; line-height: 18px; }
 .bravo-danger { color: var(--bravo-danger-text); }
+/* Chữ có chú giải khi rê chuột hoặc chọn bằng bàn phím */
+.bravo-hint { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
 /* Nút mở ngăn kéo nằm trong dòng chữ: trông như liên kết nhưng vẫn là nút để dùng bàn phím */
 .ant-btn.bravo-inline-link { height: auto; padding: 0; font-weight: 400; white-space: normal; text-align: start; }
 .bravo-nowrap { white-space: nowrap; }
@@ -299,6 +303,17 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 /* Hàng trên bảng báo cáo: cách đếm và nút xuất */
 .bravo-report-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--bravo-space-2) var(--bravo-space-4); margin-bottom: var(--bravo-space-3); }
 .bravo-report-head > :first-child { flex: 1; min-width: 240px; }
+
+/* Cơ cấu trạng thái: nhãn, thanh tỷ lệ, số lượt thẳng cột */
+.bravo-breakdown { display: grid; grid-template-columns: max-content 1fr max-content; gap: var(--bravo-space-3) var(--bravo-space-4); align-items: center; margin: 0; padding: 0; list-style: none; }
+.bravo-breakdown > li { display: contents; }
+.bravo-breakdown > li > :last-child { text-align: right; }
+/* Hàng việc cần xử lý: tên việc bên trái, số bên phải */
+.bravo-queue { margin: 0; padding: 0; list-style: none; }
+.bravo-queue > li { display: flex; align-items: center; justify-content: space-between; gap: var(--bravo-space-4); padding-block: var(--bravo-space-3); border-bottom: 1px solid var(--bravo-border); }
+.bravo-queue > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.bravo-queue strong { font-size: 20px; line-height: 28px; font-variant-numeric: tabular-nums; }
+.bravo-queue .is-zero strong { color: var(--bravo-text-secondary); font-weight: 400; }
 
 /* Dòng tổng của bảng báo cáo */
 .report-total-row > td { font-weight: 600; background: var(--bravo-bg-subtle); }

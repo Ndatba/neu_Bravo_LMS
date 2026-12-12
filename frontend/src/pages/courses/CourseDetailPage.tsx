@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Alert, App, Button, Card, Col, Descriptions, Form, Input, Modal, Radio, Row, Select, Space, Spin, Switch, Table, Tabs, Typography,
 } from 'antd'
@@ -18,14 +18,18 @@ import { fmtDateTime } from '../../lib/time'
 import EnrollmentTable from '../training/EnrollmentTable'
 import { CategorySelect } from './CategoriesPage'
 
+type Dialog = 'info' | 'instructors' | 'version' | 'archive'
+
 /**
- * Chi tiết khóa học: thông tin chung, giảng viên phụ trách (FR02-03), các phiên bản. Khóa Self-paced có thêm tab Học viên (GV-02);
- * học viên khóa Blended xem ở từng lớp vì lớp được phân công riêng.
+ * Chi tiết khóa học: thông tin chung, giảng viên phụ trách (FR02-03), các phiên bản. Khóa tự học có thêm tab Học viên (GV-02);
+ * học viên khóa kết hợp xem ở từng lớp vì lớp được phân công riêng.
  */
 export default function CourseDetailPage() {
   const id = Number(useParams().id)
   const { data: c, isLoading, error } = useCourse(id)
-  const [dialog, setDialog] = useState<'info' | 'instructors' | 'version' | 'archive' | null>(null)
+  // Menu "⋯" của danh sách khóa học mở sẵn hộp thoại tương ứng
+  const { state } = useLocation() as { state?: { dialog?: Dialog } | null }
+  const [dialog, setDialog] = useState<Dialog | null>(state?.dialog ?? null)
   const flow = useWorkflow(id)
   const navigate = useNavigate()
   const role = useActiveRole()
@@ -51,18 +55,18 @@ export default function CourseDetailPage() {
           draft && { label: `Soạn nội dung v${draft.versionNo}`, primary: true, onClick: () => navigate(`/courses/${c.courseId}/versions/${draft.courseVersionId}`) },
           !working && !archived && { label: 'Tạo phiên bản mới', icon: <BranchesOutlined />, primary: true, onClick: () => setDialog('version') },
           c.canEditInfo && { label: 'Sửa thông tin', icon: <EditOutlined />, onClick: () => setDialog('info') },
-          c.canAssignInstructors && !archived && { label: 'Ngừng công bố', danger: true, onClick: () => setDialog('archive') },
+          c.canAssignInstructors && !archived && { label: 'Ngừng hoạt động', danger: true, onClick: () => setDialog('archive') },
           c.canAssignInstructors && archived && {
-            label: 'Khôi phục công bố', loading: flow.restore.isPending,
+            label: 'Khôi phục hoạt động', loading: flow.restore.isPending,
             onClick: () => modal.confirm({
-              title: 'Khôi phục công bố khóa học?', okText: 'Khôi phục',
+              title: 'Khôi phục hoạt động của khóa học?', okText: 'Khôi phục',
               onOk: () => flow.restore.mutateAsync().then(() => message.success('Đã khôi phục khóa học')),
             }),
           },
         ]} />}
       />
       {archived && (
-        <Alert type="warning" showIcon message="Khóa học đã ngừng công bố"
+        <Alert type="warning" showIcon message="Khóa học đã ngừng hoạt động"
           description="Không đưa vào giao học hoặc mở đăng ký mới; kết quả học tập đã có vẫn được giữ và tra cứu được." />
       )}
       {selfPaced && (
@@ -84,6 +88,7 @@ export default function CourseDetailPage() {
           <Descriptions.Item label="Mục tiêu" span={2}><Typography.Paragraph style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{c.objectives ?? '—'}</Typography.Paragraph></Descriptions.Item>
         </Descriptions>
       </Card>
+      {role === 'TM' && <DeploymentLinks course={c} />}
 
       <Row gutter={[16, 16]}>
         <Col xs={24} xl={7}>
@@ -131,11 +136,31 @@ export default function CourseDetailPage() {
       <HistoryCard courseId={c.courseId} />
       </>}
 
-      {dialog === 'version' && <NewVersionModal courseId={c.courseId} onClose={() => setDialog(null)} />}
-      {dialog === 'archive' && <ArchiveModal courseId={c.courseId} onClose={() => setDialog(null)} />}
-      {dialog === 'info' && <EditCourseModal course={c} onClose={() => setDialog(null)} />}
-      {dialog === 'instructors' && <InstructorsModal course={c} onClose={() => setDialog(null)} />}
+      {dialog === 'version' && !working && !archived && <NewVersionModal courseId={c.courseId} onClose={() => setDialog(null)} />}
+      {dialog === 'archive' && c.canAssignInstructors && !archived && <ArchiveModal courseId={c.courseId} onClose={() => setDialog(null)} />}
+      {dialog === 'info' && c.canEditInfo && <EditCourseModal course={c} onClose={() => setDialog(null)} />}
+      {dialog === 'instructors' && c.canAssignInstructors && <InstructorsModal course={c} onClose={() => setDialog(null)} />}
     </div>
+  )
+}
+
+/** Triển khai của khóa (QLĐT): đường dẫn tới đợt giao, lớp, ghi danh đã lọc sẵn theo khóa. */
+function DeploymentLinks({ course: c }: { course: CourseDetail }) {
+  const published = c.versions.some((v) => v.status === 'PUBLISHED') && c.status === 'ACTIVE'
+  const selfPaced = c.deliveryMode === 'SELF_PACED'
+  const code = encodeURIComponent(c.code)
+  return (
+    <Card title="Triển khai" extra={published && (selfPaced
+      ? <Link to={`/manage/assign/new?kind=COURSE&courseId=${c.courseId}`}>Giao khóa này</Link>
+      : <Link to="/manage/classes" state={{ create: c.versions.find((v) => v.status === 'PUBLISHED')?.courseVersionId }}>Tạo lớp</Link>)}>
+      {!published && <div className="bravo-sub" style={{ marginBottom: 8 }}>Khóa chưa có phiên bản xuất bản nên chưa giao học, mở đăng ký hoặc tạo lớp được.</div>}
+      <Space size={24} wrap>
+        <Link to={`/manage/assign?q=${code}`}>Đợt giao học</Link>
+        <Link to={`/manage/assign?tab=open&q=${code}`}>Đợt mở đăng ký</Link>
+        {!selfPaced && <Link to={`/manage/classes?courseId=${c.courseId}`}>Lớp của khóa</Link>}
+        <Link to={`/manage/enrollments?courseId=${c.courseId}`}>Ghi danh</Link>
+      </Space>
+    </Card>
   )
 }
 
@@ -269,13 +294,13 @@ function ArchiveModal({ courseId, onClose }: { courseId: number; onClose: () => 
   const flow = useWorkflow(courseId)
   const { message } = App.useApp()
   return (
-    <Modal open title="Ngừng công bố khóa học" okText="Ngừng công bố" okButtonProps={{ danger: true }}
+    <Modal open title="Ngừng hoạt động khóa học" okText="Ngừng hoạt động" okButtonProps={{ danger: true }}
       onOk={form.submit} confirmLoading={flow.archive.isPending} onCancel={onClose} destroyOnHidden>
       <Typography.Paragraph type="secondary">
         Khóa sẽ không được giao học hoặc mở đăng ký mới. Ghi danh và kết quả đã có vẫn giữ nguyên. Có thể khôi phục sau.
       </Typography.Paragraph>
       <Form form={form} layout="vertical"
-        onFinish={(v) => flow.archive.mutate(v.reason.trim(), { onSuccess: () => { message.success('Đã ngừng công bố'); onClose() } })}>
+        onFinish={(v) => flow.archive.mutate(v.reason.trim(), { onSuccess: () => { message.success('Đã ngừng hoạt động khóa học'); onClose() } })}>
         <Form.Item name="reason" label="Lý do" rules={[{ required: true, whitespace: true }]}><Input.TextArea rows={3} maxLength={1000} autoFocus /></Form.Item>
       </Form>
     </Modal>

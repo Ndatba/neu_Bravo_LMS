@@ -13,6 +13,8 @@ export interface PathFilter {
   pageSize: number
   q?: string
   status?: string
+  /** Đã / chưa giao cho nhân viên nào. */
+  deployed?: boolean
 }
 
 export function usePaths(f: PathFilter) {
@@ -61,6 +63,13 @@ export interface ClassFilter {
   q?: string
   courseId?: number
   status?: string
+  instructorId?: number
+  /** AVAILABLE còn chỗ, FULL đã đầy, UNLIMITED không giới hạn. */
+  seats?: string
+  from?: string
+  to?: string
+  /** Lớp đã hết lịch mà chưa chốt kết quả. */
+  needsFinalize?: boolean
 }
 
 export function useClasses(f: ClassFilter) {
@@ -101,6 +110,9 @@ export function useClassActions(id: number) {
     qc.setQueryData(['classes', 'detail', id], d)
     qc.invalidateQueries({ queryKey: ['classes', 'list'] })
     qc.invalidateQueries({ queryKey: ['classes', 'history', id] })
+    // Điều kiện chốt kết quả và điểm danh phụ thuộc trạng thái lớp, buổi học
+    qc.invalidateQueries({ queryKey: ['classes', 'tracking', id] })
+    qc.invalidateQueries({ queryKey: ['classes', 'attendance', id] })
   }
   const useM = <T,>(fn: (v: T) => Promise<ClassDetail>) => useMutation({ mutationFn: fn, onSuccess: done })
   const base = `/api/classes/${id}`
@@ -167,6 +179,12 @@ export interface BatchFilter {
   pageSize: number
   mode?: string
   q?: string
+  /** COURSE, CLASS, PATH. */
+  contentType?: string
+  /** ACTIVE, UPCOMING, OPEN, CLOSED, CANCELLED. */
+  state?: string
+  from?: string
+  to?: string
 }
 
 export function useBatches(f: BatchFilter) {
@@ -212,6 +230,14 @@ export interface EnrollmentFilter {
   result?: string
   deliveryMode?: string
   departmentId?: number
+  enrolledFrom?: string
+  enrolledTo?: string
+  dueFrom?: string
+  dueTo?: string
+  /** Ghi danh do một đợt giao tạo. */
+  batchId?: string
+  /** Ghi danh của nhân viên được giao một chương trình, thuộc các khóa của chương trình. */
+  learningPathId?: number
 }
 
 export function useEnrollment(id?: number) {

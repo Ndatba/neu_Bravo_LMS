@@ -219,6 +219,10 @@ export interface paths {
                     PageSize?: number;
                     Mode?: string;
                     Q?: string;
+                    ContentType?: string;
+                    State?: string;
+                    From?: string;
+                    To?: string;
                 };
                 header?: never;
                 path?: never;
@@ -879,6 +883,11 @@ export interface paths {
                     Q?: string;
                     CourseId?: number;
                     Status?: string;
+                    From?: string;
+                    To?: string;
+                    InstructorId?: number;
+                    Seats?: string;
+                    NeedsFinalize?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -2022,6 +2031,9 @@ export interface paths {
                     CategoryId?: number;
                     DeliveryMode?: string;
                     Status?: string;
+                    LatestStatus?: string;
+                    HasPublished?: boolean;
+                    InstructorId?: number;
                 };
                 header?: never;
                 path?: never;
@@ -2243,6 +2255,9 @@ export interface paths {
                     CategoryId?: number;
                     Status?: string;
                     PendingReview?: boolean;
+                    Visibility?: string;
+                    Format?: string;
+                    OpenStatus?: string;
                     Page?: number;
                     PageSize?: number;
                 };
@@ -2324,6 +2339,9 @@ export interface paths {
                     CategoryId?: number;
                     Status?: string;
                     PendingReview?: boolean;
+                    Visibility?: string;
+                    Format?: string;
+                    OpenStatus?: string;
                     Page?: number;
                     PageSize?: number;
                 };
@@ -2824,6 +2842,12 @@ export interface paths {
                     Overdue?: boolean;
                     Result?: string;
                     DeliveryMode?: string;
+                    EnrolledFrom?: string;
+                    EnrolledTo?: string;
+                    DueFrom?: string;
+                    DueTo?: string;
+                    BatchId?: string;
+                    LearningPathId?: number;
                     DepartmentId?: number;
                 };
                 header?: never;
@@ -3806,6 +3830,7 @@ export interface paths {
                     PageSize?: number;
                     Q?: string;
                     Status?: string;
+                    Deployed?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -5083,6 +5108,90 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/work-queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["WorkQueue"];
+                        "application/json": components["schemas"]["WorkQueue"];
+                        "text/json": components["schemas"]["WorkQueue"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/dashboard/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reports/deployment": {
         parameters: {
             query?: never;
@@ -5128,7 +5237,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/reports/deployment/export": {
+    "/api/reports/deployment/batches": {
         parameters: {
             query?: never;
             header?: never;
@@ -5157,7 +5266,58 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["BatchReportRow"][];
+                        "application/json": components["schemas"]["BatchReportRow"][];
+                        "text/json": components["schemas"]["BatchReportRow"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/deployment/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    DepartmentId?: number;
+                    CourseId?: number;
+                    ClassId?: number;
+                    DeliveryMode?: string;
+                    LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5186,6 +5346,8 @@ export interface paths {
                     ClassId?: number;
                     DeliveryMode?: string;
                     LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -5198,7 +5360,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5272,6 +5438,8 @@ export interface paths {
                     ClassId?: number;
                     DeliveryMode?: string;
                     LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -5284,7 +5452,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5400,6 +5572,8 @@ export interface paths {
                     ClassId?: number;
                     DeliveryMode?: string;
                     LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
                 };
                 header?: never;
                 path: {
@@ -5414,7 +5588,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5488,6 +5666,8 @@ export interface paths {
                     ClassId?: number;
                     DeliveryMode?: string;
                     LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -5500,7 +5680,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5574,6 +5758,8 @@ export interface paths {
                     ClassId?: number;
                     DeliveryMode?: string;
                     LearningPathId?: number;
+                    Format?: string;
+                    Detail?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -5586,7 +5772,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5612,6 +5802,7 @@ export interface paths {
                     To?: string;
                     CourseId?: number;
                     Status?: string;
+                    InstructorId?: number;
                 };
                 header?: never;
                 path?: never;
@@ -5654,6 +5845,9 @@ export interface paths {
                     To?: string;
                     CourseId?: number;
                     Status?: string;
+                    InstructorId?: number;
+                    Format?: string;
+                    Detail?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -5666,7 +5860,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5726,7 +5924,10 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    Format?: string;
+                    Detail?: boolean;
+                };
                 header?: never;
                 path: {
                     id: number;
@@ -5740,7 +5941,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5770,6 +5975,7 @@ export interface paths {
                     From?: string;
                     To?: string;
                     Has?: string;
+                    Sort?: string;
                 };
                 header?: never;
                 path?: never;
@@ -5846,7 +6052,10 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    Format?: string;
+                    Detail?: boolean;
+                };
                 header?: never;
                 path: {
                     userId: number;
@@ -5860,7 +6069,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -5918,7 +6131,10 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    Format?: string;
+                    Detail?: boolean;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -5930,7 +6146,11 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "text/plain": components["schemas"]["PrintReport"];
+                        "application/json": components["schemas"]["PrintReport"];
+                        "text/json": components["schemas"]["PrintReport"];
+                    };
                 };
             };
         };
@@ -7066,6 +7286,13 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             createdByName?: string | null;
+            state: string;
+            /** Format: int32 */
+            registeredCount: number;
+            /** Format: int32 */
+            capacity?: number | null;
+            /** Format: int32 */
+            seatsLeft?: number | null;
         };
         BatchListItemPagedResult: {
             items: components["schemas"]["BatchListItem"][];
@@ -7075,6 +7302,32 @@ export interface components {
             page: number;
             /** Format: int32 */
             pageSize: number;
+        };
+        BatchReportRow: {
+            /** Format: uuid */
+            batchId: string;
+            mode: string;
+            contentType: string;
+            contentCode: string;
+            contentName: string;
+            targetLabel?: string | null;
+            state: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            dueDate?: string | null;
+            /** Format: date-time */
+            openFrom?: string | null;
+            /** Format: date-time */
+            openUntil?: string | null;
+            /** Format: int32 */
+            people?: number | null;
+            /** Format: int32 */
+            enrollments: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: double */
+            completionRate?: number | null;
         };
         BatchRowDto: {
             /** Format: int32 */
@@ -7364,6 +7617,11 @@ export interface components {
             pendingGrading: number;
             /** Format: double */
             completionRate?: number | null;
+            /** Format: int32 */
+            versionNo: number;
+            /** Format: int32 */
+            sessionCount: number;
+            instructors: string;
         };
         ClassSource: {
             /** Format: int32 */
@@ -7446,6 +7704,8 @@ export interface components {
             latestVersionNo: number;
             latestVersionStatus: string;
             instructors: components["schemas"]["InstructorDto"][];
+            /** Format: int32 */
+            publishedVersionId?: number | null;
         };
         CourseListItemPagedResult: {
             items: components["schemas"]["CourseListItem"][];
@@ -7540,6 +7800,7 @@ export interface components {
             months: components["schemas"]["MonthPoint"][];
             topCourses: components["schemas"]["TopCourse"][];
             departments: components["schemas"]["DepartmentRow"][];
+            modes: components["schemas"]["ModeRow"][];
         };
         DepartmentDto: {
             /** Format: int32 */
@@ -7579,6 +7840,10 @@ export interface components {
             pathOverdue: number;
             /** Format: double */
             pathCompletionRate?: number | null;
+            /** Format: int32 */
+            evaluated: number;
+            /** Format: int32 */
+            passed: number;
         };
         DeploymentReport: {
             rows: components["schemas"]["DeploymentRow"][];
@@ -7669,6 +7934,15 @@ export interface components {
             /** Format: int32 */
             openVersionNo?: number | null;
             openVersionStatus?: string | null;
+            openFileName?: string | null;
+            currentUploaderName?: string | null;
+            /** Format: date-time */
+            submittedAt?: string | null;
+            submittedByName?: string | null;
+            /** Format: date-time */
+            publishedAt?: string | null;
+            accessDepartments: string[];
+            accessRoles: string[];
         };
         DocumentListItemPagedResult: {
             items: components["schemas"]["DocumentListItem"][];
@@ -7769,6 +8043,10 @@ export interface components {
             positionName?: string | null;
             /** Format: double */
             finalScore?: number | null;
+            /** Format: int32 */
+            doneActivities: number;
+            /** Format: int32 */
+            totalActivities: number;
         };
         EnrollmentListItemPagedResult: {
             items: components["schemas"]["EnrollmentListItem"][];
@@ -8096,6 +8374,10 @@ export interface components {
             failed: number;
             /** Format: int32 */
             overdue: number;
+            /** Format: int32 */
+            notStarted: number;
+            /** Format: int32 */
+            closed: number;
         };
         LearnerRowPagedResult: {
             items: components["schemas"]["LearnerRow"][];
@@ -8131,6 +8413,27 @@ export interface components {
             departmentName?: string | null;
             positionName?: string | null;
             roles: string[];
+        };
+        ModeRow: {
+            deliveryMode: string;
+            /** Format: int32 */
+            learners: number;
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: int32 */
+            closed: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            evaluated: number;
+            /** Format: int32 */
+            passed: number;
+            /** Format: double */
+            completionRate?: number | null;
+            /** Format: double */
+            passRate?: number | null;
         };
         ModuleDto: {
             /** Format: int32 */
@@ -8343,6 +8646,8 @@ export interface components {
             requiredCount: number;
             /** Format: int32 */
             assignedCount: number;
+            /** Format: date-time */
+            lastAssignedAt?: string | null;
         };
         PathListItemPagedResult: {
             items: components["schemas"]["PathListItem"][];
@@ -8489,6 +8794,38 @@ export interface components {
             isActive: boolean;
             /** Format: int32 */
             userCount: number;
+        };
+        PrintColumn: {
+            header: string;
+            numeric: boolean;
+        };
+        PrintReport: {
+            code: string;
+            appendix?: string | null;
+            title: string;
+            fileName: string;
+            period: string;
+            scope: string[];
+            notes: string[];
+            preparedBy: string;
+            /** Format: date-time */
+            extractedAt: string;
+            /** Format: int32 */
+            rowCount: number;
+            sections: components["schemas"]["PrintSection"][];
+        };
+        PrintSection: {
+            name: string;
+            landscape: boolean;
+            tables: components["schemas"]["PrintTable"][];
+        };
+        PrintTable: {
+            title: string;
+            columns: components["schemas"]["PrintColumn"][];
+            rows: string[][];
+            hasTotal: boolean;
+            /** Format: int32 */
+            rowCount: number;
         };
         ProfileEnrollment: {
             /** Format: int32 */
@@ -9211,6 +9548,18 @@ export interface components {
             publishedAt?: string | null;
             /** Format: date-time */
             createdAt: string;
+        };
+        WorkQueue: {
+            /** Format: int32 */
+            versionsPending: number;
+            /** Format: int32 */
+            documentsPending: number;
+            /** Format: int32 */
+            classesDraft: number;
+            /** Format: int32 */
+            classesToFinalize: number;
+            /** Format: int32 */
+            enrollmentsOverdue: number;
         };
     };
     responses: never;

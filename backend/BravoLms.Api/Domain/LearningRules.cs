@@ -52,6 +52,17 @@ public static class LearningRules
         return $"Cần hoàn thành \"{title ?? $"hoạt động #{pre}"}\" trước.";
     }
 
+    /// <summary>
+    /// Bài kế tiếp (FR04-05): hoạt động truy cập gần nhất chưa hoàn thành, nếu không thì hoạt động đầu tiên chưa hoàn thành
+    /// và không bị khóa. <paramref name="ordered"/> theo thứ tự chương, hoạt động. Trống = không còn gì để học.
+    /// </summary>
+    public static int? NextActivity(IReadOnlyCollection<ActivityFacts> ordered, ISet<int> completed, IReadOnlyDictionary<int, DateTime> lastAccess)
+    {
+        var all = ordered.ToDictionary(a => a.ActivityId);
+        var open = ordered.Where(a => !completed.Contains(a.ActivityId) && LockReason(a, all, completed) is null).ToList();
+        return (open.Where(a => lastAccess.ContainsKey(a.ActivityId)).MaxBy(a => lastAccess[a.ActivityId]) ?? open.FirstOrDefault())?.ActivityId;
+    }
+
     /// <summary>Tiến độ khóa = số hoạt động bắt buộc đã hoàn thành / tổng hoạt động bắt buộc (FR04-07).</summary>
     public static decimal ProgressPercent(IReadOnlyCollection<ActivityFacts> activities, ISet<int> completed)
     {

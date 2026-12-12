@@ -25,10 +25,23 @@ test('Điều hướng – chuyển vai trò và các màn của QLĐT', async (
   await test.step('Chuyển sang Nhân viên: menu và quyền đổi theo', async () => {
     await page.getByRole('button', { name: 'Chuyển vai trò, đang dùng Quản lý đào tạo' }).click()
     await page.getByRole('menuitem', { name: cuoi('Nhân viên') }).click()
-    await expect(nav.getByRole('menuitem')).toHaveCount(8)
+    await expect(nav.getByRole('menuitem')).toHaveCount(7)
     const tra = page.waitForResponse((r) => r.url().includes('/api/my/courses'))
     await menu(page, 'Khóa học của tôi')
     expect((await tra).request().headers()['x-active-role']).toBe('EMP')
+  })
+
+  await test.step('Lịch học nằm ở Tổng quan; liên kết /schedule trong thông báo đưa tới đó', async () => {
+    await page.goto('/schedule')
+    await expect(page).toHaveURL(/\/#lich$/)
+    await expect(page.getByRole('heading', { level: 2, name: 'Lịch học' })).toBeInViewport()
+  })
+
+  await test.step('Ô tìm ở thanh trên mở danh sách với từ khóa', async () => {
+    await page.getByRole('combobox', { name: 'Tìm nhanh' }).fill('khoa-khong-co')
+    await page.getByText('trong Kho tài liệu').click()
+    await expect(page).toHaveURL(/\/documents\?q=khoa-khong-co$/)
+    await expect(page.getByLabel('Tìm tài liệu')).toHaveValue('khoa-khong-co')
   })
 
   await test.step('Mở liên kết của vai trò khác: tự chuyển lại và báo', async () => {

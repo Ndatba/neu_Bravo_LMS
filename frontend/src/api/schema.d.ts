@@ -8180,6 +8180,14 @@ export interface components {
             completedAt?: string | null;
             /** Format: date-time */
             lastAccessAt?: string | null;
+            /** Format: int32 */
+            categoryId: number;
+            categoryName: string;
+            /** Format: int32 */
+            requiredCount: number;
+            /** Format: int32 */
+            completedRequiredCount: number;
+            next: components["schemas"]["NextActivity"];
         };
         MyCourseState: {
             /** Format: int32 */
@@ -8198,6 +8206,12 @@ export interface components {
         };
         NewVersionRequest: {
             changeNote?: string | null;
+        };
+        NextActivity: {
+            /** Format: int32 */
+            activityId: number;
+            title: string;
+            activityType: string;
         };
         NotificationDto: {
             /** Format: int64 */

@@ -156,6 +156,12 @@
   - `GET /api/enrollments?courseId=` cho GV phụ trách khóa, không trả ghi danh lớp; `GET /api/reports/self-paced`; `GET /api/reports/results/courses/{id}` mở cho GV với khóa Self-paced phụ trách, xuất Excel vẫn chỉ QLĐT.
   - Giao diện: tab Học viên ở chi tiết khóa Self-paced, trang Báo cáo của GV có tab Lớp và Khóa Self-paced.
   - Test: 239 (phạm vi GV, số liệu khớp báo cáo QLĐT), E2E 6 (AD04 thêm bước giảng viên).
+- [x] **Nâng cấp giao diện, đợt 1** (người dùng chê giao diện nhạt, chọn theo bản phác), 12/12/2026:
+  - Khung: thanh trên nền trắng, ô tìm nhanh theo vai trò (mở danh sách với `?q=`, không có API tìm chung), ảnh đại diện chữ cái.
+  - Tổng quan NV: khối "Học tiếp" nêu bài kế tiếp, chương trình dạng các bước, buổi học kế tiếp, **Lịch học**. GV: khối "Buổi dạy kế tiếp", bài chờ chấm, lớp, **Lịch giảng dạy**. Bỏ hai mục lịch khỏi menu (`ScheduleCard` dùng chung với Lịch đào tạo của QLĐT).
+  - Khám phá, Khóa học của tôi: thẻ có bìa màu theo danh mục.
+  - API: `GET /api/my/courses` trả thêm danh mục, số bài bắt buộc, bài kế tiếp (`LearningRules.NextActivity`, dùng chung với trang học).
+  - Test: 239 (mở rộng), E2E 6 (thêm bước lịch ở Tổng quan và ô tìm nhanh). **Đợt 2 chưa làm:** trang học, các bảng quản lý, tổng quan QLĐT và QTH.
 
 ## 2. Nhật ký quyết định (đầy đủ)
 
@@ -181,3 +187,4 @@
 | 12/12/2026 | Ghi tiến độ học: mọi thao tác ghi `ActivityProgress`/`Enrollments` của một ghi danh khóa dòng ghi danh trước (`LearningService.LockAsync`, `UPDLOCK`) trong giao dịch, thao tác theo lớp (điểm danh, chốt kết quả) khóa mọi ghi danh của lớp (`LockClassAsync`); trang học gửi nhịp video lần lượt. E2E dùng CSDL riêng, trình duyệt cài sẵn, không tự chạy lại khi trượt |
 | 12/12/2026 | Điều hướng: giữ đường dẫn cũ thay cho `/employee/…`, `/training/…` của đặc tả vì thông báo và liên kết cũ trỏ vào; vai trò đang dùng áp cả ở máy chủ, không chỉ ẩn menu |
 | 12/12/2026 | GV phụ trách nội dung xem được học viên khóa **Self-paced** của mình; khóa Blended phải được phân công lớp mới xem được học viên lớp đó |
+| 12/12/2026 | Giao diện: lịch học và lịch giảng dạy nằm trong trang Tổng quan, không còn mục menu riêng; `/schedule`, `/my/schedule`, `/teach/schedule` chuyển tới `/#lich` vì thông báo cũ trỏ vào |

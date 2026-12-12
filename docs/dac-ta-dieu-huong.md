@@ -636,11 +636,13 @@ Giữ đường dẫn sẵn có vì thông báo đã gửi và liên kết cũ t
 
 | Màn hình | Đường dẫn |
 |---|---|
-| NV-01 → NV-08 | `/`, `/explore`, `/my/courses`, `/my/paths`, `/my/schedule`, `/documents`, `/forum`, `/my/profile` |
-| GV-01 → GV-08 | `/`, `/teach/courses`, `/documents` + `/teach/documents`, `/teach/classes`, `/teach/schedule`, `/teach/grading`, `/forum`, `/teach/reports` |
+| NV-01 → NV-08 | `/`, `/explore`, `/my/courses`, `/my/paths`, `/#lich`, `/documents`, `/forum`, `/my/profile` |
+| GV-01 → GV-08 | `/`, `/teach/courses`, `/documents` + `/teach/documents`, `/teach/classes`, `/#lich`, `/teach/grading`, `/forum`, `/teach/reports` |
 | QL-01 → QL-06 | `/`, `/manage/courses` + `/manage/categories`, `/manage/reviews`, `/manage/documents` + `/manage/document-categories`, `/manage/paths`, `/manage/assign` |
 | QL-07 → QL-11 | `/manage/classes` + `/manage/schedule`, `/manage/enrollments`, `/forum`, `/manage/profiles`, `/manage/reports` |
 | QT-01 → QT-05 | `/`, `/admin/users`, `/admin/departments`, `/admin/positions`, `/admin/audit` |
+
+Khác bản đề xuất: Lịch học (NV-05) và Lịch giảng dạy (GV-05) nằm trong trang Tổng quan theo yêu cầu người dùng, không có mục menu riêng. Đường dẫn cũ `/schedule`, `/my/schedule`, `/teach/schedule` chuyển tới `/#lich`.
 
 ### 11.2. Chuyển vai trò
 

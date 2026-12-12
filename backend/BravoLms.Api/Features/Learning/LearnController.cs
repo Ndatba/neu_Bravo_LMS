@@ -104,9 +104,8 @@ public class LearnController(AppDbContext db, LearningService learning) : Contro
         var mapped = activities.Select(Map).ToList();
 
         // Tiếp tục học (FR04-05): hoạt động truy cập gần nhất chưa hoàn thành, nếu không thì hoạt động mở đầu tiên chưa hoàn thành
-        var resume = mapped.Where(a => a.LockReason is null && a.Progress.Status != ProgressStatus.Completed && a.Progress.LastAccessAt != null)
-                         .MaxBy(a => a.Progress.LastAccessAt)?.ActivityId
-                     ?? mapped.FirstOrDefault(a => a.LockReason is null && a.Progress.Status != ProgressStatus.Completed)?.ActivityId
+        var lastAccess = s.Progress.Values.Where(p => p.LastAccessAt != null).ToDictionary(p => p.ActivityId, p => p.LastAccessAt!.Value);
+        var resume = LearningRules.NextActivity(activities.Select(a => facts[a.ActivityId]).ToList(), completed, lastAccess)
                      ?? mapped.FirstOrDefault()?.ActivityId;
 
         var required = s.Activities.Where(a => a.IsRequired).ToList();

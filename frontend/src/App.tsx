@@ -33,7 +33,7 @@ import MyTasksPage from './pages/learning/MyTasksPage'
 import LearnPage from './pages/learning/LearnPage'
 import QuizAttemptPage from './pages/learning/QuizAttemptPage'
 import GradingPage from './pages/learning/GradingPage'
-import SchedulePage from './pages/learning/SchedulePage'
+import SchedulePage, { ScheduleRedirect } from './pages/learning/SchedulePage'
 import ForumBoardsPage from './pages/forum/ForumBoardsPage'
 import ForumBoardPage from './pages/forum/ForumBoardPage'
 import TopicPage from './pages/forum/TopicPage'
@@ -50,7 +50,7 @@ const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
     '/my/courses': <MyCoursesPage />,
     '/my/paths': <MyPathsPage />,
     '/my/tasks': <MyTasksPage />,
-    '/my/schedule': <SchedulePage mode="my" />,
+    '/my/schedule': <ScheduleRedirect />,
     '/my/profile': <MyProfilePage />,
     // Trang học: máy chủ kiểm tra chủ ghi danh và trạng thái (403 hiển thị trên trang)
     '/learn/:id': <LearnPage />,
@@ -60,7 +60,7 @@ const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
     '/teach/courses': <CoursesPage />,
     '/teach/documents': <ManageDocumentsPage />,
     '/teach/classes': <ClassesPage />,
-    '/teach/schedule': <SchedulePage mode="teach" />,
+    '/teach/schedule': <ScheduleRedirect />,
     '/teach/grading': <GradingPage />,
     '/teach/reports': <TeachReportsPage />,
   }],
@@ -75,7 +75,7 @@ const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
     '/manage/assign': <AssignPage />,
     '/manage/assign/new': <AssignWizard />,
     '/manage/classes': <ClassesPage />,
-    '/manage/schedule': <SchedulePage mode="manage" />,
+    '/manage/schedule': <SchedulePage />,
     '/manage/enrollments': <EnrollmentsPage />,
     '/manage/profiles': <LearnersPage />,
     '/manage/profiles/:userId': <LearnerProfilePage />,
@@ -94,7 +94,7 @@ const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
     // Lớp: QLĐT mọi lớp, GV lớp được phân công (máy chủ kiểm tra)
     '/classes/:id': <ClassDetailPage />,
   }],
-  // Thông báo nhắc buổi học (học viên và GV) mở lịch theo vai trò đang dùng
+  // Thông báo nhắc buổi học (học viên và GV) mở /schedule, đưa tới lịch của vai trò đang dùng
   [['EMP', 'INS', 'TM'], {
     '/documents': <LibraryPage />,
     // Chi tiết tài liệu, diễn đàn: máy chủ xét phạm vi và thành viên (403 hiển thị ngay trên trang)
@@ -103,7 +103,7 @@ const PAGES: [roles: RoleCode[], pages: Record<string, JSX.Element>][] = [
     '/forum/courses/:courseId': <ForumBoardPage />,
     '/forum/courses/:courseId/classes/:classId': <ForumBoardPage />,
     '/forum/topics/:id': <TopicPage />,
-    '/schedule': <SchedulePage />,
+    '/schedule': <ScheduleRedirect />,
   }],
 ]
 

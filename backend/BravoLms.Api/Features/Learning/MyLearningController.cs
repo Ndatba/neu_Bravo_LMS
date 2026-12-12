@@ -13,7 +13,10 @@ public record MyCourseItem(
     int EnrollmentId, int CourseId, string CourseCode, string CourseName, string DeliveryMode, int VersionNo,
     int? ClassId, string? ClassCode, string Source, string SourceLabel, string Status, decimal ProgressPercent,
     DateTime EnrolledAt, DateTime? StartedAt, DateOnly? DueDate, bool IsOverdue, string? Result, DateTime? CompletedAt,
-    DateTime? LastAccessAt);
+    DateTime? LastAccessAt, int CategoryId, string CategoryName, int RequiredCount, int CompletedRequiredCount, NextActivity? Next);
+
+/// <summary>Bài học kế tiếp của ghi danh đang học (cùng quy tắc với nút "Học tiếp" ở trang học).</summary>
+public record NextActivity(int ActivityId, string Title, string ActivityType);
 
 public record TaskPathCourse(
     int CourseId, string Code, string Name, string DeliveryMode, int SortOrder, bool IsRequired, bool AcceptPriorResult,
@@ -88,8 +91,8 @@ public class MyLearningController(AppDbContext db, ScopeService scope) : Control
             .ThenByDescending(e => e.EnrolledAt)
             .Select(e => new
             {
-                e.EnrollmentId, e.CourseId,
-                Course = db.Courses.Where(c => c.CourseId == e.CourseId).Select(c => new { c.Code, c.Name, c.DeliveryMode }).First(),
+                e.EnrollmentId, e.CourseId, e.CourseVersionId,
+                Course = db.Courses.Where(c => c.CourseId == e.CourseId).Select(c => new { c.Code, c.Name, c.DeliveryMode, c.CategoryId, CategoryName = db.Categories.Where(k => k.CategoryId == c.CategoryId).Select(k => k.Name).First() }).First(),
                 VersionNo = db.CourseVersions.Where(v => v.CourseVersionId == e.CourseVersionId).Select(v => v.VersionNo).First(),
                 e.ClassId, ClassCode = db.Classes.Where(c => c.ClassId == e.ClassId).Select(c => c.Code).FirstOrDefault(),
                 e.Source,
@@ -100,11 +103,34 @@ public class MyLearningController(AppDbContext db, ScopeService scope) : Control
                 LastAccessAt = db.ActivityProgress.Where(p => p.EnrollmentId == e.EnrollmentId).Max(p => p.LastAccessAt),
             })
             .ToListAsync(ct);
-        return rows.Select(r => new MyCourseItem(r.EnrollmentId, r.CourseId, r.Course.Code, r.Course.Name, r.Course.DeliveryMode, r.VersionNo,
+
+        // Bài kế tiếp và số bài bắt buộc đã xong
+        var ids = rows.Select(r => r.EnrollmentId).ToArray();
+        var versionIds = rows.Select(r => r.CourseVersionId).Distinct().ToArray();
+        var activities = (await db.LearningActivities.Where(a => versionIds.Contains(a.CourseVersionId))
+            .Join(db.Modules, a => a.ModuleId, m => m.ModuleId, (a, m) => new { a, ModuleOrder = m.SortOrder })
+            .OrderBy(x => x.ModuleOrder).ThenBy(x => x.a.SortOrder)
+            .Select(x => new { x.a.CourseVersionId, x.a.ActivityId, x.a.ActivityType, x.a.IsRequired, x.a.PrerequisiteActivityId, x.a.Title })
+            .ToListAsync(ct)).ToLookup(a => a.CourseVersionId, a => new ActivityFacts(a.ActivityId, a.ActivityType, a.IsRequired, a.PrerequisiteActivityId, a.Title));
+        var progress = (await db.ActivityProgress.Where(p => ids.Contains(p.EnrollmentId))
+            .Select(p => new { p.EnrollmentId, p.ActivityId, p.Status, p.LastAccessAt }).ToListAsync(ct)).ToLookup(p => p.EnrollmentId);
+
+        return rows.Select(r =>
+        {
+            var facts = activities[r.CourseVersionId].ToList();
+            var completed = progress[r.EnrollmentId].Where(p => p.Status == ProgressStatus.Completed).Select(p => p.ActivityId).ToHashSet();
+            var next = EnrollmentRules.IsActive(r.Status)
+                ? LearningRules.NextActivity(facts, completed, progress[r.EnrollmentId].Where(p => p.LastAccessAt != null).ToDictionary(p => p.ActivityId, p => p.LastAccessAt!.Value))
+                : null;
+            var nextFacts = facts.FirstOrDefault(a => a.ActivityId == next);
+            return new MyCourseItem(r.EnrollmentId, r.CourseId, r.Course.Code, r.Course.Name, r.Course.DeliveryMode, r.VersionNo,
             r.ClassId, r.ClassCode, r.Source,
             r.Source == EnrollmentSources.Self ? "Tự đăng ký" : r.PathCode is { } code ? $"Chương trình {code}" : "Được giao",
             r.Status, r.ProgressPercent, r.EnrolledAt, r.StartedAt, r.DueDate,
-            EnrollmentRules.IsActive(r.Status) && r.DueDate is { } d && d < today, r.Result, r.CompletedAt, r.LastAccessAt)).ToList();
+            EnrollmentRules.IsActive(r.Status) && r.DueDate is { } d && d < today, r.Result, r.CompletedAt, r.LastAccessAt,
+                r.Course.CategoryId, r.Course.CategoryName, facts.Count(a => a.IsRequired), facts.Count(a => a.IsRequired && completed.Contains(a.ActivityId)),
+                nextFacts is null ? null : new NextActivity(nextFacts.ActivityId, nextFacts.Title!, nextFacts.ActivityType));
+        }).ToList();
     }
 
     /// <summary>

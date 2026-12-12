@@ -39,7 +39,9 @@ Trang học có các tab: **Tổng quan** (mục tiêu, hạn, việc bắt bu�
 Hoạt động có điều kiện tiên quyết chỉ mở khi đã xong hoạt động trước. Khóa được công nhận hoàn thành khi xong mọi hoạt động bắt buộc.
 
 ### Các mục khác
-- **Lịch học**: buổi học dạng tháng hoặc danh sách, kèm phòng hoặc link họp.
+- **Tổng quan**: khối **Học tiếp** mở thẳng bài kế tiếp của khóa gấp nhất.
+- **Ô tìm nhanh** trên cùng: gõ từ khóa rồi chọn tìm trong khóa học hay kho tài liệu.
+- **Lịch học** (cuối trang **Tổng quan**): buổi học và hạn hoàn thành dạng tháng hoặc danh sách; bấm một buổi để xem phòng hoặc link họp.
 - **Kho tài liệu**: tìm không phân biệt dấu; chỉ hiện tài liệu bạn được phép xem.
 - **Diễn đàn**: diễn đàn chung của khóa và diễn đàn riêng của lớp. Mỗi bài đính kèm tối đa 1 tệp (20 MB).
 - **Hồ sơ đào tạo**: kết quả các khóa, xuất được Excel.
@@ -56,7 +58,7 @@ Hoạt động có điều kiện tiên quyết chỉ mở khi đã xong hoạt 
 Phiên bản đã xuất bản không sửa được; muốn đổi nội dung thì **Tạo phiên bản mới**. Người đang học phiên bản cũ không bị ảnh hưởng.
 
 ### Dạy lớp và chấm bài
-- **Lịch giảng dạy**, **Lớp đào tạo phụ trách**: lịch, học viên và tiến độ các lớp của mình.
+- **Lịch giảng dạy** ở cuối trang **Tổng quan**. **Lớp đào tạo phụ trách**: học viên và tiến độ các lớp của mình.
 - **Điểm danh**: mở lớp → tab **Điểm danh**; mở được từ 30 phút trước giờ học. Sửa lại điểm danh có thể làm thay đổi tiến độ của học viên.
 - **Chấm bài**: lọc **Chờ chấm**, tải bài, nhập điểm 0–100 và nhận xét, **Lưu điểm**.
 - **Báo cáo**: tab **Lớp** là số liệu các lớp mình dạy, xuất được Excel; tab **Khóa Self-paced** là tiến độ, kết quả các khóa tự học mình phụ trách.

@@ -128,6 +128,10 @@ public class LearningTests(DatabaseFixture db, ApiTestHost host) : IClassFixture
         var quiz = Act(view, ActivityTypes.Quiz);
         quiz.LockReason.Should().Contain(video.Title);
         view.ResumeActivityId.Should().Be(video.ActivityId);
+        var row = mine.Single(c => c.EnrollmentId == e);
+        row.Next!.ActivityId.Should().Be(video.ActivityId); // Tổng quan và trang học cùng một "bài kế tiếp"
+        row.CategoryName.Should().NotBeEmpty();
+        (row.CompletedRequiredCount, row.RequiredCount).Should().Be((0, view.Enrollment.RequiredCount));
         (await Fails(await me.PostAsync($"/api/learn/{e}/activities/{quiz.ActivityId}/open", null), HttpStatusCode.Conflict))
             .Should().Contain("ACTIVITY_LOCKED");
 

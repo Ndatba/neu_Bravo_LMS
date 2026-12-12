@@ -8,14 +8,16 @@ import { useActiveRole } from '../auth/activeRole'
 import { ROLES, type RoleCode } from '../auth/roles'
 import { useSwitchRole } from '../auth/useSwitchRole'
 import { MENU, selectedEntry } from '../menu'
+import HeaderSearch from '../components/HeaderSearch'
 import NotificationBell from '../components/NotificationBell'
+import { initials } from '../lib/format'
 import logo from '../assets/logo-gon.webp'
 import logoIcon from '../assets/logo-bieu-tuong.webp'
 
 const { Header, Sider, Content } = Layout
 
 /**
- * Khung chung (design.md mục 6, 8.1, 8.2): menu trái theo vai trò dính và cuộn riêng, thanh trên navy.
+ * Khung chung (design.md mục 6, 8.1, 8.2): menu trái theo vai trò dính và cuộn riêng, thanh trên trắng có ô tìm nhanh.
  * Dưới 768px menu nằm trong ngăn kéo để không ép nội dung.
  */
 export default function AppLayout() {
@@ -80,7 +82,7 @@ export default function AppLayout() {
             icon={closed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             onClick={() => (mobile ? setDrawer(true) : setCollapsed(!collapsed))}
           />
-          <div style={{ flex: 1 }} />
+          <div className="bravo-header-fill">{screens.md && <HeaderSearch role={role} />}</div>
           {role && roles.length > 1 && (
             <Dropdown trigger={['click']} menu={{
               selectable: true, selectedKeys: [role],
@@ -111,7 +113,7 @@ export default function AppLayout() {
             }}
           >
             <Button type="text" aria-label={`Tài khoản ${me?.fullName ?? ''}`} style={{ height: 40, paddingInline: 8 }}>
-              <Avatar size={28} icon={<UserOutlined />} style={{ background: 'var(--bravo-navy-hover)' }} />
+              <Avatar size={32} className="bravo-avatar">{initials(me?.fullName)}</Avatar>
               {screens.sm && <span style={{ fontWeight: 600 }}>{me?.fullName}</span>}
               {screens.md && role && roles.length === 1 && <span className="bravo-header-muted">· {ROLES[role]}</span>}
             </Button>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import {
-  ApartmentOutlined, AppstoreOutlined, AuditOutlined, BarChartOutlined, BookOutlined, CalendarOutlined, CommentOutlined,
+  ApartmentOutlined, AppstoreOutlined, AuditOutlined, BarChartOutlined, BookOutlined, CommentOutlined,
   FileTextOutlined, FolderOpenOutlined, HomeOutlined, IdcardOutlined, NodeIndexOutlined, ProfileOutlined, ReadOutlined,
   SafetyCertificateOutlined, ScheduleOutlined, SendOutlined, SolutionOutlined, TeamOutlined,
 } from '@ant-design/icons'
@@ -25,21 +25,20 @@ const FORUM: MenuEntry = { path: '/forum', label: 'Diễn đàn', icon: <Comment
 
 export const MENU: Record<RoleCode, MenuGroup[]> = {
   EMP: [
-    home('Tổng quan', ['/my/tasks']), // NV-01
+    home('Tổng quan', ['/my/tasks']), // NV-01, NV-05 (lịch học)
     {
       label: 'Học tập',
       items: [
         { path: '/explore', label: 'Khám phá khóa học', icon: <AppstoreOutlined /> }, // NV-02
         { path: '/my/courses', label: 'Khóa học của tôi', icon: <ReadOutlined />, also: ['/learn'] }, // NV-03
         { path: '/my/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined /> }, // NV-04
-        { path: '/my/schedule', label: 'Lịch học', icon: <CalendarOutlined />, also: ['/schedule'] }, // NV-05
       ],
     },
     { label: 'Tri thức', items: [{ path: '/documents', label: 'Kho tài liệu', icon: <FolderOpenOutlined /> }, FORUM] }, // NV-06, NV-07
     { label: 'Kết quả', items: [{ path: '/my/profile', label: 'Hồ sơ đào tạo', icon: <IdcardOutlined /> }] }, // NV-08
   ],
   INS: [
-    home(), // GV-01
+    home(), // GV-01, GV-05 (lịch giảng dạy)
     {
       label: 'Nội dung đào tạo',
       items: [
@@ -51,7 +50,6 @@ export const MENU: Record<RoleCode, MenuGroup[]> = {
       label: 'Giảng dạy',
       items: [
         { path: '/teach/classes', label: 'Lớp đào tạo phụ trách', icon: <ScheduleOutlined />, also: ['/classes'] }, // GV-04
-        { path: '/teach/schedule', label: 'Lịch giảng dạy', icon: <CalendarOutlined />, also: ['/schedule'] }, // GV-05
         { path: '/teach/grading', label: 'Chấm bài', icon: <AuditOutlined /> }, // GV-06
       ],
     },
@@ -72,7 +70,7 @@ export const MENU: Record<RoleCode, MenuGroup[]> = {
       items: [
         { path: '/manage/paths', label: 'Chương trình đào tạo', icon: <NodeIndexOutlined />, also: ['/paths'] }, // QL-05
         { path: '/manage/assign', label: 'Phân công đào tạo', icon: <SendOutlined /> }, // QL-06
-        { path: '/manage/classes', label: 'Lớp đào tạo', icon: <ScheduleOutlined />, also: ['/manage/schedule', '/classes', '/schedule'] }, // QL-07
+        { path: '/manage/classes', label: 'Lớp đào tạo', icon: <ScheduleOutlined />, also: ['/manage/schedule', '/classes'] }, // QL-07
         { path: '/manage/enrollments', label: 'Quản lý ghi danh', icon: <SolutionOutlined /> }, // QL-08
       ],
     },

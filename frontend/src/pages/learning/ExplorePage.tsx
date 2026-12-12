@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Card, Col, Empty, Pagination, Row, Select, Space, Spin, Switch, Typography } from 'antd'
+import { Card, Empty, Pagination, Select, Space, Spin, Switch, Typography } from 'antd'
 import { useCatalog, type CatalogFilter } from '../../api/learning'
 import type { CatalogItem } from '../../api/types'
+import CourseCover from '../../components/CourseCover'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import StatusTag from '../../components/StatusTag'
@@ -20,7 +21,7 @@ export function RegisterStateTag({ c }: { c: CatalogItem }) {
 }
 
 const infoOf = (c: CatalogItem) => [
-  deliveryMode(c.deliveryMode), c.estimatedHours != null && `${c.estimatedHours.toLocaleString('vi-VN')} giờ`, `${c.activityCount} hoạt động`,
+  c.code, deliveryMode(c.deliveryMode), c.estimatedHours != null && `${c.estimatedHours.toLocaleString('vi-VN')} giờ`, `${c.activityCount} hoạt động`,
   c.defaultCompletionDays != null && `học trong ${c.defaultCompletionDays} ngày`,
 ].filter(Boolean).join(' · ')
 
@@ -47,25 +48,22 @@ export default function ExplorePage() {
         {data && data.items.length === 0 && (
           <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào được công bố.'} /></Card>
         )}
-        <Row gutter={[16, 16]}>
+        <ul className="bravo-card-grid">
           {data?.items.map((c) => (
-            <Col key={c.courseId} xs={24} sm={12} xl={8}>
-              <Card className="bravo-row-link bravo-course-card" size="small">
-                <div className="bravo-list-line">
-                  <span className="bravo-sub">{c.code} · {c.categoryName}</span>
-                  <RegisterStateTag c={c} />
-                </div>
+            <li key={c.courseId}>
+              <Card className="bravo-row-link bravo-course-card" size="small" cover={<CourseCover categoryId={c.categoryId} categoryName={c.categoryName} />}>
                 <Typography.Title level={2} className="bravo-card-title">
                   <Link className="bravo-stretch" to={`/explore/${c.courseId}`}>{c.name}</Link>
                 </Typography.Title>
-                <div className="bravo-clamp-2">{c.description || 'Chưa có mô tả.'}</div>
+                {c.description && <div className="bravo-clamp-2">{c.description}</div>}
                 <div className="bravo-sub">
                   {infoOf(c)}{c.openForMe && c.openUntil && ` · đăng ký đến ${fmtDateTime(c.openUntil).slice(0, 10)}`}
                 </div>
+                <div><RegisterStateTag c={c} /></div>
               </Card>
-            </Col>
+            </li>
           ))}
-        </Row>
+        </ul>
       </Spin>
       {data && data.total > data.pageSize && (
         <Pagination align="end" style={{ marginTop: 16 }} current={data.page} pageSize={data.pageSize} total={data.total} showSizeChanger={false}

@@ -34,12 +34,15 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         var spec = JsonSerializer.Deserialize<Content>(await File.ReadAllTextAsync(Path.Combine(contentDir, "noi-dung.json"), ct),
             new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
         var codes = spec.Courses.Select(c => c.Code).ToArray();
-        if (await db.Courses.AnyAsync(c => codes.Contains(c.Code), ct))
-            return "Dữ liệu trình diễn đã có (hoặc trùng mã khóa), không thêm gì.";
-
         var users = await db.Users.ToDictionaryAsync(u => u.Username, ct);
         if (!users.TryGetValue("qldt", out var manager) || !users.ContainsKey("gv.lan") || !users.ContainsKey("gv.minh"))
             return "Chưa có dữ liệu mẫu nền. Chạy API một lần ở Development rồi thử lại.";
+        if (await db.Courses.AnyAsync(c => codes.Contains(c.Code), ct))
+        {
+            var n = await AddHireDatesAsync(ct);
+            return "Dữ liệu trình diễn đã có (hoặc trùng mã khóa), không thêm khóa học."
+                   + (n > 0 ? $" Đã bổ sung ngày vào làm và nhân viên mới: {n} tài khoản." : "");
+        }
 
         foreach (var d in spec.Documents)
             await storage.EnsureAsync(PathOf(d.File), await File.ReadAllBytesAsync(Path.Combine(contentDir, d.File + ".pdf"), ct), ct);
@@ -62,6 +65,7 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         await AddPathAsync(courses, staff.TakeLast(6).ToList(), manager, ct);
         await AddClassesAsync(courses, learners, users, manager, ct);
         AddForum(courses, staff, users);
+        await AddHireDatesAsync(ct);
         db.AuditLogs.Add(new AuditLog { Action = "SEED", EntityType = "Database", Note = "Thêm dữ liệu trình diễn", CreatedAt = now });
         await db.SaveChangesAsync(ct);
         await tx.CommitAsync(ct);
@@ -106,6 +110,42 @@ public class DemoSeeder(AppDbContext db, IPasswordHasher<User> hasher, FileStora
         db.Users.AddRange(added);
         await db.SaveChangesAsync(ct);
         return added;
+    }
+
+    private static readonly string[] SampleUsers =
+        ("admin qldt gv.lan gv.minh nv.an nv.binh nv.chi nv.duc nv.ha nv.khoa nv.linh nv.long nv.mai nv.nam nv.phuc nv.quyen nv.son nv.thao nv.tung "
+         + "nv.uyen nv.viet nv.yen nv.giang nv.hung nv.nga").Split(' ');
+
+    /// <summary>
+    /// Điền ngày vào làm cho tài khoản mẫu còn trống (không sửa ngày đã khai, không đụng tài khoản người dùng tự tạo) và thêm hai nhân viên mới
+    /// chưa học gì, để thử bộ lọc nhân viên mới khi giao học. Trả số tài khoản đã thêm hoặc sửa.
+    /// </summary>
+    private async Task<int> AddHireDatesAsync(CancellationToken ct)
+    {
+        var today = DateOnly.FromDateTime(now);
+        var blanks = await db.Users.Where(u => u.HireDate == null && SampleUsers.Contains(u.Username)).OrderBy(u => u.UserId).ToListAsync(ct);
+        foreach (var u in blanks) u.HireDate = today.AddDays(-400 - u.UserId * 37 % 900);
+
+        var count = blanks.Count;
+        (string Code, string Username, string Name, string Dept, int Days)[] newcomers =
+            [("BR1901", "nv.oanh", "Võ Kim Oanh", "PTK", 10), ("BR1902", "nv.tien", "Lương Minh Tiến", "PLT", 25)];
+        foreach (var (code, username, name, deptCode, days) in newcomers)
+        {
+            var dept = await db.Departments.SingleOrDefaultAsync(d => d.Code == deptCode, ct);
+            if (dept is null || await db.Users.AnyAsync(u => u.Username == username || u.EmployeeCode == code, ct)) continue;
+            var u = new User
+            {
+                EmployeeCode = code, Username = username, FullName = name, Email = $"{username}@bravo.test", DepartmentId = dept.DepartmentId,
+                PositionId = await db.Positions.Where(p => p.Code == "NV").Select(p => (int?)p.PositionId).SingleOrDefaultAsync(ct),
+                HireDate = today.AddDays(-days), PasswordChangedAt = now.AddDays(-days),
+                Roles = [new UserRole { RoleCode = RoleCodes.Employee, GrantedAt = now }],
+            };
+            u.PasswordHash = hasher.HashPassword(u, DevSeeder.DemoPassword);
+            db.Users.Add(u);
+            count++;
+        }
+        await db.SaveChangesAsync(ct);
+        return count;
     }
 
     // ───────── Tài liệu, khóa học ─────────

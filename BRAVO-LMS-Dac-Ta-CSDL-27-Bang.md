@@ -188,6 +188,7 @@ Ký hiệu: **PK** khóa chính, **FK** khóa ngoại, **UQ** duy nhất, **NN**
 | Email | VARCHAR(150) | NN, UQ | |
 | DepartmentId | INT | FK → Departments, NN | |
 | PositionId | INT | FK → Positions, NULL | |
+| HireDate | DATE | NULL | Ngày vào làm, để lọc nhân viên mới khi giao học; trống = chưa khai *(cập nhật 1.4)* |
 | Status | VARCHAR(20) | NN, DF `ACTIVE`, CK | `ACTIVE` / `LOCKED` |
 | FailedLoginCount | INT | NN, DF 0 | Đếm đăng nhập sai (NFR-S09) |
 | LockoutUntil | DATETIME2(0) | NULL | Khóa tạm thời do đăng nhập sai |

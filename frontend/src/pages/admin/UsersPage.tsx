@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  App, Button, Card, Checkbox, Dropdown, Form, Input, Modal, Select, Space, Tooltip, Typography,
+  App, Button, Card, Checkbox, DatePicker, Dropdown, Form, Input, Modal, Select, Space, Tooltip, Typography,
 } from 'antd'
 import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
@@ -15,7 +15,8 @@ import FilterBar, { SearchBox } from '../../components/FilterBar'
 import PageHeader from '../../components/PageHeader'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
 import { roleNames } from '../../auth/roles'
-import { fmtDateTime } from '../../lib/time'
+import type { Dayjs } from 'dayjs'
+import dayjs, { fmtDate, fmtDateTime } from '../../lib/time'
 import { ACCOUNT_STATUS, PASSWORD_HINT } from '../../lib/labels'
 import { pager, useListFilter } from '../../lib/listFilter'
 
@@ -47,6 +48,7 @@ export default function UsersPage() {
     },
     { title: 'Phòng ban', dataIndex: 'departmentName', responsive: ['md'] },
     { title: 'Chức danh', dataIndex: 'positionName', responsive: ['lg'] },
+    { title: 'Ngày vào làm', dataIndex: 'hireDate', width: 120, render: (v) => (v ? fmtDate(v) : '—'), responsive: ['xl'] },
     { title: 'Vai trò', render: (_, u) => roleNames(u.roles) },
     {
       title: 'Trạng thái',
@@ -139,20 +141,23 @@ export default function UsersPage() {
   )
 }
 
+type UserForm = Omit<CreateUserRequest, 'hireDate'> & { hireDate?: Dayjs | null }
+
 function UserFormModal({ user, onClose }: { user?: UserListItem; onClose: () => void }) {
-  const [form] = Form.useForm<CreateUserRequest>()
+  const [form] = Form.useForm<UserForm>()
   const create = useCreateUser()
   const update = useUpdateUser()
   const { message } = App.useApp()
   const saving = create.isPending || update.isPending
 
-  const submit = (v: CreateUserRequest) => {
+  const submit = (form: UserForm) => {
+    const v = { ...form, positionId: form.positionId ?? null, hireDate: form.hireDate?.format('YYYY-MM-DD') ?? null }
     const done = () => {
       message.success(user ? 'Đã cập nhật tài khoản' : 'Đã tạo tài khoản')
       onClose()
     }
-    if (user) update.mutate({ id: user.userId, ...v, positionId: v.positionId ?? null }, { onSuccess: done })
-    else create.mutate({ ...v, positionId: v.positionId ?? null }, { onSuccess: done })
+    if (user) update.mutate({ id: user.userId, ...v }, { onSuccess: done })
+    else create.mutate(v, { onSuccess: done })
   }
 
   return (
@@ -169,7 +174,7 @@ function UserFormModal({ user, onClose }: { user?: UserListItem; onClose: () => 
         form={form}
         layout="vertical"
         onFinish={submit}
-        initialValues={user ? { ...user, positionId: user.positionId ?? undefined } : { roles: ['EMP'] }}
+        initialValues={user ? { ...user, positionId: user.positionId ?? undefined, hireDate: user.hireDate ? dayjs(user.hireDate) : undefined } : { roles: ['EMP'] }}
       >
         <Space.Compact block>
           <Form.Item name="employeeCode" label="Mã nhân viên" rules={[{ required: true, max: 20 }]} style={{ flex: 1, marginRight: 8 }}>
@@ -191,6 +196,9 @@ function UserFormModal({ user, onClose }: { user?: UserListItem; onClose: () => 
         </Form.Item>
         <Form.Item name="positionId" label="Chức danh">
           <PositionSelect />
+        </Form.Item>
+        <Form.Item name="hireDate" label="Ngày vào làm" extra="Dùng để lọc nhân viên mới khi giao học; có thể để trống.">
+          <DatePicker format="DD/MM/YYYY" placeholder="Chọn ngày" style={{ width: '100%' }} />
         </Form.Item>
         {!user && (
           <>

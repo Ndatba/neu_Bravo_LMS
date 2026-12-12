@@ -18,7 +18,7 @@ public record OptionPathCourse(int CourseId, string Code, string Name, string De
 public record OptionPath(int LearningPathId, string Code, string Name, int? DefaultDurationDays, OptionPathCourse[] Courses);
 public record AssignOptions(OptionCourse[] Courses, OptionClass[] Classes, OptionPath[] Paths);
 /// <summary><c>ContentState</c> theo nội dung đang giao: <c>ASSIGNED</c> (đã giao chương trình), <c>LEARNING</c>, <c>PASSED</c> hoặc null = chưa có.</summary>
-public record LearnerOption(int UserId, string EmployeeCode, string FullName, string Username, string? DepartmentName, string? PositionName, string? ContentState);
+public record LearnerOption(int UserId, string EmployeeCode, string FullName, string Username, string? DepartmentName, string? PositionName, DateOnly? HireDate, string? ContentState);
 
 /// <summary>Người khớp bộ lọc; <c>Total</c> lớn hơn số dòng khi vượt giới hạn trả về.</summary>
 public record LearnerList(int Total, List<LearnerOption> Items);
@@ -32,6 +32,8 @@ public class LearnerFilter
     public string? Q { get; set; }
     public int[]? DepartmentIds { get; set; }
     public int[]? PositionIds { get; set; }
+    /// <summary>Nhân viên mới: vào làm trong số ngày gần đây (gồm người có ngày vào làm sắp tới). Người chưa khai ngày vào làm không khớp.</summary>
+    [Range(1, 3650)] public int? HiredWithinDays { get; set; }
     /// <summary>Nội dung đang giao, để biết ai đã có.</summary>
     public int? CourseId { get; set; }
     public int? ClassId { get; set; }
@@ -162,6 +164,12 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         if (f.DepartmentIds is { Length: > 0 }) query = await InDepartmentsAsync(query, f.DepartmentIds, ct);
         if (f.PositionIds is { Length: > 0 } positions) query = query.Where(u => u.PositionId != null && positions.Contains(u.PositionId.Value));
 
+        if (f.HiredWithinDays is { } days)
+        {
+            var from = ClassRules.LocalDate(DateTime.UtcNow).AddDays(-days);
+            query = query.Where(u => u.HireDate >= from);
+        }
+
         var pathId = f.LearningPathId;
         var courseId = f.CourseId ?? (f.ClassId is { } k
             ? await db.Classes.Where(c => c.ClassId == k).Select(c => (int?)c.CourseId).SingleOrDefaultAsync(ct) : null);
@@ -179,7 +187,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         var total = await rows.CountAsync(ct);
         var items = await rows.OrderBy(r => r.User.Department!.Name).ThenBy(r => r.User.FullName).ThenBy(r => r.User.UserId).Take(MaxLearners)
             .Select(r => new LearnerOption(r.User.UserId, r.User.EmployeeCode, r.User.FullName, r.User.Username, r.User.Department!.Name,
-                r.User.Position!.Name, r.State))
+                r.User.Position!.Name, r.User.HireDate, r.State))
             .ToListAsync(ct);
         return new LearnerList(total, items);
     }

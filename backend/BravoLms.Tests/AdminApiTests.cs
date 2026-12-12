@@ -27,6 +27,25 @@ public class AdminApiTests(DatabaseFixture _, ApiTestHost host) : IClassFixture<
         return (await res.Content.ReadFromJsonAsync<UserListItem>())!;
     }
 
+    [Fact(DisplayName = "Ngày vào làm: khai khi tạo, sửa, để trống được; ghi nhật ký")]
+    public async Task Hire_date_is_saved()
+    {
+        var admin = await host.LoginAsync("admin");
+        var s = Suffix();
+        var day = new DateOnly(2026, 11, 2);
+        var res = await admin.PostAsJsonAsync("/api/admin/users", new CreateUserRequest(
+            $"T{s}", $"test.{s}", $"Người thử {s}", $"test.{s}@bravo.test", 1, null, ["EMP"], TempPassword, day));
+        var user = (await res.Content.ReadFromJsonAsync<UserListItem>())!;
+        user.HireDate.Should().Be(day);
+
+        async Task<UserListItem> Update(DateOnly? d) => (await (await admin.PutAsJsonAsync($"/api/admin/users/{user.UserId}",
+            new UpdateUserRequest(user.EmployeeCode, user.FullName, user.Email, 1, null, d))).Content.ReadFromJsonAsync<UserListItem>())!;
+        (await Update(day.AddDays(5))).HireDate.Should().Be(day.AddDays(5));
+        (await Update(null)).HireDate.Should().BeNull();
+        (await (await admin.GetAsync($"/api/admin/audit-logs?entityType=User&entityId={user.UserId}")).Content.ReadAsStringAsync())
+            .Should().Contain("2026-11-07");
+    }
+
     [Fact(DisplayName = "NV gọi API quản trị → 403; chưa đăng nhập → 401")]
     public async Task Admin_api_requires_admin_role()
     {

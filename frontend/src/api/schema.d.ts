@@ -136,6 +136,7 @@ export interface paths {
                     Q?: string;
                     DepartmentIds?: number[];
                     PositionIds?: number[];
+                    HiredWithinDays?: number;
                     CourseId?: number;
                     ClassId?: number;
                     LearningPathId?: number;
@@ -7795,6 +7796,8 @@ export interface components {
             positionId?: number | null;
             roles: string[];
             initialPassword: string;
+            /** Format: date */
+            hireDate?: string | null;
         };
         DashboardView: {
             /** Format: int32 */
@@ -8366,6 +8369,8 @@ export interface components {
             username: string;
             departmentName?: string | null;
             positionName?: string | null;
+            /** Format: date */
+            hireDate?: string | null;
             contentState?: string | null;
         };
         LearnerRow: {
@@ -9491,6 +9496,8 @@ export interface components {
             departmentId: number;
             /** Format: int32 */
             positionId?: number | null;
+            /** Format: date */
+            hireDate?: string | null;
         };
         UpdateVersionRequest: {
             /** Format: double */
@@ -9517,6 +9524,8 @@ export interface components {
             /** Format: date-time */
             lastLoginAt?: string | null;
             roles: string[];
+            /** Format: date */
+            hireDate?: string | null;
         };
         UserListItemPagedResult: {
             items: components["schemas"]["UserListItem"][];

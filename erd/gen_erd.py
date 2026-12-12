@@ -67,6 +67,7 @@ U2 Username varchar(50)
 U3 Email varchar(150)
 FK1 DepartmentId int
 FK2 PositionId int N
+- HireDate date N
 - Status varchar(20)
 - FailedLoginCount int
 - LockoutUntil datetime2 N

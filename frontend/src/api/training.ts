@@ -141,6 +141,7 @@ export interface LearnerFilter {
   q?: string
   departmentIds?: number[]
   positionIds?: number[]
+  hiredWithinDays?: number
   courseId?: number
   classId?: number
   learningPathId?: number

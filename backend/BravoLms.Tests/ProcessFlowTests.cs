@@ -277,6 +277,11 @@ public class ProcessFlowTests(DatabaseFixture db, ApiTestHost host) : IClassFixt
             await Set(users[1].UserId, posA);
             await Set(users[2].UserId, posB);
             await Set(others[0].UserId, posA);
+            // Vào làm: hôm nay, 45 ngày trước; những người còn lại chưa khai
+            var today = ClassRules.LocalDate(DateTime.UtcNow);
+            async Task Hired(int userId, int days) => await ctx.Users.Where(u => u.UserId == userId).ExecuteUpdateAsync(u => u.SetProperty(x => x.HireDate, today.AddDays(-days)));
+            await Hired(users[0].UserId, 0);
+            await Hired(users[2].UserId, 45);
         }
         async Task<int[]> Find(string query) =>
             (await tm.GetFromJsonAsync<LearnerList>($"/api/assignments/learners?{query}"))!.Items.Select(i => i.UserId).ToArray();
@@ -287,6 +292,10 @@ public class ProcessFlowTests(DatabaseFixture db, ApiTestHost host) : IClassFixt
         (await Find($"departmentIds={dept}&positionIds={posA}&positionIds={posB}")).Should().HaveCount(4);
         (await Find($"departmentIds={other}&positionIds={posB}")).Should().BeEmpty();
         (await Find($"departmentIds={dept}&q={users[3].Username}")).Should().Equal(users[3].UserId);
+
+        (await Find($"departmentIds={dept}&hiredWithinDays=30")).Should().Equal(users[0].UserId);
+        (await Find($"departmentIds={dept}&hiredWithinDays=60")).Should().BeEquivalentTo([users[0].UserId, users[2].UserId]);
+        (await Find($"departmentIds={dept}&hiredWithinDays=60&positionIds={posB}")).Should().Equal(users[2].UserId);
 
         // Giao cho 4 người chọn tay rồi lọc người chưa có khóa
         var picked = users.Select(u => u.UserId).ToArray();

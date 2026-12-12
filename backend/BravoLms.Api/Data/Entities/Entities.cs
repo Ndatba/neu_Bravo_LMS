@@ -45,6 +45,8 @@ public class User : Auditable
     [Unicode(false), MaxLength(150)] public string Email { get; set; } = "";
     public int DepartmentId { get; set; }
     public int? PositionId { get; set; }
+    /// <summary>Ngày vào làm, để tìm nhân viên mới khi giao học; trống = chưa khai.</summary>
+    public DateOnly? HireDate { get; set; }
     [Unicode(false), MaxLength(20)] public string Status { get; set; } = Domain.UserStatus.Active;
     public int FailedLoginCount { get; set; }
     public DateTime? LockoutUntil { get; set; }

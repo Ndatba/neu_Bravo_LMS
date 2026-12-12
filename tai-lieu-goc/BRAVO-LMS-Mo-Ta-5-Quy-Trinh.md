@@ -1,10 +1,10 @@
 # Mô tả 5 quy trình nghiệp vụ hệ thống BRAVO LMS
 
-**Phiên bản:** 1.3  
+**Phiên bản:** 1.4  
 **Ngày tổng hợp:** 12/12/2026  
 **Căn cứ:** Sơ đồ BFD 6 nhóm chức năng, Use Case đã thống nhất, file `BRAVO-LMS-5-Activity-Diagram.drawio` và `BRAVO-LMS-Thong-Nhat-Nghiep-Vu-27-Bang.md`.
 
-> **Cập nhật 1.1, 1.2:** Tên bảng gợi ý được thống nhất theo phương án CSDL 27 bảng; bổ sung quy tắc ghi danh dùng chung khi một khóa thuộc nhiều chương trình (AD02). Các nội dung thay đổi được đánh dấu *(cập nhật 1.1)* hoặc *(cập nhật 1.2)*. **Cập nhật 1.3:** bổ sung nhánh hết lượt làm bài, chặn khóa tiên quyết trong chương trình và thông báo khi mở đăng ký, đánh dấu *(cập nhật 1.3)*.
+> **Cập nhật 1.1, 1.2:** Tên bảng gợi ý được thống nhất theo phương án CSDL 27 bảng; bổ sung quy tắc ghi danh dùng chung khi một khóa thuộc nhiều chương trình (AD02). Các nội dung thay đổi được đánh dấu *(cập nhật 1.1)* hoặc *(cập nhật 1.2)*. **Cập nhật 1.3:** bổ sung nhánh hết lượt làm bài, chặn khóa tiên quyết trong chương trình và thông báo khi mở đăng ký, đánh dấu *(cập nhật 1.3)*. **Cập nhật 1.4:** giao bổ sung cho nhân viên mới bằng bộ lọc, đánh dấu *(cập nhật 1.4)*.
 
 > Tài liệu mô tả phương án nghiệp vụ đề xuất cho LMS nội bộ BRAVO, tương ứng từng Activity Diagram AD01–AD05. Những quy tắc chi tiết chưa được xác nhận với doanh nghiệp được ghi chú riêng, không được coi là quy định hiện hành của BRAVO.
 
@@ -208,7 +208,7 @@ stateDiagram-v2
 - Việc mở tự đăng ký không đồng nghĩa với việc tạo lượt ghi danh cho tất cả nhân viên.
 - *(cập nhật 1.1)* Ghi danh thuộc về nhân viên và khóa học, không thuộc về chương trình. Mỗi nhân viên có tối đa một ghi danh đang hiệu lực cho cùng một khóa; nhiều chương trình có thể cùng công nhận một ghi danh.
 - *(cập nhật 1.1)* Ghi danh dùng chung giữ nguyên phiên bản, lớp và hạn của nguồn tạo ra nó. Quá hạn khóa tính theo hạn ghi danh; quá hạn chương trình tính theo hạn của lượt giao chương trình.
-- *(cập nhật 1.1)* Nhân viên vào phòng ban/chức danh sau thời điểm giao không tự động được giao; quản lý đào tạo giao bổ sung.
+- *(cập nhật 1.1)* Nhân viên vào phòng ban/chức danh sau thời điểm giao không tự động được giao; quản lý đào tạo giao bổ sung, dùng bộ lọc nhân viên mới vào làm và người chưa có nội dung để tìm người còn thiếu. *(cập nhật 1.4)*
 
 ### 3.7. Dữ liệu kết quả
 

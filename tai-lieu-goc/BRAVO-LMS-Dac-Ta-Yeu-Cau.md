@@ -1,7 +1,7 @@
 # ĐẶC TẢ YÊU CẦU CHỨC NĂNG VÀ PHI CHỨC NĂNG
 ## Hệ thống quản lý học tập nội bộ BRAVO (BRAVO LMS)
 
-**Phiên bản:** 1.3  
+**Phiên bản:** 1.4  
 **Ngày:** 12/12/2026  
 **Phạm vi:** Corporate LMS hỗ trợ Self-paced và Blended Learning.
 
@@ -12,6 +12,8 @@
 > **Cập nhật 1.2:** Điều chỉnh theo phương án CSDL 27 bảng: bỏ chức năng lưu tài liệu yêu thích; thay các tham số cấu hình riêng của quiz/bài tập/diễn đàn bằng chính sách cố định PL-01 → PL-07. Chi tiết tại `BRAVO-LMS-Thong-Nhat-Nghiep-Vu-27-Bang.md`. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.2)*.
 >
 > **Cập nhật 1.3:** Hết lượt làm bài kiểm tra mà chưa đạt thì chốt điểm cao nhất, không để người học mắc kẹt; khóa tiên quyết trong chương trình được chặn thật; mở đăng ký có thông báo. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.3)*.
+>
+> **Cập nhật 1.4:** Hồ sơ nhân viên có ngày vào làm; khi giao học, QLĐT chọn học viên từ danh sách lọc kết hợp được, gồm lọc nhân viên mới. Các yêu cầu bị thay đổi được đánh dấu *(cập nhật 1.4)*.
 
 ## 1. Mục đích và phạm vi
 
@@ -79,7 +81,7 @@
 | FR01-03 | Hồ sơ cá nhân | Cho phép xem và chỉnh sửa các trường thông tin cá nhân được phép. | ND | M | Người dùng chỉ xem/sửa hồ sơ cá nhân theo quyền; không tự thay đổi mã nhân viên, vai trò hoặc thuộc tính tổ chức quản trị. |
 | FR01-04 | Đổi mật khẩu | Cho phép người dùng thay đổi mật khẩu bằng quy trình xác minh phù hợp. | ND | M | Mật khẩu mới chỉ được chấp nhận khi đầu vào hợp lệ; người không được xác minh không thể đổi mật khẩu tài khoản. |
 | FR01-05 | Thông báo | Hiển thị thông báo phân công, lịch học, hạn học, duyệt nội dung và phản hồi diễn đàn; cho phép đánh dấu đã đọc. | ND | M | Thông báo đến đúng người nhận; trạng thái đọc được lưu; nhấp thông báo dẫn đến tài nguyên tương ứng nếu còn quyền. |
-| FR01-06 | Quản lý tài khoản | Cho phép tạo, cập nhật, kích hoạt, khóa tài khoản và gắn tài khoản với hồ sơ nhân viên. | QTH | M | Tài khoản bị khóa không đăng nhập được; thông tin lịch sử học tập vẫn được bảo toàn. |
+| FR01-06 | Quản lý tài khoản | Cho phép tạo, cập nhật, kích hoạt, khóa tài khoản và gắn tài khoản với hồ sơ nhân viên, gồm ngày vào làm (không bắt buộc) *(cập nhật 1.4)*. | QTH | M | Tài khoản bị khóa không đăng nhập được; thông tin lịch sử học tập vẫn được bảo toàn. |
 | FR01-07 | Cơ cấu tổ chức | Quản lý danh mục phòng ban, chức danh và quan hệ nhân viên với đơn vị. | QTH | M | Có thể phân loại dữ liệu theo phòng ban/chức danh; danh mục đang được tham chiếu không bị xóa tùy tiện. |
 | FR01-08 | Vai trò và phân quyền | Gán hoặc thu hồi một hoặc nhiều vai trò cố định (NV, GV, QLĐT, QTH) cho một tài khoản; quyền của từng vai trò được định nghĩa sẵn; kiểm tra phạm vi nghiệp vụ. *(cập nhật 1.1)* | QTH | M | Một tài khoản có thể học và giảng dạy tại các phạm vi khác nhau; người không có quyền không thực hiện được thao tác qua giao diện hoặc yêu cầu trực tiếp. |
 | FR01-09 | Cấu hình hệ thống | Cấu hình chính sách ứng dụng như loại tệp và giới hạn tải lên, mặc định thông báo và các tham số vận hành. Trong phạm vi hiện tại, thực hiện qua cấu hình triển khai, không có màn hình quản trị. *(cập nhật 1.1)* | QTH | S | Giá trị hợp lệ có hiệu lực theo quy định; cấu hình sai bị từ chối và không làm hỏng cấu hình hiện tại. |
@@ -130,7 +132,7 @@
 | Mã | Chức năng | Yêu cầu chức năng | Tác nhân | Mức | Tiêu chí nghiệm thu |
 |---|---|---|---|:---:|---|
 | FR03-01 | Chương trình đào tạo | Tạo và cập nhật chương trình bao gồm nhiều khóa học, xác định khóa bắt buộc/tùy chọn, thứ tự và điều kiện tiên quyết. | QLĐT | M | Chương trình chứa danh sách khóa hợp lệ; có thể dùng lại một khóa trong nhiều chương trình. Khóa có tiên quyết chỉ mở học khi đã đạt khóa tiên quyết; ghi danh đã bắt đầu học thì không khóa lại. *(cập nhật 1.3)* |
-| FR03-02 | Thiết lập phân công | Lựa chọn khóa hoặc chương trình, cá nhân/nhóm đối tượng và hạn hoàn thành tương ứng. Nhóm đối tượng được chốt thành danh sách nhân viên tại thời điểm giao; mỗi nhân viên có một bản ghi giao học. Nhân viên vào nhóm sau thời điểm giao không tự động được giao. *(cập nhật 1.1)* | QLĐT | M | Hệ thống xác định đúng nhân viên được giao; khóa/chương trình chưa đủ điều kiện triển khai không được giao. |
+| FR03-02 | Thiết lập phân công | Lựa chọn khóa hoặc chương trình, cá nhân/nhóm đối tượng và hạn hoàn thành tương ứng. Nhóm đối tượng được chốt thành danh sách nhân viên tại thời điểm giao; mỗi nhân viên có một bản ghi giao học. Nhân viên vào nhóm sau thời điểm giao không tự động được giao. *(cập nhật 1.1)* Danh sách nhân viên lọc được đồng thời theo phòng ban, chức danh, nhân viên mới vào làm và người chưa có nội dung; QLĐT thêm bớt từng người trước khi xác nhận. *(cập nhật 1.4)* | QLĐT | M | Hệ thống xác định đúng nhân viên được giao; khóa/chương trình chưa đủ điều kiện triển khai không được giao. |
 | FR03-03 | Mở lớp Blended | Tạo lớp từ phiên bản khóa Blended đã xuất bản với mã, thời gian, sức chứa, thông tin tổ chức. | QLĐT | M | Không mở lớp từ khóa chưa xuất bản; lớp gắn đúng phiên bản và có khoảng thời gian hợp lệ. |
 | FR03-04 | Lập lịch và phân công giảng viên lớp | Tạo lịch cho hoạt động đồng bộ, chỉ định giảng viên, địa điểm hoặc link họp; kiểm tra thời gian và tính khả thi cơ bản. | QLĐT | M | Buổi học thuộc đúng phiên bản/lớp và khoảng thời gian lớp; hoạt động đồng bộ bắt buộc được lập lịch trước khi triển khai. |
 | FR03-05 | Công bố tự đăng ký | Cho phép cấu hình đối tượng, thời gian và khả năng tự đăng ký đối với khóa Self-paced hoặc từng lớp Blended. | QLĐT | M | Khóa/lớp mở đăng ký hiển thị đúng đối tượng; khóa/lớp chưa mở hoặc đã đóng không tiếp nhận đăng ký mới. Nhân viên thuộc đối tượng, chưa học và chưa đạt khóa đó, nhận thông báo khi mở. *(cập nhật 1.3)* |

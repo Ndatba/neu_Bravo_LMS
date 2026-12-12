@@ -13,7 +13,7 @@ namespace BravoLms.Api.Features.Admin;
 
 public record UserListItem(int UserId, string EmployeeCode, string Username, string FullName, string Email,
     int DepartmentId, string DepartmentName, int? PositionId, string? PositionName, string Status,
-    bool IsTemporarilyLocked, DateTime? LastLoginAt, string[] Roles);
+    bool IsTemporarilyLocked, DateTime? LastLoginAt, string[] Roles, DateOnly? HireDate);
 
 public class UserQuery
 {
@@ -34,14 +34,16 @@ public record CreateUserRequest(
     int DepartmentId,
     int? PositionId,
     [Required] string[] Roles,
-    [Required, MaxLength(128)] string InitialPassword);
+    [Required, MaxLength(128)] string InitialPassword,
+    DateOnly? HireDate = null);
 
 public record UpdateUserRequest(
     [Required, MaxLength(20)] string EmployeeCode,
     [Required, MaxLength(150)] string FullName,
     [Required, EmailAddress, MaxLength(150)] string Email,
     int DepartmentId,
-    int? PositionId);
+    int? PositionId,
+    DateOnly? HireDate = null);
 
 public record SetRolesRequest([Required] string[] Roles);
 
@@ -91,7 +93,7 @@ public partial class UsersController(AppDbContext db, ScopeService scope, IPassw
         if (PasswordPolicy.Validate(req.InitialPassword, username) is { } pwError) throw new BusinessException(pwError);
 
         var user = new User { Username = username, PasswordChangedAt = Clock.UtcNowSeconds() };
-        await ApplyAsync(user, req.EmployeeCode, req.FullName, req.Email, req.DepartmentId, req.PositionId, ct);
+        await ApplyAsync(user, req.EmployeeCode, req.FullName, req.Email, req.DepartmentId, req.PositionId, req.HireDate, ct);
         if (await db.Users.AnyAsync(u => u.Username == username, ct))
             throw new BusinessException("Tên đăng nhập đã tồn tại.", StatusCodes.Status409Conflict);
 
@@ -110,10 +112,10 @@ public partial class UsersController(AppDbContext db, ScopeService scope, IPassw
     public async Task<ActionResult<UserListItem>> Update(int id, UpdateUserRequest req, CancellationToken ct)
     {
         var user = await db.Users.SingleOrDefaultAsync(u => u.UserId == id, ct) ?? throw NotFoundError();
-        var before = new { user.EmployeeCode, user.FullName, user.Email, user.DepartmentId, user.PositionId };
-        await ApplyAsync(user, req.EmployeeCode, req.FullName, req.Email, req.DepartmentId, req.PositionId, ct);
+        var before = new { user.EmployeeCode, user.FullName, user.Email, user.DepartmentId, user.PositionId, user.HireDate };
+        await ApplyAsync(user, req.EmployeeCode, req.FullName, req.Email, req.DepartmentId, req.PositionId, req.HireDate, ct);
         audit.Log("USER_UPDATE", "User", id,
-            data: new { before, after = new { user.EmployeeCode, user.FullName, user.Email, user.DepartmentId, user.PositionId } });
+            data: new { before, after = new { user.EmployeeCode, user.FullName, user.Email, user.DepartmentId, user.PositionId, user.HireDate } });
         await db.SaveChangesAsync(ct);
         return await Get(id, ct);
     }
@@ -198,11 +200,11 @@ public partial class UsersController(AppDbContext db, ScopeService scope, IPassw
         return q.Select(u => new UserListItem(u.UserId, u.EmployeeCode, u.Username, u.FullName, u.Email,
             u.DepartmentId, u.Department!.Name, u.PositionId, u.Position!.Name, u.Status,
             u.LockoutUntil != null && u.LockoutUntil > now, u.LastLoginAt,
-            u.Roles.OrderBy(r => r.RoleCode).Select(r => r.RoleCode).ToArray()));
+            u.Roles.OrderBy(r => r.RoleCode).Select(r => r.RoleCode).ToArray(), u.HireDate));
     }
 
     private async Task ApplyAsync(User user, string employeeCode, string fullName, string email, int departmentId,
-        int? positionId, CancellationToken ct)
+        int? positionId, DateOnly? hireDate, CancellationToken ct)
     {
         var code = employeeCode.Trim().ToUpperInvariant();
         var mail = email.Trim().ToLowerInvariant();
@@ -221,6 +223,7 @@ public partial class UsersController(AppDbContext db, ScopeService scope, IPassw
         user.Email = mail;
         user.DepartmentId = departmentId;
         user.PositionId = positionId;
+        user.HireDate = hireDate;
     }
 
     private static string[] NormalizeRoles(string[] roles)

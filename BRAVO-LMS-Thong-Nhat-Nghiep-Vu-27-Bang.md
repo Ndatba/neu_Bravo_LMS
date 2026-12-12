@@ -65,7 +65,7 @@ Báo cáo (F06) không có bảng riêng; mọi chỉ tiêu được tính từ 
 
 | Mã | Nội dung | Quy tắc thống nhất mới | Yêu cầu liên quan |
 |---|---|---|---|
-| S-01 | Tài khoản và nhân viên | Mỗi nhân viên có đúng **một** bản ghi Users kèm thông tin hồ sơ. Nhân viên nghỉ việc → khóa tài khoản, không xóa | FR01-03, FR01-06 |
+| S-01 | Tài khoản và nhân viên | Mỗi nhân viên có đúng **một** bản ghi Users kèm thông tin hồ sơ, gồm ngày vào làm (có thể trống) để nhận ra nhân viên mới *(cập nhật 1.4)*. Nhân viên nghỉ việc → khóa tài khoản, không xóa | FR01-03, FR01-06 |
 | S-02 | Danh mục | Danh mục khóa học và danh mục tài liệu là hai cây riêng trong cùng bảng, phân biệt bằng `CategoryType`; không dùng chéo | FR02-01 |
 | S-03 | Lịch sử kiểm duyệt | CourseVersions/Documents chỉ giữ **trạng thái và phản hồi gần nhất**; toàn bộ lịch sử gửi duyệt, yêu cầu sửa, xuất bản tra cứu qua AuditLogs | FR02-07, FR02-08, FR02-12 |
 | S-04 | Điều kiện tiên quyết | Mỗi hoạt động có **tối đa 1** hoạt động tiên quyết (cùng phiên bản). Hỗ trợ chuỗi A → B → C; không hỗ trợ điều kiện "B cần cả A1 và A2" | FR02-04, FR04-03 |

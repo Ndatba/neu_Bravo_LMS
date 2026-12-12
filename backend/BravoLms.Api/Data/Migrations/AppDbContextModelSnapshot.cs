@@ -1765,6 +1765,9 @@ namespace BravoLms.Api.Data.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
+                    b.Property<DateOnly?>("HireDate")
+                        .HasColumnType("date");
+
                     b.Property<DateTime?>("LastLoginAt")
                         .HasColumnType("datetime2(0)");
 

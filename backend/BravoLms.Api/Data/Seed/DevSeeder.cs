@@ -44,6 +44,7 @@ public static class DevSeeder
             {
                 EmployeeCode = code, Username = username, FullName = name, Email = $"{username}@bravo.test",
                 DepartmentId = d.DepartmentId, PositionId = p.PositionId, PasswordChangedAt = now.AddDays(-30),
+                HireDate = DateOnly.FromDateTime(now).AddDays(-500),
             };
             u.PasswordHash = hasher.HashPassword(u, DemoPassword);
             u.Roles = roles.Select(r => new UserRole { RoleCode = r, GrantedAt = now }).ToList();

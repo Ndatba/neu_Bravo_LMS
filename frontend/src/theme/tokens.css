@@ -305,6 +305,15 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
 .bravo-post.is-hidden { background: var(--bravo-bg-neutral); }
 
 /* Thanh lưu của bảng nhập liệu dài (điểm danh) */
+/* Chọn học viên khi giao học: bảng lọc bên trái, danh sách đã chọn bên phải */
+.bravo-picker { display: grid; gap: var(--bravo-space-4); }
+.bravo-picker > * { min-width: 0; }
+.bravo-picker-switch { display: inline-flex; align-items: center; gap: var(--bravo-space-2); cursor: pointer; }
+.bravo-picker-chosen { align-self: start; padding: var(--bravo-space-3); border: 1px solid var(--bravo-border); border-radius: var(--bravo-radius); background: var(--bravo-bg-subtle); }
+.bravo-picker-chosen ul { max-height: 420px; margin: var(--bravo-space-2) 0 0; padding: 0; overflow-y: auto; list-style: none; }
+.bravo-picker-chosen li { display: flex; align-items: center; justify-content: space-between; gap: var(--bravo-space-2); padding-block: 2px; border-top: 1px solid var(--bravo-border); overflow-wrap: anywhere; }
+.bravo-picker-chosen p { margin: var(--bravo-space-2) 0 0; }
+@media (min-width: 1200px) { .bravo-picker { grid-template-columns: minmax(0, 1fr) 280px; } }
 .bravo-save-bar { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--bravo-space-2) var(--bravo-space-3); padding-block: var(--bravo-space-3); background: var(--bravo-bg-surface); border-top: 1px solid var(--bravo-border); }
 /* Đầu trang soạn khóa: trạng thái phiên bản và nút gửi duyệt luôn thấy khi cuộn */
 @media (min-width: 992px) {

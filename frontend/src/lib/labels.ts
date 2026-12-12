@@ -218,6 +218,13 @@ export const ASSIGN_SITUATION: StatusMap = {
   SKIPPED: ['Không ghi danh', 'default'],
 }
 
+/** Nhân viên đã có nội dung đang giao hay chưa (bảng chọn học viên). */
+export const CONTENT_STATE: StatusMap = {
+  ASSIGNED: ['Đã được giao', 'default'],
+  LEARNING: ['Đang học', 'processing'],
+  PASSED: ['Đã đạt', 'success'],
+}
+
 export const TARGET_TYPES: Record<string, string> = {
   ALL: 'Toàn công ty',
   DEPARTMENT: 'Phòng ban',

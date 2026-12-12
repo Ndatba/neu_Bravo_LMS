@@ -133,7 +133,13 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    search?: string;
+                    Q?: string;
+                    DepartmentIds?: number[];
+                    PositionIds?: number[];
+                    CourseId?: number;
+                    ClassId?: number;
+                    LearningPathId?: number;
+                    WithoutContent?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -147,9 +153,9 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["LearnerOption"][];
-                        "application/json": components["schemas"]["LearnerOption"][];
-                        "text/json": components["schemas"]["LearnerOption"][];
+                        "text/plain": components["schemas"]["LearnerList"];
+                        "application/json": components["schemas"]["LearnerList"];
+                        "text/json": components["schemas"]["LearnerList"];
                     };
                 };
             };
@@ -8347,13 +8353,20 @@ export interface components {
             /** Format: int32 */
             resumeActivityId?: number | null;
         };
+        LearnerList: {
+            /** Format: int32 */
+            total: number;
+            items: components["schemas"]["LearnerOption"][];
+        };
         LearnerOption: {
             /** Format: int32 */
             userId: number;
+            employeeCode: string;
             fullName: string;
             username: string;
             departmentName?: string | null;
             positionName?: string | null;
+            contentState?: string | null;
         };
         LearnerRow: {
             /** Format: int32 */

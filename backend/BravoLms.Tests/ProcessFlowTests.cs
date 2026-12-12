@@ -255,4 +255,46 @@ public class ProcessFlowTests(DatabaseFixture db, ApiTestHost host) : IClassFixt
             (await LinkFor(owner)).Should().Be("/my/courses");
         }
     }
+
+    [Fact(DisplayName = "Chọn học viên: lọc đồng thời phòng ban và chức danh, gồm phòng ban con; lọc người chưa có nội dung")]
+    public async Task Learner_picker_combines_filters()
+    {
+        var tm = await host.LoginAsync("qldt");
+        var sql = await CourseIdAsync(tm, "SQL-101");
+        var (dept, users) = await NewTeamAsync(4);
+        var (other, others) = await NewTeamAsync(1);
+        int posA, posB;
+        await using (var ctx = db.CreateContext())
+        {
+            var positions = Enumerable.Range(0, 2).Select(i => new Position { Code = $"PF{Suffix()}", Name = $"Chức danh {Suffix()}" }).ToArray();
+            ctx.Positions.AddRange(positions);
+            await ctx.SaveChangesAsync();
+            (posA, posB) = (positions[0].PositionId, positions[1].PositionId);
+            // Phòng thứ hai là phòng ban trực thuộc phòng thứ nhất
+            await ctx.Departments.Where(d => d.DepartmentId == other).ExecuteUpdateAsync(u => u.SetProperty(d => d.ParentId, dept));
+            async Task Set(int userId, int pos) => await ctx.Users.Where(u => u.UserId == userId).ExecuteUpdateAsync(u => u.SetProperty(x => x.PositionId, pos));
+            await Set(users[0].UserId, posA);
+            await Set(users[1].UserId, posA);
+            await Set(users[2].UserId, posB);
+            await Set(others[0].UserId, posA);
+        }
+        async Task<int[]> Find(string query) =>
+            (await tm.GetFromJsonAsync<LearnerList>($"/api/assignments/learners?{query}"))!.Items.Select(i => i.UserId).ToArray();
+
+        (await Find($"departmentIds={dept}")).Should().HaveCount(5);
+        (await Find($"departmentIds={dept}&positionIds={posA}")).Should().BeEquivalentTo([users[0].UserId, users[1].UserId, others[0].UserId]);
+        (await Find($"departmentIds={other}&positionIds={posA}")).Should().Equal(others[0].UserId);
+        (await Find($"departmentIds={dept}&positionIds={posA}&positionIds={posB}")).Should().HaveCount(4);
+        (await Find($"departmentIds={other}&positionIds={posB}")).Should().BeEmpty();
+        (await Find($"departmentIds={dept}&q={users[3].Username}")).Should().Equal(users[3].UserId);
+
+        // Giao cho 4 người chọn tay rồi lọc người chưa có khóa
+        var picked = users.Select(u => u.UserId).ToArray();
+        var preview = await Ok<AssignPreview>(await tm.PostAsJsonAsync("/api/assignments/preview", new AssignRequest(sql, null, null, TargetTypes.User, picked, null, null)));
+        preview.TargetLabel.Should().StartWith("4 nhân viên – Phòng kiểm thử");
+        await Ok<AssignResult>(await tm.PostAsJsonAsync("/api/assignments", new AssignRequest(sql, null, null, TargetTypes.User, picked, null, null)));
+        (await Find($"departmentIds={dept}&courseId={sql}&withoutContent=true")).Should().Equal(others[0].UserId);
+        (await tm.GetFromJsonAsync<LearnerList>($"/api/assignments/learners?departmentIds={dept}&courseId={sql}"))!.Items
+            .Count(i => i.ContentState == "LEARNING").Should().Be(4);
+    }
 }

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, qs } from './http'
 import type {
-  AssignOptions, AssignPreview, AssignRequest, AssignResult, BatchDetail, BatchListItem, EnrollmentDetail, EnrollmentListItem, LearnerOption, OpenRequest,
+  AssignOptions, AssignPreview, AssignRequest, AssignResult, BatchDetail, BatchListItem, EnrollmentDetail, EnrollmentListItem, LearnerList, OpenRequest,
   ClassDetail, ClassHistoryItem, ClassListItem, ClassSource, CreateClassRequest, CreatePathRequest, InstructorAssignmentItem,
   Paged, PathCourseItem, PathDetail, PathListItem, SessionRequest, UpdateClassRequest, UpdatePathRequest,
 } from './types'
@@ -137,11 +137,22 @@ export function useAssignOptions() {
   return useQuery({ queryKey: ['assign', 'options'], queryFn: () => api<AssignOptions>('/api/assignments/options') })
 }
 
-export function useLearners(search: string, enabled: boolean) {
+export interface LearnerFilter {
+  q?: string
+  departmentIds?: number[]
+  positionIds?: number[]
+  courseId?: number
+  classId?: number
+  learningPathId?: number
+  withoutContent?: boolean
+}
+
+export function useLearners({ departmentIds, positionIds, ...f }: LearnerFilter) {
+  const many = [...(departmentIds ?? []).map((id) => `departmentIds=${id}`), ...(positionIds ?? []).map((id) => `positionIds=${id}`)].join('&')
+  const one = qs({ ...f })
   return useQuery({
-    queryKey: ['assign', 'learners', search],
-    queryFn: () => api<LearnerOption[]>(`/api/assignments/learners${qs({ search })}`),
-    enabled,
+    queryKey: ['assign', 'learners', f, departmentIds, positionIds],
+    queryFn: () => api<LearnerList>(`/api/assignments/learners${one}${many && (one ? '&' : '?') + many}`),
     placeholderData: keepPreviousData,
   })
 }

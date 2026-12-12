@@ -57,8 +57,13 @@ test('AD02 – mở lớp, lập lịch và giao học', async ({ duLieu, dangNh
     await qldt.locator('#kind').getByText(loai, { exact: true }).click()
     await chon(qldt.getByLabel(o), ma, true)
     await qldt.getByRole('button', { name: 'Tiếp' }).click()
-    await qldt.getByText('Cá nhân', { exact: true }).click()
-    for (const u of nguoi) await chon(qldt.getByLabel('Nhân viên', { exact: true }), u, true)
+    for (const u of nguoi) {
+      const tim = qldt.getByLabel('Tìm nhân viên')
+      await tim.fill(u)
+      await tim.press('Enter')
+      await qldt.getByRole('row').filter({ hasText: u }).getByRole('checkbox').check()
+    }
+    await expect(qldt.getByText(`Đã chọn ${nguoi.length} người`)).toBeVisible()
     await qldt.getByRole('button', { name: 'Tiếp' }).click()
     await qldt.getByRole('button', { name: 'Xem trước' }).click()
   }

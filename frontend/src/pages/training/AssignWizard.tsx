@@ -5,29 +5,27 @@ import {
 } from 'antd'
 import type { ColumnsType } from 'antd/es/table'
 import type { Dayjs } from 'dayjs'
-import { useDepartments, usePositions } from '../../api/admin'
-import { useAssign, useAssignOptions, useLearners, usePreviewAssign } from '../../api/training'
-import type { AssignPreview, AssignRequest, PlanUserDto } from '../../api/types'
+import { useAssign, useAssignOptions, usePreviewAssign } from '../../api/training'
+import type { AssignPreview, AssignRequest, LearnerOption, PlanUserDto } from '../../api/types'
 import PageHeader from '../../components/PageHeader'
 import StatusTag, { LabelTag } from '../../components/StatusTag'
 import { ASSIGN_SITUATION } from '../../lib/labels'
 import dayjs, { fmtDate } from '../../lib/time'
+import LearnerPicker from './LearnerPicker'
 
 interface Values {
   kind: 'COURSE' | 'CLASS' | 'PATH'
   courseId?: number
   classId?: number
   pathId?: number
-  targetType: 'ALL' | 'DEPARTMENT' | 'POSITION' | 'USER'
-  targetIds?: number[]
-  users?: { value: number; label: string }[]
+  users?: LearnerOption[]
   dueDate?: Dayjs | null
   classes?: Record<string, number | undefined>
 }
 
 const STEP_FIELDS: (keyof Values)[][] = [
   ['kind', 'courseId', 'classId', 'pathId'],
-  ['targetType', 'targetIds', 'users'],
+  ['users'],
   ['dueDate', 'classes'],
 ]
 
@@ -41,7 +39,7 @@ function fromUrl(p: URLSearchParams): Partial<Values> {
 }
 
 /**
- * AD02 — trình giao học 4 bước: nội dung → đối tượng → hạn (và lớp cho khóa học kết hợp) → xem trước T1–T4 rồi xác nhận.
+ * AD02 — trình giao học 4 bước: nội dung → học viên → hạn (và lớp cho khóa học kết hợp) → xem trước T1–T4 rồi xác nhận.
  * Danh sách nhân viên được chốt ngay khi xác nhận (FR03-02); máy chủ tính lại đúng kế hoạch đã xem trước.
  */
 export default function AssignWizard() {
@@ -51,24 +49,23 @@ export default function AssignWizard() {
   const [step, setStep] = useState(0)
   const [preview, setPreview] = useState<AssignPreview>()
   const [previewError, setPreviewError] = useState<string>()
-  const [learnerSearch, setLearnerSearch] = useState('')
   const navigate = useNavigate()
   const { message } = App.useApp()
 
   const kind = Form.useWatch('kind', form)
   const pathId = Form.useWatch('pathId', form)
   const classId = Form.useWatch('classId', form)
-  const targetType = Form.useWatch('targetType', form)
+  const courseId = Form.useWatch('courseId', form)
   const { data: options } = useAssignOptions()
-  const { data: departments } = useDepartments()
-  const { data: positions } = usePositions()
-  const { data: learners, isFetching: searching } = useLearners(learnerSearch, targetType === 'USER')
   const previewM = usePreviewAssign()
   const assign = useAssign()
 
   const path = options?.paths.find((p) => p.learningPathId === pathId)
   const cls = options?.classes.find((c) => c.classId === classId)
   const blended = useMemo(() => path?.courses.filter((c) => c.deliveryMode === 'BLENDED') ?? [], [path])
+
+  // Nội dung đang giao, để bảng chọn học viên cho biết ai đã có
+  const content = kind === 'COURSE' ? { courseId } : kind === 'CLASS' ? { classId } : { learningPathId: pathId }
 
   const choosePath = (id?: number) => {
     const days = options?.paths.find((p) => p.learningPathId === id)?.defaultDurationDays
@@ -91,22 +88,32 @@ export default function AssignWizard() {
     courseId: v.kind === 'COURSE' ? v.courseId : null,
     classId: v.kind === 'CLASS' ? v.classId : null,
     learningPathId: v.kind === 'PATH' ? v.pathId : null,
-    targetType: v.targetType,
-    targetIds: v.targetType === 'ALL' ? null : v.targetType === 'USER' ? (v.users ?? []).map((u) => u.value) : v.targetIds,
+    targetType: 'USER',
+    targetIds: (v.users ?? []).map((u) => u.userId),
     dueDate: v.dueDate ? v.dueDate.format('YYYY-MM-DD') : null,
     classes: v.kind === 'PATH'
       ? Object.entries(v.classes ?? {}).filter(([, id]) => id).map(([courseId, id]) => ({ courseId: Number(courseId), classId: id! }))
       : null,
   })
 
-  const next = async () => {
-    await form.validateFields(STEP_FIELDS[step])
-    if (step < 2) return setStep(step + 1)
+  const runPreview = () => {
     setPreviewError(undefined)
     previewM.mutate(toRequest(form.getFieldsValue(true)), {
       onSuccess: (p) => { setPreview(p); setStep(3) },
-      onError: (e) => setPreviewError(e.message),
+      onError: (e) => { setPreviewError(e.message); setStep(2) },
     })
+  }
+  const next = async () => {
+    await form.validateFields(STEP_FIELDS[step])
+    if (step < 2) setStep(step + 1)
+    else runPreview()
+  }
+  /** Bỏ một người ngay ở bước xem trước: máy chủ tính lại số chỗ và cảnh báo. Không còn ai thì về bước chọn học viên. */
+  const removeUser = (id: number) => {
+    const users = (form.getFieldValue('users') as LearnerOption[]).filter((u) => u.userId !== id)
+    form.setFieldValue('users', users)
+    if (users.length === 0) setStep(1)
+    else runPreview()
   }
 
   const confirm = () => assign.mutate(toRequest(form.getFieldsValue(true)), {
@@ -123,9 +130,9 @@ export default function AssignWizard() {
     <PageHeader title="Giao học" parents={[['Triển khai đào tạo', '/manage/assign']]} />
     <Card>
       <Steps current={step} style={{ marginBottom: 24 }} items={[
-        { title: 'Nội dung' }, { title: 'Đối tượng' }, { title: 'Hạn và lớp' }, { title: 'Xem trước và xác nhận' },
+        { title: 'Nội dung' }, { title: 'Học viên' }, { title: 'Hạn và lớp' }, { title: 'Xem trước và xác nhận' },
       ]} />
-      <Form form={form} layout="vertical" style={{ maxWidth: 760 }} initialValues={{ ...initial, targetType: 'DEPARTMENT' }}
+      <Form form={form} layout="vertical" style={{ maxWidth: step === 1 ? undefined : 760 }} initialValues={{ ...initial, users: [] }}
         onValuesChange={() => setPreview(undefined)}>
         {/* Bước 1 — nội dung */}
         <div style={show(0)}>
@@ -169,29 +176,10 @@ export default function AssignWizard() {
 
         {/* Bước 2 — đối tượng */}
         <div style={show(1)}>
-          <Form.Item name="targetType" label="Đối tượng"
-            extra="Danh sách nhân viên được chốt lúc xác nhận; người vào phòng ban/chức danh sau đó không tự được giao.">
-            <Radio.Group optionType="button" options={[
-              { value: 'DEPARTMENT', label: 'Phòng ban' }, { value: 'POSITION', label: 'Chức danh' },
-              { value: 'USER', label: 'Cá nhân' }, { value: 'ALL', label: 'Toàn công ty' },
-            ]} />
+          <Form.Item name="users" label="Học viên" rules={[{ required: true, type: 'array', min: 1, message: 'Chọn ít nhất một học viên' }]}
+            extra="Lọc phòng ban và chức danh cùng lúc để ra đúng nhóm; phòng ban gồm cả phòng ban trực thuộc. Danh sách được chốt khi xác nhận, người vào công ty sau đó cần giao bổ sung.">
+            <LearnerPicker content={content} />
           </Form.Item>
-          {(targetType === 'DEPARTMENT' || targetType === 'POSITION') && (
-            <Form.Item name="targetIds" label={targetType === 'DEPARTMENT' ? 'Phòng ban (gồm cả phòng ban trực thuộc)' : 'Chức danh'}
-              rules={[{ required: true, message: 'Chọn ít nhất một mục' }]}>
-              <Select mode="multiple" optionFilterProp="label"
-                options={targetType === 'DEPARTMENT'
-                  ? departments?.filter((d) => d.isActive).map((d) => ({ value: d.departmentId, label: d.name }))
-                  : positions?.filter((p) => p.isActive).map((p) => ({ value: p.positionId, label: p.name }))} />
-            </Form.Item>
-          )}
-          {targetType === 'USER' && (
-            <Form.Item name="users" label="Nhân viên" rules={[{ required: true, message: 'Chọn ít nhất một nhân viên' }]}>
-              <Select mode="multiple" labelInValue showSearch filterOption={false} onSearch={setLearnerSearch} loading={searching}
-                placeholder="Gõ tên, tài khoản hoặc mã nhân viên"
-                options={learners?.map((u) => ({ value: u.userId, label: `${u.fullName} (${u.username})${u.departmentName ? ` – ${u.departmentName}` : ''}` }))} />
-            </Form.Item>
-          )}
         </div>
 
         {/* Bước 3 — hạn và lớp */}
@@ -214,14 +202,14 @@ export default function AssignWizard() {
       </Form>
 
       {/* Bước 4 — xem trước */}
-      {step === 3 && preview && <PreviewView preview={preview} />}
+      {step === 3 && preview && <PreviewView preview={preview} busy={previewM.isPending} onRemove={removeUser} />}
 
       <Space style={{ marginTop: 16 }}>
         {step > 0 ? <Button onClick={() => setStep(step - 1)}>Quay lại</Button> : <Button onClick={() => navigate('/manage/assign')}>Hủy</Button>}
         {step < 3 && <Button type="primary" onClick={next} loading={previewM.isPending}>{step === 2 ? 'Xem trước' : 'Tiếp'}</Button>}
         {step === 3 && preview && (
           <Button type="primary" onClick={confirm} loading={assign.isPending}
-            disabled={preview.issues.length > 0 || preview.summary.USERS === 0}>
+            disabled={previewM.isPending || preview.issues.length > 0 || preview.summary.USERS === 0}>
             Xác nhận giao cho {preview.summary.USERS} nhân viên
           </Button>
         )}
@@ -236,7 +224,7 @@ function classLabel(c: { code: string; courseCode: string; startDate: string; en
   return `${c.code} – ${c.courseCode} (${fmtDate(c.startDate)} – ${fmtDate(c.endDate)}, ${seats})`
 }
 
-function PreviewView({ preview }: { preview: AssignPreview }) {
+function PreviewView({ preview, busy, onRemove }: { preview: AssignPreview; busy: boolean; onRemove: (userId: number) => void }) {
   const s = preview.summary
   const columns: ColumnsType<PlanUserDto> = [
     {
@@ -266,6 +254,10 @@ function PreviewView({ preview }: { preview: AssignPreview }) {
         )
       },
     })),
+    {
+      title: 'Thao tác', key: 'remove', width: 90, align: 'right',
+      render: (_, u) => <Button size="small" type="text" disabled={busy} aria-label={`Bỏ ${u.fullName} khỏi đợt giao`} onClick={() => onRemove(u.userId)}>Bỏ</Button>,
+    },
   ]
   return (
     <>

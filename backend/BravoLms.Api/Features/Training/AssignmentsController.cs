@@ -17,7 +17,28 @@ public record OptionClass(int ClassId, string Code, string Name, int CourseId, s
 public record OptionPathCourse(int CourseId, string Code, string Name, string DeliveryMode, bool IsRequired, bool AcceptPriorResult);
 public record OptionPath(int LearningPathId, string Code, string Name, int? DefaultDurationDays, OptionPathCourse[] Courses);
 public record AssignOptions(OptionCourse[] Courses, OptionClass[] Classes, OptionPath[] Paths);
-public record LearnerOption(int UserId, string FullName, string Username, string? DepartmentName, string? PositionName);
+/// <summary><c>ContentState</c> theo nội dung đang giao: <c>ASSIGNED</c> (đã giao chương trình), <c>LEARNING</c>, <c>PASSED</c> hoặc null = chưa có.</summary>
+public record LearnerOption(int UserId, string EmployeeCode, string FullName, string Username, string? DepartmentName, string? PositionName, string? ContentState);
+
+/// <summary>Người khớp bộ lọc; <c>Total</c> lớn hơn số dòng khi vượt giới hạn trả về.</summary>
+public record LearnerList(int Total, List<LearnerOption> Items);
+
+/// <summary>
+/// Bộ lọc chọn học viên. Các điều kiện kết hợp VÀ với nhau (thuộc phòng ban <b>và</b> giữ chức danh); nhiều giá trị trong một điều kiện là HOẶC.
+/// Phòng ban gồm cả phòng ban trực thuộc.
+/// </summary>
+public class LearnerFilter
+{
+    public string? Q { get; set; }
+    public int[]? DepartmentIds { get; set; }
+    public int[]? PositionIds { get; set; }
+    /// <summary>Nội dung đang giao, để biết ai đã có.</summary>
+    public int? CourseId { get; set; }
+    public int? ClassId { get; set; }
+    public int? LearningPathId { get; set; }
+    /// <summary>Chỉ người chưa được giao, chưa học và chưa đạt nội dung đó.</summary>
+    public bool WithoutContent { get; set; }
+}
 
 // ───────── giao học ─────────
 public record ClassChoice(int CourseId, int ClassId);
@@ -126,19 +147,41 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
             pathCourses.Where(x => x.LearningPathId == p.LearningPathId).Select(x => x.Item).ToArray())).ToArray());
     }
 
-    /// <summary>Tìm nhân viên đang hoạt động (có vai trò Nhân viên) để giao cá nhân.</summary>
+    private const int MaxLearners = 2000;
+
+    /// <summary>Nhân viên đang hoạt động (có vai trò Nhân viên) khớp bộ lọc, để QLĐT thêm bớt từng người trước khi giao.</summary>
     [HttpGet("learners")]
-    public async Task<List<LearnerOption>> Learners([FromQuery] string? search, CancellationToken ct)
+    public async Task<LearnerList> Learners([FromQuery] LearnerFilter f, CancellationToken ct)
     {
         var query = Learners();
-        if (!string.IsNullOrWhiteSpace(search))
+        if (!string.IsNullOrWhiteSpace(f.Q))
         {
-            var kw = search.Trim();
+            var kw = f.Q.Trim();
             query = query.Where(u => u.FullName.Contains(kw) || u.Username.Contains(kw) || u.EmployeeCode.Contains(kw));
         }
-        return await query.OrderBy(u => u.FullName).Take(50)
-            .Select(u => new LearnerOption(u.UserId, u.FullName, u.Username, u.Department!.Name, u.Position!.Name))
+        if (f.DepartmentIds is { Length: > 0 }) query = await InDepartmentsAsync(query, f.DepartmentIds, ct);
+        if (f.PositionIds is { Length: > 0 } positions) query = query.Where(u => u.PositionId != null && positions.Contains(u.PositionId.Value));
+
+        var pathId = f.LearningPathId;
+        var courseId = f.CourseId ?? (f.ClassId is { } k
+            ? await db.Classes.Where(c => c.ClassId == k).Select(c => (int?)c.CourseId).SingleOrDefaultAsync(ct) : null);
+        var rows = query.Select(u => new
+        {
+            User = u,
+            State = pathId != null && db.TrainingAssignments.Any(t => t.Mode == AssignmentModes.Assign && t.Status == AssignmentStatus.Active
+                                                                      && t.LearningPathId == pathId && t.TargetId == u.UserId) ? "ASSIGNED"
+                : courseId != null && db.Enrollments.Any(e => e.UserId == u.UserId && e.CourseId == courseId
+                                                              && EnrollmentStatus.Active.Contains(e.Status)) ? "LEARNING"
+                : courseId != null && db.Enrollments.Any(e => e.UserId == u.UserId && e.CourseId == courseId
+                                                              && e.Status == EnrollmentStatus.Completed) ? "PASSED" : null,
+        });
+        if (f.WithoutContent) rows = rows.Where(r => r.State == null);
+        var total = await rows.CountAsync(ct);
+        var items = await rows.OrderBy(r => r.User.Department!.Name).ThenBy(r => r.User.FullName).ThenBy(r => r.User.UserId).Take(MaxLearners)
+            .Select(r => new LearnerOption(r.User.UserId, r.User.EmployeeCode, r.User.FullName, r.User.Username, r.User.Department!.Name,
+                r.User.Position!.Name, r.State))
             .ToListAsync(ct);
+        return new LearnerList(total, items);
     }
 
     /// <summary>Xem trước: danh sách nhân viên được chốt và tình huống T1–T4 của từng khóa (FR03-09, AD02-A6).</summary>
@@ -527,6 +570,10 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
             ? $"{targets.Count} nhân viên"
             : string.Join(", ", targets.Select(t => t.Label));
         var learners = await LearnersOfAsync(req.TargetType, targets.Select(t => t.Id).ToArray(), ct);
+        // Chọn từng người: ghi kèm phòng ban để nhận ra đợt giao trong danh sách
+        if (req.TargetType == TargetTypes.User && learners.Count > 3
+            && learners.Select(l => l.DepartmentName).Distinct().ToList() is { Count: <= 2 } names)
+            plan.TargetLabel += " – " + string.Join(", ", names);
         if (learners.Count == 0) plan.Issues.Add("Không có nhân viên đang hoạt động nào thuộc đối tượng đã chọn.");
 
         var userIds = learners.Select(l => l.UserId).ToArray();
@@ -665,9 +712,7 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         switch (type)
         {
             case TargetTypes.Department:
-                var parentOf = await db.Departments.ToDictionaryAsync(d => d.DepartmentId, d => d.ParentId, ct);
-                var depts = OrgRules.WithDescendants(parentOf, ids).ToArray();
-                query = query.Where(u => depts.Contains(u.DepartmentId));
+                query = await InDepartmentsAsync(query, ids, ct);
                 break;
             case TargetTypes.Position:
                 query = query.Where(u => u.PositionId != null && ids.Contains(u.PositionId.Value));
@@ -678,6 +723,14 @@ public class AssignmentsController(AppDbContext db, AuditService audit, Notifier
         }
         return await query.OrderBy(u => u.Department!.Name).ThenBy(u => u.FullName)
             .Select(u => new Learner(u.UserId, u.FullName, u.Username, u.Department!.Name)).ToListAsync(ct);
+    }
+
+    /// <summary>Thuộc các phòng ban đã chọn, gồm cả phòng ban trực thuộc.</summary>
+    private async Task<IQueryable<User>> InDepartmentsAsync(IQueryable<User> query, int[] ids, CancellationToken ct)
+    {
+        var parentOf = await db.Departments.ToDictionaryAsync(d => d.DepartmentId, d => d.ParentId, ct);
+        var depts = OrgRules.WithDescendants(parentOf, ids).ToArray();
+        return query.Where(u => depts.Contains(u.DepartmentId));
     }
 
     /// <summary>Người học: tài khoản đang hoạt động có vai trò Nhân viên.</summary>

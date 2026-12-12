@@ -87,9 +87,9 @@ Khi đủ buổi cho mọi buổi học bắt buộc, lớp tự chuyển sang *
 ### Bước 3. Giao học
 1. Menu **Triển khai đào tạo** → **Giao học**.
 2. **Giao** = *Lớp học* → chọn lớp DEMO-02-L1 → **Tiếp**.
-3. **Đối tượng** = *Cá nhân* → chọn `nv.an` và `nv.binh` → **Tiếp**.
+3. Bước **Học viên**: lọc **Phòng ban** và **Chức danh** (dùng cùng lúc được), tích `nv.an` và `nv.binh` → **Tiếp**. Muốn lấy cả nhóm đang lọc thì bấm **Chọn cả … người**; đổi bộ lọc không làm mất người đã chọn.
 4. Đặt **Hạn hoàn thành** nếu cần → **Xem trước**.
-5. Đọc bảng xem trước rồi bấm **Xác nhận giao cho 2 nhân viên**.
+5. Đọc bảng xem trước (bấm **Bỏ** ở dòng nào thì loại người đó) rồi bấm **Xác nhận giao cho 2 nhân viên**.
 
 | Nhãn xem trước | Ý nghĩa |
 |---|---|

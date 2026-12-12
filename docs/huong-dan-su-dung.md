@@ -89,7 +89,7 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 1. **Chương trình đào tạo** → **Tạo chương trình**: thêm khóa theo thứ tự, đánh dấu bắt buộc và tiên quyết, rồi **Áp dụng chương trình**. Chương trình đã giao thì không đổi được danh sách khóa.
 2. **Lớp đào tạo** → **Tạo lớp**: chọn khóa, ngày, sức chứa → phân công giảng viên → **Thêm buổi học**. Lớp tự chuyển sang *Đã lập lịch* khi đủ buổi.
 3. **Triển khai đào tạo**:
-   - **Giao học**: chọn nội dung → đối tượng (toàn công ty, phòng ban, chức danh, cá nhân) → hạn → xem trước. Bước xem trước cho biết ai được ghi danh mới, ai dùng chung lượt đang học, ai được công nhận kết quả cũ. Chọn phòng ban là gồm cả phòng ban con.
+   - **Giao học**: chọn nội dung → học viên → hạn → xem trước. Bảng học viên lọc đồng thời theo phòng ban, chức danh và “Chưa có nội dung này”; tích từng người hoặc chọn cả nhóm đang lọc, thêm bớt ở danh sách đã chọn. Bước xem trước cho biết ai được ghi danh mới, ai dùng chung lượt đang học, ai được công nhận kết quả cũ. Chọn phòng ban là gồm cả phòng ban con.
    - **Mở đăng ký**: cho nhóm đối tượng tự đăng ký trong khoảng thời gian.
 4. Kết thúc lớp → tab **Theo dõi và kết quả** → **Chốt kết quả**. Phải chấm xong các bài còn chờ. Lớp qua ngày kết thúc mà chưa khép lại hiện ở **Công việc cần xử lý** trên trang Tổng quan.
 

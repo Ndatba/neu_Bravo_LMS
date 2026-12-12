@@ -707,7 +707,7 @@ Trái là cây chương/hoạt động, phải là nội dung đang soạn. Than
 
 ### 10.6 Giao học (nhiều bước)
 
-`Steps` 4 bước ngang; mỗi bước một quyết định; nút "Quay lại" và "Tiếp" cố định ở cuối. Bước xem trước dùng bảng nêu rõ T1–T4 bằng chữ và số người từng nhóm **trước** nút xác nhận. Quay lại không mất dữ liệu.
+`Steps` 4 bước ngang; mỗi bước một quyết định; nút "Quay lại" và "Tiếp" cố định ở cuối. Bước học viên dùng `LearnerPicker`: bảng lọc bên trái, danh sách đã chọn bên phải (dưới 1200 thì xuống dòng). Bước xem trước dùng bảng nêu rõ T1–T4 bằng chữ và số người từng nhóm **trước** nút xác nhận. Quay lại không mất dữ liệu.
 
 ### 10.7 Nhiệm vụ, Khóa học của tôi, Khám phá
 

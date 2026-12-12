@@ -407,7 +407,7 @@ THEO DÕI VÀ ĐÁNH GIÁ
 ### QL-06. Phân công đào tạo
 
 - Hai tab **Giao học** và **Mở đăng ký**. Danh sách theo BatchId/lượt thao tác: loại nguồn, khóa/phiên bản hoặc lớp hoặc chương trình, đối tượng gốc, thời điểm, hạn hoặc cửa sổ đăng ký, trạng thái và số lượt/chi tiết phù hợp.
-- **Giao học:** wizard chọn (1) khóa Self-paced đã xuất bản, lớp Blended đủ điều kiện hoặc chương trình đang hoạt động; (2) cá nhân/toàn công ty/phòng ban/chức danh; (3) hạn hoàn thành và chọn lớp tương ứng với khóa Blended trong chương trình; (4) xem trước số người, kiểm tra trùng và sức chứa; (5) xác nhận.
+- **Giao học:** wizard chọn (1) khóa Self-paced đã xuất bản, lớp Blended đủ điều kiện hoặc chương trình đang hoạt động; (2) học viên: bảng nhân viên lọc kết hợp phòng ban **và** chức danh, lọc người chưa có nội dung, thêm bớt từng người; (3) hạn hoàn thành và chọn lớp tương ứng với khóa Blended trong chương trình; (4) xem trước số người, kiểm tra trùng và sức chứa; (5) xác nhận.
 - Khi xác nhận, danh sách đối tượng được chốt thành các dòng USER tại thời điểm giao; tạo/dùng lại ghi danh hợp lệ theo BR-15/16, gửi thông báo. Người được giao không tự đăng ký lại.
 - **Mở đăng ký:** chọn khóa Self-paced hoặc lớp Blended, đối tượng và khoảng thời gian; kiểm tra hợp lệ; xác nhận mở. Không tạo ghi danh hàng loạt trước khi người dùng đăng ký.
 - Chi tiết lượt/batch: thông tin, đối tượng, số người/ghi danh liên quan, kết quả ghi danh truy xuất được và lý do xung đột trong lần xử lý nếu có; hủy lượt theo quy tắc nghiệp vụ. Không tự xóa ghi danh lịch sử khi hủy nguồn.

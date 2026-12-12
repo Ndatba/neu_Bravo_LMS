@@ -100,6 +100,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | + | Giao diện có điểm nhấn đợt 1: trang học chế độ tập trung, tổng quan QLĐT/GV/QTH, bìa khóa học có họa tiết, lệnh `seed-demo` | 243 + 7 E2E |
 | + | Nối liền 5 quy trình: hết lượt kiểm tra thì chốt điểm cao nhất (Self-paced tự kết thúc chưa đạt), khóa tiên quyết trong chương trình chặn thật, báo khi mở đăng ký, lớp quá ngày vào việc cần xử lý, thông báo chấm bài dẫn đúng trang; hướng dẫn `docs/huong-dan-5-quy-trinh.md` | 248 + 7 E2E |
 | + | Giao diện đợt 2: tổng quan QLĐT lưới 7/5 (lịch trái, việc cần xử lý mở/gập có nút Hoàn thành bên phải), bóng thẻ, đăng nhập, hình trạng thái rỗng, bảng thành thẻ trên điện thoại | 248 + 7 E2E |
+| + | Giao học: bảng chọn học viên lọc đồng thời phòng ban và chức danh, lọc người chưa có nội dung, thêm bớt từng người kể cả ở bước xem trước | 249 + 7 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
 - **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; bài tập không cho nộp lại bị chấm chưa đạt trong khóa Self-paced chưa tự kết thúc; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe.

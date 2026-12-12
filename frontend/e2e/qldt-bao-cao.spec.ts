@@ -14,7 +14,7 @@ test('QLĐT – tổng quan, bộ lọc báo cáo và xuất báo cáo', async (
       await menu(page, 'Tổng quan đào tạo')
       const dong = page.getByRole('listitem').filter({ hasText: ten })
       const so = Number((await dong.locator('strong').innerText()).replace(/\D/g, ''))
-      await dong.getByRole('link').click()
+      await dong.getByRole('link', { name: `Xem tất cả: ${ten}` }).click()
       await expect(page).toHaveURL(url)
       await expect(page.getByText(so ? new RegExp(`^Hiển thị 1–\\d+ trên ${so} `) : rong)).toBeVisible()
     }

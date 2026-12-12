@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Space, Table, Tooltip, Upload } from 'antd'
+import { App, Button, Card, Form, Input, Modal, Progress, Segmented, Select, Space, Tooltip, Upload } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { InboxOutlined, PlusOutlined } from '@ant-design/icons'
 import { documentFileUrl, useCreateDocument, useManagedDocuments, type CreateDocumentValues, type DocumentFilter } from '../../api/documents'
@@ -108,7 +109,7 @@ export default function ManageDocumentsPage() {
         <Select allowClear aria-label="Phạm vi" placeholder="Phạm vi" style={{ width: 150 }} value={filter.visibility} onChange={(v) => patch({ visibility: v })}
           options={[{ value: 'ALL', label: 'Toàn nội bộ' }, { value: 'RESTRICTED', label: 'Giới hạn' }]} />
       </FilterBar>
-      <Table
+      <DataTable
         rowKey="documentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
         scroll={{ x: 1100 }}
         locale={emptyTable(active, clear, 'Chưa có tài liệu nào.', 'Không có tài liệu phù hợp bộ lọc.')}

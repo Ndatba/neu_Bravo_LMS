@@ -1,5 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
-import { Alert, Button, Card, Empty, Skeleton, Table } from 'antd'
+import { Alert, Button, Card, Skeleton } from 'antd'
+import DataTable from '../../components/DataTable'
+import EmptyState from '../../components/EmptyState'
 import type { ColumnsType } from 'antd/es/table'
 import { EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
 import { useMyTasks } from '../../api/learning'
@@ -26,7 +28,7 @@ export default function MyTasksPage() {
       {data && (
         <>
           {data.paths.length === 0 && data.items.length === 0 && (
-            <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Bạn chưa được giao chương trình hay khóa học nào." /></Card>
+            <Card><EmptyState kind="course" description="Bạn chưa được giao chương trình hay khóa học nào." /></Card>
           )}
           {[...data.paths].sort(byUrgency).map((p) => <PathCard key={p.trainingAssignmentId} p={p} />)}
           {data.items.length > 0 && <AssignedItems items={data.items} />}
@@ -61,7 +63,7 @@ function Sessions({ sessions }: { sessions: UpcomingSession[] }) {
   ]
   return (
     <Card title="Buổi học 30 ngày tới">
-      <Table rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={sessions} scroll={{ x: 650 }} />
+      <DataTable rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={sessions} scroll={{ x: 650 }} />
     </Card>
   )
 }
@@ -91,7 +93,7 @@ function AssignedItems({ items }: { items: TaskItem[] }) {
   ]
   return (
     <Card title="Khóa học và lớp giao riêng">
-      <Table rowKey="trainingAssignmentId" size="small" pagination={false} columns={columns} dataSource={items} scroll={{ x: 760 }} />
+      <DataTable rowKey="trainingAssignmentId" size="small" pagination={false} columns={columns} dataSource={items} scroll={{ x: 760 }} />
     </Card>
   )
 }

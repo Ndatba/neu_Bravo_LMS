@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   Alert, App, Button, Card, DatePicker, Descriptions, Form, Input, InputNumber, Modal, Radio, Result, Select, Space, Spin,
-  Switch, Table, Tabs, TimePicker, Timeline, Tooltip, Typography,
+  Switch, Tabs, TimePicker, Timeline, Tooltip, Typography,
 } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import {
   CloseCircleOutlined, DeleteOutlined, EditOutlined, PlusOutlined, TeamOutlined,
@@ -220,7 +221,7 @@ function Sessions({ cls }: { cls: ClassDetail }) {
           {cls.sessionActivities.map((a) => `${a.title}${a.isRequired ? '' : ' (tùy chọn)'}: ${a.scheduledCount ? `${a.scheduledCount} buổi` : 'chưa có buổi'}`).join(' · ')}
         </span>
       </div>
-      <Table rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={cls.sessions} scroll={{ x: 1000 }}
+      <DataTable rowKey="sessionId" size="small" pagination={false} columns={columns} dataSource={cls.sessions} scroll={{ x: 1000 }}
         locale={{ emptyText: 'Chưa có buổi học nào.' }} />
       {editing && <SessionModal cls={cls} session={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
       {cancelling && (

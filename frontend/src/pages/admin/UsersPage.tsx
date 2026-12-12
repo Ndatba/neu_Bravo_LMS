@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import {
-  App, Button, Card, Checkbox, Dropdown, Form, Input, Modal, Select, Space, Table, Tooltip, Typography,
+  App, Button, Card, Checkbox, Dropdown, Form, Input, Modal, Select, Space, Tooltip, Typography,
 } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { MoreOutlined, PlusOutlined } from '@ant-design/icons'
 import {
@@ -116,7 +117,7 @@ export default function UsersPage() {
           onChange={(v) => patch({ status: v })}
         />
       </FilterBar>
-      <Table
+      <DataTable
         rowKey="userId"
         size="middle"
         loading={isFetching}

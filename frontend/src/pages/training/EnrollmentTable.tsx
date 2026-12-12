@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  App, Button, DatePicker, Form, Input, Modal, Radio, Select, Space, Switch, Table, Tag, Tooltip, Typography,
+  App, Button, DatePicker, Form, Input, Modal, Radio, Select, Space, Switch, Tag, Tooltip, Typography,
 } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import type { Dayjs } from 'dayjs'
 import { useEnrollmentActions, useEnrollments, usePaths, type EnrollmentFilter } from '../../api/training'
@@ -191,7 +192,7 @@ function View({ canManage, showCourse = true, full, state: { filter, patch, clea
           <Button type="link" size="small" className="bravo-inline-link" style={{ fontSize: 12 }} onClick={() => patch({ status: undefined })}>Xem cả lượt đã rút, hủy</Button>
         </div>
       )}
-      <Table rowKey="enrollmentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
+      <DataTable rowKey="enrollmentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
         scroll={{ x: full ? 1100 : 1000 }}
         locale={error ? { emptyText: <>Không tải được danh sách: {error.message} <Button size="small" onClick={() => refetch()}>Thử lại</Button></> }
           : emptyTable(active, clear, 'Chưa có ghi danh nào.', 'Không có ghi danh phù hợp bộ lọc.')}

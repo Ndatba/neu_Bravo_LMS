@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Alert, Button, Card, DatePicker, Table, Tabs } from 'antd'
+import { Alert, Button, Card, DatePicker, Tabs } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { useSelfPacedReport, type ReportFilter } from '../../api/reports'
 import type { SelfPacedRow } from '../../api/types'
@@ -72,7 +73,7 @@ function SelfPacedReports() {
             value={filter.from && filter.to ? [dayjs(filter.from), dayjs(filter.to)] : null}
             onChange={(r) => setFilter({ from: r?.[0]?.format('YYYY-MM-DD'), to: r?.[1]?.format('YYYY-MM-DD') })} />
         </FilterBar>
-        <Table size="small" rowKey="courseId" loading={isFetching} columns={columns} pagination={false} scroll={{ x: 1030 }}
+        <DataTable size="small" rowKey="courseId" loading={isFetching} columns={columns} pagination={false} scroll={{ x: 1030 }}
           dataSource={data?.rows.length ? [...data.rows, data.totals] : []} rowClassName={(r) => totalRowClass(r.courseId === 0)}
           locale={{ emptyText: 'Bạn chưa được phân công khóa tự học nào.' }} />
       </Card>

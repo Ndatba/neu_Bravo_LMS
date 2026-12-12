@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
-  App, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Switch, Table,
+  App, Button, Card, DatePicker, Form, Input, InputNumber, Modal, Select, Space, Switch,
 } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
@@ -100,7 +101,7 @@ export default function ClassesPage() {
         {isTm && <CourseSelect deliveryMode="BLENDED" value={filter.courseId} onChange={(v) => patch({ courseId: v })} />}
         <DateRange label="Thời gian lớp" from={filter.from} to={filter.to} onChange={(from, to) => patch({ from, to })} />
       </FilterBar>
-      <Table rowKey="classId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
+      <DataTable rowKey="classId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
         scroll={{ x: 1100 }}
         locale={emptyTable(active, clear, isTm ? 'Chưa có lớp nào.' : 'Bạn chưa được phân công lớp nào.', 'Không có lớp phù hợp bộ lọc.')}
         pagination={pager(filter, data?.total, 'lớp', setPage)} />

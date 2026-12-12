@@ -1,10 +1,12 @@
 import { Alert, Button, Card, Form, Input, Typography } from 'antd'
 import { LockOutlined, UserOutlined } from '@ant-design/icons'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import icon from '../assets/logo-bieu-tuong.webp'
 import logo from '../assets/logo.webp'
+import LoginArt from '../components/LoginArt'
 import { useLogin, useMe, type LoginRequest } from '../api/auth'
 
-/** Đăng nhập (design.md mục 10.1). Logo chữ đen nên trên nửa navy phải nằm trong tấm nền trắng. */
+/** Đăng nhập (design.md mục 10.1). Trên nửa navy: biểu tượng giữ màu gốc trên ô trắng, tên viết bằng chữ trắng. */
 export default function LoginPage() {
   const { data: me } = useMe()
   const login = useLogin()
@@ -18,10 +20,11 @@ export default function LoginPage() {
   return (
     <div className="bravo-login">
       <div className="bravo-login-brand">
-        <div style={{ background: 'var(--bravo-bg-surface)', borderRadius: 'var(--bravo-radius-lg)', padding: '24px 32px' }}>
-          <img src={logo} alt="BRAVO LMS" width={236} height={88} style={{ display: 'block' }} />
+        <div className="bravo-login-logo">
+          <span><img src={icon} alt="" width={52} height={52} /></span>
+          <div><strong>BRAVO LMS</strong><small>Hệ thống đào tạo nội bộ</small></div>
         </div>
-        <div style={{ fontSize: 18, fontWeight: 600, lineHeight: '26px' }}>Hệ thống đào tạo nội bộ</div>
+        <LoginArt />
       </div>
       <main className="bravo-login-form">
         <img className="bravo-login-logo-sm" src={logo} alt="BRAVO LMS" width={193} height={72} />

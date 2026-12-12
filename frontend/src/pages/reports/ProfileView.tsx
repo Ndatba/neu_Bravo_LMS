@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, Button, Card, Col, Descriptions, Row, Segmented, Skeleton, Space, Statistic, Table } from 'antd'
+import { Alert, Button, Card, Col, Descriptions, Row, Segmented, Skeleton, Space, Statistic } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { useTrainingProfile } from '../../api/reports'
 import type { ProfileEnrollment, ProfilePath } from '../../api/types'
@@ -101,11 +102,11 @@ export default function ProfileView({ userId }: { userId?: number }) {
         {s.overdue > 0 && <span className="bravo-danger">{s.overdue} khóa đang quá hạn</span>}
         {view === 'excluded' && <span className="bravo-sub">Không tính vào số lượt học ở trên.</span>}
       </FilterBar>
-      <Table size="small" rowKey="enrollmentId" dataSource={list} columns={cols} scroll={{ x: 1290 }}
+      <DataTable size="small" rowKey="enrollmentId" dataSource={list} columns={cols} scroll={{ x: 1290 }}
         pagination={{ pageSize: 20, hideOnSinglePage: true, showSizeChanger: false }} locale={{ emptyText: view === 'valid' ? 'Chưa có lượt học nào.' : 'Không có lượt học ở nhóm này.' }} />
       </Card>
       <Card title="Chương trình đào tạo được giao">
-      <Table size="small" rowKey="trainingAssignmentId" dataSource={data.paths} columns={pathCols} pagination={false}
+      <DataTable size="small" rowKey="trainingAssignmentId" dataSource={data.paths} columns={pathCols} pagination={false}
         locale={{ emptyText: 'Chưa được giao chương trình nào.' }} scroll={{ x: 760 }} />
       </Card>
       {canOpen && <EnrollmentDrawer id={viewing} onClose={() => setViewing(undefined)} />}

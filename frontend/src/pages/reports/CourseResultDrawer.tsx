@@ -1,4 +1,5 @@
-import { Col, Drawer, Row, Skeleton, Space, Statistic, Table, Typography } from 'antd'
+import { Col, Drawer, Row, Skeleton, Space, Statistic, Typography } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { useCourseResult, type ReportFilter } from '../../api/reports'
 import type { ActivityResultRow, CourseResultLearner } from '../../api/types'
@@ -44,10 +45,10 @@ export default function CourseResultDrawer({ courseId, filter, onClose, canExpor
             <Col xs={12} md={6}><Statistic title="Điểm TB" value={fmtScore(data.summary.averageScore)} /></Col>
           </Row>
           <Typography.Title level={2} className="bravo-card-title">Bài kiểm tra và bài tập</Typography.Title>
-          <Table size="small" rowKey="activityId" dataSource={data.activities} columns={actCols} pagination={false} scroll={{ x: 700 }}
+          <DataTable size="small" rowKey="activityId" dataSource={data.activities} columns={actCols} pagination={false} scroll={{ x: 700 }}
             locale={{ emptyText: 'Khóa không có bài kiểm tra hay bài tập.' }} />
           <Typography.Title level={2} className="bravo-card-title">Học viên</Typography.Title>
-          <Table size="small" rowKey="enrollmentId" dataSource={data.learners} columns={learnerCols} pagination={{ pageSize: 20, hideOnSinglePage: true }} scroll={{ x: 800 }} />
+          <DataTable size="small" rowKey="enrollmentId" dataSource={data.learners} columns={learnerCols} pagination={{ pageSize: 20, hideOnSinglePage: true }} scroll={{ x: 800 }} />
         </div>
       )}
     </Drawer>

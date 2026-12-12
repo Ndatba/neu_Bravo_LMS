@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Alert, App, Button, Card, Segmented, Space, Spin, Switch, Table } from 'antd'
+import { Alert, App, Button, Card, Segmented, Space, Spin, Switch } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { PaperClipOutlined, PlusOutlined, PushpinOutlined } from '@ant-design/icons'
 import { useBoardSettings, useCreateTopic, useForumBoard, useTopics, type TopicFilter } from '../../api/forum'
@@ -75,7 +76,7 @@ export default function ForumBoardPage() {
             <Segmented options={FILTERS} value={filter.filter ?? ''} aria-label="Lọc chủ đề" onChange={(v) => patch({ filter: v || undefined })} />
           </div>
         </FilterBar>
-        <Table rowKey="topicId" size="middle" loading={topics.isFetching} columns={columns} dataSource={topics.data?.items} scroll={{ x: 520 }}
+        <DataTable rowKey="topicId" size="middle" loading={topics.isFetching} columns={columns} dataSource={topics.data?.items} scroll={{ x: 520 }}
           locale={{ emptyText: active ? 'Không có chủ đề phù hợp bộ lọc.' : 'Chưa có chủ đề nào.' }}
           pagination={pager(filter, topics.data?.total, 'chủ đề', setPage)} />
       </Card>

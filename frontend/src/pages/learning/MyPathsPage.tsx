@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, Button, Card, Empty, Segmented, Skeleton } from 'antd'
+import { Alert, Button, Card, Segmented, Skeleton } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import { useMyTasks } from '../../api/learning'
 import type { TaskPath } from '../../api/types'
 import FilterBar, { SearchBox } from '../../components/FilterBar'
@@ -28,7 +29,7 @@ export default function MyPathsPage() {
       <PageHeader title="Chương trình đào tạo" />
       {isLoading && <Card><Skeleton active /></Card>}
       {error && <Alert type="error" showIcon message={error.message} action={<Button size="small" onClick={() => refetch()}>Thử lại</Button>} />}
-      {data && all.length === 0 && <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Bạn chưa được giao chương trình đào tạo nào." /></Card>}
+      {data && all.length === 0 && <Card><EmptyState kind="course" description="Bạn chưa được giao chương trình đào tạo nào." /></Card>}
       {all.length > 0 && (
         <FilterBar active={!!q || view !== 'all'} onClear={() => { setQ(undefined); setView('all') }}>
           <SearchBox label="Tìm chương trình" placeholder="Mã hoặc tên" value={q} onSearch={setQ} />

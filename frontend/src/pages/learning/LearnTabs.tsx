@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import { Button, Card, Descriptions, Spin, Table, Typography } from 'antd'
+import { Button, Card, Descriptions, Spin, Typography } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
 import { boardPath, useForumBoard, type BoardKey } from '../../api/forum'
@@ -91,7 +92,7 @@ export function SessionsTab({ view, onOpen }: { view: LearnView; onOpen: Open })
   ]
   return (
     <Card>
-      <Table rowKey="sessionId" columns={columns} dataSource={rows} pagination={false} scroll={{ x: 960 }}
+      <DataTable rowKey="sessionId" columns={columns} dataSource={rows} pagination={false} scroll={{ x: 960 }}
         locale={{ emptyText: 'Lớp chưa xếp lịch buổi học.' }} />
     </Card>
   )
@@ -131,7 +132,7 @@ export function AssessmentTab({ view, onOpen }: { view: LearnView; onOpen: Open 
   ]
   return (
     <Card>
-      <Table rowKey="activityId" columns={columns} dataSource={rows} pagination={false} scroll={{ x: 880 }}
+      <DataTable rowKey="activityId" columns={columns} dataSource={rows} pagination={false} scroll={{ x: 880 }}
         locale={{ emptyText: 'Khóa học không có bài kiểm tra hay bài tập.' }} />
     </Card>
   )
@@ -188,7 +189,7 @@ export function ResultTab({ view }: { view: LearnView }) {
         {!e.result && e.canRecord && <div className="bravo-sub">Hệ thống tự công nhận khi bạn xong mọi hoạt động bắt buộc.</div>}
       </Card>
       <Card size="small" title={`Điều kiện đạt (${e.completedRequiredCount}/${e.requiredCount})`}>
-        <Table size="small" rowKey="activityId" columns={columns} dataSource={required} pagination={false} scroll={{ x: 720 }} />
+        <DataTable size="small" rowKey="activityId" columns={columns} dataSource={required} pagination={false} scroll={{ x: 720 }} />
       </Card>
     </div>
   )

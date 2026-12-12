@@ -1,5 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom'
-import { Button, Card, Table } from 'antd'
+import { Button, Card } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import type { TaskPath, TaskPathCourse } from '../../api/types'
 import DueDate from '../../components/DueDate'
@@ -63,7 +64,7 @@ export default function PathCard({ p }: { p: TaskPath }) {
         <ProgressCell value={p.percent} done={p.isCompleted} width={220} />
         <span className="bravo-sub">Đã đạt {p.passedRequiredCount}/{p.requiredCount} khóa bắt buộc · giao ngày {fmtDateTime(p.assignedAt).slice(0, 10)}</span>
       </div>
-      <Table rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={p.courses} scroll={{ x: 760 }} />
+      <DataTable rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={p.courses} scroll={{ x: 760 }} />
     </Card>
   )
 }

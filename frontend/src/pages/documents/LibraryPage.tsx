@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Button, Card, Space, Table, Tooltip } from 'antd'
+import { Button, Card, Space, Tooltip } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { DownloadOutlined } from '@ant-design/icons'
 import { documentFileUrl, useLibrary, type DocumentFilter } from '../../api/documents'
@@ -65,7 +66,7 @@ export default function LibraryPage() {
         <CategorySelect type="DOCUMENT" placeholder="Tất cả danh mục" style={{ width: 260 }}
           value={filter.categoryId} onChange={(v) => patch({ categoryId: v ?? undefined })} />
       </FilterBar>
-      <Table
+      <DataTable
         rowKey="documentId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
         locale={{ emptyText: active ? 'Không có tài liệu phù hợp bộ lọc.' : 'Chưa có tài liệu nào bạn được xem.' }}
         pagination={pager(filter, data?.total, 'tài liệu', setPage)}

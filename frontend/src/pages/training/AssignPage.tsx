@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  App, Button, Card, DatePicker, Descriptions, Drawer, Form, Modal, Radio, Select, Space, Table, Tabs, Typography,
+  App, Button, Card, DatePicker, Descriptions, Drawer, Form, Modal, Radio, Select, Space, Tabs, Typography,
 } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined, UnlockOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
@@ -123,7 +124,7 @@ function Batches({ mode }: { mode: 'ASSIGN' | 'OPEN' }) {
           <DateRange label="Ngày tạo" from={filter.from} to={filter.to} onChange={(from, to) => patch({ from, to })} />
         </Space>
       </FilterBar>
-      <Table rowKey="batchId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
+      <DataTable rowKey="batchId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
         scroll={{ x: 1100 }}
         locale={emptyTable(active, clear, isOpen ? 'Chưa mở đăng ký nội dung nào.' : 'Chưa có đợt giao học nào.', 'Không có đợt phù hợp bộ lọc.')}
         pagination={pager(filter, data?.total, 'đợt', setPage)} />
@@ -161,7 +162,7 @@ function BatchDrawer({ batchId, cancelNow, onClose }: { batchId: string; cancelN
             { label: 'Ghi danh', children: <Link to={enrollmentsOf(b)}>Xem danh sách ghi danh</Link> },
             { label: 'Tạo bởi', children: `${b.createdByName ?? ''} · ${fmtDateTime(b.createdAt)}` },
           ]} />
-          <Table rowKey="trainingAssignmentId" size="small" pagination={{ pageSize: 50, hideOnSinglePage: true }} dataSource={data.rows}
+          <DataTable rowKey="trainingAssignmentId" size="small" pagination={{ pageSize: 50, hideOnSinglePage: true }} dataSource={data.rows}
             columns={[
               {
                 title: isOpen ? 'Đối tượng' : 'Nhân viên',

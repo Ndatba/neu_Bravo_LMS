@@ -1,5 +1,6 @@
 import { useNavigate, Link } from 'react-router-dom'
-import { Button, Card, Empty, Segmented, Select, Spin, Typography } from 'antd'
+import { Button, Card, Segmented, Select, Spin, Typography } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import { useMyCourses, type MyCoursesFilter } from '../../api/learning'
 import type { MyCourseItem } from '../../api/types'
 import CourseCover from '../../components/CourseCover'
@@ -40,7 +41,7 @@ export default function MyCoursesPage() {
       </FilterBar>
       <Spin spinning={isFetching}>
         {data?.length === 0 && (
-          <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={empty}>{!active && <Button onClick={() => navigate('/explore')}>Khám phá khóa học</Button>}</Empty></Card>
+          <Card><EmptyState kind="course" description={empty}>{!active && <Button onClick={() => navigate('/explore')}>Khám phá khóa học</Button>}</EmptyState></Card>
         )}
         <ul className="bravo-card-grid">
           {data?.map((e) => (

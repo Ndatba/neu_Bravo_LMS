@@ -177,7 +177,7 @@
   - Bìa khóa học: họa tiết riêng từng khóa theo chủ đề danh mục, ghi hình thức và số giờ.
   - Lệnh `seed-demo` (`DemoSeeder`, chỉ Development): 9 khóa, 18 nhân viên, 5 tài liệu, 5 lớp, 99 lượt ghi danh rải 6 tháng. Tách khỏi `DevSeeder` để không đổi dữ liệu nền của bộ test. Nội dung ở `Data/Seed/demo/noi-dung.json`, PDF sinh lại bằng `tao-pdf.mjs`. Tiến độ, điểm, điểm danh tính theo quy tắc của hệ thống; thử trên bản sao CSDL trước khi nạp, 9 câu kiểm nhất quán đều ra 0.
   - Không đổi API, quyền, nghiệp vụ. Test: 243. E2E: cả 7 kịch bản đều đạt với mã cuối nhưng chưa có lượt nào trọn 7/7, mỗi lượt một kịch bản khác nhau quá hạn vì SQL Server thiếu RAM (truy vấn danh mục cũng chờ 12 giây); chạy riêng thì đạt. Chụp các màn ở 360, 1366, 1440, 1920: không tràn ngang, không lỗi trang.
-  - **Đợt 2 chưa làm** (chờ người dùng chọn): bóng nhẹ và viền ô lọc mềm hơn, trang đăng nhập, hình trạng thái rỗng, bảng thành thẻ trên điện thoại, cột báo cáo lớp.
+  - Đợt 2: xem mục riêng bên dưới.
 - [x] **Nối liền 5 quy trình** (người dùng hỏi "đã liền mạch chưa"; rà mã tìm ra 5 chỗ đứt), 12/12/2026:
   - Hết lượt kiểm tra mà chưa đạt: `LearningState.Exhausted` (tính từ số lần làm, không thêm cột); mở khóa phần sau, trang học và trang chủ không gợi ý quay lại bài đó. Khóa Self-paced xong hết phần bắt buộc còn lại thì tự `CLOSED`/`FAILED`, `FinalizedBy` NULL, nhật ký `ENROLLMENT_AUTO_CLOSE`, báo học viên; học lại bằng ghi danh mới (T4). Migration `AutoClosedEnrollment` nới `CK_Enrollments_Closed`.
   - Khóa tiên quyết trong chương trình chặn cả khóa (`PathLocksAsync` đọc `vw_PathProgress`), chỉ với ghi danh chưa bắt đầu.
@@ -185,6 +185,11 @@
   - Mở đăng ký gửi thông báo cho người thuộc đối tượng chưa học, chưa đạt khóa; loại tham chiếu mới `CATALOG`.
   - Lớp đang diễn ra đã qua ngày kết thúc nằm trong "cần chốt kết quả" của việc cần xử lý.
   - Test: 248 (thêm `ProcessFlowTests`). **Còn lại:** bài tập không cho nộp lại bị chấm chưa đạt trong khóa Self-paced vẫn chưa tự kết thúc.
+- [x] **Giao diện đợt 2 và bố cục tổng quan QLĐT**, 12/12/2026:
+  - Tổng quan QLĐT tách sang `pages/home/ManagerHome.tsx`, lưới 7/5 thống nhất: lịch trái, việc phải; dải chỉ số; biểu đồ trái, tình hình học tập (thêm bảng theo hình thức) phải. Đo ở 1366, 1440, 1920: cạnh trái, phải, trên, dưới của các thẻ trùng nhau.
+  - Việc cần xử lý (`WorkChecklist`, `lib/workDone.ts`): mở/gập theo năm hàng đợi, nút Hoàn thành/Hoàn tác, lưu `localStorage` theo tài khoản và theo ngày. Không thêm API, không thêm bảng.
+  - Bóng nhẹ cho thẻ, viền ô lọc nhạt hơn, trang đăng nhập có hình, `EmptyState` thay 13 chỗ dùng hình rỗng mặc định, `DataTable` đổi bảng thành thẻ dưới 768 (trừ Nhật ký hoạt động vì có dòng mở rộng), báo cáo lớp gộp từ 12 còn 8 cột, hết cuộn ngang từ 1366.
+  - Không đổi API, quyền, nghiệp vụ. Test: 248. E2E: 7/7 trong một lượt, rồi chạy lại hai kịch bản có trang tổng quan QLĐT với mã cuối, đều đạt. Chụp 23 màn ở 375 và 1440: không tràn trang, không lỗi console.
 
 ## 2. Nhật ký quyết định (đầy đủ)
 
@@ -213,3 +218,4 @@
 | 12/12/2026 | Giao diện: lịch học và lịch giảng dạy nằm trong trang Tổng quan, không còn mục menu riêng; `/schedule`, `/my/schedule`, `/teach/schedule` chuyển tới `/#lich` vì thông báo cũ trỏ vào |
 | 12/12/2026 | Màn QLĐT: trên giao diện gọi là "Tự học trực tuyến" và "Học kết hợp" (mã `SELF_PACED`, `BLENDED` giữ nguyên); "Phân công đào tạo" đổi thành "Triển khai đào tạo"; tab Triển khai xuất thành Phụ lục 1 của BC-DT01 vì tài liệu chỉ có năm mã. PDF in bằng trình duyệt thay vì thêm thư viện, tối đa 2.000 dòng chi tiết |
 | 12/12/2026 | Nối quy trình: hết lượt kiểm tra mà chưa đạt thì chốt **điểm cao nhất**, không tính là đạt, không chặn phần sau; khóa Self-paced tự kết thúc chưa đạt, lớp Blended vẫn chờ QLĐT chốt. Khóa tiên quyết trong chương trình **chặn thật** (trước chỉ nhắc), không khóa ngược khóa đã bắt đầu học |
+| 12/12/2026 | Nút "Hoàn thành" ở Công việc cần xử lý của QLĐT chỉ là dấu theo dõi trong ngày, lưu ở trình duyệt; không duyệt, không chốt, không ghi CSDL. Số đếm luôn lấy từ hệ thống |

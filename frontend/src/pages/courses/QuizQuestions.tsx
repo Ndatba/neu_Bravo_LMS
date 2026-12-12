@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import {
-  Alert, App, Button, Card, Checkbox, Empty, Form, Input, List, Modal, Popconfirm, Radio, Segmented, Select, Space, Typography,
+  Alert, App, Button, Card, Checkbox, Form, Input, List, Modal, Popconfirm, Radio, Segmented, Select, Space, Typography,
 } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import {
   ArrowDownOutlined, ArrowUpOutlined, CheckOutlined, CopyOutlined, DeleteOutlined, EditOutlined, MinusCircleOutlined, PlusOutlined,
 } from '@ant-design/icons'
@@ -40,7 +41,7 @@ export default function QuizQuestions({ activityId, versionId, readOnly }: Props
         Khi làm bài, thứ tự câu luôn được xáo trộn; mọi câu cùng trọng số; lấy điểm cao nhất trong các lần làm.
       </Typography.Paragraph>
       {questions.length === 0 && !isLoading ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Quiz chưa có câu hỏi nên chưa gửi duyệt được." />
+        <EmptyState kind="list" description="Quiz chưa có câu hỏi nên chưa gửi duyệt được." />
       ) : (
         <List
           loading={isLoading}

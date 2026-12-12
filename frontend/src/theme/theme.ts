@@ -75,3 +75,7 @@ export const bravoTheme: ThemeConfig = {
     Descriptions: { itemPaddingBottom: 12, labelColor: '#566479' },
   },
 }
+
+// Ô lọc và ô tìm nhanh: viền nhạt hơn ô nhập của biểu mẫu vì đã có chữ gợi ý và biểu tượng; rê chuột, focus vẫn đổi sang teal
+const soft = { colorBorder: '#cbd3dd' }
+export const filterTheme: ThemeConfig = { components: { Input: soft, InputNumber: soft, Select: soft, DatePicker: soft } }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Table, Tooltip } from 'antd'
+import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Tooltip } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import { useCreatePath, usePaths, type PathFilter } from '../../api/training'
@@ -66,7 +67,7 @@ export default function PathsPage() {
         <Select allowClear aria-label="Triển khai" placeholder="Triển khai" style={{ width: 170 }} value={filter.deployed} onChange={(v) => patch({ deployed: v })}
           options={[{ value: true, label: 'Đã triển khai' }, { value: false, label: 'Chưa triển khai' }]} />
       </FilterBar>
-      <Table rowKey="learningPathId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
+      <DataTable rowKey="learningPathId" size="middle" loading={isFetching} columns={columns} dataSource={data?.items}
         scroll={{ x: 1100 }}
         locale={emptyTable(active, clear, 'Chưa có chương trình nào.', 'Không có chương trình phù hợp bộ lọc.')}
         pagination={pager(filter, data?.total, 'chương trình', setPage)} />

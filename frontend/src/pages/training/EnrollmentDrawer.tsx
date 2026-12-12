@@ -1,4 +1,5 @@
-import { Alert, Button, Descriptions, Drawer, Skeleton, Table, Typography } from 'antd'
+import { Alert, Button, Descriptions, Drawer, Skeleton, Typography } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { Link } from 'react-router-dom'
 import { useEnrollment } from '../../api/training'
@@ -60,7 +61,7 @@ export default function EnrollmentDrawer({ id, onClose }: { id?: number; onClose
               ...(data.paths.length ? [{ key: 'paths', label: 'Dùng cho chương trình', children: data.paths.map((p) => `${p.code} – ${p.name}`).join('; ') }] : []),
             ]} />
             <Typography.Title level={2} className="bravo-card-title">Hoạt động</Typography.Title>
-            <Table size="small" rowKey="activityId" columns={columns} dataSource={data.activities} pagination={false} scroll={{ x: 680 }} />
+            <DataTable size="small" rowKey="activityId" columns={columns} dataSource={data.activities} pagination={false} scroll={{ x: 680 }} />
             <Typography.Title level={2} className="bravo-card-title">Nhật ký</Typography.Title>
             {data.history.length === 0 ? <div className="bravo-sub">Chưa có thao tác đổi hạn, rút hoặc hủy.</div> : (
               <ul className="bravo-plain-list">

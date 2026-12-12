@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { App, Button, Card, Form, Input, InputNumber, Modal, Segmented, Space, Table, Typography } from 'antd'
+import { App, Button, Card, Form, Input, InputNumber, Modal, Segmented, Space, Typography } from 'antd'
+import DataTable from '../../components/DataTable'
 import { DownloadOutlined } from '@ant-design/icons'
 import { gradingFileUrl, useGrade, useGrading, type GradingFilter } from '../../api/learning'
 import type { ApiError } from '../../api/http'
@@ -30,7 +31,7 @@ export default function GradingPage() {
           options={[{ label: 'Chờ chấm', value: 'SUBMITTED' }, { label: 'Đã chấm', value: 'GRADED' }, { label: 'Tất cả', value: '' }]} />
         <SearchBox label="Tìm học viên" placeholder="Tên hoặc mã nhân viên" value={f.keyword} onSearch={(keyword) => setF({ ...f, page: 1, keyword })} />
       </FilterBar>
-      <Table<GradingRow>
+      <DataTable<GradingRow>
         rowKey="submissionId"
         size="middle"
         locale={{ emptyText: f.keyword ? 'Không có bài nộp phù hợp bộ lọc.' : f.status === 'SUBMITTED' ? 'Không có bài chờ chấm.' : 'Chưa có bài nộp nào.' }}

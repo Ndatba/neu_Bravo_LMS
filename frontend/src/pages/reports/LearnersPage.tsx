@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Card, Select, Table, Tooltip } from 'antd'
+import { Card, Select, Tooltip } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { Link, useParams } from 'react-router-dom'
 import { useLearnerList, type LearnerFilter } from '../../api/reports'
@@ -57,7 +58,7 @@ export default function LearnersPage() {
         <div className="bravo-sub" style={{ marginBottom: 12 }}>
           {periodText(filter)}.{filter.has && filter.has !== 'NONE' && ' Danh sách chỉ gồm nhân viên có ít nhất một lượt phù hợp; các cột vẫn đếm mọi lượt hợp lệ của họ trong kỳ.'}
         </div>
-        <Table rowKey="userId" size="middle" bordered loading={isFetching} columns={columns} dataSource={data?.items} scroll={{ x: 1100 }}
+        <DataTable rowKey="userId" size="middle" bordered loading={isFetching} columns={columns} dataSource={data?.items} scroll={{ x: 1100 }}
           locale={emptyTable(active || !!q, clearAll, 'Chưa có nhân viên nào.', 'Không có nhân viên phù hợp bộ lọc.')}
           pagination={pager(filter, data?.total, 'nhân viên', setPage)} />
       </Card>

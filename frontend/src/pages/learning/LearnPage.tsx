@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Drawer, Empty, Grid, List, Progress, Result, Space, Spin, Tabs, Typography, Upload,
+  Alert, App, Button, Card, Drawer, Grid, List, Progress, Result, Space, Spin, Tabs, Typography, Upload,
 } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import {
   CheckCircleFilled, DownloadOutlined, EnvironmentOutlined, InboxOutlined, LeftOutlined, LinkOutlined, LockOutlined,
   MenuOutlined, RightOutlined,
@@ -80,7 +81,7 @@ export default function LearnPage() {
         <div className="bravo-learn-main">
           {selected
             ? <ActivityPanel key={selected.activityId} view={data} activity={selected} />
-            : <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Khóa học chưa có hoạt động nào." /></Card>}
+            : <Card><EmptyState kind="course" description="Khóa học chưa có hoạt động nào." /></Card>}
           <nav className="bravo-learn-nav" aria-label="Chuyển bài">
             {prev ? (
               <Button size="large" icon={<LeftOutlined />} onClick={() => select(prev.activityId)}>

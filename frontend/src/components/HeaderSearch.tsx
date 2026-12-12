@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { AutoComplete, Input } from 'antd'
+import { AutoComplete, ConfigProvider, Input } from 'antd'
 import { SearchOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import type { RoleCode } from '../auth/roles'
+import { filterTheme } from '../theme/theme'
 
 // Danh sách tìm được theo vai trò. QTH không có: ô tìm người không được đưa lên URL (useListFilter)
 const TARGETS: Partial<Record<RoleCode, [label: string, path: string][]>> = {
@@ -19,10 +20,10 @@ export default function HeaderSearch({ role }: { role?: RoleCode }) {
   if (!targets) return null
   const q = text.trim()
   return (
-    <AutoComplete className="bravo-header-search" value={text} onSearch={setText} defaultActiveFirstOption
+    <ConfigProvider theme={filterTheme}><AutoComplete className="bravo-header-search" value={text} onSearch={setText} defaultActiveFirstOption
       options={q ? targets.map(([label, path]) => ({ value: path, label: <>Tìm “{q}” trong <strong>{label}</strong></> })) : []}
       onSelect={(path: string) => { setText(''); navigate(`${path}?${new URLSearchParams({ q })}`) }}>
       <Input prefix={<SearchOutlined />} aria-label="Tìm nhanh" placeholder={role === 'EMP' ? 'Tìm khóa học, tài liệu' : 'Tìm khóa học, lớp, tài liệu'} />
-    </AutoComplete>
+    </AutoComplete></ConfigProvider>
   )
 }

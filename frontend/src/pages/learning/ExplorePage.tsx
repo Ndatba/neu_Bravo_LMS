@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Card, Empty, Pagination, Select, Space, Spin, Switch, Typography } from 'antd'
+import { Card, Pagination, Select, Space, Spin, Switch, Typography } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import { useCatalog, type CatalogFilter } from '../../api/learning'
 import type { CatalogItem } from '../../api/types'
 import CourseCover from '../../components/CourseCover'
@@ -46,7 +47,7 @@ export default function ExplorePage() {
 
       <Spin spinning={isFetching}>
         {data && data.items.length === 0 && (
-          <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào được công bố.'} /></Card>
+          <Card><EmptyState kind={active ? 'search' : 'course'} description={active ? 'Không có khóa học phù hợp bộ lọc.' : 'Chưa có khóa học nào được công bố.'} /></Card>
         )}
         <ul className="bravo-card-grid">
           {data?.items.map((c) => (

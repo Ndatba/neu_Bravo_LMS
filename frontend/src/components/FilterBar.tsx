@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Button, Input, Popover } from 'antd'
+import { Button, ConfigProvider, Input, Popover } from 'antd'
 import { FilterOutlined } from '@ant-design/icons'
+import { filterTheme } from '../theme/theme'
 
 /**
  * Hàng bộ lọc phía trên bảng (design.md 8.13): 2–4 điều kiện hay dùng hiện sẵn, phần còn lại trong "Lọc thêm" (nút ghi số điều kiện
@@ -18,7 +19,7 @@ export default function FilterBar({ active, onClear, more, moreCount = 0, extra,
 }) {
   return (
     <div className="bravo-filter-bar" role="search">
-      {children}
+      <ConfigProvider theme={filterTheme}>{children}</ConfigProvider>
       {more && (
         <Popover trigger="click" placement="bottomRight" content={<div className="bravo-filter-more">{more}</div>}>
           <Button icon={<FilterOutlined />}>Lọc thêm{moreCount > 0 && ` (${moreCount})`}</Button>

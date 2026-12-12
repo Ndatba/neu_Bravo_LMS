@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Col, Dropdown, Empty, Form, Input, InputNumber, Modal, Row, Spin, Tooltip, Typography,
+  Alert, App, Button, Card, Col, Dropdown, Form, Input, InputNumber, Modal, Row, Spin, Tooltip, Typography,
 } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import {
   ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined, PlusOutlined,
 } from '@ant-design/icons'
@@ -106,7 +107,7 @@ export default function CourseEditorPage() {
         <Col xs={24} xl={9}>
           <Card title="Cấu trúc khóa học" size="small"
             extra={edit && <Button size="small" icon={<PlusOutlined />} onClick={() => setRenaming('new')}>Thêm chương</Button>}>
-            {outline.modules.length === 0 && <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Chưa có chương nào." />}
+            {outline.modules.length === 0 && <EmptyState kind="course" description="Chưa có chương nào." />}
             {outline.modules.map((m, mi) => (
               <div key={m.moduleId} style={{ marginBottom: 16 }}>
                 <div className="bravo-outline-head">
@@ -166,7 +167,7 @@ export default function CourseEditorPage() {
               onSaved={() => undefined} onCancel={() => setSelected(null)} />
           )}
           {!selected && (
-            <Card><Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={edit ? 'Chọn một hoạt động để sửa, hoặc thêm hoạt động mới vào chương.' : 'Chọn một hoạt động để xem.'} /></Card>
+            <Card><EmptyState kind="course" description={edit ? 'Chọn một hoạt động để sửa, hoặc thêm hoạt động mới vào chương.' : 'Chọn một hoạt động để xem.'} /></Card>
           )}
         </Col>
       </Row>

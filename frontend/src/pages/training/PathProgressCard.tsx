@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Card, Segmented, Table, Tooltip, Typography } from 'antd'
+import { Card, Segmented, Tooltip, Typography } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { usePathProgress } from '../../api/blended'
 import type { PathDetail, PathProgressCell, PathProgressLearner } from '../../api/types'
@@ -79,7 +80,7 @@ export default function PathProgressCard({ path }: { path: PathDetail }) {
           { value: 'done', label: `Hoàn thành (${data?.completedCount ?? 0})` }, { value: 'overdue', label: `Quá hạn (${data?.overdueCount ?? 0})` },
         ]} />
       </FilterBar>
-      <Table rowKey="trainingAssignmentId" size="small" loading={isLoading} columns={columns} dataSource={rows}
+      <DataTable rowKey="trainingAssignmentId" size="small" loading={isLoading} columns={columns} dataSource={rows}
         scroll={{ x: 590 + (data?.courses.length ?? 0) * 170 }} pagination={{ pageSize: 20, hideOnSinglePage: true }}
         locale={{ emptyText: 'Không có nhân viên phù hợp bộ lọc.' }} />
       <Typography.Paragraph type="secondary" style={{ marginTop: 8, marginBottom: 0 }}>

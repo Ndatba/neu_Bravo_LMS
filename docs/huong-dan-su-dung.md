@@ -74,6 +74,11 @@ Phiên bản đã xuất bản không sửa được; muốn đổi nội dung t
 
 ## 4. Quản lý đào tạo
 
+### Trang Tổng quan đào tạo
+- **Lịch đào tạo** bên trái: bấm một ngày để xem buổi học của ngày đó; bên cạnh là các buổi trong 7 ngày tới.
+- **Công việc cần xử lý** bên phải: bấm tên nhóm để mở hoặc gập, bấm tên việc để tới trang xử lý. Làm xong bấm **Hoàn thành**, dòng đó chuyển xuống cuối nhóm; bấm nhầm thì **Hoàn tác**. Việc đã duyệt hoặc đã chốt trong hệ thống tự chuyển sang hoàn thành.
+- Nút **Hoàn thành** chỉ để theo dõi trong ngày, trên trình duyệt đang dùng. Việc chưa duyệt, chưa chốt thật sẽ hiện lại hôm sau.
+
 ### Chuẩn bị khóa học
 1. **Khóa học** → tab **Danh mục khóa học** → thêm danh mục nếu cần.
 2. **Khóa học** → **Tạo khóa học** → **Phân công** giảng viên.

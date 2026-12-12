@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Table, Typography } from 'antd'
+import { App, Button, Card, Form, Input, InputNumber, Modal, Select, Space, Typography } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { PlusOutlined } from '@ant-design/icons'
 import { useCourses, useCreateCourse, type CourseFilter } from '../../api/courses'
@@ -111,7 +112,7 @@ export default function CoursesPage() {
         <Select placeholder="Trạng thái khóa" aria-label="Trạng thái khóa" allowClear style={{ width: 170 }} options={optionsOf(COURSE_STATUS)} value={filter.status}
           onChange={(v) => patch({ status: v })} />
       </FilterBar>
-      <Table
+      <DataTable
         rowKey="courseId"
         size="middle"
         loading={isFetching}

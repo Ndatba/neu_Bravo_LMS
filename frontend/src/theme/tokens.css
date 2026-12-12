@@ -85,6 +85,7 @@
   --bravo-radius-sm: 4px;
   --bravo-radius: 6px;
   --bravo-radius-lg: 10px;
+  --bravo-shadow-card: 0 1px 2px rgb(18 33 59 / 6%), 0 2px 6px rgb(18 33 59 / 4%);
   --bravo-shadow-popup: 0 4px 12px rgb(18 33 59 / 12%);
   --bravo-shadow-modal: 0 8px 24px rgb(18 33 59 / 16%);
 
@@ -322,10 +323,38 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
   .bravo-login-logo-sm { display: none; }
 }
 
+.bravo-login-logo { display: flex; align-items: center; gap: var(--bravo-space-4); }
+.bravo-login-logo > span { display: grid; place-items: center; width: 72px; height: 72px; border-radius: var(--bravo-radius-lg); background: var(--bravo-bg-surface); }
+.bravo-login-logo strong { display: block; font-size: 32px; line-height: 40px; font-weight: 700; letter-spacing: 1px; }
+.bravo-login-logo small { display: block; color: var(--bravo-on-navy-muted); font-size: 14px; line-height: 20px; }
+.bravo-login-art { width: min(440px, 84%); height: auto; }
+
+/* Trạng thái rỗng có hình */
+.bravo-empty.ant-empty { margin-block: var(--bravo-space-6); }
+.bravo-empty .ant-empty-description { color: var(--bravo-text-secondary); }
+
+/* Bảng thành thẻ trên điện thoại (DataTable) */
+.bravo-cards { margin: 0; padding: 0; list-style: none; }
+.bravo-cards > li { padding-block: var(--bravo-space-3); border-top: 1px solid var(--bravo-border); }
+.bravo-cards > li:first-child { border-top: 0; padding-top: 0; }
+.bravo-cards-head { display: flex; gap: var(--bravo-space-2); font-weight: 600; }
+.bravo-cards-head > div { min-width: 0; overflow-wrap: anywhere; }
+.bravo-cards-head > div:first-child:not(:last-child) { flex: none; color: var(--bravo-text-secondary); }
+.bravo-cards-head .bravo-sub { font-weight: 400; }
+.bravo-cards dl { margin: var(--bravo-space-2) 0 0; }
+.bravo-cards dl > div { display: flex; justify-content: space-between; gap: var(--bravo-space-4); padding-block: 3px; }
+.bravo-cards dt { flex: none; max-width: 45%; color: var(--bravo-text-secondary); font-size: 13px; }
+.bravo-cards dd { margin: 0; min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.bravo-cards-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--bravo-space-2); margin-top: var(--bravo-space-2); }
+.bravo-cards-empty { padding-block: var(--bravo-space-4); text-align: center; color: var(--bravo-text-secondary); }
+
 /* Số trong bảng và KPI thẳng cột */
 .ant-table, .ant-statistic-content { font-variant-numeric: tabular-nums; }
 .ant-statistic .ant-statistic-content { font-weight: 600; }
 
+/* Thẻ nhô nhẹ khỏi nền; lề tiêu đề bằng lề nội dung để chữ thẳng một hàng dọc */
+.bravo-content .ant-card-bordered:not(.ant-card .ant-card) { box-shadow: var(--bravo-shadow-card); }
+.ant-card.ant-card-small > .ant-card-head { padding-inline: var(--bravo-space-4); }
 /* Tiêu đề thẻ dài thì xuống dòng, không cắt */
 .ant-card .ant-card-head-title { white-space: normal; padding-block: var(--bravo-space-2); }
 
@@ -346,23 +375,64 @@ h2.ant-typography.bravo-section-title { margin: var(--bravo-space-2) 0 0; font-s
   .bravo-breakdown { grid-template-columns: max-content minmax(0, 1fr) max-content; column-gap: var(--bravo-space-2); }
   .bravo-breakdown > li > :nth-child(2) { width: 100% !important; min-width: 0; }
 }
-/* Hàng việc cần xử lý: tên việc bên trái, số bên phải */
-.bravo-queue { display: grid; grid-template-columns: repeat(auto-fit, minmax(168px, 1fr)); gap: var(--bravo-space-3); margin: 0; padding: 0; list-style: none; }
-.bravo-queue > li { display: flex; flex-direction: column; gap: var(--bravo-space-1); padding: var(--bravo-space-3) var(--bravo-space-4); border-radius: var(--bravo-radius); background: var(--bravo-bg-subtle); transition: background var(--bravo-motion-fast); }
-.bravo-queue > li:hover { background: var(--bravo-bg-neutral); }
-.bravo-queue strong { font-size: 28px; line-height: 36px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.bravo-queue a { color: var(--bravo-text); }
-.bravo-queue .is-waiting { background: var(--bravo-warning-bg); }
-.bravo-queue .is-waiting strong { color: var(--bravo-warning-text); }
-.bravo-queue .is-late { background: var(--bravo-danger-bg); }
-.bravo-queue .is-late strong { color: var(--bravo-danger-text); }
-.bravo-queue .is-zero :is(strong, a) { color: var(--bravo-text-secondary); }
-.bravo-queue .is-zero strong { font-weight: 400; }
+/* Lưới trang tổng quan QLĐT: mọi hàng chung một đường chia 7/5, thẻ cùng hàng cao bằng nhau */
+.bravo-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--bravo-space-4); }
+.bravo-board > div { min-width: 0; display: flex; }
+.bravo-board > div > .ant-card { flex: 1; min-width: 0; }
+@media (min-width: 1200px) {
+  .bravo-board { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .bravo-board > .is-main { grid-column: span 7; }
+  .bravo-board > .is-side { grid-column: span 5; }
+  .bravo-board > .is-full { grid-column: span 12; }
+  /* Nội dung dài cuộn bên trong, chiều cao hàng do thẻ bên cạnh quyết định */
+  .bravo-fill-card { position: relative; display: flex; flex-direction: column; }
+  .bravo-fill-card > .ant-card-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .bravo-fill-card .bravo-fill-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin-inline-end: calc(-1 * var(--bravo-space-2)); padding-inline-end: var(--bravo-space-2); }
+}
+.bravo-fill-foot { padding-top: var(--bravo-space-3); margin-top: auto; border-top: 1px solid var(--bravo-border); }
+.bravo-home-calendar { display: grid; gap: var(--bravo-space-4); }
+@media (min-width: 768px) {
+  .bravo-home-calendar { grid-template-columns: minmax(0, 1fr) minmax(200px, 38%); }
+  .bravo-home-agenda { position: relative; border-inline-start: 1px solid var(--bravo-border); }
+  .bravo-home-agenda > .bravo-fill-scroll { position: absolute; inset: 0 0 0 var(--bravo-space-4); overflow-y: auto; scrollbar-width: thin; }
+}
+.bravo-home-calendar .bravo-calendar.is-compact .bravo-cal-cell { min-height: 52px; padding-top: 4px; }
+/* Việc cần xử lý: mỗi hàng đợi mở/gập được, mỗi việc có nút hoàn thành */
+.bravo-work, .bravo-work-items { margin: 0; padding: 0; list-style: none; }
+.bravo-work > li + li { border-top: 1px solid var(--bravo-border); }
+.bravo-work-head { display: flex; align-items: center; gap: var(--bravo-space-3); min-height: 44px; }
+.bravo-work-head > button { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--bravo-space-2); padding: var(--bravo-space-2) 0; border: 0; background: none; color: var(--bravo-text); font: inherit; font-weight: 600; text-align: start; cursor: pointer; }
+.bravo-work-head > button:hover:not(:disabled) { color: var(--bravo-primary-hover); }
+.bravo-work-head > button:focus-visible { outline: 2px solid var(--bravo-primary); outline-offset: -2px; border-radius: var(--bravo-radius-sm); }
+.bravo-work-head > button:disabled { color: var(--bravo-text-secondary); font-weight: 400; cursor: default; }
+.bravo-work-head > a { flex: none; font-size: 13px; }
+.bravo-work-head > strong { flex: none; min-width: 28px; padding-inline: var(--bravo-space-2); border-radius: var(--bravo-radius-sm); background: var(--bravo-bg-neutral); color: var(--bravo-text-secondary); font-size: 13px; line-height: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.bravo-work-head > strong.is-waiting { background: var(--bravo-warning-bg); color: var(--bravo-warning-text); }
+.bravo-work-head > strong.is-late { background: var(--bravo-danger-bg); color: var(--bravo-danger-text); }
+.bravo-work-caret { flex: none; width: 16px; font-size: 12px; color: var(--bravo-text-secondary); transition: transform var(--bravo-motion-fast); }
+[aria-expanded='true'] > .bravo-work-caret { transform: rotate(90deg); }
+.bravo-work-ok { flex: none; width: 16px; font-size: 16px; color: var(--bravo-success); }
+.bravo-work-items { padding: 0 0 var(--bravo-space-2) var(--bravo-space-6); }
+.bravo-work-items > li { display: flex; align-items: center; gap: var(--bravo-space-2) var(--bravo-space-3); padding-block: 6px; }
+.bravo-work-items > li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.bravo-work-items > li > .ant-btn { flex: none; }
+.bravo-work-items > .is-done a { color: var(--bravo-text-secondary); text-decoration: line-through; }
 /* Chỉ số dạng dải: một thẻ chia cột, dùng ở trang tổng quan */
-.bravo-kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--bravo-space-4); margin: 0; padding: 0; list-style: none; }
-.bravo-kpi-strip > li { display: flex; flex-direction: column; justify-content: flex-end; padding-inline-start: var(--bravo-space-4); border-inline-start: 1px solid var(--bravo-border); }
-.bravo-kpi-strip .ant-statistic-title { margin-bottom: 0; }
+.bravo-kpi-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--bravo-space-4) 0; margin: 0; padding: 0; list-style: none; }
+.bravo-kpi-strip > li { display: flex; flex-direction: column; padding-inline: var(--bravo-space-4) var(--bravo-space-2); border-inline-start: 1px solid var(--bravo-border); }
+.bravo-kpi-strip > li:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+/* Tên chỉ số dài xuống hai dòng: chừa sẵn chỗ để các con số thẳng hàng */
+.bravo-kpi-strip .ant-statistic-title { display: flow-root; min-height: 44px; margin-bottom: 0; }
 .bravo-kpi-strip .ant-statistic .ant-statistic-content { font-size: 24px; line-height: 32px; }
+@media (min-width: 768px) {
+  .bravo-kpi-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bravo-kpi-strip > li:nth-child(n) { padding-inline-start: var(--bravo-space-4); border-inline-start: 1px solid var(--bravo-border); }
+  .bravo-kpi-strip > li:nth-child(3n + 1) { padding-inline-start: 0; border-inline-start: 0; }
+}
+@media (min-width: 1200px) {
+  .bravo-kpi-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bravo-kpi-strip > li:nth-child(n + 2) { padding-inline-start: var(--bravo-space-4); border-inline-start: 1px solid var(--bravo-border); }
+}
 /* Thanh so số đếm theo nhóm */
 .bravo-count-bars { display: grid; grid-template-columns: minmax(96px, max-content) 1fr max-content; gap: var(--bravo-space-3) var(--bravo-space-4); align-items: center; margin: 0; padding: 0; list-style: none; }
 .bravo-count-bars > li { display: contents; }

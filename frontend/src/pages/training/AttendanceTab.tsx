@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, App, Button, Descriptions, Empty, Input, Radio, Select, Spin, Table, Typography } from 'antd'
+import { Alert, App, Button, Descriptions, Input, Radio, Select, Spin, Table, Typography } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import type { ColumnsType } from 'antd/es/table'
 import { useAttendance, useSaveAttendance } from '../../api/blended'
 import type { AttendanceLearner, ClassDetail } from '../../api/types'
@@ -24,7 +25,7 @@ export default function AttendanceTab({ cls }: { cls: ClassDetail }) {
   const [sessionId, setSessionId] = useState<number | undefined>(defaultId)
   useEffect(() => { if (!sessionId && defaultId) setSessionId(defaultId) }, [defaultId, sessionId])
 
-  if (sessions.length === 0) return <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Lớp chưa có buổi học." />
+  if (sessions.length === 0) return <EmptyState kind="calendar" description="Lớp chưa có buổi học." />
   return (
     <div className="bravo-stack">
       <Select aria-label="Buổi học" style={{ width: '100%', maxWidth: 560 }} value={sessionId} onChange={setSessionId}
@@ -115,7 +116,7 @@ function Sheet({ classId, sessionId }: { classId: number; sessionId: number }) {
         <Descriptions.Item label="Giảng viên"><span style={{ marginInlineEnd: 8 }}>{data.instructorName}</span><LabelTag map={SESSION_STATUS} code={data.sessionStatus} /></Descriptions.Item>
       </Descriptions>
       {!data.canRecord && data.block && <Alert type="info" showIcon message={data.block} />}
-      {data.learners.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Lớp chưa có học viên." /> : (
+      {data.learners.length === 0 ? <EmptyState kind="people" description="Lớp chưa có học viên." /> : (
         <div>
           <Table rowKey="enrollmentId" size="small" pagination={false} columns={columns} dataSource={data.learners} scroll={{ x: 900 }} />
           <div className="bravo-save-bar">

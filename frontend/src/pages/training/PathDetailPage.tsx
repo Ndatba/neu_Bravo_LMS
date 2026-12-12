@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
-  Alert, App, Button, Card, Descriptions, Form, Input, InputNumber, Modal, Result, Select, Space, Spin, Switch, Table,
+  Alert, App, Button, Card, Descriptions, Form, Input, InputNumber, Modal, Result, Select, Space, Spin, Switch,
   Tooltip, Typography,
 } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import {
   ArrowDownOutlined, ArrowUpOutlined, DeleteOutlined, EditOutlined,
@@ -232,7 +233,7 @@ function CoursesCard({ path }: { path: PathDetail }) {
             }])
           }} />
       )}
-      <Table rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={rows} scroll={{ x: 760 }}
+      <DataTable rowKey="courseId" size="small" pagination={false} columns={columns} dataSource={rows} scroll={{ x: 760 }}
         locale={{ emptyText: 'Chưa có khóa học nào.' }} />
       <Typography.Paragraph type="secondary" style={{ marginTop: 12, marginBottom: 0 }}>
         Thứ tự là gợi ý học. Khóa tiên quyết phải đứng trước khóa cần nó. Chương trình tham chiếu khóa học (không phải phiên bản):

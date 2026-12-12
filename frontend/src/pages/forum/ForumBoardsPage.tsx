@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { Card, Select, Table } from 'antd'
+import { Card, Select } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { boardPath, useForumBoards } from '../../api/forum'
 import type { ForumBoard } from '../../api/types'
@@ -74,7 +75,7 @@ export default function ForumBoardsPage() {
           <Select allowClear aria-label="Trạng thái" placeholder="Trạng thái" style={{ width: 150 }} value={filter.state} onChange={(state) => patch({ state })}
             options={[{ value: 'OPEN', label: 'Đang mở' }, { value: 'READONLY', label: 'Chỉ đọc' }, ...(isManager ? [{ value: 'OFF', label: 'Đã tắt' }] : [])]} />
         </FilterBar>
-        <Table rowKey={(b) => `${b.courseId}-${b.classId ?? 0}`} size="middle" loading={isFetching} columns={columns} dataSource={rows} scroll={{ x: isManager ? 960 : 860 }}
+        <DataTable rowKey={(b) => `${b.courseId}-${b.classId ?? 0}`} size="middle" loading={isFetching} columns={columns} dataSource={rows} scroll={{ x: isManager ? 960 : 860 }}
           locale={emptyTable(active, clear, isManager ? 'Chưa có diễn đàn nào.' : 'Bạn chưa tham gia diễn đàn nào. Diễn đàn mở khi bạn học hoặc dạy một khóa, lớp.', 'Không có diễn đàn phù hợp bộ lọc.')}
           pagination={{
             defaultPageSize: 20, pageSizeOptions: [20, 50, 100], showSizeChanger: true,

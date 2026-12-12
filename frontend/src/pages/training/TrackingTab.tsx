@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert, App, Button, Empty, Space, Spin, Switch, Table, Tooltip, Typography } from 'antd'
+import { Alert, App, Button, Space, Spin, Switch, Table, Tooltip, Typography } from 'antd'
+import EmptyState from '../../components/EmptyState'
 import type { ColumnsType } from 'antd/es/table'
 import { CheckCircleFilled, ClockCircleOutlined, LockOutlined, MinusCircleOutlined, SyncOutlined } from '@ant-design/icons'
 import { useClassTracking, useFinalizeClass } from '../../api/blended'
@@ -104,7 +105,7 @@ export default function TrackingTab({ cls }: { cls: ClassDetail }) {
           Hoàn thành {data.learners.filter((l) => l.status === 'COMPLETED').length}/{data.learners.length}
         </Typography.Text>
       </Space>
-      {data.learners.length === 0 ? <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Lớp chưa có học viên." /> : (
+      {data.learners.length === 0 ? <EmptyState kind="people" description="Lớp chưa có học viên." /> : (
         <Table rowKey="enrollmentId" size="small" columns={columns} dataSource={rows}
           locale={{ emptyText: 'Không có học viên nào còn thiếu yêu cầu.' }}
           scroll={{ x: 500 + data.activities.length * 130 }} pagination={{ pageSize: 30, hideOnSinglePage: true }} />

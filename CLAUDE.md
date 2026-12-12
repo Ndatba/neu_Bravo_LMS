@@ -97,8 +97,9 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 | + | Điều hướng theo vai trò đang dùng (`X-Active-Role`), sidebar riêng 4 vai trò; màn Kiểm duyệt, Quản lý ghi danh, Hồ sơ đào tạo, Chương trình của tôi; trang học 6 tab; GV theo dõi khóa Self-paced | 239 + 6 E2E |
 | + | Nâng cấp giao diện đợt 1: thanh trên trắng + ô tìm nhanh, Tổng quan NV/GV có khối việc kế tiếp và lịch (bỏ mục menu lịch), thẻ khóa có bìa | 239 + 6 E2E |
 | + | Nâng cấp 11 màn QLĐT (TM-01→11): bộ lọc trên đường dẫn, hàng việc cần xử lý, báo cáo xuất Excel/PDF theo mã BC-DT01→05, HS-DT01; nhãn "Tự học trực tuyến"/"Học kết hợp" | 243 + 7 E2E |
-| + | Giao diện có điểm nhấn đợt 1: trang học chế độ tập trung, tổng quan QLĐT/GV/QTH, bìa khóa học có họa tiết, lệnh `seed-demo`; **đợt 2 còn**: bóng/viền, đăng nhập, trạng thái rỗng, bảng trên điện thoại | 243 + 7 E2E |
+| + | Giao diện có điểm nhấn đợt 1: trang học chế độ tập trung, tổng quan QLĐT/GV/QTH, bìa khóa học có họa tiết, lệnh `seed-demo` | 243 + 7 E2E |
 | + | Nối liền 5 quy trình: hết lượt kiểm tra thì chốt điểm cao nhất (Self-paced tự kết thúc chưa đạt), khóa tiên quyết trong chương trình chặn thật, báo khi mở đăng ký, lớp quá ngày vào việc cần xử lý, thông báo chấm bài dẫn đúng trang; hướng dẫn `docs/huong-dan-5-quy-trinh.md` | 248 + 7 E2E |
+| + | Giao diện đợt 2: tổng quan QLĐT lưới 7/5 (lịch trái, việc cần xử lý mở/gập có nút Hoàn thành bên phải), bóng thẻ, đăng nhập, hình trạng thái rỗng, bảng thành thẻ trên điện thoại | 248 + 7 E2E |
 
 - [ ] **Tiếp theo (ngoài kế hoạch 13 sprint):** cài thật trên IIS, video thật cho dữ liệu demo (`seed/kho-nghiep-vu.mp4`, `seed/sql-truy-van.mp4` chưa có tệp).
 - **Còn treo từ các sprint trước:** đo NFR-P02 với 10.000 dòng (test tự động chỉ dùng mẫu nhỏ theo yêu cầu); xuất CSV; E2E cho thao tác diễn đàn/quản trị; lịch dạng tuần (có tháng + danh sách); nhắc hạn chương trình; chốt kết quả theo đợt Self-paced; chuyển học viên sang lớp khác; nhân viên tự rút học; bài tập không cho nộp lại bị chấm chưa đạt trong khóa Self-paced chưa tự kết thúc; nhánh `FREETEXT` chưa kiểm (máy không có FTS); kịch bản k6 `dang-ky-lop.js` chưa chạy (tải 100 người đã chạy bằng Node); chưa có wireframe.
@@ -108,6 +109,7 @@ Phân tích, CSDL 27 bảng, kế hoạch 13 sprint: xong. Chi tiết mỗi spri
 **Lưu ý kỹ thuật:**
 - API đứng 10–20 giây, SQL báo chờ `RESOURCE_SEMAPHORE`: do Windows thiếu RAM nên SQL Server tự co lại, không phải lỗi mã. Đóng bớt ứng dụng rồi chạy lại; E2E chạy tuần tự (`workers: 1`) vì lý do này nhưng vẫn có thể trượt quá hạn.
 - Dữ liệu trình diễn: lệnh `seed-demo` (chỉ thêm, chạy lại không nhân đôi), tách khỏi `DevSeeder` vì bộ test dựa vào dữ liệu nền; thêm khóa mẫu thì sửa `Data/Seed/demo/noi-dung.json`.
+- Bảng mới dùng `components/DataTable` (tự thành thẻ dưới 768px), trạng thái rỗng dùng `components/EmptyState`; không dùng thẳng `Table`, `Empty` của Ant Design.
 - Tệp PDF in từ trình duyệt (`pages/reports/printReport.tsx` + `print.css`); tập dữ liệu dùng chung với Excel ở `ReportExports`.
 - Giao diện xét quyền theo **vai trò đang dùng** (`useActiveRole`), không theo `me.roles`; API nhận header `X-Active-Role` (chỉ thu hẹp quyền). Trang mới khai ở `App.tsx` (`PAGES`) và `menu.tsx`.
 - Tham số `[FromQuery]` kiểu lớp **không được đặt tên `q`** (hay trùng tên khóa trong query string): ASP.NET coi đó là tiền tố và bỏ qua mọi bộ lọc. Quy ước đặt tên `f`.

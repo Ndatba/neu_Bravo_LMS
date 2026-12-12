@@ -72,11 +72,12 @@ export interface ClassFilter {
   needsFinalize?: boolean
 }
 
-export function useClasses(f: ClassFilter) {
+export function useClasses(f: ClassFilter, enabled = true) {
   return useQuery({
     queryKey: ['classes', 'list', f],
     queryFn: () => api<Paged<ClassListItem>>(`/api/classes${qs(f)}`),
     placeholderData: keepPreviousData,
+    enabled,
   })
 }
 

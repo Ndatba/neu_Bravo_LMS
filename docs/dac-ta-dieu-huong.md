@@ -360,6 +360,7 @@ THEO DÕI VÀ ĐÁNH GIÁ
 - Bộ lọc kỳ, phòng ban, hình thức; chỉ số lượt ghi danh, số khóa/lớp triển khai, tỷ lệ hoàn thành, tỷ lệ đạt, quá hạn, tỷ lệ chương trình hoàn thành.
 - Biểu đồ xu hướng ghi danh/hoàn thành theo kỳ; phân bố theo trạng thái và hình thức; bảng nhóm khóa/lớp có nhiều nhiệm vụ quá hạn.
 - Việc cần xử lý: phiên bản khóa chờ duyệt, tài liệu chờ duyệt, lớp nháp/chưa đủ lịch bắt buộc, lớp sắp kết thúc, ghi danh cần chốt.
+- Bố cục: lịch đào tạo bên trái, việc cần xử lý bên phải (danh sách mở/gập, đánh dấu hoàn thành trong ngày), rồi chỉ số trong kỳ, biểu đồ và tình hình học tập.
 - Lối tắt Tạo khóa, Mở lớp, Giao học, Xem báo cáo; mỗi hành động dẫn vào đúng màn nghiệp vụ.
 - Không hiển thị kế hoạch năm, ngân sách, chi phí, điểm khảo sát hoặc KPI không có trong dữ liệu.
 

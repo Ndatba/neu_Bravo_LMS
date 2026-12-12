@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from 'react'
-import { Alert, Button, Card, Empty, Select, Table, Tabs } from 'antd'
+import { Alert, Button, Card, Select, Tabs } from 'antd'
+import DataTable from '../../components/DataTable'
+import EmptyState from '../../components/EmptyState'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePendingReviews } from '../../api/courses'
 import { useManagedDocuments, type DocumentFilter } from '../../api/documents'
@@ -39,7 +41,7 @@ export default function ReviewsPage() {
                 <SearchBox label="Tìm tài liệu" placeholder="Tiêu đề, từ khóa, mô tả" value={filter.q} onSearch={(q) => patch({ q })} />
                 <CategorySelect type="DOCUMENT" placeholder="Danh mục" style={{ width: 220 }} value={filter.categoryId} onChange={(v) => patch({ categoryId: v })} />
               </FilterBar>
-              <Table<DocumentListItem> rowKey="documentId" size="middle" loading={docs.isFetching} dataSource={docs.data?.items} scroll={{ x: 900 }}
+              <DataTable<DocumentListItem> rowKey="documentId" size="middle" loading={docs.isFetching} dataSource={docs.data?.items} scroll={{ x: 900 }}
                 locale={emptyTable(active, clear, 'Không có phiên bản tài liệu chờ duyệt.')}
                 columns={[
                   { title: 'Tài liệu', render: (_, d) => <><Link to={`/documents/${d.documentId}`}>{d.title}</Link><div className="bravo-sub">{d.categoryName}</div></> },
@@ -58,7 +60,7 @@ export default function ReviewsPage() {
   )
 }
 
-const Nothing = ({ children }: { children: ReactNode }) => <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={children} />
+const Nothing = ({ children }: { children: ReactNode }) => <EmptyState kind="done" description={children} />
 
 /** Thời điểm gửi kèm số ngày đã chờ. */
 function Waiting({ at }: { at?: string | null }) {
@@ -83,7 +85,7 @@ function CourseQueue({ rows = [], loading }: { rows?: PendingReview[]; loading: 
         <SearchBox label="Tìm khóa học" placeholder="Mã hoặc tên khóa" value={q} onSearch={setQ} />
         <Select allowClear placeholder="Người gửi" aria-label="Người gửi" style={{ width: 200 }} value={by} onChange={setBy} options={senders.map((s) => ({ value: s, label: s }))} />
       </FilterBar>
-      <Table<PendingReview> rowKey="courseVersionId" size="middle" pagination={false} loading={loading} dataSource={shown} scroll={{ x: 880 }}
+      <DataTable<PendingReview> rowKey="courseVersionId" size="middle" pagination={false} loading={loading} dataSource={shown} scroll={{ x: 880 }}
         locale={emptyTable(!!(q || by), clear, 'Không có phiên bản khóa học chờ duyệt.')}
         columns={[
           { title: 'Khóa học', render: (_, r) => <><Link to={`/courses/${r.courseId}/versions/${r.courseVersionId}`}>{r.courseCode} – {r.courseName}</Link>{r.changeNote && <div className="bravo-sub">{r.changeNote}</div>}</> },

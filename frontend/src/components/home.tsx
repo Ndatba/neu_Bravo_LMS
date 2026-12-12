@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
+import { Button } from 'antd'
 import { EnvironmentOutlined, LinkOutlined } from '@ant-design/icons'
 import dayjs, { APP_TZ } from '../lib/time'
 
@@ -62,3 +63,7 @@ export function useHashScroll(ready: boolean) {
     if (ready && hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [ready, hash, key])
 }
+
+export const BlockError = ({ error, onRetry }: { error: Error; onRetry: () => void }) => (
+  <div className="bravo-danger" role="alert">{error.message} <Button size="small" onClick={onRetry}>Thử lại</Button></div>
+)

@@ -1,4 +1,5 @@
-import { Card, DatePicker, Select, Table } from 'antd'
+import { Card, DatePicker, Select } from 'antd'
+import DataTable from '../../components/DataTable'
 import type { ColumnsType } from 'antd/es/table'
 import { useAuditFacets, useAuditLogs, type AuditFilter } from '../../api/admin'
 import type { AuditLogItem } from '../../api/types'
@@ -61,7 +62,7 @@ export default function AuditPage() {
           onChange={(v) => patch({ entityType: v })}
         />
       </FilterBar>
-      <Table
+      <DataTable
         rowKey="auditLogId"
         size="middle"
         loading={isFetching}
